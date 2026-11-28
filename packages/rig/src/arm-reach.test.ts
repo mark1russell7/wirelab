@@ -178,7 +178,8 @@ describe("the closure of each arm", () => {
       }
     }
     expect(problems).toEqual([]);
-  });
+    // The test imports each target module and its client package, so the time limit grows with the number of modules.
+  }, 10_000 + 3_000 * [...texts.keys()].filter((one) => one.startsWith(src("targets/"))).length);
 });
 
 describe("the rows of the matrix", () => {
