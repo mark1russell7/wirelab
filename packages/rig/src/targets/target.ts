@@ -237,3 +237,36 @@ export interface LifecycleTarget {
   /** This function starts one cell and gives its observation. */
   run(cell: LifecycleCell): Promise<LifecycleObservation>;
 }
+
+/**
+ * One case of the probe of C054: a module that the docs or the runtime of the package accept. The probe type-checks the
+ * module with `skipLibCheck` off. The types agree with the runtime only when the module compiles.
+ */
+export interface TypeCase {
+  /** The fault of the case: a value of the dimension "fault" of C054. */
+  readonly fault: string;
+  /** The case is a control: the types of the package accept its module. */
+  readonly control?: boolean;
+  /** The text of the case: the call and the source that accepts it, the docs or the runtime. */
+  readonly detail: string;
+  /** The libraries of the check. The default is `es2023` and `dom`. */
+  readonly lib?: readonly string[];
+  /** The module resolution of the check. The default is `nodenext`. */
+  readonly resolution?: "nodenext" | "bundler";
+  /** The runtime probe of a value case: it gives the value that the runtime gives for the expression of the case. */
+  readonly observe?: () => Promise<unknown>;
+  /** This function gives the module of the case. Its argument is the TypeScript literal of the observed value. */
+  source(observed: string): string;
+}
+
+/** A target of the probe of C054: a package and the cases of its types. */
+export interface TypeTarget {
+  /** The id of the target: the package and the area of its types, for example `partysocket/types`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The cases of the target, in order. */
+  readonly cases: readonly TypeCase[];
+}

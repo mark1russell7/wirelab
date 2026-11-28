@@ -229,7 +229,9 @@
   },
   {
     "class": "C054",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c054.ts",
+    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). W26-R29 adds the arms, and W26-R30 the other instances."
   },
   {
     "class": "C055",

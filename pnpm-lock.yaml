@@ -305,6 +305,9 @@ importers:
       bson:
         specifier: 7.3.4
         version: 7.3.4
+      engine.io-client:
+        specifier: 6.6.8
+        version: 6.6.8(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
       graphql:
         specifier: 16.15.0
         version: 16.15.0
