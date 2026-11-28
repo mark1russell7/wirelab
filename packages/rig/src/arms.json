@@ -376,5 +376,31 @@
     "folder": "src/SignalR/clients/ts/signalr",
     "copy": ["dist/cjs", "dist/esm"],
     "sparse": ["src/SignalR/clients/ts"]
+  },
+  {
+    "id": "realtime-js-c003",
+    "class": "C003",
+    "targets": ["realtime-js/broadcast-bigint"],
+    "package": "@supabase/realtime-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/realtime-js-c003.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/pull/2635",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
+    "folder": "packages/core/realtime-js",
+    "copy": ["dist"]
+  },
+  {
+    "id": "partykit-432",
+    "class": "C003",
+    "targets": ["partysocket/close-code"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "fix": "35ad8e8a999f6bc2da3f16c92d00975dcaaf4b25",
+    "fixLink": "https://github.com/cloudflare/partykit/issues/432",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
   }
 ]
