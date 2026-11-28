@@ -21,6 +21,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   "mqtt/end-before-connect": "F0122",
   "bson/cut-int64": "F0165",
   "graphql-request/bigint-variable": "F0182",
+  "realtime-js/broadcast-bigint": "F0020",
+  "partysocket/close-code": "F0038",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
