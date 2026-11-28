@@ -13,7 +13,7 @@
     "class": "C003",
     "state": "written",
     "file": "packages/rig/src/probes/c003.ts",
-    "note": "It examines the error responses of connect-web (the candidate c5 of W16). The known instances F0002, F0020, F0117, F0122, F0165 and F0182 are of other packages: their targets are W26-R11."
+    "note": "It examines the error responses of connect-web (the candidate c5 of W16). The cause targets give the known instances F0002, F0020, F0038, F0117, F0122, F0165 and F0182 of other packages (W26-R11 and W26-R17)."
   },
   {
     "class": "C004",
