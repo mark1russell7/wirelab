@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
-import type { CauseTarget, LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget } from "./target.ts";
+import type { CauseTarget, LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const PARTYSOCKET = { package: "partysocket", version: "1.3.0" } as const;
@@ -129,4 +129,31 @@ export const partysocketLifecycleTarget: LifecycleTarget = {
         socket.close();
       }
     }),
+};
+
+/** The module of the DOM lib cases: a Node.js client of `partysocket/ws`, as the README of the entry shows. */
+const WS_CLIENT = `import ReconnectingWebSocket from "partysocket/ws";\nexport const socket = new ReconnectingWebSocket("ws://127.0.0.1:1/");\n`;
+
+/**
+ * The type target of `partysocket`. F0052 and F0054 are the known instances. The entry `partysocket/ws` is for Node.js,
+ * so its types compile with no DOM lib. `PartySocket.fetch` builds its URL from `basePath` with no room at run time.
+ */
+export const partysocketTypesTarget: TypeTarget = {
+  id: "partysocket/types",
+  ...PARTYSOCKET,
+  cases: [
+    { fault: "needs the DOM lib", control: true, detail: "a client of partysocket/ws with the DOM lib", source: () => WS_CLIENT },
+    { fault: "needs the DOM lib", detail: "a client of partysocket/ws on Node.js with no DOM lib", lib: ["es2023"], source: () => WS_CLIENT },
+    {
+      fault: "documented value refused",
+      control: true,
+      detail: "PartySocket.fetch with a host and a room",
+      source: () => `import PartySocket from "partysocket";\nexport const done = PartySocket.fetch({ host: "example.com", room: "r" });\n`,
+    },
+    {
+      fault: "documented value refused",
+      detail: "PartySocket.fetch with a host and a basePath, which the runtime accepts with no room",
+      source: () => `import PartySocket from "partysocket";\nexport const done = PartySocket.fetch({ host: "example.com", basePath: "custom/route" });\n`,
+    },
+  ],
 };

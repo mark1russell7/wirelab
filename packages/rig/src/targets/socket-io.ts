@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Manager, io, type Socket } from "socket.io-client";
 import { WebSocketServer } from "ws";
 import { outcomeOf } from "../outcome.ts";
-import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, WireRun, WireTarget } from "./target.ts";
+import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const SOCKET_IO = { package: "socket.io-client", version: "4.8.4" } as const;
@@ -170,4 +170,40 @@ export const socketIoNamespaceTarget: LifecycleTarget = {
         main.disconnect();
       }
     }),
+};
+
+/** This function connects a client to a peer with no connection state recovery, and gives `pick` of the connected socket. */
+const connectedValue = (pick: (socket: Socket) => unknown) => (): Promise<unknown> =>
+  withNamespacePeer(0, async (peer) => {
+    const socket = io(peer.url, { transports: ["websocket"], reconnection: false });
+    try {
+      await new Promise<void>((resolve) => socket.once("connect", () => resolve()));
+      return pick(socket);
+    } finally {
+      socket.disconnect();
+    }
+  });
+
+/**
+ * The type target of `socket.io-client`. Each case reads a field of a connected socket at run time. Then it assigns that
+ * value to the type of the field. F0060 is the known instance.
+ */
+export const socketIoTypesTarget: TypeTarget = {
+  id: "socket.io-client/types",
+  ...SOCKET_IO,
+  cases: [
+    {
+      fault: "value never set",
+      control: true,
+      detail: "the value of socket.connected after the connection",
+      observe: connectedValue((socket) => socket.connected),
+      source: (value) => `import type { Socket } from "socket.io-client";\nexport const value: Socket["connected"] = ${value};\n`,
+    },
+    {
+      fault: "value never set",
+      detail: "the value of socket.recovered after a connection with no connection state recovery",
+      observe: connectedValue((socket) => socket.recovered),
+      source: (value) => `import type { Socket } from "socket.io-client";\nexport const value: Socket["recovered"] = ${value};\n`,
+    },
+  ],
 };

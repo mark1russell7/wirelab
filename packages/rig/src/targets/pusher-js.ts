@@ -11,7 +11,7 @@ import pusherModule from "pusher-js";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import type { SessionInput, SessionReport } from "./pusher-session.ts";
-import type { KeyTarget, ReplyTarget } from "./target.ts";
+import type { KeyTarget, ReplyTarget, TypeTarget } from "./target.ts";
 
 /** The version of `pusher-js` in the rig. */
 const VERSION = "8.6.0";
@@ -126,4 +126,37 @@ export const pusherChannelTarget: KeyTarget = {
       }
     }, 5_000);
   },
+};
+
+/**
+ * The type target of `pusher-js`. F0080 and F0081 are the known instances. The README gives defaults for the endpoint and
+ * the transport of each authorization, and the client sets `subscriptionCount` to a number on each count event.
+ */
+export const pusherTypesTarget: TypeTarget = {
+  id: "pusher-js/types",
+  package: "pusher-js",
+  version: "8.6.0",
+  cases: [
+    {
+      fault: "required field with a default",
+      control: true,
+      detail: "a client with a cluster and a full channelAuthorization",
+      resolution: "bundler",
+      source: () =>
+        `import Pusher from "pusher-js";\nexport const pusher = new Pusher("APP_KEY", { cluster: "mt1", channelAuthorization: { endpoint: "/pusher/auth", transport: "ajax" } });\n`,
+    },
+    {
+      fault: "required field with a default",
+      detail: "the configuration example of the README: a channelAuthorization with only an endpoint",
+      resolution: "bundler",
+      source: () => `import Pusher from "pusher-js";\nexport const pusher = new Pusher("APP_KEY", { cluster: "mt1", channelAuthorization: { endpoint: "/pusher/auth" } });\n`,
+    },
+    {
+      fault: "documented value refused",
+      detail: "a number in channel.subscriptionCount after a count event",
+      resolution: "bundler",
+      source: () =>
+        `import Pusher from "pusher-js";\nconst channel = new Pusher("APP_KEY", { cluster: "mt1" }).subscribe("my-channel");\nexport const count: number | null = channel.subscriptionCount;\nchannel.subscriptionCount = 3;\n`,
+    },
+  ],
 };
