@@ -4,10 +4,10 @@
  */
 import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
-import { io } from "socket.io-client";
+import { Manager, io, type Socket } from "socket.io-client";
 import { WebSocketServer } from "ws";
 import { outcomeOf } from "../outcome.ts";
-import type { WireRun, WireTarget } from "./target.ts";
+import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const SOCKET_IO = { package: "socket.io-client", version: "4.8.4" } as const;
@@ -86,6 +86,88 @@ export const socketIoRetriesTarget: WireTarget = {
         return { outcome, wire: [...wire] };
       } finally {
         socket.close();
+      }
+    }),
+};
+
+/** The namespace of the lifecycle target. The main namespace stays open, so the cells change only this namespace. */
+const NAMESPACE = "/foo";
+
+/** The peer of the lifecycle target: its URL, and the number of live sessions of the namespace on its open connections. */
+interface NamespacePeer {
+  readonly url: string;
+  sessions(): number;
+}
+
+/**
+ * This function starts a peer that accepts the main namespace at once and the namespace `/foo` after `acceptDelay`
+ * milliseconds. Each accepted CONNECT of `/foo` is one session until its DISCONNECT or the end of its connection.
+ */
+async function withNamespacePeer<T>(acceptDelay: number, use: (peer: NamespacePeer) => Promise<T>): Promise<T> {
+  const live = new Map<object, number>();
+  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  server.on("connection", (socket) => {
+    live.set(socket, 0);
+    socket.on("close", () => live.delete(socket));
+    socket.send(OPEN);
+    socket.on("message", (data) => {
+      const text = String(data);
+      if (text === "2") return socket.send("3");
+      if (text === "40" || text.startsWith("40{")) return socket.send(`40${JSON.stringify({ sid: "rig-main" })}`);
+      if (text.startsWith(`40${NAMESPACE},`)) {
+        setTimeout(() => {
+          const count = live.get(socket);
+          if (count === undefined) return;
+          live.set(socket, count + 1);
+          socket.send(`40${NAMESPACE},${JSON.stringify({ sid: `rig-foo-${String(count + 1)}` })}`);
+        }, acceptDelay);
+        return;
+      }
+      if (text.startsWith(`41${NAMESPACE},`)) live.set(socket, Math.max((live.get(socket) ?? 0) - 1, 0));
+    });
+  });
+  await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+  try {
+    const url = `ws://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+    return await use({ url, sessions: () => [...live.values()].reduce((sum, one) => sum + one, 0) });
+  } finally {
+    for (const socket of server.clients) socket.terminate();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+/** The state of a socket of a namespace: open when connected, connecting while it is active, and closed after that. */
+const namespaceState = (socket: Socket): LifecycleState => (socket.connected ? "open" : socket.active ? "connecting" : "closed");
+
+/** The cells of the lifecycle target of `socket.io-client`. */
+const SOCKET_IO_CELLS: readonly LifecycleCell[] = [
+  { call: "close", phase: "open", control: true, detail: "disconnect() of a connected namespace" },
+  { call: "connect", phase: "handshake", detail: "connect() while the CONNECT of the namespace waits for its reply" },
+  { call: "close", phase: "handshake", detail: "disconnect() while the CONNECT of the namespace waits for its reply" },
+];
+
+/**
+ * The lifecycle target of the namespaces of `socket.io-client` on the WebSocket transport. The main namespace connects
+ * first, and each cell changes the namespace `/foo`. F0057 and F0058 are the known instances.
+ */
+export const socketIoNamespaceTarget: LifecycleTarget = {
+  id: "socket.io-client/namespace",
+  ...SOCKET_IO,
+  cells: SOCKET_IO_CELLS,
+  run: (cell): Promise<LifecycleObservation> =>
+    withNamespacePeer(cell.phase === "handshake" ? 200 : 0, async (peer) => {
+      const manager = new Manager(peer.url, { transports: ["websocket"], reconnection: false });
+      const main = manager.socket("/");
+      try {
+        await new Promise<void>((resolve) => main.once("connect", () => resolve()));
+        const foo = manager.socket(NAMESPACE);
+        if (cell.phase === "open") await new Promise<void>((resolve) => foo.once("connect", () => resolve()));
+        if (cell.call === "connect") foo.connect();
+        else foo.disconnect();
+        await delay(700);
+        return { state: namespaceState(foo), peerSessions: peer.sessions() };
+      } finally {
+        main.disconnect();
       }
     }),
 };

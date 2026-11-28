@@ -53,7 +53,9 @@
   },
   {
     "class": "C013",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c013.ts",
+    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). W26-R26 adds the arms, W26-R27 the other instances, and W26-R28 the random sequences."
   },
   {
     "class": "C014",

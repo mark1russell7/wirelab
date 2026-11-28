@@ -1,0 +1,92 @@
+import { catalog } from "@wirelab/catalog";
+import { describe, expect, it } from "vitest";
+import { currentArm } from "../arms.ts";
+import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
+import { cellProblems, modelOf, runLifecycleProbe, sameAsModel, type LifecycleResult } from "./c013.ts";
+import { writeReport } from "./report.ts";
+
+/** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
+const arm = currentArm(process.env);
+const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
+
+/** The arm of this run is an arm of the lifecycle probe: its class is C013, and each of its targets is a lifecycle target. */
+const lifecycleArm =
+  arm !== undefined && arm.arm.class === "C013" && arm.arm.targets.every((id) => lifecycleTargets.some((one) => one.id === id));
+
+/** The finding of each cell that fails on the version of the rig, by the line of the cell. */
+const KNOWN: Readonly<Record<string, string>> = {
+  "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000": "F0039",
+  "partysocket/ws | reconnect() during a backoff wait of 10 s": "F0048",
+  "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply": "F0057",
+  "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply": "F0058",
+};
+
+/** This function gives one line for a cell or a result: the target and the detail. */
+const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+
+/** This function gives each fail of `results` as one line. */
+const failLines = (results: readonly LifecycleResult[]): string[] => results.filter((one) => one.verdict === "fail").map(line);
+
+/** This function gives the line of each known fail of the targets with an id in `ids`, in the order of the cells. */
+const knownFails = (ids: readonly string[]): string[] =>
+  lifecycleTargets
+    .filter((target) => ids.includes(target.id))
+    .flatMap((target) => target.cells.map((cell) => line({ target: target.id, detail: cell.detail })))
+    .filter((one) => KNOWN[one] !== undefined);
+
+describe("the cells of C013", () => {
+  it("use only values of the catalog, and the model has a rule for each cell", () => {
+    expect(cellProblems(lifecycleTargets)).toEqual([]);
+  });
+
+  it("give each target one control at least", () => {
+    for (const target of lifecycleTargets) expect(target.cells.some((cell) => cell.control === true)).toBe(true);
+  });
+
+  it("name a finding of C013 for each known fail, and no known fail is a control", () => {
+    const ofClass = catalog.findingClasses.filter((one) => one.class === "C013").map((one) => one.finding);
+    const cells = lifecycleTargets.flatMap((target) => target.cells.map((cell) => ({ line: line({ target: target.id, detail: cell.detail }), cell })));
+    for (const [key, finding] of Object.entries(KNOWN)) {
+      expect(ofClass).toContain(finding);
+      expect(cells.find((one) => one.line === key)?.cell.control).toBe(undefined);
+    }
+  });
+});
+
+describe("the model of C013", () => {
+  it("gives a close the end of each session, and a connect or a reconnect one session", () => {
+    expect(modelOf({ call: "close", phase: "handshake" })).toEqual({ state: "closed", peerSessions: 0 });
+    expect(modelOf({ call: "connect", phase: "handshake" })).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelOf({ call: "reconnect", phase: "backoff" })).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelOf({ call: "send", phase: "open" })).toBe(undefined);
+  });
+
+  it("compares the state and the sessions on the peer", () => {
+    expect(sameAsModel({ state: "open", peerSessions: 1 }, { state: "open", peerSessions: 1 })).toBe("pass");
+    expect(sameAsModel({ state: "open", peerSessions: 2 }, { state: "open", peerSessions: 1 })).toBe("fail");
+    expect(sameAsModel({ state: "closed", peerSessions: 1 }, { state: "open", peerSessions: 1 })).toBe("fail");
+  });
+});
+
+describe.runIf(rigEnabled)("the lifecycle probe of C013 on each lifecycle target", () => {
+  it("finds the known instances again, and each control passes", async () => {
+    const results = await runLifecycleProbe(lifecycleTargets);
+    writeReport(results, "c013-lifecycle");
+    expect(results.filter((one) => one.verdict === "inconclusive").map(line)).toEqual([]);
+    expect(results.filter((one) => one.control && one.verdict !== "pass").map(line)).toEqual([]);
+    expect(failLines(results)).toEqual(knownFails(lifecycleTargets.map((one) => one.id)));
+  }, 120_000);
+});
+
+describe.runIf(process.env["RIG"] === "1" && lifecycleArm)("the lifecycle probe of C013 on an arm", () => {
+  it("finds the known fails on the base commit, and no fail on the fix", async () => {
+    if (arm === undefined) throw new Error("This run has no arm.");
+    const targets = lifecycleTargets.filter((one) => arm.arm.targets.includes(one.id));
+    const results = await runLifecycleProbe(targets);
+    writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);
+    expect(results.filter((one) => one.verdict === "inconclusive").map(line)).toEqual([]);
+    expect(results.filter((one) => one.control && one.verdict !== "pass").map(line)).toEqual([]);
+    // The base build gives the fails of the release. Thus the build alone does not change the result.
+    expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets.map((one) => one.id)) : []);
+  }, 120_000);
+});

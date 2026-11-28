@@ -197,3 +197,43 @@ export interface SessionTarget {
   /** This function starts one case and gives its record. */
   run(one: SessionCase): Promise<SessionRun>;
 }
+
+/** The state of a client at the end of a lifecycle cell. */
+export type LifecycleState = "open" | "connecting" | "closed";
+
+/** One cell of the probe of C013: a call (a value of the dimension "call") in a phase (a value of the dimension "phase"). */
+export interface LifecycleCell {
+  /** The call or the peer event of the cell. */
+  readonly call: string;
+  /** The phase of the connection when the call occurs. */
+  readonly phase: string;
+  /** The cell is a control: the client gives the result of the model there. */
+  readonly control?: boolean;
+  /** The text of the cell: the setup and the call. */
+  readonly detail: string;
+}
+
+/** What the rig sees at the end of a cell, after the client settles. */
+export interface LifecycleObservation {
+  /** The state of the client. */
+  readonly state: LifecycleState;
+  /** The number of live sessions of the client on the peer. */
+  readonly peerSessions: number;
+}
+
+/**
+ * A target of the probe of C013: a client with a peer that the rig scripts. The target puts the client in the phase of a
+ * cell, makes the call, waits for the client to settle, and gives the observation.
+ */
+export interface LifecycleTarget {
+  /** The id of the target: the package and the API, for example `partysocket/ws`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The cells of the target, in order. */
+  readonly cells: readonly LifecycleCell[];
+  /** This function starts one cell and gives its observation. */
+  run(cell: LifecycleCell): Promise<LifecycleObservation>;
+}
