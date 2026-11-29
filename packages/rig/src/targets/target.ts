@@ -314,3 +314,36 @@ export interface EscapeTarget {
   /** The cases of the target, in order. */
   readonly cases: readonly EscapeCase[];
 }
+
+/** One case of the probe of C004: a timer of a phase, and the trigger that must clear it. */
+export interface DrainCase {
+  /** The phase of the case: a value of the dimension "phase" of C004. */
+  readonly phase: string;
+  /** The timer of the case: a value of the dimension "timer" of C004. */
+  readonly timer: string;
+  /** The trigger of the case: a value of the dimension "trigger" of C004. */
+  readonly trigger: string;
+  /** The case is a control: the same client on a path that clears each timer. */
+  readonly control?: boolean;
+  /** The text of the case. */
+  readonly detail: string;
+  /** The name of the scenario in the module of the target. */
+  readonly scenario: string;
+}
+
+/**
+ * A target of the probe of C004. Each scenario of its module starts a peer and a client, starts the trigger, and then
+ * stops its peer. The settled outcome tells that the trigger resolved.
+ */
+export interface DrainTarget {
+  /** The id of the target, for example `sockjs-client/info`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The URL of the module that exports `scenarios` of the type `EscapeScenarios`. */
+  readonly module: string;
+  /** The cases of the target, in order. */
+  readonly cases: readonly DrainCase[];
+}
