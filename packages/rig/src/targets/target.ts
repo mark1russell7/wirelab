@@ -270,3 +270,47 @@ export interface TypeTarget {
   /** The cases of the target, in order. */
   readonly cases: readonly TypeCase[];
 }
+
+/** What a scenario of the probe of C008 gives: the scenario reached a documented outcome, and the text of that outcome. */
+export interface EscapeOutcome {
+  /** The call settled, or the client gave its documented error event. */
+  readonly settled: boolean;
+  /** The text of the outcome, for example `rejected TimeoutError` or `error event`. */
+  readonly outcome: string;
+}
+
+/** The scenarios of a module of the probe of C008, by name. Each scenario starts a peer and a client, and gives its outcome. */
+export type EscapeScenarios = Readonly<Record<string, () => Promise<EscapeOutcome>>>;
+
+/** One case of the probe of C008: a malformed or failed input in a phase, on a transport. */
+export interface EscapeCase {
+  /** The input of the case: a value of the dimension "input" of C008. */
+  readonly input: string;
+  /** The phase of the case: a value of the dimension "phase" of C008. */
+  readonly phase: string;
+  /** The transport of the case: a value of the dimension "transport" of C008. */
+  readonly transport: string;
+  /** The case is a control: a valid input on the same path gives its outcome with no escape. */
+  readonly control?: boolean;
+  /** The text of the case. */
+  readonly detail: string;
+  /** The name of the scenario in the module of the target. */
+  readonly scenario: string;
+}
+
+/**
+ * A target of the probe of C008. Its scenarios are in their own module, because the probe starts each case in a new
+ * worker. There, an uncaught exception or an unhandled rejection does not stop the test.
+ */
+export interface EscapeTarget {
+  /** The id of the target, for example `viem/ipc`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The URL of the module that exports `scenarios` of the type `EscapeScenarios`. */
+  readonly module: string;
+  /** The cases of the target, in order. */
+  readonly cases: readonly EscapeCase[];
+}

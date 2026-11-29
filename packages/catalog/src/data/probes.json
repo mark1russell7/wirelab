@@ -33,7 +33,9 @@
   },
   {
     "class": "C008",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c008.ts",
+    "note": "Each case runs in a new worker that records each escape. Escape targets of realtime-js, engine.io-client, pusher-js, partysocket and viem give F0022, F0026, F0029, F0040, F0072, F0076 and F0151 again, and found a new instance in realtime-js. The fixed viem 2.58.1 passes (W26-R23). W26-R31 adds the arms and the new instance, and W26-R32 the other instances."
   },
   {
     "class": "C009",
