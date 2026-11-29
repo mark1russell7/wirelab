@@ -1,0 +1,70 @@
+/** The targets of the probe of C008. Each target names the module of its scenarios. A worker loads the module for each case. */
+import type { EscapeTarget } from "./target.ts";
+
+/** This function gives the URL of a module of scenarios in this folder. */
+const moduleOf = (file: string): string => new URL(`./${file}`, import.meta.url).href;
+
+/** The cases of the IPC transport of viem. The release with the fix has the same cases. */
+const viemCases: EscapeTarget["cases"] = [
+  { input: "frame that is not JSON", phase: "open", transport: "ipc", control: true, detail: "a valid reply of eth_chainId", scenario: "base-valid" },
+  { input: "frame that is not JSON", phase: "open", transport: "ipc", detail: "a reply of eth_chainId that is JSON with no value", scenario: "base-cut" },
+];
+
+/** The targets of the probe of C008, in order. */
+export const escapeTargets: readonly EscapeTarget[] = [
+  {
+    id: "realtime-js/socket",
+    package: "@supabase/realtime-js",
+    version: "2.119.2",
+    module: moduleOf("escape-realtime-js.ts"),
+    cases: [
+      { input: "unknown binary kind", phase: "open", transport: "websocket", control: true, detail: "a binary user broadcast of kind 4, which the client knows", scenario: "binary-kind-4" },
+      { input: "unknown binary kind", phase: "open", transport: "websocket", detail: "a binary frame of kind 9, which the client does not know", scenario: "binary-kind-unknown" },
+      { input: "frame that is not JSON", phase: "open", transport: "websocket", detail: "a text frame that is not JSON", scenario: "text-not-json" },
+    ],
+  },
+  {
+    id: "engine.io-client/handshake",
+    package: "engine.io-client",
+    version: "6.6.8",
+    module: moduleOf("escape-engine-io-client.ts"),
+    cases: [
+      { input: "malformed open packet", phase: "handshake", transport: "websocket", control: true, detail: "a valid open packet on the WebSocket transport", scenario: "ws-open-valid" },
+      { input: "malformed open packet", phase: "handshake", transport: "websocket", detail: "an open packet that is not JSON", scenario: "ws-open-not-json" },
+      { input: "malformed open packet", phase: "handshake", transport: "websocket", detail: "an open packet with the JSON value null", scenario: "ws-open-null" },
+      { input: "body read fails", phase: "handshake", transport: "fetch", control: true, detail: "a valid open packet on the Fetch transport", scenario: "fetch-open-valid" },
+      { input: "body read fails", phase: "handshake", transport: "fetch", detail: "a poll response whose body stops before its length", scenario: "fetch-body-cut" },
+    ],
+  },
+  {
+    id: "pusher-js/socket",
+    package: "pusher-js",
+    version: "8.6.0",
+    module: moduleOf("escape-pusher-js.ts"),
+    cases: [
+      { input: "JSON of a wrong shape", phase: "handshake", transport: "websocket", control: true, detail: "a pusher:error with the code 4001", scenario: "error-code-4001" },
+      { input: "JSON of a wrong shape", phase: "handshake", transport: "websocket", detail: "a pusher:error with the code null", scenario: "error-code-null" },
+      { input: "frame that is not JSON", phase: "open", transport: "websocket", control: true, detail: "a presence channel_data that is JSON", scenario: "presence-valid" },
+      { input: "frame that is not JSON", phase: "open", transport: "websocket", detail: "a presence channel_data that is not JSON", scenario: "presence-not-json" },
+    ],
+  },
+  {
+    id: "partysocket/url-provider",
+    package: "partysocket",
+    version: "1.3.0",
+    module: moduleOf("escape-partysocket.ts"),
+    cases: [
+      { input: "setup promise rejects", phase: "handshake", transport: "websocket", control: true, detail: "a URL provider that rejects with an Error", scenario: "provider-rejects-error" },
+      { input: "setup promise rejects", phase: "handshake", transport: "websocket", detail: "a URL provider that rejects with undefined", scenario: "provider-rejects-undefined" },
+      { input: "setup promise rejects", phase: "handshake", transport: "websocket", detail: "a URL provider that rejects with null", scenario: "provider-rejects-null" },
+    ],
+  },
+  { id: "viem/ipc", package: "viem", version: "2.58.0", module: moduleOf("escape-viem.ts"), cases: viemCases },
+  {
+    id: "viem-fixed/ipc",
+    package: "viem",
+    version: "2.58.1",
+    module: moduleOf("escape-viem.ts"),
+    cases: viemCases.map((one) => ({ ...one, scenario: one.scenario.replace("base-", "fixed-") })),
+  },
+];
