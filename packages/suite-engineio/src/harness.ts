@@ -4,6 +4,8 @@
  * the client gets.
  */
 import { fileURLToPath } from "node:url";
+import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { ENGINEIO_CLIENT } from "@mark1russell7/machines";
 import {
   messagesOf,
   startScriptedServer,
@@ -142,8 +144,57 @@ export interface Session {
    * message is a binary packet. A text that is not a packet is `undefined`.
    */
   sent(connection?: number): readonly (Packet | undefined)[];
+  /** This method gives the transitions of the state machine of the client, in order. */
+  transitions(): readonly Transition[];
   /** This method closes the client and then the server. */
   end(): Promise<void>;
+}
+
+/** The events of the socket that the trace records, with the event of the document for each. */
+const TRACED_EVENTS: Readonly<Record<string, string>> = {
+  open: "open",
+  message: "message",
+  ping: "rx.ping",
+  upgrading: "upgrading",
+  upgrade: "upgrade",
+  upgradeError: "upgrade-error",
+  error: "error",
+};
+
+/** The trace recorder of each session of this test file, in the order of the start of the sessions. */
+const recorders: TraceRecorder[] = [];
+
+/**
+ * This function records the transitions of `socket` for the document `engineio-client` of `@mark1russell7/machines`. A
+ * write of the fields `readyState` and `upgrading` is a change of state. A call of `close()` is the event `close`.
+ */
+function traceOf(socket: Socket, instance: string, now: () => number): TraceRecorder {
+  const recorder: TraceRecorder = recordTrace({
+    instance,
+    machine: ENGINEIO_CLIENT.id,
+    view: ENGINEIO_CLIENT.observe?.["readyState"]?.states ?? {},
+    start: watchFields(socket, ["readyState", "upgrading"], (value) => recorder.change(value)),
+    now,
+  });
+  for (const [name, event] of Object.entries(TRACED_EVENTS)) socket.on(name as "open", () => recorder.event(event));
+  // The event of a close is its reason, with a hyphen for each space.
+  socket.on("close", (reason: string) => recorder.event(String(reason).replaceAll(" ", "-")));
+  const close = socket.close.bind(socket);
+  socket.close = (): Socket => {
+    recorder.event("close");
+    return close();
+  };
+  recorders.push(recorder);
+  return recorder;
+}
+
+/**
+ * This function replays the trace of each session of this test file against the document `engineio-client`, and gives each
+ * disagreement. Then it forgets the traces. The replay gate of the setup file uses it after the tests of each file.
+ */
+export function replayProblems(): string[] {
+  const transitions = recorders.splice(0).flatMap((recorder) => recorder.transitions());
+  return replay(ENGINEIO_CLIENT, transitions);
 }
 
 /** This function gives data of a message as a string or as a plain `Uint8Array`. A Node.js `Buffer` becomes a copy. */
@@ -203,6 +254,7 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
     events.push({ at: elapsed(), kind, detail });
   };
   const socket = new Socket(server.url, options);
+  const trace = traceOf(socket, `session ${String(recorders.length + 1)}`, elapsed);
   socket.on("open", () => record("open", ""));
   socket.on("upgrading", (next: { readonly name: string }) => record("upgrading", next.name));
   socket.on("upgrade", (next: { readonly name: string }) => record("upgrade", next.name));
@@ -234,6 +286,7 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
     posted: () => requestsOf("POST").flatMap((request) => decodePayload(request.body)),
     webSockets: () => server.webSockets,
     sent: (connection = 0) => packetsOf(messagesOf(server.webSockets[connection]?.frames ?? [])),
+    transitions: () => trace.transitions(),
     end: async () => {
       socket.close();
       await server.close();
