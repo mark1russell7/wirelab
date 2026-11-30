@@ -34,7 +34,6 @@ export const drainTargets: readonly DrainTarget[] = [
     module: moduleOf("drain-sockjs-client.ts"),
     cases: [
       { phase: "open", timer: "transport timeout", trigger: "close()", control: true, detail: "close() after an open on the WebSocket transport", scenario: "close-after-open" },
-      { phase: "handshake", timer: "handshake or info timeout", trigger: "close()", detail: "close() while the request of /info waits", scenario: "close-while-info" },
       { phase: "connecting", timer: "transport timeout", trigger: "close()", detail: "close() while xhr-streaming connects", scenario: "close-while-transport-connects" },
     ],
   },

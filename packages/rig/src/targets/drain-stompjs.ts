@@ -1,5 +1,5 @@
 /**
- * The scenarios of C004 for `@stomp/stompjs`. The peer accepts the WebSocket and never answers `CONNECT`. The client
+ * The scenarios of C004 for `@stomp/stompjs`. The peer accepts the WebSocket and does not answer `CONNECT`. The client
  * deactivates while it waits for `CONNECTED`.
  */
 import { Client } from "@stomp/stompjs";

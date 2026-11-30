@@ -22,7 +22,7 @@ async function connectThenDisconnect(): Promise<EscapeOutcome> {
 }
 
 /**
- * This function sends a broadcast with `httpSend`. The fetch of the client gives `reply`. The client never connects. The
+ * This function sends a broadcast with `httpSend`. The fetch of the client gives `reply`. The client does not connect. The
  * scenario does not remove the channel, because a removal starts a disconnect, and the timer of the disconnect is F0015.
  */
 async function httpSend(reply: () => Promise<Response>): Promise<EscapeOutcome> {

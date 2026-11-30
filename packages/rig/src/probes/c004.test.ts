@@ -14,13 +14,12 @@ const drainArm = arm !== undefined && arm.arm.class === "C004" && arm.arm.target
 
 /**
  * The finding of each case that fails on the version of the rig. F0096 and F0224 of C004 need a count of the callbacks
- * of a timer, not a drain. W26-R33 adds that oracle.
+ * of a timer, not a drain. F0068 needs a peer that leaves a held request open. W26-R33 adds the two.
  */
 const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/timers | httpSend with a fetch that rejects": "F0019",
   "realtime-js/timers | disconnect() after an open socket": "F0015",
   "partysocket/backoff | close() after the error of a refused upgrade": "F0049",
-  "sockjs-client/timers | close() while the request of /info waits": "F0068",
   "sockjs-client/timers | close() while xhr-streaming connects": "F0098",
   "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100": "F0078",
   "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s": "F0226",

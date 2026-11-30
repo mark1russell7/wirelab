@@ -1,6 +1,7 @@
 /**
  * The scenarios of C004 for `sockjs-client`, on the scripted server of `@wirelab/suite-sockjs`. The client closes
- * after an open, while its `/info` request waits, or while a transport connects.
+ * after an open, or while a transport connects. The scripted server ends each connection at its close. So a held
+ * request of `/info` (F0068) ends there, and W26-R33 adds a peer that leaves it open.
  */
 import { openFrame, startSession, until } from "@wirelab/suite-sockjs";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
@@ -17,15 +18,6 @@ async function closeAfterOpen(): Promise<EscapeOutcome> {
   } finally {
     await s.end();
   }
-}
-
-/** This function closes the client at once. The reply of `/info` waits 300 ms, so the request of `/info` is still open. */
-async function closeWhileInfo(): Promise<EscapeOutcome> {
-  const s = await startSession({ frames: [openFrame], infoReply: { delayMs: 300 } }, { transports: ["websocket"], timeout: TIMEOUT_MS });
-  s.socket.close();
-  await until(() => s.closed() !== undefined, 3_000);
-  await s.end();
-  return { settled: true, outcome: "close() before the reply of /info, then a close event" };
 }
 
 /**
@@ -47,6 +39,5 @@ async function closeWhileTransportConnects(): Promise<EscapeOutcome> {
 /** The scenarios of the target `sockjs-client/timers`. */
 export const scenarios: EscapeScenarios = {
   "close-after-open": closeAfterOpen,
-  "close-while-info": closeWhileInfo,
   "close-while-transport-connects": closeWhileTransportConnects,
 };
