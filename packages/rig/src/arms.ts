@@ -38,6 +38,11 @@ export interface Arm {
   readonly copy: readonly string[];
   /** The folders of a sparse checkout of a large repository. The folder of the package is inside one of them. Without it, the arm checks out all files. */
   readonly sparse?: readonly string[];
+  /**
+   * The cells that the fix closes, each as `target | cell`. An outside fix can close a part of the class. Without this
+   * field, the fix closes each fail of the probe.
+   */
+  readonly covers?: readonly string[];
 }
 
 /** The arms of the rig. */
@@ -66,6 +71,21 @@ export function armProblems(arms: readonly Arm[], targets: readonly string[], pa
     }
   }
   return problems;
+}
+
+/**
+ * This function gives each problem of the fail lines `fails` of a run of an arm. On the base commit, each covered cell
+ * fails. On the commit of the fix, no covered cell fails. An arm with no `covers` covers each fail.
+ */
+export function armRunProblems(arm: Arm, kind: ArmKind, fails: readonly string[]): string[] {
+  const inCell = (line: string, cell: string): boolean => line === cell || line.startsWith(`${cell} | `);
+  if (arm.covers === undefined) {
+    if (kind === "fixed") return fails.map((line) => `The fix does not close: ${line}`);
+    return fails.length > 0 ? [] : ["The base commit gives no fail."];
+  }
+  const covers = arm.covers;
+  if (kind === "fixed") return fails.filter((line) => covers.some((cell) => inCell(line, cell))).map((line) => `The fix does not close: ${line}`);
+  return covers.filter((cell) => !fails.some((line) => inCell(line, cell))).map((cell) => `The base commit does not fail: ${cell}`);
 }
 
 /** The arm of this run, from the environment variables `RIG_ARM` (the id) and `RIG_ARM_KIND`, or undefined. */

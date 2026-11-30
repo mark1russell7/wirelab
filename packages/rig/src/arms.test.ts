@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ARMS, armProblems } from "./arms.ts";
+import { ARMS, armProblems, armRunProblems } from "./arms.ts";
+import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
@@ -22,6 +23,8 @@ import { wireTargets } from "./targets/wire-targets.ts";
 const ids = [
   ...connectWebTargets,
   apacheArrowTarget,
+  apacheArrowRegionTarget,
+  apacheArrowLoopTarget,
   awsSdkS3Target,
   ...replyTargets,
   ...sockjsClientTargets,
@@ -57,5 +60,21 @@ describe("the arms", () => {
       `${good.id}: the arm copies no folder.`,
       `${good.id}: the sparse checkout does not hold the folder "packages/a".`,
     ]);
+  });
+
+  it("judge a run of an arm by the cells that its fix covers", () => {
+    const good = ARMS[0];
+    if (good === undefined) throw new Error("The rig has no arm.");
+    // The first arm has no field `covers`.
+    const all = good;
+    expect(all.covers).toBeUndefined();
+    const part = { ...good, covers: ["t | a"] };
+    expect(armRunProblems(all, "base", [])).toEqual(["The base commit gives no fail."]);
+    expect(armRunProblems(all, "base", ["t | b | v"])).toEqual([]);
+    expect(armRunProblems(all, "fixed", ["t | b | v"])).toEqual(["The fix does not close: t | b | v"]);
+    expect(armRunProblems(part, "base", ["t | b | v"])).toEqual(["The base commit does not fail: t | a"]);
+    expect(armRunProblems(part, "base", ["t | a | v"])).toEqual([]);
+    expect(armRunProblems(part, "fixed", ["t | b | v"])).toEqual([]);
+    expect(armRunProblems(part, "fixed", ["t | a | v", "t | ab | v"])).toEqual(["The fix does not close: t | a | v"]);
   });
 });

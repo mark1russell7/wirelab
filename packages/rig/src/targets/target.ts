@@ -382,3 +382,33 @@ export interface SettleTarget {
   /** The cases of the target, in order. */
   readonly cases: readonly SettleCase[];
 }
+
+/** The decoders of a module of a decode target: each one gives the values of the bytes as text, or throws. */
+export type Decoders = Readonly<Record<string, (bytes: Uint8Array) => readonly string[]>>;
+
+/** One crafted input of a decode target: the name of its variant and its bytes. */
+export interface CraftedInput {
+  readonly variant: string;
+  readonly bytes: Uint8Array;
+}
+
+/**
+ * A target of the decode probes (C020 and C021). The target makes a valid input and crafted inputs for the cells of the
+ * matrix of the class. A decoder of its module reads each input in a worker with a limit of time and memory.
+ */
+export interface DecodeTarget {
+  /** The id of the target, for example `apache-arrow/ipc-regions`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The URL of the module that exports `decoders` of the type `Decoders`. */
+  readonly module: string;
+  /** The name of the decoder in the module. */
+  readonly decoder: string;
+  /** This function gives the valid input of a cell, the control of the crafted inputs. */
+  valid(cell: Readonly<Record<string, string>>): Uint8Array;
+  /** This function gives the crafted inputs of a cell. An empty list tells that the format has no such field. */
+  crafted(cell: Readonly<Record<string, string>>): readonly CraftedInput[];
+}
