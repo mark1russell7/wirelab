@@ -1,6 +1,6 @@
 /**
  * The lifecycle target of `engine.io-client`. A scripted peer speaks Engine.IO 4 on the HTTP long-poll transport and on
- * WebSocket, with the upgrade from the long-poll transport to WebSocket. F0034, F0035 and F0036 are the known instances.
+ * WebSocket, with the upgrade from the long-poll transport to WebSocket. F0034, F0035, F0036 and F0238 are the known instances.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -18,6 +18,8 @@ interface PeerOptions {
   readonly handshakeDelay: number;
   /** The upgrades that the OPEN packet offers. */
   readonly upgrades: readonly string[];
+  /** The failure of the probe WebSocket: a reset or a close frame, before the pong of the probe or after it. */
+  readonly probe?: { readonly failure: "reset" | "close frame"; readonly afterPong: boolean } | undefined;
 }
 
 /** One session of the peer: its held poll, its packets that wait for a poll, and its WebSocket after an upgrade. */
@@ -26,6 +28,8 @@ interface Session {
   poll: ServerResponse | undefined;
   queue: string[];
   socket: WebSocket | undefined;
+  /** The data of each message packet that the peer got from the client. */
+  got: string[];
 }
 
 /** The peer of the target: its URL, the number of its live sessions, and a close packet to each live session. */
@@ -33,6 +37,8 @@ interface EnginePeer {
   readonly url: string;
   sessions(): number;
   closeSessions(): void;
+  /** The data of each message packet that the peer got, in each session. */
+  got(): readonly string[];
 }
 
 /**
@@ -53,6 +59,7 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
   const onPacket = (session: Session, packet: string): void => {
     if (packet === "1") session.live = false;
     else if (packet === "2") send(session, "3");
+    else if (packet.startsWith("4")) session.got.push(packet.slice(1));
   };
   const server = createServer((request: IncomingMessage, response: ServerResponse) => {
     const query = new URL(request.url ?? "/", "http://127.0.0.1").searchParams;
@@ -60,7 +67,7 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
     if (sid === null) {
       next += 1;
       const id = `rig-${String(next)}`;
-      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined });
+      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, got: [] });
       setTimeout(() => {
         if (!response.destroyed) response.end(open(id));
       }, options.handshakeDelay);
@@ -93,13 +100,26 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
         // A WebSocket with no session id is a handshake on the WebSocket transport.
         next += 1;
         const id = `rig-${String(next)}`;
-        session = { live: true, poll: undefined, queue: [], socket: ws };
+        session = { live: true, poll: undefined, queue: [], socket: ws, got: [] };
         sessions.set(id, session);
         ws.send(open(id));
       }
       const own = session;
       ws.on("message", (data) => {
         const text = String(data);
+        if (text === "2probe" && options.probe !== undefined) {
+          const { failure, afterPong } = options.probe;
+          const fail = (): void => (failure === "reset" ? ws.terminate() : ws.close(1000));
+          if (!afterPong) return fail();
+          ws.send("3probe");
+          // The probe fails 50 ms after its pong, and the held poll ends 250 ms later. Thus the failure comes while the
+          // client pauses the polling transport.
+          setTimeout(fail, 50);
+          setTimeout(() => {
+            if (own.poll !== undefined) send(own, "6");
+          }, 300);
+          return;
+        }
         if (text === "2probe") {
           ws.send("3probe");
           // The held poll ends with a noop, so the client can pause the polling transport.
@@ -119,6 +139,7 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
     return await use({
       url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
       sessions: () => [...sessions.values()].filter((one) => one.live).length,
+      got: () => [...sessions.values()].flatMap((one) => one.got),
       closeSessions: () => {
         for (const session of sessions.values()) {
           if (!session.live) continue;
@@ -135,11 +156,14 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
   }
 }
 
+/** The message that a cell sends after a failed probe. */
+const SENT = "after the probe";
+
 /** The state of a socket: open, connecting while it opens, and closed after that. */
 const stateOf = (socket: Socket): LifecycleState => (socket.readyState === "open" ? "open" : socket.readyState === "opening" ? "connecting" : "closed");
 
 /** This function waits for the event `name` of `socket`, or for `ms` milliseconds. */
-const once = (socket: Socket, name: "open" | "upgrade", ms: number): Promise<void> =>
+const once = (socket: Socket, name: "open" | "upgrade" | "upgradeError", ms: number): Promise<void> =>
   new Promise<void>((resolve) => {
     const limit = setTimeout(resolve, ms);
     socket.once(name, () => {
@@ -156,10 +180,18 @@ const CELLS: readonly LifecycleCell[] = [
   { call: "close", phase: "open", detail: "close() in the upgrade listener of a socket that upgrades to WebSocket" },
   { call: "peer close packet", phase: "open", control: true, detail: "a close packet of the peer on polling" },
   { call: "peer close packet", phase: "open", detail: "a close packet of the peer on WebSocket" },
+  { call: "peer transport close", phase: "upgrade", control: true, detail: "a reset of the probe WebSocket before its pong, then a send" },
+  { call: "peer transport close", phase: "upgrade", detail: "a reset of the probe WebSocket after its pong, while polling pauses, then a send" },
+  { call: "peer transport close", phase: "upgrade", control: true, detail: "a close frame of the probe WebSocket before its pong, then a send" },
+  { call: "peer transport close", phase: "upgrade", detail: "a close frame of the probe WebSocket after its pong, while polling pauses, then a send" },
 ];
 
 /** This function gives the peer options and the client options of `cell`. */
 function setupOf(cell: LifecycleCell): { peer: PeerOptions; transports: string[] } {
+  if (cell.detail.includes("probe WebSocket")) {
+    const probe = { failure: cell.detail.includes("reset") ? "reset" : "close frame", afterPong: cell.detail.includes("after its pong") } as const;
+    return { peer: { handshakeDelay: 0, upgrades: ["websocket"], probe }, transports: ["polling", "websocket"] };
+  }
   if (cell.detail.includes("can upgrade") || cell.detail.includes("upgrades")) return { peer: { handshakeDelay: 0, upgrades: ["websocket"] }, transports: ["polling", "websocket"] };
   if (cell.detail.includes("handshake")) return { peer: { handshakeDelay: 300, upgrades: [] }, transports: ["polling"] };
   if (cell.detail.endsWith("on WebSocket")) return { peer: { handshakeDelay: 0, upgrades: [] }, transports: ["websocket"] };
@@ -177,6 +209,13 @@ export const engineIoLifecycleTarget: LifecycleTarget = {
     return withEnginePeer(setup.peer, async (peer) => {
       const socket = new Socket(peer.url, { transports: setup.transports, upgrade: setup.peer.upgrades.length > 0 });
       try {
+        if (cell.call === "peer transport close") {
+          // The model: the socket goes on with polling, so a send after the failed probe reaches the peer.
+          await once(socket, "upgradeError", 2_000);
+          socket.send(SENT);
+          await delay(700);
+          return { state: stateOf(socket), peerSessions: peer.sessions(), delivered: peer.got().includes(SENT) };
+        }
         if (cell.call === "peer close packet") {
           await once(socket, "open", 2_000);
           peer.closeSessions();

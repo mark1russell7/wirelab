@@ -1,7 +1,8 @@
 /**
  * The probe of C013: a call or a peer event during a transition gives the result of the lifecycle model. Each cell of a
- * target is a call in a phase. The model gives the state of the client and the number of its sessions on the peer at
- * the end of the cell. A dropped, doubled or undone action changes one of the two.
+ * target is a call in a phase. At the end of the cell, the model gives the state of the client and the number of its
+ * sessions on the peer. For a cell with a send, it also gives the delivery of the send. A dropped, doubled or undone
+ * action changes one of them.
  */
 import { countOf } from "@mark1russell7/text";
 import type { LifecycleCell, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
@@ -23,12 +24,16 @@ export interface LifecycleRule {
  * during the connect or the handshake makes no second session. A connect during or after a close opens the client
  * again with one session. A reconnect opens the client again at once, with one session, also during a backoff wait.
  * A close packet of the peer ends the client and its session.
+ *
+ * When the peer closes the probe transport of an upgrade, the client stays open on its old transport. Thus a send after
+ * the close reaches the peer.
  */
 export const LIFECYCLE_MODEL: readonly LifecycleRule[] = [
   { call: "close", phases: ["connecting", "handshake", "open", "backoff"], expect: { state: "closed", peerSessions: 0 } },
   { call: "connect", phases: ["connecting", "handshake", "closing", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "reconnect", phases: ["open", "backoff"], expect: { state: "open", peerSessions: 1 } },
   { call: "peer close packet", phases: ["open"], expect: { state: "closed", peerSessions: 0 } },
+  { call: "peer transport close", phases: ["upgrade"], expect: { state: "open", peerSessions: 1, delivered: true } },
 ];
 
 /** This function gives the observation of the model for `cell`, or undefined when the model has no rule for it. */
@@ -37,11 +42,13 @@ export function modelOf(cell: Pick<LifecycleCell, "call" | "phase">): LifecycleO
 }
 
 /** This function gives the text of an observation. */
-export const observationText = (one: LifecycleObservation): string => `state ${one.state}, ${countOf(one.peerSessions, "session")} on the peer`;
+export const observationText = (one: LifecycleObservation): string =>
+  `state ${one.state}, ${countOf(one.peerSessions, "session")} on the peer${one.delivered === undefined ? "" : one.delivered ? ", the send reached the peer" : ", the send did not reach the peer"}`;
 
-/** This function is the oracle of C013: the observation equals the model. */
+/** This function is the oracle of C013: the observation equals the model. A model with no delivery does not compare it. */
 export function sameAsModel(observed: LifecycleObservation, expected: LifecycleObservation): Verdict {
-  return observed.state === expected.state && observed.peerSessions === expected.peerSessions ? "pass" : "fail";
+  const delivery = expected.delivered === undefined || observed.delivered === expected.delivered;
+  return observed.state === expected.state && observed.peerSessions === expected.peerSessions && delivery ? "pass" : "fail";
 }
 
 /** The result of one cell. */

@@ -22,6 +22,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   "engine.io-client/socket | close() while the handshake request of polling waits for its reply": "F0034",
   "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket": "F0036",
   "engine.io-client/socket | a close packet of the peer on WebSocket": "F0035",
+  "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
+  "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
   "realtime-js/client | connect() while disconnect() closes the socket": "F0016",
 };
 
@@ -64,13 +66,17 @@ describe("the model of C013", () => {
     expect(modelOf({ call: "reconnect", phase: "backoff" })).toEqual({ state: "open", peerSessions: 1 });
     expect(modelOf({ call: "connect", phase: "closing" })).toEqual({ state: "open", peerSessions: 1 });
     expect(modelOf({ call: "peer close packet", phase: "open" })).toEqual({ state: "closed", peerSessions: 0 });
+    expect(modelOf({ call: "peer transport close", phase: "upgrade" })).toEqual({ state: "open", peerSessions: 1, delivered: true });
     expect(modelOf({ call: "send", phase: "open" })).toBe(undefined);
   });
 
-  it("compares the state and the sessions on the peer", () => {
+  it("compares the state, the sessions on the peer and the delivery of a send", () => {
     expect(sameAsModel({ state: "open", peerSessions: 1 }, { state: "open", peerSessions: 1 })).toBe("pass");
     expect(sameAsModel({ state: "open", peerSessions: 2 }, { state: "open", peerSessions: 1 })).toBe("fail");
     expect(sameAsModel({ state: "closed", peerSessions: 1 }, { state: "open", peerSessions: 1 })).toBe("fail");
+    expect(sameAsModel({ state: "open", peerSessions: 1, delivered: false }, { state: "open", peerSessions: 1, delivered: true })).toBe("fail");
+    expect(sameAsModel({ state: "open", peerSessions: 1 }, { state: "open", peerSessions: 1, delivered: true })).toBe("fail");
+    expect(sameAsModel({ state: "open", peerSessions: 1, delivered: true }, { state: "open", peerSessions: 1 })).toBe("pass");
   });
 });
 
