@@ -2228,5 +2228,12 @@
     "state": "pr-open",
     "url": "https://github.com/supabase/phoenix/pull/59",
     "note": "Issues are off in the repository, so the PR holds the report and the repro. TypeScript 5.9.3 gives the committed declarations again, and only the field changes."
+  },
+  {
+    "finding": "F0238",
+    "at": "2026-11-30T20:04:30Z",
+    "state": "issue-open",
+    "url": "https://github.com/socketio/socket.io/issues/5650",
+    "note": "The repro: a fake server answers the probe, then resets it. The base closes at the ping timeout with upgrading true. With the fix, the send and the pongs go out."
   }
 ]
