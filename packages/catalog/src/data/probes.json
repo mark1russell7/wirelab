@@ -235,9 +235,9 @@
   },
   {
     "class": "C054",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c054.ts",
-    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). Type targets of rxjs, realtime-js, signalr and postgrest-js, and new cases of partysocket and socket.io-client, give F0006, F0023, F0053, F0062, F0112 and F0175 again (W26-R30). W26-R29 adds the arms."
+    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). Type targets of rxjs, realtime-js, signalr and postgrest-js, and new cases of partysocket and socket.io-client, give F0006, F0023, F0053, F0062, F0112 and F0175 again (W26-R30). The target of @supabase/phoenix gives F0237 (W26-R37). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R29, W26-R38, W26-R37)."
   },
   {
     "class": "C055",
