@@ -1,0 +1,43 @@
+diff --git a/packages/engine.io-client/lib/socket.ts b/packages/engine.io-client/lib/socket.ts
+index 7045301..3a73a6f 100644
+--- a/packages/engine.io-client/lib/socket.ts
++++ b/packages/engine.io-client/lib/socket.ts
+@@ -764,9 +764,20 @@ export class Socket extends Emitter<
+       this.emitReserved("heartbeat");
+ 
+       switch (packet.type) {
+-        case "open":
+-          this.onHandshake(JSON.parse(packet.data));
++        case "open": {
++          let data: HandshakeData | undefined;
++          try {
++            data = JSON.parse(packet.data as string);
++          } catch (e) {
++            data = undefined;
++          }
++          if (data === null || typeof data !== "object" || typeof data.sid !== "string") {
++            this._onError(new Error("invalid handshake"));
++            break;
++          }
++          this.onHandshake(data);
+           break;
++        }
+ 
+         case "ping":
+           this._sendPacket("pong");
+diff --git a/packages/engine.io-client/lib/transports/polling-fetch.ts b/packages/engine.io-client/lib/transports/polling-fetch.ts
+index 7d85b66..d39992b 100644
+--- a/packages/engine.io-client/lib/transports/polling-fetch.ts
++++ b/packages/engine.io-client/lib/transports/polling-fetch.ts
+@@ -17,7 +17,10 @@ export class Fetch extends Polling {
+           return this.onError("fetch read error", res.status, res);
+         }
+ 
+-        res.text().then((data) => this.onData(data));
++        res.text().then(
++          (data) => this.onData(data),
++          (err) => this.onError("fetch read error", err),
++        );
+       })
+       .catch((err) => {
+         this.onError("fetch read error", err);

@@ -26,15 +26,14 @@ const KNOWN: Readonly<Record<string, string>> = {
   "partysocket/url-provider | a URL provider that rejects with undefined": "F0040",
   "partysocket/url-provider | a URL provider that rejects with null": "F0040",
   "viem/ipc | a reply of eth_chainId that is JSON with no value": "F0151",
+  "realtime-js/socket | a text frame that is not JSON": "F0236",
 };
 
 /**
  * The tracker item of each new instance that the probe found. The gate of the catalog accepts its finding only when the
  * probe is proven, so the item adds the finding with the arms.
  */
-const PENDING: Readonly<Record<string, string>> = {
-  "realtime-js/socket | a text frame that is not JSON": "W26-R31",
-};
+const PENDING: Readonly<Record<string, string>> = {};
 
 /** This function gives one line for a case or a result: the target and the detail. */
 const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;

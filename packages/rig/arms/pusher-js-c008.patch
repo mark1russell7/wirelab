@@ -1,0 +1,35 @@
+diff --git a/src/core/channels/presence_channel.ts b/src/core/channels/presence_channel.ts
+index 7185756..4646e40 100644
+--- a/src/core/channels/presence_channel.ts
++++ b/src/core/channels/presence_channel.ts
+@@ -30,7 +30,16 @@ export default class PresenceChannel extends PrivateChannel {
+       if (!error) {
+         authData = authData as ChannelAuthorizationData;
+         if (authData.channel_data != null) {
+-          var channelData = JSON.parse(authData.channel_data);
++          var channelData;
++          try {
++            channelData = JSON.parse(authData.channel_data);
++          } catch (e) {
++            Logger.error(`Invalid channel_data for channel '${this.name}': ${e}`);
++            // The caller binds its handlers after subscribe() returns, so the error comes after a microtask.
++            await Promise.resolve();
++            callback('Invalid auth response');
++            return;
++          }
+           this.members.setMyID(channelData.user_id);
+         } else {
+           await this.pusher.user.signinDonePromise;
+diff --git a/src/core/connection/handshake/index.ts b/src/core/connection/handshake/index.ts
+index 0b676bc..e1d3b6b 100644
+--- a/src/core/connection/handshake/index.ts
++++ b/src/core/connection/handshake/index.ts
+@@ -60,7 +60,7 @@ export default class Handshake {
+           activityTimeout: result.activityTimeout,
+         });
+       } else {
+-        this.finish(result.action, { error: result.error });
++        this.finish(result.action || 'backoff', { error: result.error });
+         this.transport.close();
+       }
+     };

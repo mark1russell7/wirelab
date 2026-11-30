@@ -1,0 +1,13 @@
+diff --git a/packages/partysocket/src/ws.ts b/packages/partysocket/src/ws.ts
+index 7df3bcb..1afcc2e 100644
+--- a/packages/partysocket/src/ws.ts
++++ b/packages/partysocket/src/ws.ts
+@@ -584,7 +584,7 @@ const partysocket = new PartySocket({
+       // via https://github.com/pladaria/reconnecting-websocket/pull/166
+       .catch((err) => {
+         this._connectLock = false;
+-        this._handleError(new Events.ErrorEvent(Error(err.message), this));
++        this._handleError(new Events.ErrorEvent(Error(err?.message ?? String(err)), this));
+       });
+   }
+ 

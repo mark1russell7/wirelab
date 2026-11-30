@@ -2353,5 +2353,15 @@
     "kind": "conformance",
     "title": "The client gives the sink a next that comes after the complete of the server in the same read",
     "note": "The C016 probe of the rig found it. The listener of the id stays until unlisten runs after microtasks, and its next branch does not examine done. The ws client gives each frame of one read in one task."
+  },
+  {
+    "id": "F0236",
+    "package": "@supabase/realtime-js",
+    "version": "2.119.2",
+    "method": "probe",
+    "found": "2026-11-28",
+    "kind": "correctness",
+    "title": "a text frame that is not JSON throws a SyntaxError in onmessage",
+    "note": "The C008 probe of the rig found it. The default decoder calls JSON.parse with no catch, so the error escapes as an uncaught exception. The arm realtime-js-c008 drops the frame."
   }
 ]
