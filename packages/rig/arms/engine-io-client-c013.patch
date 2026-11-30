@@ -1,0 +1,116 @@
+diff --git a/packages/engine.io-client/lib/socket.ts b/packages/engine.io-client/lib/socket.ts
+index 7045301..c1b6fe2 100644
+--- a/packages/engine.io-client/lib/socket.ts
++++ b/packages/engine.io-client/lib/socket.ts
+@@ -637,9 +637,9 @@ export class Socket extends Emitter<
+ 
+             this.setTransport(transport);
+             transport.send([{ type: "upgrade" }]);
++            this.upgrading = false;
+             this.emitReserved("upgrade", transport);
+             transport = null;
+-            this.upgrading = false;
+             this.flush();
+           });
+         } else {
+@@ -786,6 +786,12 @@ export class Socket extends Emitter<
+           this.emitReserved("data", packet.data);
+           this.emitReserved("message", packet.data);
+           break;
++
++        case "close":
++          // the polling transport handles the close packet itself, but the WebSocket transport passes it on
++          debug("close packet of the server");
++          this.transport.close();
++          break;
+       }
+     } else {
+       debug('packet received with socket readyState "%s"', this.readyState);
+diff --git a/packages/engine.io-client/lib/transport.ts b/packages/engine.io-client/lib/transport.ts
+index 9bcd30d..00c8e33 100644
+--- a/packages/engine.io-client/lib/transport.ts
++++ b/packages/engine.io-client/lib/transport.ts
+@@ -45,6 +45,16 @@ export abstract class Transport extends Emitter<
+   public query: Record<string, string>;
+   public writable: boolean = false;
+ 
++  /**
++   * Whether doClose() deferred the actual close until the transport is open.
++   * The polling transport sets this when close() is called mid-handshake, as
++   * the close packet can only be written once the handshake completes (see
++   * Polling#doClose). While set, close() skips its synchronous onClose()
++   * call -- the transport calls onClose() itself once the deferred close
++   * runs.
++   */
++  protected closeDeferred: boolean = false;
++
+   protected opts: SocketOptions;
+   protected supportsBinary: boolean;
+   protected readyState: TransportState;
+@@ -100,7 +110,13 @@ export abstract class Transport extends Emitter<
+   public close() {
+     if (this.readyState === "opening" || this.readyState === "open") {
+       this.doClose();
+-      this.onClose();
++      // doClose() may defer the close until the transport is open (the
++      // polling transport waits for the handshake to complete so the close
++      // packet can be sent), in which case onClose() runs once the deferred
++      // close completes
++      if (!this.closeDeferred) {
++        this.onClose();
++      }
+     }
+ 
+     return this;
+diff --git a/packages/engine.io-client/lib/transports/polling.ts b/packages/engine.io-client/lib/transports/polling.ts
+index 2f09e80..32509a8 100644
+--- a/packages/engine.io-client/lib/transports/polling.ts
++++ b/packages/engine.io-client/lib/transports/polling.ts
+@@ -95,6 +95,27 @@ export abstract class Polling extends Transport {
+ 
+       // otherwise bypass onData and handle the message
+       this.onPacket(packet);
++
++      if (this.closeDeferred && "open" === packet.type) {
++        // close() was called while the handshake was still in flight and it
++        // just completed, so the deferred close packet can now be written.
++        // The sid is read from the open packet itself, as the Socket may have
++        // already dropped its listeners (see Socket#_onClose).
++        this.closeDeferred = false;
++        if (!this.query.sid && typeof packet.data === "string") {
++          try {
++            const sid = JSON.parse(packet.data).sid;
++            if (sid) {
++              this.query.sid = sid;
++            }
++          } catch (e) {
++            debug("could not parse sid from open packet");
++          }
++        }
++        debug("writing deferred close packet");
++        this.write([{ type: "close" }]);
++        this.onClose();
++      }
+     };
+ 
+     // decode payload
+@@ -127,12 +148,16 @@ export abstract class Polling extends Transport {
+ 
+     if ("open" === this.readyState) {
+       debug("transport open - closing");
++      this.closeDeferred = false;
+       close();
+     } else {
+-      // in case we're trying to close while
+-      // handshaking is in progress (GH-164)
++      // in case we're trying to close while handshaking is in progress
++      // (GH-164), wait for the handshake to complete before writing the close
++      // packet. This intentionally does not rely on a one-off "open"
++      // listener: the Socket clears all transport listeners when it closes
++      // (see Socket#_onClose), which would silently drop the deferred close.
+       debug("transport not open - deferring close");
+-      this.once("open", close);
++      this.closeDeferred = true;
+     }
+   }
+ 

@@ -1,0 +1,45 @@
+diff --git a/packages/core/realtime-js/src/RealtimeClient.ts b/packages/core/realtime-js/src/RealtimeClient.ts
+index cca9cb5..02f4079 100644
+--- a/packages/core/realtime-js/src/RealtimeClient.ts
++++ b/packages/core/realtime-js/src/RealtimeClient.ts
+@@ -240,6 +240,7 @@ export default class RealtimeClient {
+   private _pendingWorkerHeartbeatRef: string | null = null
+   private _pendingDisconnectTimer: ReturnType<typeof setTimeout> | null = null
+   private _disconnectOnEmptyChannelsAfterMs: number = 0
++  private _connectAfterDisconnect: boolean = false
+ 
+   /**
+    * Initializes the Socket.
+@@ -304,6 +305,10 @@ export default class RealtimeClient {
+    * @category Realtime
+    */
+   connect(): void {
++    // A connection opened while the old one is closing would receive the old one's late close
++    // event, so a connect requested now is carried out by `disconnect()` once the close completes.
++    this._connectAfterDisconnect = this.isDisconnecting()
++
+     // Skip if already connecting, disconnecting, or connected
+     if (this.isConnecting() || this.isDisconnecting() || this.isConnected()) {
+       return
+@@ -351,7 +356,9 @@ export default class RealtimeClient {
+     if (this.isDisconnecting()) {
+       return 'ok'
+     }
+-    return await this.socketAdapter.disconnect(
++    // An explicit disconnect wins over a connect requested while the socket was closing.
++    this._connectAfterDisconnect = false
++    const status = await this.socketAdapter.disconnect(
+       () => {
+         clearInterval(this._workerHeartbeatTimer)
+         this._terminateWorker()
+@@ -359,6 +366,10 @@ export default class RealtimeClient {
+       code,
+       reason
+     )
++    if (this._connectAfterDisconnect) {
++      this.connect()
++    }
++    return status
+   }
+ 
+   /**

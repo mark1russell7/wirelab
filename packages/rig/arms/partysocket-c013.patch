@@ -1,0 +1,60 @@
+diff --git a/packages/partysocket/src/ws.ts b/packages/partysocket/src/ws.ts
+index 7df3bcb..b9917c4 100644
+--- a/packages/partysocket/src/ws.ts
++++ b/packages/partysocket/src/ws.ts
+@@ -162,6 +162,10 @@ export default class ReconnectingWebSocket extends (EventTarget as TypedEventTar
+   private _connectTimeout: ReturnType<typeof setTimeout> | undefined;
+   private _shouldReconnect = true;
+   private _connectLock = false;
++  // set while reconnect() closes the socket itself: shouldReconnectOnClose is for automatic reconnects only
++  private _reconnectCalled = false;
++  // ends the current backoff wait at once, so reconnect() does not wait for the old delay
++  private _endWait: (() => void) | undefined;
+   private _binaryType: BinaryType = "blob";
+   private _closeCalled = false;
+   private _didWarnAboutClosedSend = false;
+@@ -374,9 +378,19 @@ export default class ReconnectingWebSocket extends (EventTarget as TypedEventTar
+       // already dispatched synthetically) — don't dispatch another one.
+       this._ws.readyState === this.CLOSING
+     ) {
+-      this._connect();
++      if (this._endWait) {
++        // a connect waits for its backoff delay: end the wait, and that connect goes on at once
++        this._endWait();
++      } else {
++        this._connect();
++      }
+     } else {
+-      this._disconnect(code, reason);
++      this._reconnectCalled = true;
++      try {
++        this._disconnect(code, reason);
++      } finally {
++        this._reconnectCalled = false;
++      }
+       this._connect();
+     }
+   }
+@@ -459,7 +473,13 @@ export default class ReconnectingWebSocket extends (EventTarget as TypedEventTar
+ 
+   private _wait(): Promise<void> {
+     return new Promise((resolve) => {
+-      setTimeout(resolve, this._getNextDelay());
++      const end = () => {
++        clearTimeout(timer);
++        if (this._endWait === end) this._endWait = undefined;
++        resolve();
++      };
++      const timer = setTimeout(end, this._getNextDelay());
++      this._endWait = end;
+     });
+   }
+ 
+@@ -670,6 +690,7 @@ const partysocket = new PartySocket({
+     this._clearTimeouts();
+ 
+     if (
++      !this._reconnectCalled &&
+       this._options.shouldReconnectOnClose &&
+       !this._options.shouldReconnectOnClose(event)
+     ) {
