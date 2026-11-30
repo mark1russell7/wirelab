@@ -19,6 +19,10 @@ const KNOWN: Readonly<Record<string, string>> = {
   "partysocket/ws | reconnect() during a backoff wait of 10 s": "F0048",
   "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply": "F0057",
   "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply": "F0058",
+  "engine.io-client/socket | close() while the handshake request of polling waits for its reply": "F0034",
+  "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket": "F0036",
+  "engine.io-client/socket | a close packet of the peer on WebSocket": "F0035",
+  "realtime-js/client | connect() while disconnect() closes the socket": "F0016",
 };
 
 /** This function gives one line for a cell or a result: the target and the detail. */
@@ -54,10 +58,12 @@ describe("the cells of C013", () => {
 });
 
 describe("the model of C013", () => {
-  it("gives a close the end of each session, and a connect or a reconnect one session", () => {
+  it("gives a close or a close packet of the peer the end of each session, and a connect or a reconnect one session", () => {
     expect(modelOf({ call: "close", phase: "handshake" })).toEqual({ state: "closed", peerSessions: 0 });
     expect(modelOf({ call: "connect", phase: "handshake" })).toEqual({ state: "open", peerSessions: 1 });
     expect(modelOf({ call: "reconnect", phase: "backoff" })).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelOf({ call: "connect", phase: "closing" })).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelOf({ call: "peer close packet", phase: "open" })).toEqual({ state: "closed", peerSessions: 0 });
     expect(modelOf({ call: "send", phase: "open" })).toBe(undefined);
   });
 
