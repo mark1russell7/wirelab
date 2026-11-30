@@ -2193,5 +2193,19 @@
     "state": "pr-open",
     "url": "https://github.com/enisdenjo/graphql-ws/pull/716",
     "note": "The listener returns when done is set. The new test fails without the change; the client and common suites pass with it."
+  },
+  {
+    "finding": "F0236",
+    "at": "2026-11-30T11:13:01Z",
+    "state": "issue-open",
+    "url": "https://github.com/supabase/supabase-js/issues/2931",
+    "note": "The issue gives a repro that fails each time on 2.119.2. The open pull request #2130 of another author fixes it with F0022, so the issue asks for no second PR."
+  },
+  {
+    "finding": "F0237",
+    "at": "2026-11-30T10:15:47Z",
+    "state": "pr-open",
+    "url": "https://github.com/supabase/phoenix/pull/59",
+    "note": "Issues are off in the repository, so the PR holds the report and the repro. TypeScript 5.9.3 gives the committed declarations again, and only the field changes."
   }
 ]
