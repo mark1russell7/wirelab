@@ -1,0 +1,39 @@
+diff --git a/packages/core/postgrest-js/src/PostgrestBuilder.ts b/packages/core/postgrest-js/src/PostgrestBuilder.ts
+index 7c81ac8..f2115dd 100644
+--- a/packages/core/postgrest-js/src/PostgrestBuilder.ts
++++ b/packages/core/postgrest-js/src/PostgrestBuilder.ts
+@@ -372,7 +372,7 @@ export default abstract class PostgrestBuilder<
+    */
+   private async processResponse(res: Response): Promise<{
+     success: boolean
+-    error: any
++    error: PostgrestError | null
+     data: any
+     count: number | null
+     status: number
+@@ -475,7 +475,7 @@ export default abstract class PostgrestBuilder<
+ 
+     return {
+       success: error === null,
+-      error,
++      error: error ? new PostgrestError(error) : null,
+       data,
+       count,
+       status,
+diff --git a/packages/core/postgrest-js/src/PostgrestError.ts b/packages/core/postgrest-js/src/PostgrestError.ts
+index 625b56c..200bbf2 100644
+--- a/packages/core/postgrest-js/src/PostgrestError.ts
++++ b/packages/core/postgrest-js/src/PostgrestError.ts
+@@ -42,6 +42,12 @@ export default class PostgrestError extends Error {
+    */
+   constructor(context: { message: string; details: string; hint: string; code: string }) {
+     super(context.message)
++    Object.defineProperty(this, 'message', {
++      value: context.message,
++      enumerable: true,
++      writable: true,
++      configurable: true,
++    })
+     this.name = 'PostgrestError'
+     this.details = context.details
+     this.hint = context.hint

@@ -1,0 +1,13 @@
+diff --git a/src/internal/observable/dom/WebSocketSubject.ts b/src/internal/observable/dom/WebSocketSubject.ts
+index 9eecbf5..f49ccfb 100644
+--- a/src/internal/observable/dom/WebSocketSubject.ts
++++ b/src/internal/observable/dom/WebSocketSubject.ts
+@@ -108,8 +108,6 @@ export interface WebSocketSubjectConfig<T> {
+   url: string;
+   /** The protocol to use to connect */
+   protocol?: string | Array<string>;
+-  /** @deprecated Will be removed in v8. Use {@link deserializer} instead. */
+-  resultSelector?: (e: MessageEvent) => T;
+   /**
+    * A serializer used to create messages from passed values before the
+    * messages are sent to the server. Defaults to JSON.stringify.

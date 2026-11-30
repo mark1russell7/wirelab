@@ -506,5 +506,58 @@
     "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client && npm run compile -w socket.io-parser && npm run compile -w socket.io-client",
     "folder": "packages/socket.io-client",
     "copy": ["build"]
+  },
+  {
+    "id": "rxjs-c054",
+    "class": "C054",
+    "targets": ["rxjs/types"],
+    "package": "rxjs",
+    "repository": "ReactiveX/rxjs",
+    "base": "e5351d02e225e275ac0e497c7b66eaa5f0c88791",
+    "patch": "arms/rxjs-c054.patch",
+    "fixLink": "https://github.com/ReactiveX/rxjs/blob/e5351d02e225e275ac0e497c7b66eaa5f0c88791/src/internal/observable/dom/WebSocketSubject.ts#L112",
+    "build": "npm ci --ignore-scripts && npx tsc -p src/tsconfig.types.json",
+    "folder": ".",
+    "copy": ["dist/types"]
+  },
+  {
+    "id": "realtime-js-c054",
+    "class": "C054",
+    "targets": ["realtime-js/types"],
+    "package": "@supabase/realtime-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/realtime-js-c054.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/blob/02d2e8f12079955a28901d95e8513846d01a3c3e/packages/core/realtime-js/src/RealtimeClient.ts#L753",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
+    "folder": "packages/core/realtime-js",
+    "copy": ["dist"]
+  },
+  {
+    "id": "signalr-c054",
+    "class": "C054",
+    "targets": ["signalr/types"],
+    "package": "@microsoft/signalr",
+    "repository": "dotnet/aspnetcore",
+    "base": "1def4cdc07dc10fc267136060e3ef5c1a96d4a99",
+    "patch": "arms/signalr-c054.patch",
+    "fixLink": "https://github.com/dotnet/aspnetcore/issues/70653",
+    "build": "mkdir -p src/SignalR/clients/node_modules && cd src/SignalR/clients && npm install --prefix . --workspaces=false --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@4.9.5 @types/node@14.18.63 @types/jest@26.0.24 @types/jasmine@2.8.24 @types/tough-cookie@4.0.5 && cd ts/signalr && echo \"export const VERSION = '11.0.0-dev';\" > src/pkg-version.ts && ../../node_modules/.bin/tsc --project ./tsconfig.json --module es2015 --outDir ./dist/esm -d && ../../node_modules/.bin/tsc --project ./tsconfig.json --module commonjs --outDir ./dist/cjs",
+    "folder": "src/SignalR/clients/ts/signalr",
+    "copy": ["dist/cjs", "dist/esm"],
+    "sparse": ["src/SignalR/clients/ts"]
+  },
+  {
+    "id": "postgrest-js-c054",
+    "class": "C054",
+    "targets": ["postgrest-js/types"],
+    "package": "@supabase/postgrest-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/postgrest-js-c054.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/pull/2240",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts --filter @supabase/postgrest-js... && cd packages/core/postgrest-js && node_modules/.bin/tsdown",
+    "folder": "packages/core/postgrest-js",
+    "copy": ["dist"]
   }
 ]

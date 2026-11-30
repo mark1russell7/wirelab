@@ -1,0 +1,32 @@
+diff --git a/src/SignalR/clients/ts/signalr/src/Subject.ts b/src/SignalR/clients/ts/signalr/src/Subject.ts
+index 496e6a5..89e2df8 100644
+--- a/src/SignalR/clients/ts/signalr/src/Subject.ts
++++ b/src/SignalR/clients/ts/signalr/src/Subject.ts
+@@ -24,6 +24,7 @@ export class Subject<T> implements IStreamResult<T> {
+ 
+     public error(err: any): void {
+         for (const observer of this.observers) {
++            observer.closed = true;
+             if (observer.error) {
+                 observer.error(err);
+             }
+@@ -32,6 +33,7 @@ export class Subject<T> implements IStreamResult<T> {
+ 
+     public complete(): void {
+         for (const observer of this.observers) {
++            observer.closed = true;
+             if (observer.complete) {
+                 observer.complete();
+             }
+diff --git a/src/SignalR/clients/ts/signalr/src/Utils.ts b/src/SignalR/clients/ts/signalr/src/Utils.ts
+index ad518f3..503e99e 100644
+--- a/src/SignalR/clients/ts/signalr/src/Utils.ts
++++ b/src/SignalR/clients/ts/signalr/src/Utils.ts
+@@ -149,6 +149,7 @@ export class SubjectSubscription<T> implements ISubscription<T> {
+     }
+ 
+     public dispose(): void {
++        this._observer.closed = true;
+         const index: number = this._subject.observers.indexOf(this._observer);
+         if (index > -1) {
+             this._subject.observers.splice(index, 1);
