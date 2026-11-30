@@ -1,0 +1,63 @@
+diff --git a/packages/partysocket/scripts/build.ts b/packages/partysocket/scripts/build.ts
+index 7e3c6bb..b0bfbdb 100644
+--- a/packages/partysocket/scripts/build.ts
++++ b/packages/partysocket/scripts/build.ts
+@@ -1,4 +1,5 @@
+ import { execSync } from "node:child_process";
++import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { build } from "tsdown";
+ 
+ async function run() {
+@@ -18,6 +19,14 @@ async function run() {
+     fixedExtension: false
+   });
+ 
++  // The declarations use EventTarget, Event and other types of the DOM lib. A reference to the lib makes them
++  // compile in a project with no DOM lib, as on Node.js. tsdown drops a reference in the source, so it goes here.
++  for (const file of readdirSync("dist")) {
++    if (!/\.d\.c?ts$/.test(file)) continue;
++    const text = readFileSync(`dist/${file}`, "utf8");
++    if (/\bEventTarget\b/.test(text)) writeFileSync(`dist/${file}`, `/// <reference lib="dom" />\n${text}`);
++  }
++
+   // then run oxfmt on the generated files
+   execSync("oxfmt ./dist/**/*.d.cts");
+   execSync("oxfmt ./dist/**/*.d.ts");
+diff --git a/packages/partysocket/src/index.ts b/packages/partysocket/src/index.ts
+index 6781e91..113d5be 100644
+--- a/packages/partysocket/src/index.ts
++++ b/packages/partysocket/src/index.ts
+@@ -25,9 +25,9 @@ export type PartySocketOptions = Omit<RWS.Options, "constructor"> & {
+   // headers
+ };
+ 
+-export type PartyFetchOptions = {
++export type PartyFetchOptions = PartyFetchTarget & {
+   host: string; // base url for the party
+-  room: string; // the room to connect to
++  room?: string; // the room to connect to
+   party?: string; // the party to fetch from (defaults to main)
+   basePath?: string; // the base path to use for the party
+   prefix?: string; // the prefix to use for the party
+@@ -37,6 +37,9 @@ export type PartyFetchOptions = {
+   fetch?: typeof fetch;
+ };
+ 
++/** A fetch needs a room, or a basePath in place of the room. */
++type PartyFetchTarget = { room: string } | { basePath: string };
++
+ function generateUUID(): string {
+   // Public Domain/MIT
+   if (crypto?.randomUUID) {
+diff --git a/packages/partysocket/src/use-handlers.ts b/packages/partysocket/src/use-handlers.ts
+index b7d9102..635b308 100644
+--- a/packages/partysocket/src/use-handlers.ts
++++ b/packages/partysocket/src/use-handlers.ts
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef } from "react";
+ 
+ import type WebSocket from "./ws";
++import type { WebSocketEventMap } from "./ws";
+ 
+ export type EventHandlerOptions = {
+   onOpen?: (event: WebSocketEventMap["open"]) => void;

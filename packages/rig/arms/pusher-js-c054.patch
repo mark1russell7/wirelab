@@ -1,0 +1,135 @@
+diff --git a/src/core/auth/options.ts b/src/core/auth/options.ts
+index 7798f98..99f1786 100644
+--- a/src/core/auth/options.ts
++++ b/src/core/auth/options.ts
+@@ -68,7 +68,11 @@ export type AuthOptionsT<AuthHandler> =
+   | InternalAuthOptions
+   | CustomAuthOptions<AuthHandler>;
+ 
++// The options that an app gives. transport and endpoint have defaults (see
++// Defaults), so the app can leave them out.
+ export declare type UserAuthenticationOptions =
+-  AuthOptionsT<UserAuthenticationHandler>;
++  | Partial<InternalAuthOptions>
++  | CustomAuthOptions<UserAuthenticationHandler>;
+ export declare type ChannelAuthorizationOptions =
+-  AuthOptionsT<ChannelAuthorizationHandler>;
++  | Partial<InternalAuthOptions>
++  | CustomAuthOptions<ChannelAuthorizationHandler>;
+diff --git a/src/core/channels/channel.ts b/src/core/channels/channel.ts
+index e69763a..efd0cc5 100644
+--- a/src/core/channels/channel.ts
++++ b/src/core/channels/channel.ts
+@@ -26,7 +26,7 @@ export default class Channel extends EventsDispatcher {
+   subscribed: boolean;
+   subscriptionPending: boolean;
+   subscriptionCancelled: boolean;
+-  subscriptionCount: null;
++  subscriptionCount: number | null;
+ 
+   constructor(name: string, pusher: Pusher) {
+     super(function (event, data) {
+@@ -38,6 +38,7 @@ export default class Channel extends EventsDispatcher {
+     this.subscribed = false;
+     this.subscriptionPending = false;
+     this.subscriptionCancelled = false;
++    this.subscriptionCount = null;
+   }
+ 
+   /** Skips authorization, since public channels don't require it.
+diff --git a/src/core/config.ts b/src/core/config.ts
+index 718c68f..4c676cf 100644
+--- a/src/core/config.ts
++++ b/src/core/config.ts
+@@ -3,7 +3,6 @@ import Defaults from './defaults';
+ import {
+   ChannelAuthorizationHandler,
+   UserAuthenticationHandler,
+-  ChannelAuthorizationOptions,
+   AuthOptionsT,
+   CustomAuthOptions,
+ } from './auth/options';
+@@ -152,8 +151,11 @@ function buildUserAuthenticator(opts: Options): UserAuthenticationHandler {
+   return UserAuthenticator(userAuthentication);
+ }
+ 
+-function buildChannelAuth(opts: Options, pusher): ChannelAuthorizationOptions {
+-  let channelAuthorization: ChannelAuthorizationOptions;
++function buildChannelAuth(
++  opts: Options,
++  pusher,
++): AuthOptionsT<ChannelAuthorizationHandler> {
++  let channelAuthorization: AuthOptionsT<ChannelAuthorizationHandler>;
+   if ('channelAuthorization' in opts) {
+     channelAuthorization = {
+       ...Defaults.channelAuthorization,
+diff --git a/src/core/defaults.ts b/src/core/defaults.ts
+index 6957b8f..cebb001 100644
+--- a/src/core/defaults.ts
++++ b/src/core/defaults.ts
+@@ -1,7 +1,4 @@
+-import {
+-  ChannelAuthorizationOptions,
+-  UserAuthenticationOptions,
+-} from './auth/options';
++import { InternalAuthOptions } from './auth/options';
+ import { AuthTransport } from './config';
+ 
+ export interface DefaultConfig {
+@@ -20,8 +17,8 @@ export interface DefaultConfig {
+   activityTimeout: number;
+   pongTimeout: number;
+   unavailableTimeout: number;
+-  userAuthentication: UserAuthenticationOptions;
+-  channelAuthorization: ChannelAuthorizationOptions;
++  userAuthentication: InternalAuthOptions;
++  channelAuthorization: InternalAuthOptions;
+ 
+   cdn_http?: string;
+   cdn_https?: string;
+diff --git a/types/src/core/auth/options.d.ts b/types/src/core/auth/options.d.ts
+index a82e6bf..519120d 100644
+--- a/types/src/core/auth/options.d.ts
++++ b/types/src/core/auth/options.d.ts
+@@ -39,5 +39,5 @@ export type CustomAuthOptions<AuthHandler> = {
+     customHandler: AuthHandler;
+ };
+ export type AuthOptionsT<AuthHandler> = InternalAuthOptions | CustomAuthOptions<AuthHandler>;
+-export declare type UserAuthenticationOptions = AuthOptionsT<UserAuthenticationHandler>;
+-export declare type ChannelAuthorizationOptions = AuthOptionsT<ChannelAuthorizationHandler>;
++export declare type UserAuthenticationOptions = Partial<InternalAuthOptions> | CustomAuthOptions<UserAuthenticationHandler>;
++export declare type ChannelAuthorizationOptions = Partial<InternalAuthOptions> | CustomAuthOptions<ChannelAuthorizationHandler>;
+diff --git a/types/src/core/channels/channel.d.ts b/types/src/core/channels/channel.d.ts
+index 021973b..77e4162 100644
+--- a/types/src/core/channels/channel.d.ts
++++ b/types/src/core/channels/channel.d.ts
+@@ -8,7 +8,7 @@ export default class Channel extends EventsDispatcher {
+     subscribed: boolean;
+     subscriptionPending: boolean;
+     subscriptionCancelled: boolean;
+-    subscriptionCount: null;
++    subscriptionCount: number | null;
+     constructor(name: string, pusher: Pusher);
+     authorize(socketId: string, callback: ChannelAuthorizationCallback): void;
+     trigger(event: string, data: any): boolean;
+diff --git a/types/src/core/defaults.d.ts b/types/src/core/defaults.d.ts
+index 09f52e7..ea160f0 100644
+--- a/types/src/core/defaults.d.ts
++++ b/types/src/core/defaults.d.ts
+@@ -1,4 +1,4 @@
+-import { ChannelAuthorizationOptions, UserAuthenticationOptions } from './auth/options';
++import { InternalAuthOptions } from './auth/options';
+ import { AuthTransport } from './config';
+ export interface DefaultConfig {
+     VERSION: string;
+@@ -16,8 +16,8 @@ export interface DefaultConfig {
+     activityTimeout: number;
+     pongTimeout: number;
+     unavailableTimeout: number;
+-    userAuthentication: UserAuthenticationOptions;
+-    channelAuthorization: ChannelAuthorizationOptions;
++    userAuthentication: InternalAuthOptions;
++    channelAuthorization: InternalAuthOptions;
+     cdn_http?: string;
+     cdn_https?: string;
+     dependency_suffix?: string;
