@@ -27,6 +27,7 @@ const KNOWN: Readonly<Record<string, { readonly finding: string; readonly error:
   "realtime-js/types | the status disconnected of onHeartbeat after sendHeartbeat() on a client with no connection": { finding: "F0023", error: "TS2322" },
   "signalr/types | the value of subscriber.closed after the Completion of a stream, which its doc comment tells that the client sets": { finding: "F0112", error: "TS2322" },
   "postgrest-js/types | error instanceof PostgrestError for the error of the result of a failed select": { finding: "F0175", error: "TS2322" },
+  "phoenix/types | a client of realtime-js with no type package, as in a browser project": { finding: "F0237", error: "TS2503" },
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */

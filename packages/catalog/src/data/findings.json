@@ -2363,5 +2363,15 @@
     "kind": "correctness",
     "title": "a text frame that is not JSON throws a SyntaxError in onmessage",
     "note": "The C008 probe of the rig found it. The default decoder calls JSON.parse with no catch, so the error escapes as an uncaught exception. The arm realtime-js-c008 drops the frame."
+  },
+  {
+    "id": "F0237",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "method": "probe",
+    "found": "2026-11-30",
+    "kind": "types",
+    "title": "The declarations name the namespace NodeJS, so a client of realtime-js with no type package does not compile",
+    "note": "The C054 probe of the rig found it (W26-R30, W26-R37). longpoll.d.ts declares currentBatchTimer as NodeJS.Timeout, which only @types/node declares. The build emits the type from setTimeout, because its tsconfig names no types and the dev dependencies install @types/node. The arm phoenix-c054 gives the field a JSDoc type."
   }
 ]

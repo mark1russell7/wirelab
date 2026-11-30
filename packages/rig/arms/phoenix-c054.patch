@@ -1,0 +1,12 @@
+diff --git a/assets/js/phoenix/longpoll.js b/assets/js/phoenix/longpoll.js
+index 517bf0f..f594f41 100644
+--- a/assets/js/phoenix/longpoll.js
++++ b/assets/js/phoenix/longpoll.js
+@@ -29,6 +29,7 @@ export default class LongPoll {
+     this.reqs = new Set()
+     this.awaitingBatchAck = false
+     this.currentBatch = null
++    /** @type {ReturnType<typeof setTimeout> | null} */
+     this.currentBatchTimer = null
+     this.batchBuffer = []
+     this.onopen = function (){ } // noop

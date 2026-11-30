@@ -258,6 +258,10 @@
     "family": "http-streaming"
   },
   {
+    "name": "@supabase/phoenix",
+    "family": "realtime"
+  },
+  {
     "name": "@supabase/postgrest-js",
     "family": "databases"
   },

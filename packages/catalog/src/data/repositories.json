@@ -676,6 +676,10 @@
     "url": "https://github.com/strophe/strophejs"
   },
   {
+    "id": "supabase/phoenix",
+    "url": "https://github.com/supabase/phoenix"
+  },
+  {
     "id": "supabase/supabase-js",
     "url": "https://github.com/supabase/supabase-js"
   },
