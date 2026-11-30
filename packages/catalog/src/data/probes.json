@@ -237,7 +237,7 @@
     "class": "C054",
     "state": "written",
     "file": "packages/rig/src/probes/c054.ts",
-    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). W26-R29 adds the arms, and W26-R30 the other instances."
+    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). Type targets of rxjs, realtime-js, signalr and postgrest-js, and new cases of partysocket and socket.io-client, give F0006, F0023, F0053, F0062, F0112 and F0175 again (W26-R30). W26-R29 adds the arms."
   },
   {
     "class": "C055",

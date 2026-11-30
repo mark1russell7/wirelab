@@ -21,6 +21,12 @@ const KNOWN: Readonly<Record<string, { readonly finding: string; readonly error:
   "engine.io-client/types | perMessageDeflate: false, which its JSDoc names as the value that turns it off": { finding: "F0033", error: "TS2322" },
   "engine.io-client/types | send with a callback as its second argument, which the runtime accepts": { finding: "F0033", error: "TS2559" },
   "socket.io-client/types | the value of socket.recovered after a connection with no connection state recovery": { finding: "F0060", error: "TS2322" },
+  "partysocket/types | the message of the same error event in onError of the React hooks of partysocket": { finding: "F0053", error: "TS2339" },
+  "socket.io-client/types | the reply of timeout(ms).emitWithAck(), which the peer acknowledges with ok": { finding: "F0062", error: "TS2322" },
+  "rxjs/types | the first value with resultSelector, an option of WebSocketSubjectConfig that the subject does not read": { finding: "F0006", error: "TS2322" },
+  "realtime-js/types | the status disconnected of onHeartbeat after sendHeartbeat() on a client with no connection": { finding: "F0023", error: "TS2322" },
+  "signalr/types | the value of subscriber.closed after the Completion of a stream, which its doc comment tells that the client sets": { finding: "F0112", error: "TS2322" },
+  "postgrest-js/types | error instanceof PostgrestError for the error of the result of a failed select": { finding: "F0175", error: "TS2322" },
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
@@ -72,6 +78,8 @@ describe("the oracle of C054", () => {
   it("reads the types of each package: skipLibCheck is off, and strict is on", () => {
     expect(compilerOptions({})).toEqual(expect.objectContaining({ skipLibCheck: false, strict: true, lib: ["es2023", "dom"], moduleResolution: "nodenext" }));
     expect(compilerOptions({ resolution: "bundler", lib: ["es2023"] })).toEqual(expect.objectContaining({ module: "preserve", moduleResolution: "bundler", lib: ["es2023"] }));
+    expect(compilerOptions({})).toEqual(expect.objectContaining({ types: [] }));
+    expect(compilerOptions({ types: ["node"] })).toEqual(expect.objectContaining({ types: ["node"] }));
   });
 });
 

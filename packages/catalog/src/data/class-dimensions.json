@@ -3306,6 +3306,12 @@
     "value": "plain object for a class"
   },
   {
+    "class": "C054",
+    "dimension": "fault",
+    "order": 8,
+    "value": "return type of any"
+  },
+  {
     "class": "C055",
     "dimension": "position",
     "order": 1,

@@ -8,7 +8,7 @@ import { take } from "rxjs";
 import { webSocket } from "rxjs/webSocket";
 import { WebSocketServer, type WebSocket } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
-import type { CauseTarget, WireRun, WireTarget } from "./target.ts";
+import type { CauseTarget, TypeTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const RXJS = { package: "rxjs", version: "7.8.2" } as const;
@@ -115,4 +115,54 @@ export const rxjsMultiplexSubMsgTarget: WireTarget = {
       },
     );
   },
+};
+
+/** This function opens `webSocket` with the option `name` as a function that gives `selected`, and gives the first value. */
+const firstValueWith = (name: "deserializer" | "resultSelector") => (): Promise<unknown> =>
+  withPeer({ open: (socket) => socket.send(JSON.stringify("hello")) }, (url) =>
+    new Promise<unknown>((resolve, reject) => {
+      const selected = (): string => "selected";
+      const subject = webSocket<unknown>(name === "deserializer" ? { url, deserializer: selected } : { url, resultSelector: selected });
+      const limit = setTimeout(() => reject(new Error("no value in 2000 ms")), 2_000);
+      subject.pipe(take(1)).subscribe({
+        next: (value) => {
+          clearTimeout(limit);
+          resolve(value);
+        },
+        error: (error: unknown) => {
+          clearTimeout(limit);
+          reject(error instanceof Error ? error : new Error(String(error)));
+        },
+      });
+    }),
+  );
+
+/** This function gives the module of an option case: an option of the type changes the first value to `selected`. */
+const optionSource =
+  (name: string) =>
+  (value: string): string =>
+    `import type { WebSocketSubjectConfig } from "rxjs/webSocket";\ntype Value = "${name}" extends keyof WebSocketSubjectConfig<unknown> ? "selected" : string;\nexport const value: Value = ${value};\n`;
+
+/**
+ * The type target of `rxjs`. F0006 is the known instance: `WebSocketSubjectConfig` has the option `resultSelector`, but
+ * the subject does not read it. A case gives the first value with an option that gives `selected`.
+ */
+export const rxjsTypesTarget: TypeTarget = {
+  id: "rxjs/types",
+  ...RXJS,
+  cases: [
+    {
+      fault: "option typed but unused",
+      control: true,
+      detail: "the first value with a deserializer, an option of WebSocketSubjectConfig",
+      observe: firstValueWith("deserializer"),
+      source: optionSource("deserializer"),
+    },
+    {
+      fault: "option typed but unused",
+      detail: "the first value with resultSelector, an option of WebSocketSubjectConfig that the subject does not read",
+      observe: firstValueWith("resultSelector"),
+      source: optionSource("resultSelector"),
+    },
+  ],
 };
