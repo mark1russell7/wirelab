@@ -20,13 +20,15 @@ export interface LifecycleRule {
 
 /**
  * The lifecycle model. A close ends the client and each of its sessions, in each phase before the end. A connect
- * during the connect or the handshake makes no second session. A reconnect opens the client again at once, with one
- * session, also during a backoff wait.
+ * during the connect or the handshake makes no second session. A connect during or after a close opens the client
+ * again with one session. A reconnect opens the client again at once, with one session, also during a backoff wait.
+ * A close packet of the peer ends the client and its session.
  */
 export const LIFECYCLE_MODEL: readonly LifecycleRule[] = [
   { call: "close", phases: ["connecting", "handshake", "open", "backoff"], expect: { state: "closed", peerSessions: 0 } },
-  { call: "connect", phases: ["connecting", "handshake"], expect: { state: "open", peerSessions: 1 } },
+  { call: "connect", phases: ["connecting", "handshake", "closing", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "reconnect", phases: ["open", "backoff"], expect: { state: "open", peerSessions: 1 } },
+  { call: "peer close packet", phases: ["open"], expect: { state: "closed", peerSessions: 0 } },
 ];
 
 /** This function gives the observation of the model for `cell`, or undefined when the model has no rule for it. */
