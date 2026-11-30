@@ -177,13 +177,13 @@ importers:
     devDependencies:
       '@mark1russell7/api-report':
         specifier: ^0.5.12
-        version: 0.5.25
+        version: 0.5.26
       '@mark1russell7/boundaries':
         specifier: ^0.3.1
         version: 0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/conventions':
-        specifier: ^0.56.0
-        version: 0.56.0
+        specifier: ^0.57.0
+        version: 0.57.5
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.4
@@ -191,14 +191,14 @@ importers:
         specifier: ^1.5.0
         version: 1.5.1
       '@mark1russell7/ste-lint':
-        specifier: ^0.7.0
-        version: 0.7.0
+        specifier: ^0.9.0
+        version: 0.9.0
       '@mark1russell7/template-cli':
         specifier: ^0.1.7
         version: 0.1.13
       '@mark1russell7/text':
-        specifier: ^0.0.21
-        version: 0.0.21
+        specifier: ^0.0.28
+        version: 0.0.28
       '@procedures/gh':
         specifier: ^0.68.5
         version: 0.68.14(@opentelemetry/api@1.10.0)(bufferutil@4.2.0)(utf-8-validate@5.0.10)(ws@8.23.0(bufferutil@4.2.0)(utf-8-validate@5.0.10))
@@ -273,8 +273,8 @@ importers:
         specifier: ^0.1.19
         version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.8)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)
       '@mark1russell7/text':
-        specifier: ^0.0.21
-        version: 0.0.21
+        specifier: ^0.0.28
+        version: 0.0.28
       '@microsoft/signalr':
         specifier: 11.0.0
         version: 11.0.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
@@ -373,8 +373,8 @@ importers:
   packages/site:
     dependencies:
       '@mark1russell7/text':
-        specifier: ^0.0.21
-        version: 0.0.21
+        specifier: ^0.0.28
+        version: 0.0.28
       '@wirelab/catalog':
         specifier: workspace:*
         version: link:../catalog
@@ -384,7 +384,7 @@ importers:
         version: 2.1.4
       '@mark1russell7/site-pages':
         specifier: ^0.8.0
-        version: 0.8.8
+        version: 0.8.10
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -936,8 +936,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.25':
-    resolution: {integrity: sha512-CCcG9TD0eIglTCH1BTPYZZGxBWs9MHpjv9C8S5m8u7nvnmcO0+Zu0tspV4K1HCqyNmsuP8MLDVn2ISMJ86uoaQ==}
+  '@mark1russell7/api-report@0.5.26':
+    resolution: {integrity: sha512-PEHMCVg8gfaB8mB+PwMrGXAJnvra4n4m2C9b6EqjI08u4FA0pDh13CanHwXZQAOL3L8LLrCNA9bOR9fJaTvlnA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -953,9 +953,9 @@ packages:
       dependency-cruiser:
         optional: true
 
-  '@mark1russell7/code-shape@0.0.1':
-    resolution: {integrity: sha512-qunnV1QThYsI0rXeOFRgaXpZFFw+ZLLnIG0jYioql5WiYrqCPe+eROgLn4l/cRegXU3Y1t4OEnUfW6izovteFA==}
-    engines: {node: '>=22.13'}
+  '@mark1russell7/code-shape@0.0.2':
+    resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
+    engines: {node: '>=22'}
 
   '@mark1russell7/coeval@0.34.0':
     resolution: {integrity: sha512-RBffEYCcXuHYuEWUzQw6ebrT86aCsfp3SGvUiKlZ/cfZE7RVNbWLITtUtnPDorD+radOYxDZNSo3kS1LsqBfkg==}
@@ -971,8 +971,8 @@ packages:
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.56.0':
-    resolution: {integrity: sha512-GXx6q5GEGo8VmXrSo1vpraLT6Qbed+J9RzW1ezEOWVs/V09g+1oJ+VpwNHXBbri5h8FErg1/pdi3GRSyFMAw6w==}
+  '@mark1russell7/conventions@0.57.5':
+    resolution: {integrity: sha512-gM1fGPX9I2x1E92qmNSwtRQF50CQQIyVu38maXfH6FBQQWxAzKHyEVKQLhWvFSEsRrpywi777yw+UmFcKIpqYQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -985,8 +985,8 @@ packages:
     resolution: {integrity: sha512-FiiKK/sAbp39ypGv+2XzYRc+s911pdCtu97UQ4LiKmQKHjqPiyocGO48r2YObucxUkQhnm9mCdkiQxW6rFjiAg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/files@0.0.7':
-    resolution: {integrity: sha512-Fa848T4nRyQClxX1eAH9rpnJFdxQ2apKsty1wUIg/OYHVIDR2Yw845upYSrafMQbN2DVMS3EFDCTj7C5Ebj2pQ==}
+  '@mark1russell7/files@0.0.9':
+    resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/optional@1.5.1':
@@ -1138,8 +1138,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.8':
-    resolution: {integrity: sha512-08GVIxJmzOmcPoq6dw9q1xR3tB3VRh0fzyJGyFGeMJqQlyWQLQOp2GWmoskCSEekXsrTkxrGTWuZGQ1JgQg02Q==}
+  '@mark1russell7/site-pages@0.8.10':
+    resolution: {integrity: sha512-FWY5x3byJCL6JzvgWNtBfrIl0cYtGL0AszJeZ3FRGu4s9djx34+sHe6kjsdmYZ/6rdJugrUHVNhMoFhISPOKvQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1147,8 +1147,8 @@ packages:
     resolution: {integrity: sha512-LANgtuaGCvL1VGbU61F51sgd3ytmqrgMN3pSihPs5EdD1xq93te7rPllmyPV9mH7QetUabHlcVVUZsf+Ju98cA==}
     engines: {node: '>=22.13'}
 
-  '@mark1russell7/ste-lint@0.7.0':
-    resolution: {integrity: sha512-njk8Py1rEAYdm6QCk2XVcKCfPhOmISyUbmR/oE06ymhAXWifCYT0uPQYZN+aQoLlJ5QFdjo08dsXPwjx8twkQQ==}
+  '@mark1russell7/ste-lint@0.9.0':
+    resolution: {integrity: sha512-6ramsnvDmNTcfxOkmUCLb831Of46huDqH8z33Rk1mhiaWaBP9AE5/U0W+8Os0ozuY5RybKzEIjb5ouxvlyEHyg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1159,6 +1159,10 @@ packages:
 
   '@mark1russell7/text@0.0.21':
     resolution: {integrity: sha512-Y0ZNBrHHeIo9LPJc0dWJrhjQUoK+PQHgotitEaJo3J6xppYPIBqJ0AXQBHjzpdoL7xUWYCqriFNe+WA/4S15KQ==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.28':
+    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -3148,16 +3152,16 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/api-report@0.5.25':
+  '@mark1russell7/api-report@0.5.26':
     dependencies:
-      '@mark1russell7/conventions': 0.56.0
+      '@mark1russell7/conventions': 0.57.5
 
   '@mark1russell7/boundaries@0.3.3(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
       '@swc/core': 1.16.22
       dependency-cruiser: 18.9.0
 
-  '@mark1russell7/code-shape@0.0.1': {}
+  '@mark1russell7/code-shape@0.0.2': {}
 
   '@mark1russell7/coeval@0.34.0(zod@4.6.7)':
     dependencies:
@@ -3189,9 +3193,9 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.56.0':
+  '@mark1russell7/conventions@0.57.5':
     dependencies:
-      '@mark1russell7/code-shape': 0.0.1
+      '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.21
       yaml: 2.9.1
 
@@ -3199,7 +3203,7 @@ snapshots:
 
   '@mark1russell7/files@0.0.3': {}
 
-  '@mark1russell7/files@0.0.7': {}
+  '@mark1russell7/files@0.0.9': {}
 
   '@mark1russell7/optional@1.5.1': {}
 
@@ -3275,15 +3279,15 @@ snapshots:
       ws: 8.23.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
 
-  '@mark1russell7/site-pages@0.8.8':
+  '@mark1russell7/site-pages@0.8.10':
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.34
 
   '@mark1russell7/sqlite@0.3.12': {}
 
-  '@mark1russell7/ste-lint@0.7.0':
+  '@mark1russell7/ste-lint@0.9.0':
     dependencies:
-      '@mark1russell7/files': 0.0.7
+      '@mark1russell7/files': 0.0.9
       typescript: 6.0.3
 
   '@mark1russell7/template-cli@0.1.13':
@@ -3291,6 +3295,8 @@ snapshots:
       '@clack/prompts': 1.9.0
 
   '@mark1russell7/text@0.0.21': {}
+
+  '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.6': {}
 
