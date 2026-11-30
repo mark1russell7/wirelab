@@ -145,6 +145,15 @@ describe("the closure of each arm", () => {
     }
   });
 
+  it("does not take a module specifier for the id of a target", () => {
+    const arm = { ...ARMS[0], targets: ["client/ws"] } as Arm;
+    const files = new Map([
+      [`${RIG}/src/targets/home.ts`, `import WebSocket from "client/ws";\nexport const target = { id: "client/ws" };\n`],
+      [`${RIG}/src/targets/other.ts`, `import WebSocket from "client/ws";\nimport "client/ws";\nconst m = import("client/ws");\n`],
+    ]);
+    expect(targetHomes(files, [arm])).toEqual(new Map([["client/ws", [`${RIG}/src/targets/home.ts`]]]));
+  });
+
   it("leaves out the files of other targets only when each target has one home", () => {
     expect([...homes].filter(([, paths]) => paths.length > 1)).toEqual([]);
     // The ids of the sockjs-client targets come from the transports of the suite, so the arm has no cut.

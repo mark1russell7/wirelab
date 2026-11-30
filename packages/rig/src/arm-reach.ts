@@ -43,18 +43,25 @@ export function importsOf(path: string, text: string): string[] {
 
 /**
  * This function gives the homes of the targets of `arms`. The homes of a target id are the files of `src/targets` that
- * have the id as a quoted string. A target whose id the code computes has no home.
+ * have the id as a quoted string. A module specifier is not an id: a target id can be the name of the module that the
+ * target examines, as `partysocket/ws`. A target whose id the code computes has no home.
  */
 export function targetHomes(texts: ReadonlyMap<string, string>, arms: readonly Arm[]): Map<string, string[]> {
   const homes = new Map<string, string[]>();
+  const ids = [...texts]
+    .filter(([path]) => path.startsWith(TARGETS))
+    .map(([path, text]) => [path, text.replace(SPECIFIER, "")] as const);
   for (const id of new Set(arms.flatMap((arm) => arm.targets))) {
     homes.set(
       id,
-      [...texts].filter(([path, text]) => path.startsWith(TARGETS) && text.includes(`"${id}"`)).map(([path]) => path),
+      ids.filter(([, text]) => text.includes(`"${id}"`)).map(([path]) => path),
     );
   }
   return homes;
 }
+
+/** A module specifier in a source text: after `from`, after a bare `import`, or in a call of `import()`. */
+const SPECIFIER = /\bfrom\s*"[^"\n]*"|\bimport\s*"[^"\n]*"|\bimport\s*\(\s*"[^"\n]*"\s*\)/g;
 
 /** A token of a source text: its text, the depth of brackets before it, and if a line break comes before it. */
 interface Token {
