@@ -2373,5 +2373,15 @@
     "kind": "types",
     "title": "The declarations name the namespace NodeJS, so a client of realtime-js with no type package does not compile",
     "note": "The C054 probe of the rig found it (W26-R30, W26-R37). longpoll.d.ts declares currentBatchTimer as NodeJS.Timeout, which only @types/node declares. The build emits the type from setTimeout, because its tsconfig names no types and the dev dependencies install @types/node. The arm phoenix-c054 gives the field a JSDoc type."
+  },
+  {
+    "id": "F0238",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "kind": "correctness",
+    "method": "review",
+    "found": "2026-11-30",
+    "title": "a probe that fails after its pong leaves upgrading true, so the socket sends nothing until the ping timeout",
+    "note": "The pause callback of _probe returns at failed before it clears upgrading, and nothing resumes the paused polling transport. flush() then holds each packet, also the pongs. A local run closed by ping timeout 5.4 s after the probe error. The C013 cells of a reset and a close frame after the pong find it, and the arm engine-io-client-c013 resumes polling."
   }
 ]

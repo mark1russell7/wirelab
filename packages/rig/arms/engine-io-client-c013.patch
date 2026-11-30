@@ -1,8 +1,28 @@
 diff --git a/packages/engine.io-client/lib/socket.ts b/packages/engine.io-client/lib/socket.ts
-index 7045301..c1b6fe2 100644
+index 7045301..c2b01d4 100644
 --- a/packages/engine.io-client/lib/socket.ts
 +++ b/packages/engine.io-client/lib/socket.ts
-@@ -637,9 +637,9 @@ export class Socket extends Emitter<
+@@ -629,7 +629,18 @@ export class Socket extends Emitter<
+ 
+           debug('pausing current transport "%s"', this.transport.name);
+           this.transport.pause(() => {
+-            if (failed) return;
++            if (failed) {
++              // the probe failed while the current transport was pausing, so
++              // the socket goes on with it: else upgrading stays true, and
++              // flush() holds each packet until the ping timeout
++              if ("closed" !== this.readyState) {
++                debug("probe failed during the pause - resuming the transport");
++                this.upgrading = false;
++                this.transport.resume();
++                this.flush();
++              }
++              return;
++            }
+             if ("closed" === this.readyState) return;
+             debug("changing transport and sending upgrade packet");
+ 
+@@ -637,9 +648,9 @@ export class Socket extends Emitter<
  
              this.setTransport(transport);
              transport.send([{ type: "upgrade" }]);
@@ -13,7 +33,7 @@ index 7045301..c1b6fe2 100644
              this.flush();
            });
          } else {
-@@ -786,6 +786,12 @@ export class Socket extends Emitter<
+@@ -786,6 +797,12 @@ export class Socket extends Emitter<
            this.emitReserved("data", packet.data);
            this.emitReserved("message", packet.data);
            break;
@@ -27,7 +47,7 @@ index 7045301..c1b6fe2 100644
      } else {
        debug('packet received with socket readyState "%s"', this.readyState);
 diff --git a/packages/engine.io-client/lib/transport.ts b/packages/engine.io-client/lib/transport.ts
-index 9bcd30d..00c8e33 100644
+index 9bcd30d..96a244f 100644
 --- a/packages/engine.io-client/lib/transport.ts
 +++ b/packages/engine.io-client/lib/transport.ts
 @@ -45,6 +45,16 @@ export abstract class Transport extends Emitter<
@@ -62,11 +82,42 @@ index 9bcd30d..00c8e33 100644
      }
  
      return this;
+@@ -173,6 +189,11 @@ export abstract class Transport extends Emitter<
+    */
+   public pause(onPause: () => void) {}
+ 
++  /**
++   * Resumes the transport after a pause, when the upgrade failed.
++   */
++  public resume() {}
++
+   protected createUri(schema: string, query: Record<string, unknown> = {}) {
+     return (
+       schema +
 diff --git a/packages/engine.io-client/lib/transports/polling.ts b/packages/engine.io-client/lib/transports/polling.ts
-index 2f09e80..32509a8 100644
+index 2f09e80..5ed4802 100644
 --- a/packages/engine.io-client/lib/transports/polling.ts
 +++ b/packages/engine.io-client/lib/transports/polling.ts
-@@ -95,6 +95,27 @@ export abstract class Polling extends Transport {
+@@ -62,6 +62,18 @@ export abstract class Polling extends Transport {
+     }
+   }
+ 
++  /**
++   * Resumes polling after a pause, when the upgrade failed.
++   *
++   * @package
++   */
++  override resume() {
++    if ("paused" !== this.readyState) return;
++    debug("resuming");
++    this.readyState = "open";
++    this._poll();
++  }
++
+   /**
+    * Starts polling cycle.
+    *
+@@ -95,6 +107,27 @@ export abstract class Polling extends Transport {
  
        // otherwise bypass onData and handle the message
        this.onPacket(packet);
@@ -94,7 +145,7 @@ index 2f09e80..32509a8 100644
      };
  
      // decode payload
-@@ -127,12 +148,16 @@ export abstract class Polling extends Transport {
+@@ -127,12 +160,16 @@ export abstract class Polling extends Transport {
  
      if ("open" === this.readyState) {
        debug("transport open - closing");

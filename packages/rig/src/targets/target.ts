@@ -219,6 +219,8 @@ export interface LifecycleObservation {
   readonly state: LifecycleState;
   /** The number of live sessions of the client on the peer. */
   readonly peerSessions: number;
+  /** A send of the application after the call reached the peer. Only a cell with a send gives it. */
+  readonly delivered?: boolean | undefined;
 }
 
 /**

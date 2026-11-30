@@ -979,6 +979,12 @@
   },
   {
     "class": "C013",
+    "dimension": "call",
+    "order": 8,
+    "value": "peer transport close"
+  },
+  {
+    "class": "C013",
     "dimension": "phase",
     "order": 1,
     "value": "connecting"
@@ -1024,6 +1030,12 @@
     "dimension": "phase",
     "order": 8,
     "value": "after-close"
+  },
+  {
+    "class": "C013",
+    "dimension": "phase",
+    "order": 9,
+    "value": "upgrade"
   },
   {
     "class": "C014",
