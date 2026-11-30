@@ -572,5 +572,57 @@
     "build": "npm ci --ignore-scripts && npx tsc",
     "folder": ".",
     "copy": ["priv/static/types"]
+  },
+  {
+    "id": "partysocket-c013",
+    "class": "C013",
+    "targets": ["partysocket/ws"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "patch": "arms/partysocket-c013.patch",
+    "fixLink": "https://github.com/cloudflare/partykit/blob/f0a2e97d233f24545b2648aec2ed6a191e11074e/packages/partysocket/src/ws.ts#L672",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
+  },
+  {
+    "id": "socket-io-client-c013",
+    "class": "C013",
+    "targets": ["socket.io-client/namespace"],
+    "package": "socket.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/socket-io-client-c013.patch",
+    "fixLink": "https://github.com/socketio/socket.io/pull/5623",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client && npm run compile -w socket.io-parser && npm run compile -w socket.io-client",
+    "folder": "packages/socket.io-client",
+    "copy": ["build"]
+  },
+  {
+    "id": "engine-io-client-c013",
+    "class": "C013",
+    "targets": ["engine.io-client/socket"],
+    "package": "engine.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/engine-io-client-c013.patch",
+    "fixLink": "https://github.com/socketio/socket.io/pull/5575",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
+    "folder": "packages/engine.io-client",
+    "copy": ["build"]
+  },
+  {
+    "id": "realtime-js-c013",
+    "class": "C013",
+    "targets": ["realtime-js/client"],
+    "package": "@supabase/realtime-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/realtime-js-c013.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/pull/2816",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
+    "folder": "packages/core/realtime-js",
+    "copy": ["dist"]
   }
 ]
