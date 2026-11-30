@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { Socket } from "engine.io-client";
 import { WebSocketServer, type WebSocket } from "ws";
+import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget } from "./target.ts";
 
 /** The separator of the packets of one polling payload. */
@@ -238,5 +239,24 @@ export const engineIoLifecycleTarget: LifecycleTarget = {
         if (socket.readyState !== "closed") socket.close();
       }
     });
+  },
+  sequence: {
+    calls: ["close", "peer close packet"],
+    detail: "close() and close packets of the peer, on a socket that opens on polling and upgrades to WebSocket",
+    open: async () => {
+      const held = await heldPeer<EnginePeer>((use) => withEnginePeer({ handshakeDelay: 0, upgrades: ["websocket"] }, use));
+      const socket = new Socket(held.peer.url, { transports: ["polling", "websocket"], upgrade: true });
+      const dispose = async (): Promise<void> => {
+        socket.removeAllListeners();
+        if (socket.readyState !== "closed") socket.close();
+        await held.release();
+      };
+      await openOrClean(() => untilOpen(() => socket.readyState === "open", 2_000, "The engine.io socket"), dispose);
+      return {
+        call: (call) => (call === "close" ? void socket.close() : held.peer.closeSessions()),
+        observe: () => ({ state: stateOf(socket), peerSessions: held.peer.sessions() }),
+        dispose,
+      };
+    },
   },
 };

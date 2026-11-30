@@ -238,6 +238,31 @@ export interface LifecycleTarget {
   readonly cells: readonly LifecycleCell[];
   /** This function starts one cell and gives its observation. */
   run(cell: LifecycleCell): Promise<LifecycleObservation>;
+  /** The random sequences of the target. */
+  readonly sequence: LifecycleSequence;
+}
+
+/**
+ * The random sequences of calls of a lifecycle target. The probe of C013 makes the calls and the peer events of a
+ * sequence with short pauses between them. Thus each call can come during a transition.
+ */
+export interface LifecycleSequence {
+  /** The calls and the peer events of a sequence: values of the dimension "call". */
+  readonly calls: readonly string[];
+  /** The text of the setup. */
+  readonly detail: string;
+  /** This function starts a peer and a client, and gives the driver when the client is open. */
+  open(): Promise<LifecycleDriver>;
+}
+
+/** A client of a lifecycle target and its peer, for the random sequences of C013. */
+export interface LifecycleDriver {
+  /** This function makes one call or one peer event, with no wait for the client. */
+  call(call: string): void;
+  /** This function gives the state of the client and the sessions on the peer at the time of the read. */
+  observe(): LifecycleObservation;
+  /** This function ends the client and the peer. */
+  dispose(): Promise<void>;
 }
 
 /**
