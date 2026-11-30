@@ -127,8 +127,12 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
           if (own.poll !== undefined) send(own, "6");
           return;
         }
-        if (text === "5") own.socket = ws;
-        else onPacket(own, text);
+        if (text === "5") {
+          // As a server does at the upgrade, the peer sends the packets that wait for a poll on the new transport.
+          own.socket = ws;
+          for (const packet of own.queue) ws.send(packet);
+          own.queue = [];
+        } else onPacket(own, text);
       });
       ws.on("close", () => {
         if (own.socket === ws) own.live = false;

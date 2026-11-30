@@ -114,8 +114,14 @@ describe.runIf(rigEnabled)("the lifecycle probe of C013 on each lifecycle target
 /**
  * The finding of each target whose random sequences fail on the version of the rig. The shortest failed sequence depends on
  * the timing of the client, so the gate compares the targets, and the report gives each sequence.
+ *
+ * The first run in CI gave `[close, connect]` on realtime-js: F0016. It gave `[peer close packet]` on engine.io, after the
+ * upgrade to WebSocket: F0035.
  */
-const KNOWN_SEQUENCES: Readonly<Record<string, string>> = {};
+const KNOWN_SEQUENCES: Readonly<Record<string, string>> = {
+  "engine.io-client/socket": "F0035",
+  "realtime-js/client": "F0016",
+};
 
 describe.runIf(rigEnabled)("the random sequences of C013 on each lifecycle target", () => {
   it("fail only on the targets with a known finding, and each sequence starts", async () => {
