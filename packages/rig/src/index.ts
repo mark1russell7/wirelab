@@ -45,3 +45,9 @@ export {
   type SessionResult as C016SessionResult,
 } from "./probes/c016.ts";
 export { CLASS_ID as C017, adapterProblems as c017AdapterProblems, runProbe as runC017, type ProbeResult } from "./probes/c017.ts";
+export { CLASS_ID as C020, errorOnBadRegion, runProbe as runC020 } from "./probes/c020.ts";
+export { CLASS_ID as C021, endsInLimits, runProbe as runC021 } from "./probes/c021.ts";
+export { cellsOf, decodeFailLines, runDecodeProbe, type DecodeResult, type DecodeRun } from "./decode-probe.ts";
+export { decodeText, runDecode, type DecodeLimits, type DecodeOutcome } from "./decode-run.ts";
+export { publicRunProblems } from "./security-gate.ts";
+export { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";

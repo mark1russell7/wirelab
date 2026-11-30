@@ -624,5 +624,42 @@
     "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
     "folder": "packages/core/realtime-js",
     "copy": ["dist"]
+  },
+  {
+    "id": "arrow-js-551",
+    "class": "C020",
+    "targets": ["apache-arrow/ipc-regions"],
+    "package": "apache-arrow",
+    "repository": "apache/arrow-js",
+    "base": "5aa020540217b1aef9571cd3c9473627cd909e2f",
+    "fix": "da8d176e3f1c5ae943afef7170e00dc326e7170d",
+    "fixLink": "https://github.com/apache/arrow-js/pull/551",
+    "build": "npm ci && npx gulp build -t apache-arrow",
+    "folder": "targets/apache-arrow",
+    "copy": ["."],
+    "covers": [
+      "apache-arrow/ipc-regions | buffer of a column | end past the body",
+      "apache-arrow/ipc-regions | buffer of a column | start past the data",
+      "apache-arrow/ipc-regions | buffer of a column | size below the minimum",
+      "apache-arrow/ipc-regions | buffer of a column | size 0",
+      "apache-arrow/ipc-regions | nested container size | end past the body"
+    ]
+  },
+  {
+    "id": "arrow-js-552",
+    "class": "C021",
+    "targets": ["apache-arrow/ipc-loop"],
+    "package": "apache-arrow",
+    "repository": "apache/arrow-js",
+    "base": "f547423d9f9c1f061ab8155674e9639538fa7307",
+    "fix": "9f2f221134816e0157ee603de3cc035eb67dd3d6",
+    "fixLink": "https://github.com/apache/arrow-js/pull/552",
+    "build": "npm ci && npx gulp build -t apache-arrow",
+    "folder": "targets/apache-arrow",
+    "copy": ["."],
+    "covers": [
+      "apache-arrow/ipc-loop | pointer to a block of another type | small file",
+      "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB"
+    ]
   }
 ]

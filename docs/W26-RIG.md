@@ -44,3 +44,5 @@ The first adapter is format 1.
 ## Security classes
 
 Some classes are in the security set: injection, desync and smuggling, prototype pollution, cleartext, parser differentials, out-of-bounds reads and denial of service. A probe of such a class can find a fault that is not public yet. Its results go only to `wirelab-held`, and its runs on packages with an open report happen only in private. A result becomes public after the disclosure.
+
+The gate `publicRunProblems` of `packages/rig/src/security-gate.ts` holds this rule. A probe of a security class runs in the public rig only on a package with a public finding of the class. A public finding tells that the project chose a public channel for faults of the class. The tests of the probes of C020 and C021 start the gate on each of their targets.

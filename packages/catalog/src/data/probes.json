@@ -93,11 +93,15 @@
   },
   {
     "class": "C020",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c020.ts",
+    "note": "It finds F0199 again on apache-arrow 21.2.0 and on the base build of arrow-js #551, and each cell that #551 covers passes on its build (W26-R39)."
   },
   {
     "class": "C021",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c021.ts",
+    "note": "It finds F0198 again on apache-arrow 21.2.0 and on the base build of arrow-js #552, and each pointer cell passes on its build (W26-R39)."
   },
   {
     "class": "C022",
