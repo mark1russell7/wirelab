@@ -1971,6 +1971,13 @@
     "note": "The maintainer reproduced the fault and confirmed it as a bug."
   },
   {
+    "finding": "F0217",
+    "at": "2026-11-30T13:17:26Z",
+    "state": "merged",
+    "url": "https://github.com/aws-amplify/amplify-js/pull/15027",
+    "note": "A maintainer merged the fix as 25ceae1 after two reviews. It closed the issue amplify-js #15025. The two tests that the reviewer asked for come in a follow-up PR (W16-A1)."
+  },
+  {
     "finding": "F0218",
     "at": "2026-11-24T18:04:32Z",
     "state": "issue-open",
