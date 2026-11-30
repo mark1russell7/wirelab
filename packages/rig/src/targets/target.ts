@@ -347,3 +347,36 @@ export interface DrainTarget {
   /** The cases of the target, in order. */
   readonly cases: readonly DrainCase[];
 }
+
+/** One case of the probe of C007: a call that is pending when its request drops or its connection ends. */
+export interface SettleCase {
+  /** The call of the case: a value of the dimension "call" of C007. */
+  readonly call: string;
+  /** The cause of the case: a value of the dimension "cause" of C007. */
+  readonly cause: string;
+  /** The phase of the case: a value of the dimension "phase" of C007. */
+  readonly phase: string;
+  /** The case is a control: the same call on a path where the client settles it. */
+  readonly control?: boolean;
+  /** The text of the case. */
+  readonly detail: string;
+  /** The name of the scenario in the module of the target. */
+  readonly scenario: string;
+}
+
+/**
+ * A target of the probe of C007. Each scenario of its module starts a peer and a client, makes the call, and waits
+ * for the call until its limit. The settled outcome tells that the call resolved or rejected.
+ */
+export interface SettleTarget {
+  /** The id of the target, for example `mqtt/topic-alias`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The URL of the module that exports `scenarios` of the type `EscapeScenarios`. */
+  readonly module: string;
+  /** The cases of the target, in order. */
+  readonly cases: readonly SettleCase[];
+}
