@@ -34,14 +34,14 @@ export function literalOf(value: unknown): string | undefined {
 export type TypeCheck = { readonly kind: "compiles" } | { readonly kind: "errors"; readonly errors: readonly string[] } | { readonly kind: "broken"; readonly text: string };
 
 /** This function gives the compiler options of a case. `skipLibCheck` is off, so the check reads the types of each package. */
-export function compilerOptions(one: Pick<TypeCase, "lib" | "resolution">): Record<string, unknown> {
+export function compilerOptions(one: Pick<TypeCase, "lib" | "resolution" | "types">): Record<string, unknown> {
   const bundler = one.resolution === "bundler";
   return {
     target: "es2023",
     lib: one.lib ?? ["es2023", "dom"],
     module: bundler ? "preserve" : "nodenext",
     moduleResolution: bundler ? "bundler" : "nodenext",
-    types: [],
+    types: one.types ?? [],
     strict: true,
     noEmit: true,
     skipLibCheck: false,
@@ -52,7 +52,7 @@ export function compilerOptions(one: Pick<TypeCase, "lib" | "resolution">): Reco
  * This function type-checks `source` with the options of `one`. The module is in a new folder under
  * `node_modules/.cache` of the rig, and the function removes the folder after the check.
  */
-export function checkTypes(source: string, one: Pick<TypeCase, "lib" | "resolution">): TypeCheck {
+export function checkTypes(source: string, one: Pick<TypeCase, "lib" | "resolution" | "types">): TypeCheck {
   const cache = join(RIG_ROOT, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   const folder = mkdtempSync(join(cache, "c054-"));

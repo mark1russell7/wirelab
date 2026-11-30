@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
+import { openWsPeer } from "./escape-peer.ts";
 import type { CauseTarget, LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
@@ -132,10 +133,28 @@ export const partysocketLifecycleTarget: LifecycleTarget = {
 };
 
 /** The module of the DOM lib cases: a Node.js client of `partysocket/ws`, as the README of the entry shows. */
+/** This function gives the message of the error event of `partysocket/ws` when the peer refuses the upgrade. */
+const errorMessageOfRefusal = async (): Promise<unknown> => {
+  const peer = await openWsPeer(() => undefined, false);
+  const socket = new ReconnectingWebSocket(`ws://127.0.0.1:${String(peer.port)}/`, [], { maxRetries: 0 });
+  try {
+    return await new Promise<unknown>((resolve, reject) => {
+      const limit = setTimeout(() => reject(new Error("no error event in 2000 ms")), 2_000);
+      socket.onerror = (event) => {
+        clearTimeout(limit);
+        resolve(event.message);
+      };
+    });
+  } finally {
+    socket.close();
+    await peer.close();
+  }
+};
+
 const WS_CLIENT = `import ReconnectingWebSocket from "partysocket/ws";\nexport const socket = new ReconnectingWebSocket("ws://127.0.0.1:1/");\n`;
 
 /**
- * The type target of `partysocket`. F0052 and F0054 are the known instances. The entry `partysocket/ws` is for Node.js,
+ * The type target of `partysocket`. F0052, F0053 and F0054 are the known instances. The entry `partysocket/ws` is for Node.js,
  * so its types compile with no DOM lib. `PartySocket.fetch` builds its URL from `basePath` with no room at run time.
  */
 export const partysocketTypesTarget: TypeTarget = {
@@ -154,6 +173,21 @@ export const partysocketTypesTarget: TypeTarget = {
       fault: "documented value refused",
       detail: "PartySocket.fetch with a host and a basePath, which the runtime accepts with no room",
       source: () => `import PartySocket from "partysocket";\nexport const done = PartySocket.fetch({ host: "example.com", basePath: "custom/route" });\n`,
+    },
+    {
+      fault: "wrong event type",
+      control: true,
+      detail: "the message of the error event in onerror of partysocket/ws, when the peer refuses the upgrade",
+      observe: errorMessageOfRefusal,
+      source: (value) =>
+        `import type ReconnectingWebSocket from "partysocket/ws";\ntype Failure = Parameters<NonNullable<ReconnectingWebSocket["onerror"]>>[0];\nexport const value: Failure["message"] = ${value};\n`,
+    },
+    {
+      fault: "wrong event type",
+      detail: "the message of the same error event in onError of the React hooks of partysocket",
+      observe: errorMessageOfRefusal,
+      source: (value) =>
+        `import type usePartySocket from "partysocket/react";\ntype Failure = Parameters<NonNullable<Parameters<typeof usePartySocket>[0]["onError"]>>[0];\nexport const value: Failure["message"] = ${value};\n`,
     },
   ],
 };

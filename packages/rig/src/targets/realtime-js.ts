@@ -3,10 +3,11 @@
  * the Phoenix server of Realtime. It accepts each join and answers each heartbeat.
  */
 import type { AddressInfo } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { RealtimeClient } from "@supabase/realtime-js";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
-import type { CauseTarget } from "./target.ts";
+import type { CauseTarget, TypeTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const REALTIME_JS = { package: "@supabase/realtime-js", version: "2.119.2" } as const;
@@ -68,4 +69,56 @@ export const realtimeBroadcastBigIntTarget: CauseTarget = {
         await client.disconnect();
       }
     }),
+};
+
+/** This function starts `sendHeartbeat()` with a connection or with no connection, and tells if `onHeartbeat` got `status`. */
+const heartbeatGot = (status: string, connected: boolean) => (): Promise<unknown> =>
+  withPhoenixPeer(async (url) => {
+    const client = new RealtimeClient(connected ? url : "ws://127.0.0.1:9/realtime/v1", { params: { apikey: "anon" }, logger: () => undefined });
+    const seen: string[] = [];
+    client.onHeartbeat((one) => seen.push(one));
+    try {
+      if (connected) {
+        client.connect();
+        for (let waited = 0; waited < 2_000 && !client.isConnected(); waited += 20) await delay(20);
+      }
+      await client.sendHeartbeat();
+      await delay(100);
+      return seen.includes(status);
+    } finally {
+      await Promise.race([client.disconnect(), delay(500)]);
+    }
+  });
+
+/** This function gives the module of a status case: the callback type of `onHeartbeat` has the status. */
+const statusSource =
+  (status: string) =>
+  (value: string): string =>
+    `import type { RealtimeClient } from "@supabase/realtime-js";\ntype Status = Parameters<Parameters<RealtimeClient["onHeartbeat"]>[0]>[0];\nexport const value: "${status}" extends Status ? true : false = ${value};\n`;
+
+/**
+ * The type target of `@supabase/realtime-js`. F0023 is the known instance. The type of the status of `onHeartbeat` has
+ * `disconnected`, but the client drops that status before the callback of the user. The types of the package need the
+ * namespace `NodeJS`, so each case has the type package `node` (W26-R37).
+ */
+export const realtimeTypesTarget: TypeTarget = {
+  id: "realtime-js/types",
+  ...REALTIME_JS,
+  cases: [
+    {
+      fault: "value never set",
+      control: true,
+      detail: "the status sent of onHeartbeat after sendHeartbeat() on a connected client",
+      types: ["node"],
+      observe: heartbeatGot("sent", true),
+      source: statusSource("sent"),
+    },
+    {
+      fault: "value never set",
+      detail: "the status disconnected of onHeartbeat after sendHeartbeat() on a client with no connection",
+      types: ["node"],
+      observe: heartbeatGot("disconnected", false),
+      source: statusSource("disconnected"),
+    },
+  ],
 };

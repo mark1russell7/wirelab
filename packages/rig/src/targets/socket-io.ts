@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Manager, io, type Socket } from "socket.io-client";
 import { WebSocketServer } from "ws";
 import { outcomeOf } from "../outcome.ts";
-import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget, WireRun, WireTarget } from "./target.ts";
+import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const SOCKET_IO = { package: "socket.io-client", version: "4.8.4" } as const;
@@ -22,7 +22,7 @@ const EVENT = /^2(\d+)(\[.*)$/s;
  * This function starts the peer, gives the URL of the peer to `use`, and gives the run. The peer acknowledges each event
  * with the one argument `ok`, as a server callback `callback("ok")` does.
  */
-async function withPeer(use: (url: string, wire: string[]) => Promise<WireRun>): Promise<WireRun> {
+async function withPeer<T>(use: (url: string, wire: string[]) => Promise<T>): Promise<T> {
   const wire: string[] = [];
   const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
   server.on("connection", (socket) => {
@@ -172,6 +172,24 @@ export const socketIoNamespaceTarget: LifecycleTarget = {
     }),
 };
 
+/** This function emits `hello` with `emitWithAck()`, with or with no `timeout()`, and gives the reply of the peer. */
+const ackReply = (withTimeout: boolean) => (): Promise<unknown> =>
+  withPeer(async (url) => {
+    const socket = io(url, { transports: ["websocket"], forceNew: true, reconnection: false });
+    try {
+      const reply: unknown = await (withTimeout ? socket.timeout(2_000).emitWithAck("hello", "x") : socket.emitWithAck("hello", "x"));
+      return reply;
+    } finally {
+      socket.disconnect();
+    }
+  });
+
+/** This function gives the module of an ack case. A reply of the type `any` makes the type of the value `never`. */
+const ackSource =
+  (call: string) =>
+  (value: string): string =>
+    `import type { Socket } from "socket.io-client";\ntype Events = { hello: (text: string, callback: (reply: string) => void) => void };\ndeclare const socket: Socket<{}, Events>;\nexport const reply = () => socket${call}.emitWithAck("hello", "x");\ntype Reply = Awaited<ReturnType<typeof reply>>;\ntype IsAny<T> = 0 extends 1 & T ? true : false;\nexport const value: IsAny<Reply> extends true ? never : Reply = ${value};\n`;
+
 /** This function connects a client to a peer with no connection state recovery, and gives `pick` of the connected socket. */
 const connectedValue = (pick: (socket: Socket) => unknown) => (): Promise<unknown> =>
   withNamespacePeer(0, async (peer) => {
@@ -204,6 +222,19 @@ export const socketIoTypesTarget: TypeTarget = {
       detail: "the value of socket.recovered after a connection with no connection state recovery",
       observe: connectedValue((socket) => socket.recovered),
       source: (value) => `import type { Socket } from "socket.io-client";\nexport const value: Socket["recovered"] = ${value};\n`,
+    },
+    {
+      fault: "return type of any",
+      control: true,
+      detail: "the reply of emitWithAck(), which the peer acknowledges with ok",
+      observe: ackReply(false),
+      source: ackSource(""),
+    },
+    {
+      fault: "return type of any",
+      detail: "the reply of timeout(ms).emitWithAck(), which the peer acknowledges with ok",
+      observe: ackReply(true),
+      source: ackSource(".timeout(1000)"),
     },
   ],
 };

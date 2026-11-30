@@ -6,10 +6,10 @@
  *   (dispose() of a stream() call). HubProtocol.md tells the caller to stop its upload stream at either end.
  * - An inbound case reads a server stream. The end is the Completion of the server, or a local close (dispose()).
  */
-import { HttpClient, HttpResponse, HubConnectionBuilder, LogLevel, Subject, type HttpRequest, type HubConnection, type ITransport } from "@microsoft/signalr";
+import { HttpClient, HttpResponse, HubConnectionBuilder, LogLevel, Subject, type HttpRequest, type HubConnection, type IStreamSubscriber, type ITransport } from "@microsoft/signalr";
 import { errorMessage } from "@mark1russell7/text";
 import { outcomeOf } from "../outcome.ts";
-import type { KeyTarget, SessionCase, SessionRun, SessionTarget } from "./target.ts";
+import type { KeyTarget, SessionCase, SessionRun, SessionTarget, TypeTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const SIGNALR = { package: "@microsoft/signalr", version: "11.0.0" } as const;
@@ -254,4 +254,55 @@ export const signalrMethodTarget: KeyTarget = {
         await hub.stop();
       }
     }, 5_000),
+};
+
+/** This function gives `hub.connectionId` after `start()` with a negotiation. */
+const connectionIdAfterStart = async (): Promise<unknown> => {
+  const { hub } = await connect(() => undefined);
+  try {
+    return hub.connectionId;
+  } finally {
+    await hub.stop();
+  }
+};
+
+/** This function reads a server stream to its Completion, and gives `closed` of the subscriber. */
+const closedAfterCompletion = async (): Promise<unknown> => {
+  const { hub } = await connect((message, peer) => {
+    if (message.type !== STREAM_INVOCATION) return;
+    peer.later(record({ type: STREAM_ITEM, invocationId: message.invocationId, item: "1" }));
+    peer.later(record({ type: COMPLETION, invocationId: message.invocationId }));
+  });
+  try {
+    const subscriber: IStreamSubscriber<string> = { next: () => undefined, error: () => undefined, complete: () => undefined };
+    hub.stream<string>("Items").subscribe(subscriber);
+    await settle();
+    return subscriber.closed;
+  } finally {
+    await hub.stop();
+  }
+};
+
+/**
+ * The type target of `@microsoft/signalr`. F0112 is the known instance. The doc comment of `IStreamSubscriber.closed`
+ * tells that the client sets it when the stream closes, but the client does not set it.
+ */
+export const signalrTypesTarget: TypeTarget = {
+  id: "signalr/types",
+  ...SIGNALR,
+  cases: [
+    {
+      fault: "value never set",
+      control: true,
+      detail: "the value of hub.connectionId after start() with a negotiation",
+      observe: connectionIdAfterStart,
+      source: (value) => `import type { HubConnection } from "@microsoft/signalr";\nexport const value: NonNullable<HubConnection["connectionId"]> = ${value};\n`,
+    },
+    {
+      fault: "value never set",
+      detail: "the value of subscriber.closed after the Completion of a stream, which its doc comment tells that the client sets",
+      observe: closedAfterCompletion,
+      source: (value) => `import type { IStreamSubscriber } from "@microsoft/signalr";\nexport const value: NonNullable<IStreamSubscriber<string>["closed"]> = ${value};\n`,
+    },
+  ],
 };
