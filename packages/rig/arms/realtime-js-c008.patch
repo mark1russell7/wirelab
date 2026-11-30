@@ -1,0 +1,26 @@
+diff --git a/packages/core/realtime-js/src/lib/serializer.ts b/packages/core/realtime-js/src/lib/serializer.ts
+index 014263a..96bc0d4 100644
+--- a/packages/core/realtime-js/src/lib/serializer.ts
++++ b/packages/core/realtime-js/src/lib/serializer.ts
+@@ -143,11 +143,20 @@ export default class Serializer {
+   decode(rawPayload: ArrayBuffer | string, callback: Function) {
+     if (this._isArrayBuffer(rawPayload)) {
+       let result = this._binaryDecode(rawPayload as ArrayBuffer)
++      // The client drops a binary frame of a kind that it does not know.
++      if (result === undefined) return
+       return callback(result)
+     }
+ 
+     if (typeof rawPayload === 'string') {
+-      const jsonPayload = JSON.parse(rawPayload)
++      // The client drops a text frame that is not a JSON array.
++      let jsonPayload: unknown
++      try {
++        jsonPayload = JSON.parse(rawPayload)
++      } catch {
++        return
++      }
++      if (!Array.isArray(jsonPayload)) return
+       const [join_ref, ref, topic, event, payload] = jsonPayload
+       return callback({ join_ref, ref, topic, event, payload })
+     }

@@ -402,5 +402,57 @@
     "build": "npm ci --ignore-scripts && npm run build -w partysocket",
     "folder": "packages/partysocket",
     "copy": ["dist"]
+  },
+  {
+    "id": "realtime-js-c008",
+    "class": "C008",
+    "targets": ["realtime-js/socket"],
+    "package": "@supabase/realtime-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/realtime-js-c008.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/blob/02d2e8f12079955a28901d95e8513846d01a3c3e/packages/core/realtime-js/src/lib/serializer.ts#L143",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
+    "folder": "packages/core/realtime-js",
+    "copy": ["dist"]
+  },
+  {
+    "id": "engine-io-client-c008",
+    "class": "C008",
+    "targets": ["engine.io-client/handshake"],
+    "package": "engine.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/engine-io-client-c008.patch",
+    "fixLink": "https://github.com/socketio/socket.io/blob/e94e021452b1020172fe2b7bafb646f38e96427c/packages/engine.io-client/lib/socket.ts#L768",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
+    "folder": "packages/engine.io-client",
+    "copy": ["build"]
+  },
+  {
+    "id": "pusher-js-c008",
+    "class": "C008",
+    "targets": ["pusher-js/socket"],
+    "package": "pusher-js",
+    "repository": "pusher/pusher-js",
+    "base": "6ea9e1597cc4633af8f4041172a4cca47604bcfc",
+    "patch": "arms/pusher-js-c008.patch",
+    "fixLink": "https://github.com/pusher/pusher-js/blob/6ea9e1597cc4633af8f4041172a4cca47604bcfc/src/core/connection/handshake/index.ts#L63",
+    "build": "npm ci --ignore-scripts && make node",
+    "folder": ".",
+    "copy": ["dist/node"]
+  },
+  {
+    "id": "partysocket-c008",
+    "class": "C008",
+    "targets": ["partysocket/url-provider"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "patch": "arms/partysocket-c008.patch",
+    "fixLink": "https://github.com/cloudflare/partykit/blob/f0a2e97d233f24545b2648aec2ed6a191e11074e/packages/partysocket/src/ws.ts#L587",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
   }
 ]
