@@ -1978,6 +1978,13 @@
     "note": "A maintainer merged the fix as 25ceae1 after two reviews. It closed the issue amplify-js #15025. The two tests that the reviewer asked for come in a follow-up PR (W16-A1)."
   },
   {
+    "finding": "F0217",
+    "at": "2026-11-30T18:05:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/aws-amplify/amplify-js/pull/15034",
+    "note": "The follow-up PR adds the two tests that the review of #15027 asked for. A fork run gives 193 of 193 passes, and each test fails when its guarded line is removed (W16-A1)."
+  },
+  {
     "finding": "F0218",
     "at": "2026-11-24T18:04:32Z",
     "state": "issue-open",
@@ -2137,6 +2144,13 @@
     "state": "issue-open",
     "url": "https://github.com/connectrpc/connect-es/issues/1902",
     "note": "The issue has a repro with a scripted fetch and the output on 2.3.0. The project has a DCO, so wirelab sends no fix PR: the issue alone goes upstream. The rig tests the fix as a patch arm on v2.3.0."
+  },
+  {
+    "finding": "F0228",
+    "at": "2026-11-30T15:59:33Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/connectrpc/connect-es/pull/1910",
+    "note": "Another contributor fixed it in #1910, merged as b1df1ff. A code that names a member of Object.prototype now gives the unknown code. A maintainer closed issue #1902 as completed."
   },
   {
     "finding": "F0229",
