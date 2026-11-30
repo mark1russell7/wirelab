@@ -298,6 +298,10 @@
     "directory": "packages/plainjs"
   },
   {
+    "package": "@supabase/phoenix",
+    "repository": "supabase/phoenix"
+  },
+  {
     "package": "@supabase/postgrest-js",
     "repository": "supabase/supabase-js",
     "directory": "packages/core/postgrest-js"

@@ -99,7 +99,7 @@ const statusSource =
 /**
  * The type target of `@supabase/realtime-js`. F0023 is the known instance. The type of the status of `onHeartbeat` has
  * `disconnected`, but the client drops that status before the callback of the user. The types of the package need the
- * namespace `NodeJS`, so each case has the type package `node` (W26-R37).
+ * namespace `NodeJS`, so each case has the type package `node`. The target `phoenix/types` has that fault (F0237).
  */
 export const realtimeTypesTarget: TypeTarget = {
   id: "realtime-js/types",

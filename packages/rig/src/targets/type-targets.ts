@@ -1,6 +1,7 @@
 /** Each type target of the rig. The probe of C054 gets this list, and it checks each case of each target. */
 import { engineIoTypesTarget } from "./engine-io-client.ts";
 import { partysocketTypesTarget } from "./partysocket.ts";
+import { phoenixTypesTarget } from "./phoenix.ts";
 import { postgrestTypesTarget } from "./postgrest-js.ts";
 import { pusherTypesTarget } from "./pusher-js.ts";
 import { realtimeTypesTarget } from "./realtime-js.ts";
@@ -19,4 +20,5 @@ export const typeTargets: readonly TypeTarget[] = [
   realtimeTypesTarget,
   signalrTypesTarget,
   postgrestTypesTarget,
+  phoenixTypesTarget,
 ];

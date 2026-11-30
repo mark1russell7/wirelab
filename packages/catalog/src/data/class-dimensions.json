@@ -3312,6 +3312,12 @@
     "value": "return type of any"
   },
   {
+    "class": "C054",
+    "dimension": "fault",
+    "order": 9,
+    "value": "needs a type package"
+  },
+  {
     "class": "C055",
     "dimension": "position",
     "order": 1,

@@ -292,6 +292,10 @@
     "protocol": "ndjson"
   },
   {
+    "package": "@supabase/phoenix",
+    "protocol": "phoenix-channels"
+  },
+  {
     "package": "@supabase/postgrest-js",
     "protocol": "postgrest"
   },
