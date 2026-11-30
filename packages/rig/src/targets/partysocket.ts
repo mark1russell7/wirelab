@@ -8,6 +8,7 @@ import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import { openWsPeer } from "./escape-peer.ts";
+import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { CauseTarget, LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
@@ -130,6 +131,24 @@ export const partysocketLifecycleTarget: LifecycleTarget = {
         socket.close();
       }
     }),
+  sequence: {
+    calls: ["close", "reconnect"],
+    detail: "close() and reconnect() of a ReconnectingWebSocket of partysocket/ws with the default options",
+    open: async () => {
+      const held = await heldPeer<{ readonly url: string; sessions(): number }>((use) => withCountingPeer(false, (url, sessions) => use({ url, sessions })));
+      const socket = new ReconnectingWebSocket(held.peer.url, []);
+      const dispose = async (): Promise<void> => {
+        socket.close();
+        await held.release();
+      };
+      await openOrClean(() => untilOpen(() => socket.readyState === socket.OPEN, 2_000, "The ReconnectingWebSocket"), dispose);
+      return {
+        call: (call) => (call === "close" ? socket.close() : socket.reconnect()),
+        observe: () => ({ state: socketState(socket), peerSessions: held.peer.sessions() }),
+        dispose,
+      };
+    },
+  },
 };
 
 /** The module of the DOM lib cases: a Node.js client of `partysocket/ws`, as the README of the entry shows. */

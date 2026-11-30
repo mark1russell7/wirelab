@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Manager, io, type Socket } from "socket.io-client";
 import { WebSocketServer } from "ws";
 import { outcomeOf } from "../outcome.ts";
+import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
@@ -170,6 +171,27 @@ export const socketIoNamespaceTarget: LifecycleTarget = {
         main.disconnect();
       }
     }),
+  sequence: {
+    calls: ["connect", "close"],
+    detail: "connect() and disconnect() of the namespace /foo of socket.io-client, whose CONNECT the peer accepts after 50 ms",
+    open: async () => {
+      const held = await heldPeer<NamespacePeer>((use) => withNamespacePeer(50, use));
+      const manager = new Manager(held.peer.url, { transports: ["websocket"], reconnection: false });
+      const main = manager.socket("/");
+      const foo = manager.socket(NAMESPACE);
+      const dispose = async (): Promise<void> => {
+        foo.disconnect();
+        main.disconnect();
+        await held.release();
+      };
+      await openOrClean(() => untilOpen(() => main.connected && foo.connected, 2_000, `The namespace ${NAMESPACE}`), dispose);
+      return {
+        call: (call) => void (call === "connect" ? foo.connect() : foo.disconnect()),
+        observe: () => ({ state: namespaceState(foo), peerSessions: held.peer.sessions() }),
+        dispose,
+      };
+    },
+  },
 };
 
 /** This function emits `hello` with `emitWithAck()`, with or with no `timeout()`, and gives the reply of the peer. */

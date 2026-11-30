@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { RealtimeClient } from "@supabase/realtime-js";
 import type { WebSocket } from "ws";
 import { openWsPeer } from "./escape-peer.ts";
+import { openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget } from "./target.ts";
 
 /** The state of a client: open, connecting while it connects, and closed after that. */
@@ -52,5 +53,28 @@ export const realtimeLifecycleTarget: LifecycleTarget = {
       await Promise.race([client.disconnect(), delay(500)]);
       await peer.close();
     }
+  },
+  sequence: {
+    calls: ["connect", "close"],
+    detail: "connect() and disconnect() of a RealtimeClient, with no wait for the promise of disconnect()",
+    open: async () => {
+      const live = new Set<WebSocket>();
+      const peer = await openWsPeer((socket) => {
+        live.add(socket);
+        socket.on("close", () => live.delete(socket));
+      });
+      const client = new RealtimeClient(`ws://127.0.0.1:${String(peer.port)}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
+      const dispose = async (): Promise<void> => {
+        await Promise.race([client.disconnect(), delay(500)]);
+        await peer.close();
+      };
+      client.connect();
+      await openOrClean(() => untilOpen(() => client.isConnected(), 2_000, "The RealtimeClient"), dispose);
+      return {
+        call: (call) => void (call === "connect" ? client.connect() : client.disconnect()),
+        observe: () => ({ state: stateOf(client), peerSessions: live.size }),
+        dispose,
+      };
+    },
   },
 };

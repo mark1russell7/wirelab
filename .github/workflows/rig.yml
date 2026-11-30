@@ -58,5 +58,6 @@ jobs:
           path: |
             ${{ runner.temp }}/rig-report.json
             ${{ runner.temp }}/rig-c017.json
+            ${{ runner.temp }}/rig-c017-*.json
           if-no-files-found: warn
           retention-days: 30

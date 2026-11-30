@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
-import { cellProblems, modelOf, runLifecycleProbe, sameAsModel, type LifecycleResult } from "./c013.ts";
+import { cellProblems, modelAfter, modelOf, runLifecycleProbe, runSequenceProbe, sameAsModel, sequenceProblems, type LifecycleResult } from "./c013.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
@@ -45,6 +45,11 @@ describe("the cells of C013", () => {
     expect(cellProblems(lifecycleTargets)).toEqual([]);
   });
 
+  it("and the calls of each sequence use only values of the catalog, and the model has a rule for each call", () => {
+    expect(sequenceProblems(lifecycleTargets)).toEqual([]);
+    for (const target of lifecycleTargets) expect(target.sequence.calls.length).toBeGreaterThan(0);
+  });
+
   it("give each target one control at least", () => {
     for (const target of lifecycleTargets) expect(target.cells.some((cell) => cell.control === true)).toBe(true);
   });
@@ -55,6 +60,10 @@ describe("the cells of C013", () => {
     for (const [key, finding] of Object.entries(KNOWN)) {
       expect(ofClass).toContain(finding);
       expect(cells.find((one) => one.line === key)?.cell.control).toBe(undefined);
+    }
+    for (const [target, finding] of Object.entries(KNOWN_SEQUENCES)) {
+      expect(ofClass).toContain(finding);
+      expect(lifecycleTargets.map((one) => one.id)).toContain(target);
     }
   });
 });
@@ -68,6 +77,18 @@ describe("the model of C013", () => {
     expect(modelOf({ call: "peer close packet", phase: "open" })).toEqual({ state: "closed", peerSessions: 0 });
     expect(modelOf({ call: "peer transport close", phase: "upgrade" })).toEqual({ state: "open", peerSessions: 1, delivered: true });
     expect(modelOf({ call: "send", phase: "open" })).toBe(undefined);
+  });
+
+  it("gives a sequence the state of its last call, from an open client with one session", () => {
+    expect(modelAfter([])).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelAfter(["close"])).toEqual({ state: "closed", peerSessions: 0 });
+    expect(modelAfter(["close", "connect"])).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelAfter(["connect", "connect", "close"])).toEqual({ state: "closed", peerSessions: 0 });
+    expect(modelAfter(["close", "reconnect"])).toEqual({ state: "open", peerSessions: 1 });
+    expect(modelAfter(["peer close packet", "close"])).toEqual({ state: "closed", peerSessions: 0 });
+    expect(() => modelAfter(["send"])).toThrow('no rule for the call "send"');
+    // The rule of a peer transport close has a delivery, so a sequence does not use it.
+    expect(() => modelAfter(["peer transport close"])).toThrow("no rule");
   });
 
   it("compares the state, the sessions on the peer and the delivery of a send", () => {
@@ -88,6 +109,29 @@ describe.runIf(rigEnabled)("the lifecycle probe of C013 on each lifecycle target
     expect(results.filter((one) => one.control && one.verdict !== "pass").map(line)).toEqual([]);
     expect(failLines(results)).toEqual(knownFails(lifecycleTargets.map((one) => one.id)));
   }, 120_000);
+});
+
+/**
+ * The finding of each target whose random sequences fail on the version of the rig. The shortest failed sequence depends on
+ * the timing of the client, so the gate compares the targets, and the report gives each sequence.
+ *
+ * The first run in CI gave `[close, connect]` on realtime-js: F0016. It gave `[peer close packet]` on engine.io, after the
+ * upgrade to WebSocket: F0035.
+ */
+const KNOWN_SEQUENCES: Readonly<Record<string, string>> = {
+  "engine.io-client/socket": "F0035",
+  "realtime-js/client": "F0016",
+};
+
+describe.runIf(rigEnabled)("the random sequences of C013 on each lifecycle target", () => {
+  it("fail only on the targets with a known finding, and each sequence starts", async () => {
+    const results = await runSequenceProbe(lifecycleTargets);
+    writeReport(results, "c013-sequences");
+    expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${one.target}: ${one.outcome}`)).toEqual([]);
+    expect(results.filter((one) => one.verdict === "fail").map((one) => one.target)).toEqual(
+      lifecycleTargets.map((one) => one.id).filter((id) => KNOWN_SEQUENCES[id] !== undefined),
+    );
+  }, 360_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && lifecycleArm)("the lifecycle probe of C013 on an arm", () => {
