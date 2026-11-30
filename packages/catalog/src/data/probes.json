@@ -31,7 +31,9 @@
   },
   {
     "class": "C007",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c007.ts",
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). W26-R34 adds F0187."
   },
   {
     "class": "C008",

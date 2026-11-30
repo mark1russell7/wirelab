@@ -1,0 +1,51 @@
+/** The targets of the probe of C007. Each target names the module of its scenarios. A worker loads the module for each case. */
+import type { SettleTarget } from "./target.ts";
+
+/** This function gives the URL of a module of scenarios in this folder. */
+const moduleOf = (file: string): string => new URL(`./${file}`, import.meta.url).href;
+
+/** The targets of the probe of C007, in order. Each target has a control that settles the same call. */
+export const settleTargets: readonly SettleTarget[] = [
+  {
+    id: "realtime-js/push-buffer",
+    package: "@supabase/realtime-js",
+    version: "2.119.2",
+    module: moduleOf("settle-realtime-js.ts"),
+    cases: [
+      { call: "publish", cause: "buffer overflow drops the push", phase: "connecting", control: true, detail: "the last of 101 pushes before the join", scenario: "overflow-last-push" },
+      { call: "publish", cause: "buffer overflow drops the push", phase: "connecting", detail: "the first of 101 pushes before the join, which the buffer drops", scenario: "overflow-first-push" },
+    ],
+  },
+  {
+    id: "socket.io-client/volatile",
+    package: "socket.io-client",
+    version: "4.8.4",
+    module: moduleOf("settle-socket-io.ts"),
+    cases: [
+      { call: "emitWithAck", cause: "volatile drop", phase: "connecting", control: true, detail: "a volatile emitWithAck with a timeout of 500 ms while the client connects", scenario: "volatile-emit-with-timeout" },
+      { call: "emitWithAck", cause: "volatile drop", phase: "connecting", detail: "a volatile emitWithAck with no timeout while the client connects", scenario: "volatile-emit" },
+    ],
+  },
+  {
+    id: "mqtt/topic-alias",
+    package: "mqtt",
+    version: "5.16.1",
+    module: moduleOf("settle-mqtt.ts"),
+    cases: [
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", control: true, detail: "a QoS 0 publish with a Topic Alias above the maximum", scenario: "publish-qos0-over-alias" },
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", detail: "a QoS 1 publish with a Topic Alias above the maximum", scenario: "publish-qos1-over-alias" },
+    ],
+  },
+  {
+    id: "viem/subscribe",
+    package: "viem",
+    version: "2.58.0",
+    module: moduleOf("settle-viem.ts"),
+    cases: [
+      { call: "subscribe", cause: "socket closes before the reply", phase: "open", control: true, detail: "an IPC subscribe that the peer cuts, on the fixed 2.58.1", scenario: "ipc-subscribe-cut-fixed" },
+      { call: "subscribe", cause: "socket closes before the reply", phase: "open", detail: "an IPC subscribe that the peer cuts", scenario: "ipc-subscribe-cut" },
+      { call: "unsubscribe", cause: "socket closes before the reply", phase: "after-close", control: true, detail: "a WebSocket unsubscribe while the socket is closed, on the fixed 2.58.1", scenario: "ws-unsubscribe-after-cut-fixed" },
+      { call: "unsubscribe", cause: "socket closes before the reply", phase: "after-close", detail: "a WebSocket unsubscribe while the socket is closed", scenario: "ws-unsubscribe-after-cut" },
+    ],
+  },
+];
