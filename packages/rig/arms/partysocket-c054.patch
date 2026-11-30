@@ -1,0 +1,47 @@
+diff --git a/packages/partysocket/src/index.ts b/packages/partysocket/src/index.ts
+index 6781e91..113d5be 100644
+--- a/packages/partysocket/src/index.ts
++++ b/packages/partysocket/src/index.ts
+@@ -25,9 +25,9 @@ export type PartySocketOptions = Omit<RWS.Options, "constructor"> & {
+   // headers
+ };
+ 
+-export type PartyFetchOptions = {
++export type PartyFetchOptions = PartyFetchTarget & {
+   host: string; // base url for the party
+-  room: string; // the room to connect to
++  room?: string; // the room to connect to
+   party?: string; // the party to fetch from (defaults to main)
+   basePath?: string; // the base path to use for the party
+   prefix?: string; // the prefix to use for the party
+@@ -37,6 +37,9 @@ export type PartyFetchOptions = {
+   fetch?: typeof fetch;
+ };
+ 
++/** A fetch needs a room, or a basePath in place of the room. */
++type PartyFetchTarget = { room: string } | { basePath: string };
++
+ function generateUUID(): string {
+   // Public Domain/MIT
+   if (crypto?.randomUUID) {
+diff --git a/packages/partysocket/src/use-handlers.ts b/packages/partysocket/src/use-handlers.ts
+index b7d9102..635b308 100644
+--- a/packages/partysocket/src/use-handlers.ts
++++ b/packages/partysocket/src/use-handlers.ts
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef } from "react";
+ 
+ import type WebSocket from "./ws";
++import type { WebSocketEventMap } from "./ws";
+ 
+ export type EventHandlerOptions = {
+   onOpen?: (event: WebSocketEventMap["open"]) => void;
+diff --git a/packages/partysocket/src/ws.ts b/packages/partysocket/src/ws.ts
+index 7df3bcb..41de8d5 100644
+--- a/packages/partysocket/src/ws.ts
++++ b/packages/partysocket/src/ws.ts
+@@ -1,3 +1,4 @@
++/// <reference lib="dom" />
+ // TODO: lose this eslint-disable
+ 
+ /*!

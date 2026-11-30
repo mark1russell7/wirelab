@@ -454,5 +454,57 @@
     "build": "npm ci --ignore-scripts && npm run build -w partysocket",
     "folder": "packages/partysocket",
     "copy": ["dist"]
+  },
+  {
+    "id": "partysocket-c054",
+    "class": "C054",
+    "targets": ["partysocket/types"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "patch": "arms/partysocket-c054.patch",
+    "fixLink": "https://github.com/cloudflare/partykit/blob/f0a2e97d233f24545b2648aec2ed6a191e11074e/packages/partysocket/src/use-handlers.ts#L5",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["."]
+  },
+  {
+    "id": "pusher-js-c054",
+    "class": "C054",
+    "targets": ["pusher-js/types"],
+    "package": "pusher-js",
+    "repository": "pusher/pusher-js",
+    "base": "6ea9e1597cc4633af8f4041172a4cca47604bcfc",
+    "patch": "arms/pusher-js-c054.patch",
+    "fixLink": "https://github.com/pusher/pusher-js/pull/1030",
+    "build": "npm ci --ignore-scripts && make node",
+    "folder": ".",
+    "copy": ["dist/node", "types"]
+  },
+  {
+    "id": "engine-io-client-c054",
+    "class": "C054",
+    "targets": ["engine.io-client/types"],
+    "package": "engine.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/engine-io-client-c054.patch",
+    "fixLink": "https://github.com/socketio/socket.io/pull/5631",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
+    "folder": "packages/engine.io-client",
+    "copy": ["build"]
+  },
+  {
+    "id": "socket-io-client-c054",
+    "class": "C054",
+    "targets": ["socket.io-client/types"],
+    "package": "socket.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/socket-io-client-c054.patch",
+    "fixLink": "https://github.com/socketio/socket.io/pull/5625",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client && npm run compile -w socket.io-parser && npm run compile -w socket.io-client",
+    "folder": "packages/socket.io-client",
+    "copy": ["build"]
   }
 ]
