@@ -1,6 +1,12 @@
-// The trace of a session. The replay gate (replay-gate.ts) replays the trace of each session of each test file.
+// The trace of a session. The replay gate (replay-gate.test-setup.ts) replays the trace of each session of each test file.
 import { describe, expect, it } from "vitest";
-import { message, payload, startSession, suiteEnabled, transports, until } from "./harness.ts";
+import { message, payload, replayGateArmed, startSession, suiteEnabled, transports, until } from "./harness.ts";
+
+describe("the replay gate", () => {
+  it("runs after the tests of each file, because Vitest loads its setup file", () => {
+    expect(replayGateArmed()).toBe(true);
+  });
+});
 
 describe.runIf(suiteEnabled)("the trace of a session", () => {
   it("gives the transitions of the document for an open, a message and a close of the application", async () => {

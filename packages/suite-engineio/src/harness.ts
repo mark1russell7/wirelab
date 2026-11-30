@@ -188,9 +188,20 @@ function traceOf(socket: Socket, instance: string, now: () => number): TraceReco
   return recorder;
 }
 
+/** This value is true after the setup file of the replay gate loaded in this test file. */
+let gateArmed = false;
+
+/** This function records that the replay gate runs after the tests of this file. Only the setup file of the gate uses it. */
+export function armReplayGate(): void {
+  gateArmed = true;
+}
+
+/** This function gives true when the replay gate runs after the tests of this file. */
+export const replayGateArmed = (): boolean => gateArmed;
+
 /**
  * This function replays the trace of each session of this test file against the document `engineio-client`, and gives each
- * disagreement. Then it forgets the traces. The replay gate of the setup file uses it after the tests of each file.
+ * disagreement. Then it forgets the traces. The replay gate of `replay-gate.test-setup.ts` uses it after the tests of each file.
  */
 export function replayProblems(): string[] {
   const transitions = recorders.splice(0).flatMap((recorder) => recorder.transitions());
