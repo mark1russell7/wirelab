@@ -17,7 +17,9 @@
   },
   {
     "class": "C004",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c004.ts",
+    "note": "Each case runs in a new worker that does not stop itself, and the case passes only when the worker ends in 1.5 s. Drain targets of realtime-js, partysocket, sockjs-client, pusher-js and stompjs give F0015, F0019, F0049, F0078, F0098 and F0226 again (W26-R24). W26-R33 adds F0068, F0096 and F0224."
   },
   {
     "class": "C005",

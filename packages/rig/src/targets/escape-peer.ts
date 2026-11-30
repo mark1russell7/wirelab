@@ -1,6 +1,6 @@
 /**
- * The helpers of the scenarios of the probe of C008. They are a WebSocket peer, an HTTP peer, and a wait for the
- * documented outcome of a client.
+ * The helpers of the scenarios of the probes of C008 and C004. They are a WebSocket peer, an HTTP peer, and a wait
+ * for the documented outcome of a client.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -27,6 +27,27 @@ export async function startWsPeer(onConnection: (socket: WebSocket, request: Inc
   server.on("connection", onConnection);
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   return (server.address() as AddressInfo).port;
+}
+
+/** A peer that a scenario of C004 closes. After `close` resolves, the peer has no socket and no listener. */
+export interface ClosablePeer {
+  readonly port: number;
+  close(): Promise<void>;
+}
+
+/** This function starts a WebSocket peer on a free port. Its `close` ends each connection at once and then the listener. */
+export async function openWsPeer(onConnection: (socket: WebSocket, request: IncomingMessage) => void, verify = true): Promise<ClosablePeer> {
+  const server = new WebSocketServer({ host: "127.0.0.1", port: 0, verifyClient: () => verify });
+  server.on("connection", onConnection);
+  await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+  return {
+    port: (server.address() as AddressInfo).port,
+    close: () =>
+      new Promise<void>((resolve) => {
+        for (const socket of server.clients) socket.terminate();
+        server.close(() => resolve());
+      }),
+  };
 }
 
 /** This function starts an HTTP peer on a free port, gives each request to `onRequest`, and gives the port. */

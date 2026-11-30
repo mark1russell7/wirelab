@@ -3,10 +3,9 @@
  * reaches `uncaughtException` or `unhandledRejection`. The probe starts each case in a new worker, which records each
  * escape.
  */
-import { errorMessage } from "@mark1russell7/text";
-import { Worker } from "node:worker_threads";
-import type { EscapeInput, EscapeReport } from "../escape-worker.ts";
 import type { Verdict } from "../outcome.ts";
+import { runScenario } from "../scenario-run.ts";
+import type { ScenarioReport } from "../scenario-worker.ts";
 import type { EscapeCase, EscapeTarget } from "../targets/target.ts";
 import { caseProblems } from "./replies.ts";
 
@@ -16,8 +15,8 @@ export const CLASS_ID = "C008";
 /** The time in ms that a worker waits after its scenario for late escapes. */
 const SETTLE_MS = 300;
 
-/** The time in ms after which the probe ends a worker that gives no report. */
-const WORKER_LIMIT_MS = 30_000;
+/** The parts of a report that the oracle of C008 reads. */
+type EscapeReport = Pick<ScenarioReport, "escapes" | "outcome" | "fault">;
 
 /** This function is the oracle of C008: no escape, and the scenario reached its documented outcome. */
 export function escapeVerdict(report: EscapeReport): Verdict {
@@ -33,23 +32,8 @@ export function reportText(report: EscapeReport): string {
 }
 
 /** This function starts one scenario in a new worker and gives its report. A fault of the worker is a fault of the rig. */
-export function runInWorker(target: EscapeTarget, one: EscapeCase): Promise<EscapeReport> {
-  const input: EscapeInput = { module: target.module, scenario: one.scenario, settleMs: SETTLE_MS };
-  return new Promise<EscapeReport>((resolve) => {
-    const worker = new Worker(new URL("../escape-worker.ts", import.meta.url), { workerData: input });
-    let done = false;
-    const end = (report: EscapeReport): void => {
-      if (done) return;
-      done = true;
-      clearTimeout(limit);
-      resolve(report);
-      void worker.terminate();
-    };
-    const limit = setTimeout(() => end({ escapes: [], outcome: undefined, fault: `The worker gave no report in ${String(WORKER_LIMIT_MS)} ms.` }), WORKER_LIMIT_MS);
-    worker.once("message", (report: EscapeReport) => end(report));
-    worker.once("error", (error) => end({ escapes: [], outcome: undefined, fault: `The worker failed: ${errorMessage(error)}` }));
-    worker.once("exit", (code) => end({ escapes: [], outcome: undefined, fault: `The worker ended with code ${String(code)} and no report.` }));
-  });
+export async function runInWorker(target: EscapeTarget, one: EscapeCase): Promise<ScenarioReport> {
+  return (await runScenario(target.module, one.scenario, { settleMs: SETTLE_MS })).report;
 }
 
 /** The result of one case. */
