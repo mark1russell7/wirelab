@@ -568,7 +568,7 @@
     "repository": "supabase/phoenix",
     "base": "94ab442e74f5939cd277444cce94a56f1897f5d8",
     "patch": "arms/phoenix-c054.patch",
-    "fixLink": "https://github.com/supabase/phoenix/blob/94ab442e74f5939cd277444cce94a56f1897f5d8/assets/js/phoenix/longpoll.js#L32",
+    "fixLink": "https://github.com/supabase/phoenix/pull/59",
     "build": "npm ci --ignore-scripts && npx tsc",
     "folder": ".",
     "copy": ["priv/static/types"]
