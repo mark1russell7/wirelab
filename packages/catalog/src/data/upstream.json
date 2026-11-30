@@ -2020,6 +2020,13 @@
     "note": "The repro on @neondatabase/serverless 1.2.1 prints BUG PRESENT: Pool.query over HTTP sends the text of the password function. The proposed fix gives the password to neon() as a connection parameter, and the repro prints BUG ABSENT with it. The issue asks if the PR goes on main or on PR #238."
   },
   {
+    "finding": "F0220",
+    "at": "2026-11-29T18:52:46Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/neondatabase/serverless/issues/243",
+    "note": "A maintainer fixed it in 1.2.2 and closed the issue. In the published code of 1.2.2, Pool.query over HTTP gives the password to neon() as an option, as the issue proposed."
+  },
+  {
     "finding": "F0221",
     "at": "2026-11-24T18:40:13Z",
     "state": "issue-open",
