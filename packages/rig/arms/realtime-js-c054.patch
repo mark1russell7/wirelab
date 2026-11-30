@@ -1,0 +1,47 @@
+diff --git a/packages/core/realtime-js/src/RealtimeClient.ts b/packages/core/realtime-js/src/RealtimeClient.ts
+index cca9cb5..c5993f5 100644
+--- a/packages/core/realtime-js/src/RealtimeClient.ts
++++ b/packages/core/realtime-js/src/RealtimeClient.ts
+@@ -40,6 +40,10 @@ export type RealtimeMessage = {
+ export type RealtimeRemoveChannelResponse = 'ok' | 'timed out' | 'error' | (string & {})
+ export type HeartbeatStatus = 'sent' | 'ok' | 'error' | 'timeout' | 'disconnected' | (string & {})
+ export type HeartbeatTimer = ReturnType<typeof setTimeout> | undefined
++/** The statuses that a heartbeat callback of the user gets. The client drops the status disconnected. */
++export type HeartbeatCallbackStatus = 'sent' | 'ok' | 'error' | 'timeout'
++/** A heartbeat callback of the user. */
++export type RealtimeHeartbeatCallback = (status: HeartbeatCallbackStatus, latency?: number) => void
+ 
+ // Connection-related constants
+ const CONNECTION_TIMEOUTS = {
+@@ -65,7 +69,7 @@ export type RealtimeClientOptions = {
+   transport?: WebSocketLikeConstructor
+   timeout?: number
+   heartbeatIntervalMs?: number
+-  heartbeatCallback?: (status: HeartbeatStatus, latency?: number) => void
++  heartbeatCallback?: RealtimeHeartbeatCallback
+   vsn?: string
+   logger?: (kind: string, msg: string, data?: any) => void
+   encode?: Encode<void>
+@@ -563,7 +567,7 @@ export default class RealtimeClient {
+    *
+    * @category Realtime
+    */
+-  onHeartbeat(callback: HeartbeatCallback) {
++  onHeartbeat(callback: RealtimeHeartbeatCallback) {
+     this.socketAdapter.heartbeatCallback = this._wrapHeartbeatCallback(callback)
+   }
+ 
+@@ -748,11 +752,11 @@ export default class RealtimeClient {
+   }
+ 
+   /** @internal */
+-  private _wrapHeartbeatCallback(heartbeatCallback?: HeartbeatCallback): HeartbeatCallback {
++  private _wrapHeartbeatCallback(heartbeatCallback?: RealtimeHeartbeatCallback): HeartbeatCallback {
+     return (status, latency) => {
+       if (status === 'disconnected') return
+       if (status == 'sent') this._setAuthSafely()
+-      if (heartbeatCallback) heartbeatCallback(status, latency)
++      if (heartbeatCallback) heartbeatCallback(status as HeartbeatCallbackStatus, latency)
+     }
+   }
+ 
