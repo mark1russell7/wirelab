@@ -117,6 +117,11 @@ export interface Posted {
   readonly frames: readonly (SioFrame | undefined)[];
   /** The Engine.IO packets that are not `message` packets, for example a `close` packet. */
   readonly engine: readonly Packet[];
+  /**
+   * The last binary packet when its attachments did not all arrive yet. More attachments can arrive later, thus this packet
+   * is not in `frames`. A text packet before the end of the attachments ends a packet: that packet is in `frames`.
+   */
+  readonly pending: SioFrame | undefined;
 }
 
 /**
@@ -151,8 +156,7 @@ export function joinFrames(packets: readonly (Packet | undefined)[]): Posted {
       else frames.push({ packet, attachments: [] });
     }
   }
-  if (open !== undefined) frames.push(open);
-  return { frames, engine };
+  return { frames, engine, pending: open };
 }
 
 /** The kind of an event of a socket. */
@@ -219,16 +223,9 @@ interface ManagerFields {
 
 /**
  * This map gives the state of the document `socketio-client` for each value of the fields `_readyState` and
- * `_reconnecting` of a `Manager`. The document has no view of the fields yet. W11-M1 moves this map to the document.
+ * `_reconnecting` of a `Manager`. It is the view `_readyState` of the document.
  */
-export const managerView: Readonly<Record<string, string>> = {
-  closed: "DISCONNECTED",
-  "closed _reconnecting": "RECONNECTING",
-  opening: "CONNECTING",
-  "opening _reconnecting": "CONNECTING",
-  open: "CONNECTED",
-  "open _reconnecting": "CONNECTED",
-};
+export const managerView: Readonly<Record<string, string>> = SOCKETIO_CLIENT.observe?.["_readyState"]?.states ?? {};
 
 /** The trace recorders of the sessions of this test file. The replay gate replays them after the tests of the file. */
 const recorders: TraceRecorder[] = [];
