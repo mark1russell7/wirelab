@@ -1,7 +1,8 @@
 /**
  * The scenarios of C004 for `sockjs-client`, on the scripted server of `@wirelab/suite-sockjs`. The client closes
- * after an open, or while a transport connects. The scripted server ends each connection at its close. So a held
- * request of `/info` (F0068) ends there, and W26-R33 adds a peer that leaves it open.
+ * after an open, while a transport connects, or while the request of `/info` is pending. The scripted server ends each
+ * connection at its close, and that end clears the timer of `/info`. So the scenario of F0068 counts the requests of
+ * `/info` that start after `close()`.
  */
 import { openFrame, startSession, until } from "@wirelab/suite-sockjs";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
@@ -68,10 +69,38 @@ async function fallbackAfterWebSocketFails(failMs: number): Promise<EscapeOutcom
   }
 }
 
-/** The scenarios of the targets `sockjs-client/timers` and `sockjs-client/fallback`. */
+/** The time in ms that the server holds the reply of `/info`. It is longer than each scenario of `/info`. */
+const INFO_HOLD_MS = 10_000;
+
+/** The time in ms that a scenario of `/info` waits for a request of `/info` after the close event. */
+const INFO_WAIT_MS = 500;
+
+/**
+ * This function starts a client, and the server holds the reply of `/info`. With `pending`, the client closes when the
+ * request of `/info` arrives. Without it, the client closes before the timer of 0 ms that starts the request. Each
+ * request of `/info` that starts after `close()` is a late run of that timer callback (F0068).
+ */
+async function closeWithInfo(pending: boolean): Promise<EscapeOutcome> {
+  const s = await startSession({ infoReply: { delayMs: INFO_HOLD_MS } }, { transports: ["xhr-polling"], timeout: TIMEOUT_MS });
+  try {
+    if (pending && !(await until(() => s.infos().length > 0, 3_000))) return { settled: false, outcome: "no request of /info in 3000 ms" };
+    const before = s.infos().length;
+    s.socket.close();
+    if (!(await until(() => s.closed() !== undefined, 3_000))) return { settled: false, outcome: "no close event in 3000 ms" };
+    await until(() => s.infos().length > before, INFO_WAIT_MS);
+    const late = s.infos().length - before;
+    return { settled: true, outcome: `close event, ${String(late)} requests of /info after close()`, lateCallbacks: late };
+  } finally {
+    await s.end();
+  }
+}
+
+/** The scenarios of the targets `sockjs-client/timers`, `sockjs-client/fallback` and `sockjs-client/info`. */
 export const scenarios: EscapeScenarios = {
   "close-after-open": closeAfterOpen,
   "close-while-transport-connects": closeWhileTransportConnects,
   "fallback-after-websocket-fails-at-once": () => fallbackAfterWebSocketFails(0),
   "fallback-after-websocket-fails-late": () => fallbackAfterWebSocketFails(1_000),
+  "close-while-info-pending": () => closeWithInfo(true),
+  "close-before-info-request": () => closeWithInfo(false),
 };

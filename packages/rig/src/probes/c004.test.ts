@@ -13,8 +13,8 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const drainArm = arm !== undefined && arm.arm.class === "C004" && arm.arm.targets.every((id) => drainTargets.some((one) => one.id === id));
 
 /**
- * The finding of each case that fails on the version of the rig. In F0096 and F0224, the scenario counts the late runs
- * of a timer callback. F0068 needs a peer that leaves a held request of `/info` open, and the rig does not have it yet.
+ * The finding of each case that fails on the version of the rig. In F0068, F0096 and F0224, the scenario counts the late
+ * runs of a timer callback.
  */
 const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/timers | httpSend with a fetch that rejects": "F0019",
@@ -25,6 +25,7 @@ const KNOWN: Readonly<Record<string, string>> = {
   "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s": "F0226",
   "stompjs/heartbeat | heartbeat lost, and the peer stops reading": "F0224",
   "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s": "F0096",
+  "sockjs-client/info | close() before the timer that starts the request of /info": "F0068",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
