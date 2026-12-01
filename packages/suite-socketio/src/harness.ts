@@ -117,6 +117,11 @@ export interface Posted {
   readonly frames: readonly (SioFrame | undefined)[];
   /** The Engine.IO packets that are not `message` packets, for example a `close` packet. */
   readonly engine: readonly Packet[];
+  /**
+   * The last binary packet when its attachments did not all arrive yet. More attachments can arrive later, thus this packet
+   * is not in `frames`. A text packet before the end of the attachments ends a packet: that packet is in `frames`.
+   */
+  readonly pending: SioFrame | undefined;
 }
 
 /**
@@ -151,8 +156,7 @@ export function joinFrames(packets: readonly (Packet | undefined)[]): Posted {
       else frames.push({ packet, attachments: [] });
     }
   }
-  if (open !== undefined) frames.push(open);
-  return { frames, engine };
+  return { frames, engine, pending: open };
 }
 
 /** The kind of an event of a socket. */
