@@ -13,8 +13,8 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const drainArm = arm !== undefined && arm.arm.class === "C004" && arm.arm.targets.every((id) => drainTargets.some((one) => one.id === id));
 
 /**
- * The finding of each case that fails on the version of the rig. F0096 and F0224 of C004 need a count of the callbacks
- * of a timer, not a drain. F0068 needs a peer that leaves a held request open. W26-R33 adds the two.
+ * The finding of each case that fails on the version of the rig. In F0096 and F0224, the scenario counts the late runs
+ * of a timer callback. F0068 needs a peer that leaves a held request of `/info` open, and the rig does not have it yet.
  */
 const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/timers | httpSend with a fetch that rejects": "F0019",
@@ -23,6 +23,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   "sockjs-client/timers | close() while xhr-streaming connects": "F0098",
   "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100": "F0078",
   "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s": "F0226",
+  "stompjs/heartbeat | heartbeat lost, and the peer stops reading": "F0224",
+  "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s": "F0096",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
@@ -65,6 +67,13 @@ describe("the oracle of C004", () => {
     expect(drainVerdict({ report, exitMs: 12 })).toBe("pass");
     expect(drainVerdict({ report, exitMs: undefined })).toBe("fail");
     expect(drainText({ report, exitMs: undefined })).toBe(`settled (close event), the worker was alive ${String(DRAIN_MS)} ms after the report, with Timeout`);
+  });
+
+  it("fails a scenario with a late run of a timer callback, also when the worker ends", () => {
+    const late = { ...report, outcome: { settled: true, outcome: "12 calls of onHeartbeatLost in 1200 ms", lateCallbacks: 11 } };
+    expect(drainVerdict({ report: late, exitMs: 12 })).toBe("fail");
+    expect(drainText({ report: late, exitMs: 12 })).toBe("settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended 12 ms after the report");
+    expect(drainVerdict({ report: { ...late, outcome: { ...late.outcome, lateCallbacks: 0 } }, exitMs: 12 })).toBe("pass");
   });
 
   it("gives no verdict for a fault of the rig or a trigger that did not resolve", () => {

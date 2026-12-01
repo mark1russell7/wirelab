@@ -1,6 +1,7 @@
 /**
  * The probe of C004: when close, end or a failure resolves, the library has no active timer. The probe starts each
- * case in a new worker that does not stop itself. A worker with no handle of the library ends at once.
+ * case in a new worker that does not stop itself. A worker with no handle of the library ends at once. A scenario can
+ * also count the runs of a timer callback after the failure that must clear the timer.
  */
 import type { Verdict } from "../outcome.ts";
 import { runScenario, type ScenarioRun } from "../scenario-run.ts";
@@ -19,16 +20,22 @@ const SETTLE_MS = 300;
  */
 export const DRAIN_MS = 1_500;
 
-/** This function is the oracle of C004: the trigger resolved, and the worker ended in `DRAIN_MS` after its report. */
+/**
+ * This function is the oracle of C004. The trigger resolved, and no timer callback started after the failure. Then
+ * the worker ended in `DRAIN_MS` after its report.
+ */
 export function drainVerdict(run: ScenarioRun): Verdict {
   if (run.report.fault !== undefined || run.report.outcome?.settled !== true) return "inconclusive";
+  if ((run.report.outcome.lateCallbacks ?? 0) > 0) return "fail";
   return run.exitMs === undefined ? "fail" : "pass";
 }
 
 /** This function gives the text of a result. */
 export function drainText(run: ScenarioRun): string {
   if (run.report.fault !== undefined) return run.report.fault;
-  const outcome = `${run.report.outcome?.settled === true ? "settled" : "not settled"} (${run.report.outcome?.outcome ?? "no outcome"})`;
+  const late = run.report.outcome?.lateCallbacks ?? 0;
+  const runs = late > 0 ? `, ${String(late)} late runs of a timer callback` : "";
+  const outcome = `${run.report.outcome?.settled === true ? "settled" : "not settled"} (${run.report.outcome?.outcome ?? "no outcome"})${runs}`;
   if (run.exitMs !== undefined) return `${outcome}, the worker ended ${String(run.exitMs)} ms after the report`;
   return `${outcome}, the worker was alive ${String(DRAIN_MS)} ms after the report, with ${run.report.resources.join(", ") || "no resource"}`;
 }
@@ -70,7 +77,7 @@ export async function runDrainProbe(targets: readonly DrainTarget[]): Promise<Dr
         version: target.version,
         detail: one.detail,
         control: one.control === true,
-        expected: `settled, the worker ends in ${String(DRAIN_MS)} ms`,
+        expected: `settled, no late timer callback, the worker ends in ${String(DRAIN_MS)} ms`,
         verdict: drainVerdict(run),
         outcome: drainText(run),
       });

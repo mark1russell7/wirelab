@@ -11,6 +11,7 @@ import {
   type ScriptedRoute,
   type ScriptedServer,
   type WebSocketConnection,
+  type WebSocketStep,
 } from "@mark1russell7/rigor-testkit/http";
 import SockJS from "sockjs-client";
 import { eventSourceEvent, eventSourcePrelude, heartbeatFrame, openFrame, parseSent, streamingPrelude } from "./codec.ts";
@@ -94,6 +95,8 @@ export interface SessionScript {
   readonly sendReplies?: readonly ScriptedReply[];
   /** The reply to a request that no route matches. The default is the status 404 with no body. */
   readonly unmatched?: ScriptedReply;
+  /** The steps of the server on the WebSocket transport. The default sends `frames` and `next`. */
+  readonly webSocketSteps?: readonly WebSocketStep[];
 }
 
 /**
@@ -142,7 +145,7 @@ export function startSockServer(script: SessionScript = {}): Promise<ScriptedSer
   const steps = frames.map((frame, index) => ({ send: frame, delayMs: index === 0 ? (script.openDelayMs ?? 0) : (script.gapMs ?? 0) }));
   return startScriptedServer({
     routes: routesOf(script),
-    webSockets: [{ path: `${sessionPath}/websocket`, sessions: [{ steps }] }],
+    webSockets: [{ path: `${sessionPath}/websocket`, sessions: [{ steps: script.webSocketSteps ?? steps }] }],
     ...(script.unmatched === undefined ? {} : { unmatched: script.unmatched }),
   });
 }
