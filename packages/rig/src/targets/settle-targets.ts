@@ -48,4 +48,16 @@ export const settleTargets: readonly SettleTarget[] = [
       { call: "unsubscribe", cause: "socket closes before the reply", phase: "after-close", detail: "a WebSocket unsubscribe while the socket is closed", scenario: "ws-unsubscribe-after-cut" },
     ],
   },
+  {
+    id: "birpc/on-request",
+    package: "birpc",
+    version: "4.2.0",
+    module: moduleOf("settle-birpc.ts"),
+    cases: [
+      { call: "invoke", cause: "a hook does not await next()", phase: "open", control: true, detail: "a call that the peer answers, through a hook that waits for next()", scenario: "hook-awaits-reply" },
+      { call: "invoke", cause: "a hook does not await next()", phase: "open", detail: "a call that the peer answers, through a hook that does not wait for next()", scenario: "hook-returns-reply" },
+      { call: "invoke", cause: "a hook does not await next()", phase: "open", control: true, detail: "a call that the peer does not answer, through a hook that waits for next()", scenario: "hook-awaits-silent" },
+      { call: "invoke", cause: "a hook does not await next()", phase: "open", detail: "a call that the peer does not answer, through a hook that does not wait for next()", scenario: "hook-returns-silent" },
+    ],
+  },
 ];
