@@ -10,6 +10,8 @@ describe("the replay gate", () => {
 
   it("maps each value of the fields of the manager to a state of the document", () => {
     const states = Object.keys(SOCKETIO_CLIENT.states);
+    const values = ["closed", "opening", "open"].flatMap((one) => [one, `${one} _reconnecting`]);
+    expect(Object.keys(managerView).sort()).toEqual(values.sort());
     for (const state of Object.values(managerView)) expect(states).toContain(state);
   });
 });
