@@ -95,7 +95,7 @@
     "class": "C020",
     "state": "proven",
     "file": "packages/rig/src/probes/c020.ts",
-    "note": "It finds F0199 again on apache-arrow 21.2.0 and on the base build of arrow-js #551, and each cell that #551 covers passes on its build (W26-R39)."
+    "note": "It finds F0199, F0239 and F0240 again on apache-arrow 21.2.0 and on the base build of arrow-js #551, and each cell that #551 covers passes on its build (W26-R39, W26-R40)."
   },
   {
     "class": "C021",
