@@ -19,7 +19,7 @@
     "class": "C004",
     "state": "written",
     "file": "packages/rig/src/probes/c004.ts",
-    "note": "Each case runs in a new worker that does not stop itself, and the case passes only when the worker ends in 1.5 s. Drain targets of realtime-js, partysocket, sockjs-client, pusher-js and stompjs give F0015, F0019, F0049, F0078, F0098 and F0226 again (W26-R24). Stompjs and sockjs-client scenarios count the late runs of a timer callback after a failure, and give F0224 and F0096 (W26-R33). F0068 waits for W26-R42."
+    "note": "Each case runs in a new worker that does not stop itself, and the case passes only when the worker ends in 1.5 s. Drain targets of realtime-js, partysocket, sockjs-client, pusher-js and stompjs give F0015, F0019, F0049, F0078, F0098 and F0226 again (W26-R24). Stompjs and sockjs-client scenarios count the late runs of a timer callback after a failure, and give F0224 and F0096 (W26-R33). A sockjs-client scenario counts the requests of `/info` after close(), and gives F0068 (W26-R42)."
   },
   {
     "class": "C005",

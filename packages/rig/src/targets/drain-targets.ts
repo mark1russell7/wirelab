@@ -48,6 +48,16 @@ export const drainTargets: readonly DrainTarget[] = [
     ],
   },
   {
+    id: "sockjs-client/info",
+    package: "sockjs-client",
+    version: "1.6.1",
+    module: moduleOf("drain-sockjs-client.ts"),
+    cases: [
+      { phase: "handshake", timer: "handshake or info timeout", trigger: "close()", control: true, detail: "close() while the request of /info is pending", scenario: "close-while-info-pending" },
+      { phase: "handshake", timer: "handshake or info timeout", trigger: "close()", detail: "close() before the timer that starts the request of /info", scenario: "close-before-info-request" },
+    ],
+  },
+  {
     id: "pusher-js/reconnect",
     package: "pusher-js",
     version: "8.6.0",
