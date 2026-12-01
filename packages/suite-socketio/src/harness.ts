@@ -3,6 +3,8 @@
  * session. The server is the scripted Engine.IO server of the Engine.IO suite, with its HTTP long-polling and WebSocket
  * routes. Each test controls each byte that the client gets.
  */
+import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { SOCKETIO_CLIENT } from "@mark1russell7/machines";
 import {
   messagesOf,
   type ScriptedReply,
@@ -198,8 +200,102 @@ export interface SioSession {
    * WebSocket connection. The client sends no POST request after the upgrade, thus this list has the order of the sends.
    */
   delivered(): Posted;
+  /** This method gives the transitions of the manager for the document `socketio-client`, in order. */
+  transitions(): readonly Transition[];
   /** This method disconnects the sockets, closes the manager, and then closes the server. */
   end(): Promise<void>;
+}
+
+/** The fields of a `Manager` that the trace reads. The type of `socket.io-client` keeps some of them private. */
+interface ManagerFields {
+  readonly _readyState: string;
+  readonly _reconnecting?: boolean;
+  readonly _reconnection: boolean;
+  readonly _reconnectionAttempts: number;
+  readonly skipReconnect?: boolean;
+  readonly backoff: { readonly attempts: number };
+  _close(): void;
+}
+
+/**
+ * This map gives the state of the document `socketio-client` for each value of the fields `_readyState` and
+ * `_reconnecting` of a `Manager`. The document has no view of the fields yet. W11-M1 moves this map to the document.
+ */
+export const managerView: Readonly<Record<string, string>> = {
+  closed: "DISCONNECTED",
+  "closed _reconnecting": "RECONNECTING",
+  opening: "CONNECTING",
+  "opening _reconnecting": "CONNECTING",
+  open: "CONNECTED",
+  "open _reconnecting": "CONNECTED",
+};
+
+/** The trace recorders of the sessions of this test file. The replay gate replays them after the tests of the file. */
+const recorders: TraceRecorder[] = [];
+
+/**
+ * This function records the transitions of `manager` for the document `socketio-client` of `@mark1russell7/machines`. A
+ * write of `_readyState` or `_reconnecting` is a change of state. The events of the manager are the events of the trace.
+ * A call of `open()` on a closed manager is the event `connect`, and a call of `_close()` is the event `close`.
+ */
+function traceOf(manager: Manager, instance: string, now: () => number): TraceRecorder {
+  const fields = manager as unknown as ManagerFields;
+  const recorder: TraceRecorder = recordTrace({
+    instance,
+    machine: SOCKETIO_CLIENT.id,
+    view: managerView,
+    start: watchFields(manager, ["_readyState", "_reconnecting"], (value) => recorder.change(value)),
+    now,
+  });
+  // After a failure, the manager waits for a next try only when it reconnects and has tries left.
+  const retries = (): boolean => fields._reconnection && fields.skipReconnect !== true && fields.backoff.attempts < fields._reconnectionAttempts;
+  const open = manager.open.bind(manager);
+  manager.open = (fn?: (error?: Error) => void): Manager => {
+    // The wait of a reconnect also calls open(). Then `_reconnecting` is on, and the event is `reconnect-due`.
+    if (fields._readyState === "closed" && fields._reconnecting !== true) recorder.event("connect");
+    return open(fn);
+  };
+  const close = fields._close.bind(manager);
+  fields._close = (): void => {
+    // A close of a closed manager changes nothing. Thus it is no event.
+    if (fields._readyState !== "closed" || fields._reconnecting === true) recorder.event("close");
+    close();
+  };
+  manager.on("open", () => recorder.event("open"));
+  manager.on("ping", () => recorder.event("rx.ping"));
+  manager.on("reconnect_attempt", () => recorder.event("reconnect-due"));
+  manager.on("error", (error: Error) => {
+    // Only a failed try closes the manager before its error. An error of an open manager comes before its close event.
+    if (fields._readyState !== "closed") return;
+    recorder.event(!retries() ? "give-up" : error.message === "timeout" ? "connect-timeout" : "drop");
+  });
+  manager.on("close", (reason: string) => {
+    // The wrapper of `_close()` records the close of the application.
+    if (reason === "forced close") return;
+    recorder.event(!retries() ? "give-up" : reason === "ping timeout" ? "ping-timeout" : "drop");
+  });
+  recorders.push(recorder);
+  return recorder;
+}
+
+/** This value is true after the setup file of the replay gate loaded in this test file. */
+let gateArmed = false;
+
+/** This function records that the replay gate starts after the tests of this file. Only the setup file of the gate uses it. */
+export function armReplayGate(): void {
+  gateArmed = true;
+}
+
+/** This function gives true when the replay gate starts after the tests of this file. */
+export const replayGateArmed = (): boolean => gateArmed;
+
+/**
+ * This function replays the trace of each session of this test file against the document `socketio-client`, and gives
+ * each disagreement. Then it forgets the traces. The replay gate of `replay-gate.test-setup.ts` uses it after each file.
+ */
+export function replayProblems(): string[] {
+  const transitions = recorders.splice(0).flatMap((recorder) => recorder.transitions());
+  return replay(SOCKETIO_CLIENT, transitions);
 }
 
 /** This function gives a value with each binary part as a plain `Uint8Array`. A Node.js `Buffer` becomes a copy. */
@@ -235,6 +331,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
     events.push({ at: elapsed(), nsp, kind, detail, args: args.map(normalValue) });
   };
   const manager = new Manager(server.url, options);
+  const trace = traceOf(manager, `session ${String(recorders.length + 1)}`, elapsed);
   const requestsOf = (method: string): readonly ScriptedRequest[] => server.requests.filter((request) => request.method === method);
   const eventsOf = (nsp: string): readonly SocketEvent[] => events.filter((event) => event.nsp === nsp);
   return {
@@ -266,6 +363,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
     webSockets: () => server.webSockets,
     sent: (connection = 0) => joinFrames(webSocketPackets(server, connection)),
     delivered: () => joinFrames([...requestsOf("POST").flatMap((request) => decodePayload(request.body)), ...webSocketPackets(server, 0)]),
+    transitions: () => trace.transitions(),
     end: async () => {
       manager.reconnection(false);
       for (const socket of sockets) socket.disconnect();
