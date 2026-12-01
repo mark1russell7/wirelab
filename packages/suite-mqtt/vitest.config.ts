@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    // After the tests of each file, the trace of each client replays against the state machine of MQTT.js (W11).
+    setupFiles: ["src/replay-gate.test-setup.ts"],
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 15_000,
