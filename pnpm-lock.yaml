@@ -444,8 +444,8 @@ importers:
         specifier: ^0.9.13
         version: 0.9.13(zod@4.6.7)
       '@mark1russell7/machines':
-        specifier: ^0.4.4
-        version: 0.4.4(zod@4.6.7)
+        specifier: ^0.4.5
+        version: 0.4.5(zod@4.6.7)
       '@mark1russell7/rigor-chaos':
         specifier: ^0.3.4
         version: 0.3.6
@@ -549,8 +549,8 @@ importers:
         specifier: ^0.9.13
         version: 0.9.13(zod@4.6.7)
       '@mark1russell7/machines':
-        specifier: ^0.4.4
-        version: 0.4.4(zod@4.6.7)
+        specifier: ^0.4.5
+        version: 0.4.5(zod@4.6.7)
       '@mark1russell7/rigor-proxy':
         specifier: ^0.4.1
         version: 0.4.3(zod@4.6.7)
@@ -1009,8 +1009,8 @@ packages:
     resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/machines@0.4.4':
-    resolution: {integrity: sha512-EHRCBNreIUTYXfq0DdShaczpiArG6FuK43+AXc/d/dT6m5RpJFn/6AXxYj92YFjzKvNpUK1Y2ZqCiD5kYLcFow==}
+  '@mark1russell7/machines@0.4.5':
+    resolution: {integrity: sha512-ZdunfE4PIoRWMdLeD34nIs9S0zN8+n2IG55k0rBo4xXPL/Qe7pjugnmdw/gOevRifr0WRP32EulighoNNsWlKQ==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3292,7 +3292,7 @@ snapshots:
 
   '@mark1russell7/files@0.0.9': {}
 
-  '@mark1russell7/machines@0.4.4(zod@4.6.7)':
+  '@mark1russell7/machines@0.4.5(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)

@@ -219,16 +219,9 @@ interface ManagerFields {
 
 /**
  * This map gives the state of the document `socketio-client` for each value of the fields `_readyState` and
- * `_reconnecting` of a `Manager`. The document has no view of the fields yet. W11-M1 moves this map to the document.
+ * `_reconnecting` of a `Manager`. It is the view `_readyState` of the document.
  */
-export const managerView: Readonly<Record<string, string>> = {
-  closed: "DISCONNECTED",
-  "closed _reconnecting": "RECONNECTING",
-  opening: "CONNECTING",
-  "opening _reconnecting": "CONNECTING",
-  open: "CONNECTED",
-  "open _reconnecting": "CONNECTED",
-};
+export const managerView: Readonly<Record<string, string>> = SOCKETIO_CLIENT.observe?.["_readyState"]?.states ?? {};
 
 /** The trace recorders of the sessions of this test file. The replay gate replays them after the tests of the file. */
 const recorders: TraceRecorder[] = [];
