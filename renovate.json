@@ -5,5 +5,21 @@
   ],
   "schedule": [
     "before 6am on tuesday"
+  ],
+  "packageRules": [
+    {
+      "description": "Each repro pins the exact versions of the release that has the fault (repros/README.md). Its recorded output, for example expected-errors.txt, holds only for these versions. So Renovate changes no file in repros.",
+      "matchFileNames": [
+        "repros/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "graphql-ws accepts only graphql 15 or 16 as a peer. With graphql 17, the suite gets a second copy of graphql, and each schema check fails. This hold ends when graphql-ws accepts graphql 17 (ROADMAP item W29).",
+      "matchPackageNames": [
+        "graphql"
+      ],
+      "allowedVersions": "<17"
+    }
   ]
 }
