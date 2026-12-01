@@ -2235,5 +2235,19 @@
     "state": "issue-open",
     "url": "https://github.com/socketio/socket.io/issues/5650",
     "note": "The repro: a fake server answers the probe, then resets it. The base closes at the ping timeout with upgrading true. With the fix, the send and the pongs go out."
+  },
+  {
+    "finding": "F0239",
+    "at": "2026-12-01T21:24:42Z",
+    "state": "issue-open",
+    "url": "https://github.com/apache/arrow-js/issues/556",
+    "note": "The issue has the repro and its output. The project rates the faults of C020 regular bugs, so the issue is public. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
+  },
+  {
+    "finding": "F0240",
+    "at": "2026-12-01T21:24:43Z",
+    "state": "issue-open",
+    "url": "https://github.com/apache/arrow-js/issues/557",
+    "note": "The issue has the repro and its output. The project rates the faults of C020 regular bugs, so the issue is public. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
   }
 ]
