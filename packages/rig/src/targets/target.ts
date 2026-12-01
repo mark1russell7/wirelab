@@ -306,6 +306,11 @@ export interface EscapeOutcome {
   readonly settled: boolean;
   /** The text of the outcome, for example `rejected TimeoutError` or `error event`. */
   readonly outcome: string;
+  /**
+   * The count of the runs of a timer callback of the library after the failure or the close that must clear the timer.
+   * Only a scenario of C004 gives this count.
+   */
+  readonly lateCallbacks?: number;
 }
 
 /** The scenarios of a module of the probe of C008, by name. Each scenario starts a peer and a client, and gives its outcome. */

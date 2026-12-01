@@ -38,6 +38,16 @@ export const drainTargets: readonly DrainTarget[] = [
     ],
   },
   {
+    id: "sockjs-client/fallback",
+    package: "sockjs-client",
+    version: "1.6.1",
+    module: moduleOf("drain-sockjs-client.ts"),
+    cases: [
+      { phase: "connecting", timer: "transport timeout", trigger: "transport fails", control: true, detail: "websocket fails at once, xhr-polling opens after 1.5 s", scenario: "fallback-after-websocket-fails-at-once" },
+      { phase: "connecting", timer: "transport timeout", trigger: "transport fails", detail: "websocket fails after 1 s, xhr-polling opens after 1.5 s", scenario: "fallback-after-websocket-fails-late" },
+    ],
+  },
+  {
     id: "pusher-js/reconnect",
     package: "pusher-js",
     version: "8.6.0",
@@ -55,6 +65,16 @@ export const drainTargets: readonly DrainTarget[] = [
     cases: [
       { phase: "connecting", timer: "connect timeout", trigger: "close()", control: true, detail: "deactivate() before CONNECTED, with no connectionTimeout", scenario: "deactivate-no-connection-timeout" },
       { phase: "connecting", timer: "connect timeout", trigger: "close()", detail: "deactivate() before CONNECTED, with a connectionTimeout of 5 s", scenario: "deactivate-with-connection-timeout" },
+    ],
+  },
+  {
+    id: "stompjs/heartbeat",
+    package: "@stomp/stompjs",
+    version: "7.5.0",
+    module: moduleOf("drain-stompjs.ts"),
+    cases: [
+      { phase: "open", timer: "heartbeat or keep-alive", trigger: "heartbeat lost", control: true, detail: "heartbeat lost, and the peer answers the close", scenario: "heartbeat-lost-peer-reads" },
+      { phase: "open", timer: "heartbeat or keep-alive", trigger: "heartbeat lost", detail: "heartbeat lost, and the peer stops reading", scenario: "heartbeat-lost-peer-stops-reading" },
     ],
   },
 ];
