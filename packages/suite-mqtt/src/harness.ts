@@ -2,6 +2,8 @@ import { setTimeout as sleep } from "node:timers/promises";
 import mqtt from "mqtt";
 import type { IClientOptions, IConnackPacket, IDisconnectPacket, IPublishPacket, MqttClient, Packet } from "mqtt";
 import mqttPacket from "mqtt-packet";
+import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { MQTTJS_CLIENT } from "@mark1russell7/machines";
 
 /**
  * The URL of the broker under test. The suite runs only when the environment variable `MQTT_BROKER_URL` has a value.
@@ -92,9 +94,123 @@ export interface Peer {
   readonly wire: Packet[];
   /** Each error that the client gave to the application. */
   readonly errors: Error[];
+  /** This function gives the transitions of the client for the document `mqttjs-client` from its first event. */
+  readonly transitions: () => readonly Transition[];
 }
 
 const live = new Set<MqttClient>();
+
+/**
+ * This map gives the state of the document `mqttjs-client` for each set of marks of a client. It is the view `marks` of
+ * the document. The function `traceOf` gives the marks.
+ */
+export const marksView: Readonly<Record<string, string>> = MQTTJS_CLIENT.observe?.["marks"]?.states ?? {};
+
+/** The trace recorders of the clients of this test file. The replay gate replays them after the tests of the file. */
+const recorders: TraceRecorder[] = [];
+
+/** The fields of a client that change its marks. */
+const MARK_FIELDS = ["connected", "reconnecting", "disconnecting", "disconnected", "reconnectTimer", "stream"];
+
+/**
+ * This function records the transitions of `client` for the document `mqttjs-client` of `@mark1russell7/machines`. The
+ * state is a set of marks: `ending`, `closing`, `stream`, `connected` and `timer`. The document tells each mark. Each
+ * event and each write of a field of `MARK_FIELDS` calculates the marks again.
+ */
+function traceOf(client: MqttClient, instance: string, now: () => number): TraceRecorder {
+  const fields = client as unknown as {
+    connected: boolean;
+    reconnecting: boolean;
+    disconnecting: boolean;
+    reconnectTimer: unknown;
+    stream: { destroyed: boolean } | undefined;
+  };
+  // The flag `ending` is on from a call of end() until the event `end`. The client emits `close` once for each stream.
+  let ending = false;
+  let closedStream: unknown;
+  const marksOf = (): string => {
+    const stream = fields.stream;
+    const marks = [
+      ending && "ending",
+      stream !== undefined && stream.destroyed && closedStream !== stream && "closing",
+      stream !== undefined && !stream.destroyed && "stream",
+      fields.connected && "connected",
+      fields.reconnectTimer !== undefined && fields.reconnectTimer !== null && "timer",
+    ];
+    return marks.filter((mark) => mark !== false).join(" ");
+  };
+  const recorder: TraceRecorder = recordTrace({ instance, machine: MQTTJS_CLIENT.id, view: marksView, start: marksOf(), now });
+  watchFields(client, MARK_FIELDS, () => recorder.change(marksOf()));
+  const event = (on: string): void => {
+    recorder.event(on);
+    recorder.change(marksOf());
+  };
+  const connect = client.connect.bind(client);
+  client.connect = (): MqttClient => {
+    // The wait of a reconnect also calls connect(). Then `reconnecting` is on, and the event is `reconnect-due`.
+    if (!fields.reconnecting) event("connect");
+    return connect();
+  };
+  const end = client.end.bind(client) as (...args: unknown[]) => MqttClient;
+  (client as unknown as { end: (...args: unknown[]) => MqttClient }).end = (...args: unknown[]): MqttClient => {
+    // A call of end() while the client disconnects only calls the callback. Thus it is no event.
+    if (!fields.disconnecting) {
+      ending = true;
+      event("close");
+    }
+    return end(...args);
+  };
+  // A packet event marks its task. An error with a reason code in a task with no packet event is a protocol error.
+  let packetTask = false;
+  const packetEvent = (on: string): void => {
+    packetTask = true;
+    queueMicrotask(() => (packetTask = false));
+    event(on);
+  };
+  const RECEIVED: Readonly<Record<string, string>> = { connack: "rx.connack", pingresp: "rx.pingresp", publish: "rx.publish", disconnect: "rx.disconnect" };
+  client.on("packetreceive", (packet) => packetEvent(RECEIVED[packet.cmd] ?? "rx.ack"));
+  client.on("packetsend", (packet) => {
+    if (packet.cmd === "pingreq") event("ping-due");
+  });
+  client.on("reconnect", () => event("reconnect-due"));
+  client.on("close", () => {
+    closedStream = fields.stream;
+    event("drop");
+  });
+  client.on("end", () => {
+    ending = false;
+    event("end");
+  });
+  client.on("error", (error) => {
+    const code = (error as { code?: unknown }).code;
+    if (error.message === "connack timeout") event("connect-timeout");
+    else if (error.message === "Keepalive timeout") event("keepalive-timeout");
+    else if (typeof code === "number" && !packetTask) event("protocol-error");
+    else recorder.change(marksOf());
+  });
+  recorders.push(recorder);
+  return recorder;
+}
+
+/** This value is true after the setup file of the replay gate loaded in this test file. */
+let gateArmed = false;
+
+/** This function records that the replay gate starts after the tests of this file. Only the setup file of the gate uses it. */
+export function armReplayGate(): void {
+  gateArmed = true;
+}
+
+/** This function gives true when the replay gate starts after the tests of this file. */
+export const replayGateArmed = (): boolean => gateArmed;
+
+/**
+ * This function replays the trace of each client of this test file against the document `mqttjs-client`, and gives
+ * each disagreement. Then it forgets the traces. The replay gate of `replay-gate.test-setup.ts` uses it after each file.
+ */
+export function replayProblems(): string[] {
+  const transitions = recorders.splice(0).flatMap((recorder) => recorder.transitions());
+  return replay(MQTTJS_CLIENT, transitions);
+}
 
 function sizeOf(packet: Packet, protocolVersion: 3 | 4 | 5): number {
   try {
@@ -118,6 +234,8 @@ export async function open(options: IClientOptions): Promise<Peer> {
     manualConnect: true,
   });
   live.add(client);
+  const start = performance.now();
+  const trace = traceOf(client, `client ${String(recorders.length + 1)}`, () => performance.now() - start);
   const protocolVersion = options.protocolVersion ?? 4;
   let connection = 0;
   let seq = 0;
@@ -187,7 +305,7 @@ export async function open(options: IClientOptions): Promise<Peer> {
     const ok = (connack: IConnackPacket): void => {
       client.removeListener("error", fail);
       client.removeListener("close", closed);
-      resolve({ client, connack, connacks, sent, received, messages, disconnects, wire, errors });
+      resolve({ client, connack, connacks, sent, received, messages, disconnects, wire, errors, transitions: () => trace.transitions() });
     };
     client.once("connect", ok);
     client.once("error", fail);

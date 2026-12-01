@@ -523,6 +523,12 @@ importers:
 
   packages/suite-mqtt:
     dependencies:
+      '@mark1russell7/algebra':
+        specifier: ^0.9.13
+        version: 0.9.13(zod@4.6.7)
+      '@mark1russell7/machines':
+        specifier: ^0.4.6
+        version: 0.4.6(zod@4.6.7)
       mqtt:
         specifier: ^5.16.1
         version: 5.16.1(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
@@ -1014,6 +1020,12 @@ packages:
 
   '@mark1russell7/machines@0.4.5':
     resolution: {integrity: sha512-ZdunfE4PIoRWMdLeD34nIs9S0zN8+n2IG55k0rBo4xXPL/Qe7pjugnmdw/gOevRifr0WRP32EulighoNNsWlKQ==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+
+  '@mark1russell7/machines@0.4.6':
+    resolution: {integrity: sha512-3kx+8T+vzaQ7P3SzEJ8XXCuuoDJ6fCUuvahlTEtCLo5rGpfS3qXrRQa0JTcGIOccfHzt7ljLG6HSywR7tV4wLg==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3299,6 +3311,12 @@ snapshots:
   '@mark1russell7/files@0.0.9': {}
 
   '@mark1russell7/machines@0.4.5(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
+      '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
+      zod: 4.6.7
+
+  '@mark1russell7/machines@0.4.6(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
