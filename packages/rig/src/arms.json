@@ -661,5 +661,18 @@
       "apache-arrow/ipc-loop | pointer to a block of another type | small file",
       "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB"
     ]
+  },
+  {
+    "id": "birpc-39",
+    "class": "C007",
+    "targets": ["birpc/on-request"],
+    "package": "birpc",
+    "repository": "mark1russell7/birpc",
+    "base": "e62dda59fd278a3af2f87bd7de77ff6d59419221",
+    "fix": "ed127b43fcfc53ee7337fac343df69924caf066d",
+    "fixLink": "https://github.com/antfu-collective/birpc/pull/39",
+    "build": "npx --yes pnpm@11.21.0 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.21.0 run build",
+    "folder": ".",
+    "copy": ["dist"]
   }
 ]

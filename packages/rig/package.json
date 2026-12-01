@@ -36,6 +36,7 @@
     "@wirelab/suite-graphql-http": "workspace:*",
     "@wirelab/suite-sockjs": "workspace:*",
     "apache-arrow": "21.2.0",
+    "birpc": "4.2.0",
     "bson": "7.3.4",
     "engine.io-client": "6.6.8",
     "fast-check": "^4.11.0",

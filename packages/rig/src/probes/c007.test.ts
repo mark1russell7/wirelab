@@ -12,16 +12,15 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 /** The arm of this run is an arm of the settle probe: its class is C007, and each of its targets is a settle target. */
 const settleArm = arm !== undefined && arm.arm.class === "C007" && arm.arm.targets.every((id) => settleTargets.some((one) => one.id === id));
 
-/**
- * The finding of each case that fails on the version of the rig. F0187 of C007 is in `birpc`, which the rig does not
- * install. W26-R34 adds it.
- */
+/** The finding of each case that fails on the version of the rig. */
 const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops": "F0018",
   "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects": "F0056",
   "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum": "F0090",
   "viem/subscribe | an IPC subscribe that the peer cuts": "F0157",
   "viem/subscribe | a WebSocket unsubscribe while the socket is closed": "F0153",
+  "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",
+  "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()": "F0187",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
