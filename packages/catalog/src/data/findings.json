@@ -2433,5 +2433,25 @@
     "kind": "resource",
     "title": "The timeout option only sends the grpc-timeout header, so a response that stalls hangs the call past the deadline",
     "note": "The C046 probe finds it on the unary and the stream targets, before the headers, after the headers and mid-body. The transport has no timer: it gives the timeout to the server in grpc-timeout, and the fetch gets only the abort signal of the caller. The abort signal ends each stalled call. The doc of RpcOptions gives the timeout as a deadline of the call. The Connect conformance cases Timeouts fail for the same cause. Upstream issue timostamm/protobuf-ts#502 (open) tells of it."
+  },
+  {
+    "id": "F0244",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "correctness",
+    "title": "A gRPC-web trailer with no grpc-status reads as OK, so an error response with a message reaches the caller as a success",
+    "note": "The C034 probe finds it on the unary and the stream targets. readGrpcWebResponseTrailer() gives the code OK when the trailer has no grpc-status. A unary call with a message and such a trailer resolves with the message. A stream with such a trailer completes. The gRPC table gives UNKNOWN for a status that the client cannot read, and connect-web gives INTERNAL."
+  },
+  {
+    "id": "F0245",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "conformance",
+    "title": "A gRPC-web response that breaks the protocol gets DATA_LOSS or the header status, not the code of the gRPC table",
+    "note": "The C034 probe finds it on the unary target. A unary response with no message or with 2 messages gives DATA_LOSS, and the gRPC table gives UNIMPLEMENTED. A message with the compressed flag gives DATA_LOSS (premature EOF), and the table gives INTERNAL. A content type that is not gRPC-web gives INTERNAL, and the table gives UNKNOWN. A header grpc-status wins over the trailer frame of the body. The 8 cases of grpc-web-client/unexpected in the known fails of the Connect conformance suite fail for the same causes."
   }
 ]
