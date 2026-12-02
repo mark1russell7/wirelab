@@ -1,0 +1,81 @@
+# The conformance suite of Connect, gRPC and gRPC-Web against the clients of packages/suite-connect. The job downloads
+# the runner of connectrpc/conformance at a fixed version and checksum. The runner starts its reference server and
+# sends each test case to the client program. The output of the runner is an artifact of each run.
+name: Suite Connect
+
+on:
+  pull_request:
+    paths:
+      - packages/suite-connect/**
+      - .github/workflows/suite-connect.yml
+  # A person starts a run: gh workflow run suite-connect.yml
+  workflow_dispatch:
+  # Each week, so that a new release of a client in the range of package.json gets a run
+  schedule:
+    - cron: "12 6 * * 1"
+
+permissions:
+  contents: read
+
+# A newer push cancels the run of a pull request. Each commit has its own group for the other events.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        client:
+          - connect-node
+    name: Suite Connect (${{ matrix.client }})
+    env:
+      RUNNER_VERSION: v1.0.7
+      # The SHA-256 of connectconformance-v1.0.7-Linux-x86_64.tar.gz from the checksums file of the release
+      RUNNER_SHA256: cf2d7c671c8cfbdfba5e48dc58cbe0b2db01fa7b1c160ecf060f20d27479d63c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the conformance runner
+        run: |
+          archive="connectconformance-$RUNNER_VERSION-Linux-x86_64.tar.gz"
+          mkdir -p "$RUNNER_TEMP/connectconformance"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/connectrpc/conformance/releases/download/$RUNNER_VERSION/$archive"
+          echo "$RUNNER_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/connectconformance"
+          echo "$RUNNER_TEMP/connectconformance" >> "$GITHUB_PATH"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the suite
+        working-directory: packages/suite-connect
+        env:
+          CLIENT: ${{ matrix.client }}
+        run: |
+          connectconformance --version
+          connectconformance --mode client \
+            --conf "conformance/$CLIENT.yaml" \
+            --known-failing "@conformance/known-failing-$CLIENT.txt" \
+            --known-flaky "@conformance/known-flaky-$CLIENT.txt" \
+            -- node src/client-main.ts "$CLIENT" 2>&1 | tee "$RUNNER_TEMP/suite-connect-$CLIENT.txt"
+      - name: Upload the output of the runner
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-connect-${{ matrix.client }}
+          path: ${{ runner.temp }}/suite-connect-${{ matrix.client }}.txt
+          if-no-files-found: warn
+          retention-days: 30

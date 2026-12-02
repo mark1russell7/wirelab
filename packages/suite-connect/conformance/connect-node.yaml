@@ -1,0 +1,21 @@
+# The features of the client connect-node for the conformance runner. The runner makes a test case for each mix of
+# these features. The list is the same as the list of the Connect project for this client.
+features:
+  versions:
+    - HTTP_VERSION_1
+    - HTTP_VERSION_2
+  protocols:
+    - PROTOCOL_CONNECT
+    - PROTOCOL_GRPC
+    - PROTOCOL_GRPC_WEB
+  codecs:
+    - CODEC_PROTO
+    - CODEC_JSON
+  compressions:
+    - COMPRESSION_IDENTITY
+    - COMPRESSION_GZIP
+    - COMPRESSION_BR
+  supportsTls: true
+  supportsTlsClientCerts: true
+  supportsConnectGet: true
+  supportsHalfDuplexBidiOverHttp1: false

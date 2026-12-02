@@ -1,0 +1,5 @@
+# The known flaky cases of connect-node: one test name pattern on each line. A flaky case can pass or fail.
+# The Connect project marks the same cases flaky in packages/connect-node/conformance/known-flaky-client.txt of connect-es.
+# At a deadline, the server of gRPC resets the HTTP/2 stream. Then the client can give canceled, not deadline_exceeded.
+# W33 replaces this line with a probe of the race at fixed delays.
+Timeouts/**

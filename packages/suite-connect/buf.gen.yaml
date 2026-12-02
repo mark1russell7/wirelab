@@ -1,0 +1,11 @@
+# The code of the conformance protocol from the Buf Schema Registry, at the version of the runner in the workflow.
+# The target js+dts gives JavaScript with declarations, because Node type stripping does not run TypeScript enums.
+version: v2
+inputs:
+  - module: buf.build/connectrpc/conformance:v1.0.7
+plugins:
+  - local: protoc-gen-es
+    out: src/gen
+    opt:
+      - target=js+dts
+      - import_extension=js
