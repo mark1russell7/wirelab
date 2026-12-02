@@ -344,6 +344,9 @@ importers:
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
+      faye-websocket:
+        specifier: 0.11.4
+        version: 0.11.4
       graphql:
         specifier: 16.15.0
         version: 16.15.0
@@ -386,6 +389,9 @@ importers:
       tus-js-client-5:
         specifier: npm:tus-js-client@5.0.0-pre3
         version: tus-js-client@5.0.0-pre3
+      undici:
+        specifier: 8.14.0
+        version: 8.14.0
       viem:
         specifier: 2.58.0
         version: 2.58.0(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7)
