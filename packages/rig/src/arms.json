@@ -657,7 +657,8 @@
       "apache-arrow/ipc-regions | buffer of a column | size below the minimum",
       "apache-arrow/ipc-regions | buffer of a column | size 0",
       "apache-arrow/ipc-regions | nested container size | end past the body"
-    ]
+    ],
+    "rungs": ["container"]
   },
   {
     "id": "arrow-js-552",
@@ -674,7 +675,8 @@
     "covers": [
       "apache-arrow/ipc-loop | pointer to a block of another type | small file",
       "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB"
-    ]
+    ],
+    "rungs": ["container"]
   },
   {
     "id": "birpc-39",

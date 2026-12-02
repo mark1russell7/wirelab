@@ -60,7 +60,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 
 The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
 
-The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps. W34 gives C037 and C041 a probe at the rung `process`: 24 gated pairs and 40 planned pairs. The container arms of C004, C007 and C032 (W26-R51) move three more gaps to the gate: 27 gated pairs and 295 gaps.
+The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps. W34 gives C037 and C041 a probe at the rung `process`: 24 gated pairs and 40 planned pairs. The container arms of C004, C007 and C032 (W26-R51) move three more gaps to the gate: 27 gated pairs and 295 gaps. W34 gives C046 a probe at the rung `process`: 28 gated pairs and 39 planned pairs. The container arms of C020, C021 and C041 (W26-R53) move three more gaps to the gate: 31 gated pairs and 292 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -100,11 +100,15 @@ The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket case
 
 The container arm of C032 takes the connect-web calls and the wire targets. The peers of the `mqtt` and `rxjs` targets listen on the route too. The arm `connect-web-c032` also operates at the rung. `mqtt/offline-subscribe` stays at the rung `process`. Its peer cuts the first connection 50 ms after the CONNACK, and the delay of the proxy can move the CONNACK past the cut. `mqtt/suback-partial` and `mqtt/unsuback-failure` stay out until W26-R52: the HTTP framers of `rigor-proxy` 0.4.3 hold an MQTT reply until the close.
 
-The classes C020 and C021 decode bytes in the test process. C054 examines types, so it is a code class, only at the rung `process`.
+The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `startPeer` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
+
+The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
+
+C054 examines types, so it is a code class, only at the rung `process`.
 
 To give a probe a container arm:
 
-1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target with its own server listens on `peerListen()` and gives the URL of `peerAddressOf(server)`. A target that decodes bytes in the test process has no socket, so it has no container arm.
+1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target with its own server listens on `peerListen()` and gives the URL of `peerAddressOf(server)`. A decode target reads its input over the wire when its probe gives `"wire"` to `runDecodeProbe`.
 2. Write `src/probes/<class>.container.test.ts`. Import the probe and its expectations from the probe module. Do not copy the oracle.
 3. Add the class to the rig `wirelab.probes-container` of `docs/probe-map.json`, and update the baseline.
 4. Give each arm of the class with a target on the route the field `"rungs": ["container"]` in `src/arms.json`. Then its base build fails at the rung `container` too, and its fix passes.

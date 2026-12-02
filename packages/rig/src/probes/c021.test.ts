@@ -1,10 +1,10 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
-import { cellsOf, decodeFailLines } from "../decode-probe.ts";
+import { cellsOf, decodeFailLines, decodeRigProblems } from "../decode-probe.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowLoopTarget } from "../targets/apache-arrow-ipc.ts";
-import { CLASS_ID, DIMENSIONS, runProbe } from "./c021.ts";
+import { CLASS_ID, DIMENSIONS, knownArrowFails, runProbe } from "./c021.ts";
 import { writeReport } from "./report.ts";
 
 /** The runs of the probe start only when the environment variable `RIG` is `1`, in the workflows of the rig. */
@@ -32,16 +32,8 @@ describe.runIf(rigEnabled)("C021 on apache-arrow", () => {
   it("finds the known instance again: a record batch block that points at the dictionary batch loops with no end", async () => {
     const run = await runProbe([apacheArrowLoopTarget]);
     writeReport([...run.results], "c021-apache-arrow");
-    expect(run.results.filter((one) => !one.control.startsWith("value"))).toEqual([]);
-    // The known instance: F0198, apache/arrow-js#547, in the two sizes. A block that points at the schema also loops
-    // (W26-R40). A dictionary block that points at a record batch gives an error, and each count case ends.
-    expect(decodeFailLines(run).sort()).toEqual(
-      ["1 MiB", "small file"].flatMap((size) =>
-        ["the record batch block points at the dictionary batch", "the record batch block points at the schema"].map(
-          (variant) => `apache-arrow/ipc-loop | pointer to a block of another type | ${size} | ${variant}`,
-        ),
-      ),
-    );
+    expect(decodeRigProblems(run)).toEqual([]);
+    expect(decodeFailLines(run).sort()).toEqual(knownArrowFails());
   }, 300_000);
 });
 

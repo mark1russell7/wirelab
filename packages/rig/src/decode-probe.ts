@@ -4,7 +4,7 @@
  */
 import { matrixRows, random } from "@mark1russell7/rigor-generators";
 import { catalog } from "@wirelab/catalog";
-import { decodeText, runDecode, type DecodeLimits, type DecodeOutcome } from "./decode-run.ts";
+import { decodeText, runDecode, type DecodeLimits, type DecodeOutcome, type DecodeVia } from "./decode-run.ts";
 import { dimensionsOf } from "./matrix.ts";
 import type { Verdict } from "./outcome.ts";
 import type { DecodeTarget } from "./targets/target.ts";
@@ -40,13 +40,17 @@ export function cellsOf(classId: string, names: readonly string[]): Record<strin
 /** This function gives the text of a cell: the values of its dimensions in the order of `names`. */
 export const cellText = (cell: Readonly<Record<string, string>>, names: readonly string[]): string => names.map((name) => cell[name] ?? "").join(" | ");
 
-/** This function starts the decode probe of the class `classId` on each target, one input at a time. */
+/**
+ * This function starts the decode probe of the class `classId` on each target, one input at a time. With `via` set to
+ * `wire`, the decoder reads each input from a scripted peer on the route of the rung.
+ */
 export async function runDecodeProbe(
   classId: string,
   names: readonly string[],
   targets: readonly DecodeTarget[],
   oracle: (outcome: DecodeOutcome) => Verdict,
   limits: DecodeLimits,
+  via: DecodeVia = "memory",
 ): Promise<DecodeRun> {
   const results: DecodeResult[] = [];
   const emptyCells: string[] = [];
@@ -60,9 +64,9 @@ export async function runDecodeProbe(
         emptyCells.push(`${target.id} | ${text}`);
         continue;
       }
-      const control = await runDecode(decoder, target.valid(cell), limits);
+      const control = await runDecode(decoder, target.valid(cell), limits, via);
       for (const input of crafted) {
-        const outcome = await runDecode(decoder, input.bytes, limits);
+        const outcome = await runDecode(decoder, input.bytes, limits, via);
         results.push({
           target: target.id,
           package: target.package,
@@ -79,6 +83,12 @@ export async function runDecodeProbe(
   return { results, emptyCells };
 }
 
+/** This function gives one line for a result: the target, the cell and the variant. */
+const decodeLine = (one: DecodeResult): string => `${one.target} | ${one.cell} | ${one.variant}`;
+
 /** This function gives each fail as one line: the target, the cell and the variant. */
-export const decodeFailLines = (run: DecodeRun): string[] =>
-  run.results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.cell} | ${one.variant}`);
+export const decodeFailLines = (run: DecodeRun): string[] => run.results.filter((one) => one.verdict === "fail").map(decodeLine);
+
+/** This function gives each result of `run` whose control gives no value. Such a result is a fault of the rig, not of the target. */
+export const decodeRigProblems = (run: DecodeRun): string[] =>
+  run.results.filter((one) => !one.control.startsWith("value")).map((one) => `${decodeLine(one)}: the control gives ${one.control}`);

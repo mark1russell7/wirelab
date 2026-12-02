@@ -1,14 +1,15 @@
 /**
  * The targets of `@protobuf-ts/grpcweb-transport`: a gRPC-web unary call and a gRPC-web server stream. The scripted
- * server of `@mark1russell7/rigor-testkit` sends the bytes of a probe as the body of one HTTP response. The target gives
- * the outcome of the call. Its code has the form of a Connect code name. Thus the judges of the reply probes compare
+ * server of `@mark1russell7/rigor-testkit` sends the bytes of a probe as the body of one HTTP response. `startPeer` sets
+ * the route of the rung: direct, or through a fault proxy in a container. The target gives the outcome of the call. Its code has the form of a Connect code name. Thus the judges of the reply probes compare
  * the codes of all targets.
  */
 import { GrpcWebFetchTransport } from "@protobuf-ts/grpcweb-transport";
 import { MessageType, ScalarType } from "@protobuf-ts/runtime";
 import type { MethodInfo, RpcMetadata, ServiceInfo } from "@protobuf-ts/runtime-rpc";
-import { startScriptedServer, type ScriptedReply } from "@mark1russell7/rigor-testkit/http";
+import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { outcomeOf, type Outcome } from "../outcome.ts";
+import { startPeer } from "../peer-route.ts";
 import { callerSignal } from "./caller-signal.ts";
 import type { CallKind, CallOptions, ReplyTarget } from "./target.ts";
 
@@ -63,7 +64,7 @@ function trailerPairs(metadata: RpcMetadata): (readonly [string, string])[] {
  */
 async function callWith(kind: CallKind, reply: ScriptedReply, call?: CallOptions): Promise<Outcome> {
   const path = kind === "stream" ? "/test.Svc/Stream" : "/test.Svc/Unary";
-  const server = await startScriptedServer({ routes: [{ method: "POST", path, replies: [reply] }] });
+  const server = await startPeer({ routes: [{ method: "POST", path, replies: [reply] }] });
   try {
     const transport = new GrpcWebFetchTransport({ baseUrl: server.url, format: "binary" });
     return await outcomeOf(
