@@ -104,6 +104,11 @@
     "directory": "typescript/ws-protocol"
   },
   {
+    "package": "@grpc/grpc-js",
+    "repository": "grpc/grpc-node",
+    "directory": "packages/grpc-js"
+  },
+  {
     "package": "@helia/verified-fetch",
     "repository": "ipfs/helia-verified-fetch",
     "directory": "packages/verified-fetch"

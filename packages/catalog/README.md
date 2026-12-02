@@ -24,6 +24,7 @@ Each table is one JSON file in `src/data`. A row names a row of another table by
 | `packageTransports` | `package-transports.json` | `package`, `transport`, `file`, `global`, `use` | A use of a transport global in a published file of a package, with its first line. |
 
 - The field `client` of a protocol is `library`, `native` or `none`. A protocol with `none` often has a gateway, which the field `gateway` names.
+- A package with the field `runtime` set to `node` operates only on Node. It does not count for the field `client` of its protocols.
 - `packumentModified` is the day of the last change of the registry document. A deprecation also changes it, so it is not the day of the last release.
 - The policy topics are `ai`, `cla`, `security` and `contributions`. Each topic has its own set of values, in `POLICY_VALUES`.
 - The topic `ai` gives the rule for contributions that an AI made: `none-stated`, `allowed`, `disclosure` or `refused`.

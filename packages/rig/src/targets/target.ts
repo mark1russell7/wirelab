@@ -28,7 +28,7 @@ export interface EnvelopeTarget {
 }
 
 /** The protocols of a reply target. */
-export type ReplyProtocol = "connect" | "grpc-web" | "graphql-over-http" | "json-rpc" | "postgrest" | "pusher";
+export type ReplyProtocol = "connect" | "grpc" | "grpc-web" | "graphql-over-http" | "json-rpc" | "postgrest" | "pusher";
 
 /** The kinds of call of a reply target. */
 export type CallKind = "unary" | "stream";

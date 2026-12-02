@@ -2249,5 +2249,40 @@
     "state": "issue-open",
     "url": "https://github.com/apache/arrow-js/issues/557",
     "note": "The issue has the repro and its output. The project rates the faults of C020 regular bugs, so the issue is public. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
+  },
+  {
+    "finding": "F0246",
+    "at": "2026-12-02T17:18:31Z",
+    "state": "issue-open",
+    "url": "https://github.com/theturtle32/WebSocket-Node/issues/504",
+    "note": "The issue has a standalone repro and its output: the close ends with 1006 in place of 1000."
+  },
+  {
+    "finding": "F0246",
+    "at": "2026-12-02T18:28:39Z",
+    "state": "pr-open",
+    "url": "https://github.com/theturtle32/WebSocket-Node/pull/505",
+    "note": "The fix ignores each frame that comes after the close frame. Its tape test fails 6 of 6 on master and passes with the fix. The arm websocket-c016 of the rig has the same change."
+  },
+  {
+    "finding": "F0247",
+    "at": "2026-12-02T18:20:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/2767",
+    "note": "An earlier issue of another author tells this fault, with the same expected code. wirelab sends no second issue. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
+  },
+  {
+    "finding": "F0248",
+    "at": "2026-12-02T18:20:01Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/3141",
+    "note": "The issue has a standalone repro and its output. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
+  },
+  {
+    "finding": "F0249",
+    "at": "2026-12-02T18:20:02Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/3142",
+    "note": "The issue has a standalone repro and its output. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
   }
 ]
