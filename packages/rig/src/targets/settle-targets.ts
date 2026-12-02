@@ -60,4 +60,14 @@ export const settleTargets: readonly SettleTarget[] = [
       { call: "invoke", cause: "a hook does not await next()", phase: "open", detail: "a call that the peer does not answer, through a hook that does not wait for next()", scenario: "hook-returns-silent" },
     ],
   },
+  {
+    id: "grpc-js/unary-messages",
+    package: "@grpc/grpc-js",
+    version: "1.14.7",
+    module: moduleOf("settle-grpc-js.ts"),
+    cases: [
+      { call: "invoke", cause: "a second response message", phase: "open", control: true, detail: "a unary call that gets 1 message and the status OK", scenario: "unary-one-message" },
+      { call: "invoke", cause: "a second response message", phase: "open", detail: "a unary call that gets 2 messages and the status OK", scenario: "unary-two-messages" },
+    ],
+  },
 ];

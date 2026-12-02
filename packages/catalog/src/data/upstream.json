@@ -2284,5 +2284,12 @@
     "state": "issue-open",
     "url": "https://github.com/grpc/grpc-node/issues/3142",
     "note": "The issue has a standalone repro and its output. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
+  },
+  {
+    "finding": "F0250",
+    "at": "2026-12-02T18:14:42Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/3140",
+    "note": "The issue has a standalone repro and its output. It names the closed issue #2768. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
   }
 ]
