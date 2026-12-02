@@ -7,7 +7,8 @@ import { dimensionsOf } from "../matrix.ts";
 import { apacheArrowTarget } from "../targets/apache-arrow.ts";
 import { awsSdkS3Target } from "../targets/aws-sdk-s3.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
-import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, failLines, runProbe } from "./c017.ts";
+import { grpcJsTargets } from "../targets/grpc-js.ts";
+import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, GRPC_JS_KNOWN_FAILS, adapterProblems, failLines, runProbe } from "./c017.ts";
 import { writeReport } from "./report.ts";
 
 /**
@@ -20,7 +21,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** Each target of C017. */
-const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target];
+const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target, ...grpcJsTargets];
 
 describe("C017: the adapter and the catalog", () => {
   it("has each value of the dimensions frame and cut of the catalog, and no other value", () => {
@@ -44,6 +45,15 @@ describe.runIf(rigEnabled)("C017 on @connectrpc/connect-web", () => {
     expect(failLines(results)).toEqual(expect.arrayContaining([...CONNECT_WEB_KNOWN_FAILS]));
     // Each cut inside the stream gives an error. Only the cuts after the end marker are known to fail.
     expect(results.filter((one) => one.verdict === "fail" && one.frame !== "after the end marker")).toEqual([]);
+  }, 120_000);
+});
+
+describe.runIf(rigEnabled)("C017 on @grpc/grpc-js", () => {
+  it("finds the known instance again: a response cut inside a message ends with success when its trailers say OK", async () => {
+    const results = await runProbe(grpcJsTargets);
+    writeReport(results, "grpc-js");
+    // The known instance: F0249. The other cuts of the unary call give the error UNIMPLEMENTED.
+    expect(failLines(results).sort()).toEqual([...GRPC_JS_KNOWN_FAILS].sort());
   }, 120_000);
 });
 

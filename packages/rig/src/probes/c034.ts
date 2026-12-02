@@ -60,6 +60,12 @@ const STREAMS: readonly (readonly [string, string, string])[] = [
 const GRPC_WEB_UNARY = ["connect-web/grpc-web-unary", "protobuf-ts/grpc-web-unary"] as const;
 
 /**
+ * The gRPC unary targets over HTTP/2. Each case has the form of gRPC-web. The target changes it into a gRPC
+ * response: the trailer frame of the body becomes the HTTP/2 trailers.
+ */
+const GRPC_UNARY = ["grpc-js/unary"] as const;
+
+/**
  * The HTTP statuses of a gRPC-web response with no `grpc-status`, with the code of each status. The codes come from the
  * table of `doc/http-grpc-status-mapping.md` of gRPC. Another status, for example 409, 412 or 422, gives `Unknown`.
  */
@@ -83,7 +89,7 @@ const GRPC_STATUSES: readonly (readonly [number, string])[] = [
  */
 function grpcWebStatusCases(): ReplyCase[] {
   const out: ReplyCase[] = [];
-  for (const target of GRPC_WEB_UNARY) {
+  for (const target of [...GRPC_WEB_UNARY, ...GRPC_UNARY]) {
     out.push({
       class: CLASS_ID,
       target,
@@ -135,6 +141,8 @@ interface ProtocolFault {
   readonly code: string | readonly string[];
   /** The fault applies to a server stream too. */
   readonly stream?: boolean;
+  /** The fault does not apply to the gRPC targets over HTTP/2. */
+  readonly noGrpc?: boolean;
 }
 
 /** A message with the value "a". */
@@ -187,6 +195,8 @@ const PROTOCOL_FAULTS: readonly ProtocolFault[] = [
     detail: "2 messages, then a trailer frame with grpc-status 0",
     bytes: concatBytes([MESSAGE_A, envelope(0, stringValue("b")).bytes, grpcWebTrailer({ "grpc-status": "0" })]),
     code: "Unimplemented",
+    // @grpc/grpc-js 1.14.7 does not end this call, so the case gives no verdict here. It is a fault of C007 (W36-R1).
+    noGrpc: true,
   },
   {
     body: "gRPC-web trailers",
@@ -233,14 +243,19 @@ const PROTOCOL_FAULTS: readonly ProtocolFault[] = [
 /** The gRPC-web stream targets of the protocol faults. */
 const GRPC_WEB_STREAM = ["connect-web/grpc-web-stream", "protobuf-ts/grpc-web-stream"] as const;
 
+/** The gRPC stream targets over HTTP/2 of the protocol faults. */
+const GRPC_STREAM = ["grpc-js/stream"] as const;
+
 /**
  * This function gives the gRPC-web cases of the protocol faults. Each fault goes to each unary target. A fault with
- * the field `stream` also goes to each stream target.
+ * the field `stream` also goes to each stream target. A fault with the field `noGrpc` does not go to the gRPC targets.
  */
 function grpcWebProtocolCases(): ReplyCase[] {
   const out: ReplyCase[] = [];
   for (const fault of PROTOCOL_FAULTS) {
-    const targets: readonly string[] = fault.stream === true ? [...GRPC_WEB_UNARY, ...GRPC_WEB_STREAM] : GRPC_WEB_UNARY;
+    const unary: readonly string[] = fault.noGrpc === true ? GRPC_WEB_UNARY : [...GRPC_WEB_UNARY, ...GRPC_UNARY];
+    const stream: readonly string[] = fault.noGrpc === true ? GRPC_WEB_STREAM : [...GRPC_WEB_STREAM, ...GRPC_STREAM];
+    const targets: readonly string[] = fault.stream === true ? [...unary, ...stream] : unary;
     for (const target of targets) {
       out.push({
         class: CLASS_ID,
@@ -411,6 +426,9 @@ export function cases(): ReplyCase[] {
  *
  * protobuf-ts gives a success for a trailer with no status, and wrong codes for the other gRPC-web protocol faults,
  * except a JSON codec.
+ *
+ * grpc-js gives an error with no code for a message with the compressed flag and no supported encoding (F0247). It
+ * gives `Internal` for a response with another content type and no trailers (F0248).
  */
 export function isKnownFail(one: ReplyCase): boolean {
   return (
@@ -425,7 +443,8 @@ export function isKnownFail(one: ReplyCase): boolean {
     (one.target === "protobuf-ts/grpc-web-unary" && ["HTTP 400", "HTTP 404", "HTTP 409", "HTTP 412", "HTTP 429", "HTTP 502", "HTTP 504"].includes(one.dims["status"] ?? "")) ||
     // protobuf-ts 2.11.1 reads a trailer with no grpc-status as OK (F0244). It gives DataLoss or the header status for
     // the other protocol faults (F0245, W34).
-    (one.target.startsWith("protobuf-ts/") && PROTOCOL_FAULTS.some((fault) => fault.status === one.dims["status"] && fault.status !== "another codec"))
+    (one.target.startsWith("protobuf-ts/") && PROTOCOL_FAULTS.some((fault) => fault.status === one.dims["status"] && fault.status !== "another codec")) ||
+    (one.target === "grpc-js/unary" && ["unknown compression", "compressed flag with identity", "another content type"].includes(one.dims["status"] ?? ""))
   );
 }
 

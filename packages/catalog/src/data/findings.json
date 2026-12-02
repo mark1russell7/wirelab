@@ -2453,5 +2453,35 @@
     "kind": "conformance",
     "title": "A gRPC-web response that breaks the protocol gets DATA_LOSS or the header status, not the code of the gRPC table",
     "note": "The C034 probe finds it on the unary target. A unary response with no message or with 2 messages gives DATA_LOSS, and the gRPC table gives UNIMPLEMENTED. A message with the compressed flag gives DATA_LOSS (premature EOF), and the table gives INTERNAL. A content type that is not gRPC-web gives INTERNAL, and the table gives UNKNOWN. A header grpc-status wins over the trailer frame of the body. The 8 cases of grpc-web-client/unexpected in the known fails of the Connect conformance suite fail for the same causes."
+  },
+  {
+    "id": "F0247",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "conformance",
+    "title": "A message with the compressed flag and no supported encoding gives an error with no code",
+    "note": "The C034 probe finds it on the unary target, for grpc-encoding foo and for grpc-encoding identity. The error has no code, no details and the message \"undefined undefined: undefined\". The gRPC table of library codes gives INTERNAL. The Connect conformance cases unexpected-compression and unexpected-compressed-message of gRPC Unexpected Responses fail for the same cause."
+  },
+  {
+    "id": "F0248",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "conformance",
+    "title": "An HTTP 200 response with a content type that is not gRPC and no trailers gives INTERNAL, not UNKNOWN",
+    "note": "The C034 probe finds it on the unary target: an HTTP 200 of image/jpeg with an empty body gives INTERNAL (Call ended without gRPC status). The table of doc/http-grpc-status-mapping.md of gRPC gives UNKNOWN for a response that is not gRPC with the HTTP status 200. The client does not read the content type of the response."
+  },
+  {
+    "id": "F0249",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "correctness",
+    "title": "A response cut inside a message ends with success when its trailers have grpc-status 0",
+    "note": "The C017 probe finds it on the stream target at each cut: in the length prefix, after the prefix and inside the payload, of the first, a middle or a frame after the last message. The unary call fails the same way for a cut frame after its one message. The client drops the bytes of the incomplete message at the end of the stream. The Connect conformance cases incomplete-message and incomplete-message-prefix of gRPC Unexpected Responses fail for the same cause."
   }
 ]
