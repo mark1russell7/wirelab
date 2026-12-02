@@ -12,3 +12,7 @@ HTTP to RPC Code Mapping/**/TLS:true/bad-gateway
 HTTP to RPC Code Mapping/**/TLS:true/gateway-timeout
 HTTP to RPC Code Mapping/**/TLS:true/service-unavailable
 HTTP to RPC Code Mapping/**/TLS:true/too-many-requests
+
+# W33: at the deadline, the gRPC server of the suite resets the stream with CANCEL. The reset can come before the timer
+# of the client, and then the client gives canceled, not deadline_exceeded. connect-node has the same race.
+Timeouts/**/TLS:false/(grpc server impl)/**
