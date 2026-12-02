@@ -1,1 +1,6 @@
 # The known failures of protobuf-ts-grpc: one test name pattern on each line, with the finding that tells its fault.
+
+# grpc/grpc-node#3127: the transport wraps @grpc/grpc-js. A secure channel to an IP address sets the address as the
+# TLS server name. Node 25 and later refuse this, so no TLS connection opens. grpc/grpc-node#3129 has the fix.
+**/TLS:true/**
+TLS Client Certs/**

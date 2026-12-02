@@ -95,6 +95,7 @@ wirelab tests the browser clients of the wire protocols, and it sends a fix for 
 | W31 | More clients in the Connect suite | active | P1 | The Connect suite of W19 tests only the control `connect-node`. This item adds the clients that no project tests with this suite: the gRPC-Web and gRPC transports of `protobuf-ts`, and `@grpc/grpc-js`. Each failure that is a fault of the client becomes a finding. The first client is `grpc-js`: gRPC over HTTP/2, with the binary codec. The next clients are the two transports of `protobuf-ts`. |
 | W32 | `connect-node` 2.3.1 in the Connect suite | later | P2 | The tag v2.3.1 of `connect-es` (2026-11-25) corrects the 24 known failures of `connect-node` 2.3.0, but npm does not have this version. When npm has it, this item updates the suite to 2.3.1 and removes the known failures. |
 | W33 | The race of a deadline in `connect-node` | later | P3 | The Timeouts cases of `connect-node` can fail: at a deadline, the gRPC server resets the HTTP/2 stream, and the client gives `canceled`, not `deadline_exceeded`. The Connect project marks these cases flaky. This item makes a rig probe that starts the race at fixed delays and finds which order gives the wrong code. |
+| W34 | The faults of the `protobuf-ts` gRPC-Web transport | later | P1 | The first test of this transport in the Connect suite failed 25 of 150 cases in 5 classes. This item examines each class, makes its rig probe and gives it a finding or a client fix. |
 
 ## The priority formula
 
