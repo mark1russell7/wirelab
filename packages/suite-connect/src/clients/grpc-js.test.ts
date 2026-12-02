@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ClientCompatRequestSchema } from "../gen/connectrpc/conformance/v1/client_compat_pb.js";
 import type { ClientCompatRequest } from "../gen/connectrpc/conformance/v1/client_compat_pb.js";
 import { Code, Codec, Compression, HTTPVersion, Protocol, StreamType } from "../gen/connectrpc/conformance/v1/config_pb.js";
-import { HeaderSchema, UnaryRequestSchema } from "../gen/connectrpc/conformance/v1/service_pb.js";
+import { HeaderSchema, ServerStreamRequestSchema, UnaryRequestSchema } from "../gen/connectrpc/conformance/v1/service_pb.js";
 import { grpcJsChannel, grpcMetadata, invokeGrpcJsClient, metadataHeaders, statusDetails } from "./grpc-js.ts";
 
 function unaryRequest(port: number, init: MessageInitShape<typeof ClientCompatRequestSchema> = {}): ClientCompatRequest {
@@ -95,6 +95,18 @@ describe("invokeGrpcJsClient", () => {
     const result = await invokeGrpcJsClient(unaryRequest(await closedPort()));
     expect(result.error?.code).toBe(Code.UNAVAILABLE);
     expect(grpc.status.UNAVAILABLE).toBe(Code.UNAVAILABLE);
+  });
+
+  it("records the error of a server stream that fails before the client reads it", async () => {
+    // The stream fails while the client waits for its cancel. Before the fix, the `error` event stopped the process.
+    const request = unaryRequest(await closedPort(), {
+      method: "ServerStream",
+      streamType: StreamType.SERVER_STREAM,
+      requestMessages: [anyPack(ServerStreamRequestSchema, create(ServerStreamRequestSchema))],
+      cancel: { cancelTiming: { case: "afterCloseSendMs", value: 300 } },
+    });
+    const result = await invokeGrpcJsClient(request);
+    expect(result.error?.code).toBe(Code.UNAVAILABLE);
   });
 
   it("refuses a method that the service does not have", async () => {
