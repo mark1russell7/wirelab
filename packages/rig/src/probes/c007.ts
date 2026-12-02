@@ -50,6 +50,35 @@ export function settleCaseProblems(targets: readonly SettleTarget[]): string[] {
   );
 }
 
+/** The finding of each case that fails on the version of the rig, by the line of the case. */
+export const KNOWN_SETTLE_FAILS: Readonly<Record<string, string>> = {
+  "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops": "F0018",
+  "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects": "F0056",
+  "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum": "F0090",
+  "viem/subscribe | an IPC subscribe that the peer cuts": "F0157",
+  "viem/subscribe | a WebSocket unsubscribe while the socket is closed": "F0153",
+  "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",
+  "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()": "F0187",
+};
+
+/** This function gives one line for a case or a result: the target and the detail. */
+export const settleLine = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownSettleFails(targets: readonly SettleTarget[]): string[] {
+  return targets
+    .flatMap((target) => target.cases.map((one) => settleLine({ target: target.id, detail: one.detail })))
+    .filter((one) => KNOWN_SETTLE_FAILS[one] !== undefined);
+}
+
+/** This function gives each result of `results` that is not a verdict of the target: a fault of the rig, or a control that fails. */
+export function settleRigProblems(results: readonly SettleResult[]): string[] {
+  return results.filter((one) => one.verdict === "inconclusive" || (one.control && one.verdict !== "pass")).map((one) => `${settleLine(one)}: ${one.outcome}`);
+}
+
+/** This function gives the line of each fail of `results`. */
+export const settleFailLines = (results: readonly SettleResult[]): string[] => results.filter((one) => one.verdict === "fail").map(settleLine);
+
 /** This function starts each case of each target, one case at a time, and gives each result. */
 export async function runSettleProbe(targets: readonly SettleTarget[]): Promise<SettleResult[]> {
   const results: SettleResult[] = [];

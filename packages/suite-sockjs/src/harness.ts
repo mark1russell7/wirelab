@@ -10,6 +10,7 @@ import {
   type ScriptedRequest,
   type ScriptedRoute,
   type ScriptedServer,
+  type ScriptedServerOptions,
   type WebSocketConnection,
   type WebSocketStep,
 } from "@mark1russell7/rigor-testkit/http";
@@ -141,15 +142,23 @@ export function routesOf(script: SessionScript): readonly ScriptedRoute[] {
   ];
 }
 
-/** This function starts a scripted SockJS server for a script, with the HTTP routes and the WebSocket route of the session. */
-export function startSockServer(script: SessionScript = {}): Promise<ScriptedServer> {
+/**
+ * This function gives the options of a scripted SockJS server for a script: the HTTP routes and the WebSocket route of
+ * the session. A caller with its own listen address starts the server with these options.
+ */
+export function sockServerOptions(script: SessionScript = {}): ScriptedServerOptions {
   const frames = [...(script.frames ?? [openFrame]), ...(script.next ?? [])];
   const steps = frames.map((frame, index) => ({ send: frame, delayMs: index === 0 ? (script.openDelayMs ?? 0) : (script.gapMs ?? 0) }));
-  return startScriptedServer({
+  return {
     routes: routesOf(script),
     webSockets: [{ path: `${sessionPath}/websocket`, sessions: [{ steps: script.webSocketSteps ?? steps }] }],
     ...(script.unmatched === undefined ? {} : { unmatched: script.unmatched }),
-  });
+  };
+}
+
+/** This function starts a scripted SockJS server for a script, with the HTTP routes and the WebSocket route of the session. */
+export function startSockServer(script: SessionScript = {}): Promise<ScriptedServer> {
+  return startScriptedServer(sockServerOptions(script));
 }
 
 /** The options of the client of a session. */

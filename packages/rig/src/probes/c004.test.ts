@@ -2,7 +2,19 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { drainTargets } from "../targets/drain-targets.ts";
-import { DRAIN_MS, drainCaseProblems, drainText, drainVerdict, runDrainProbe, type DrainResult } from "./c004.ts";
+import {
+  DRAIN_MS,
+  KNOWN_DRAIN_FAILS,
+  drainCaseProblems,
+  drainFailLines,
+  drainLine,
+  drainRigProblems,
+  drainText,
+  drainVerdict,
+  knownDrainFails,
+  runDrainProbe,
+  type DrainResult,
+} from "./c004.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
@@ -12,37 +24,19 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 /** The arm of this run is an arm of the drain probe: its class is C004, and each of its targets is a drain target. */
 const drainArm = arm !== undefined && arm.arm.class === "C004" && arm.arm.targets.every((id) => drainTargets.some((one) => one.id === id));
 
-/**
- * The finding of each case that fails on the version of the rig. In F0068, F0096 and F0224, the scenario counts the late
- * runs of a timer callback.
- */
-const KNOWN: Readonly<Record<string, string>> = {
-  "realtime-js/timers | httpSend with a fetch that rejects": "F0019",
-  "realtime-js/timers | disconnect() after an open socket": "F0015",
-  "partysocket/backoff | close() after the error of a refused upgrade": "F0049",
-  "sockjs-client/timers | close() while xhr-streaming connects": "F0098",
-  "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100": "F0078",
-  "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s": "F0226",
-  "stompjs/heartbeat | heartbeat lost, and the peer stops reading": "F0224",
-  "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s": "F0096",
-  "sockjs-client/info | close() before the timer that starts the request of /info": "F0068",
-};
+/** The finding of each case that fails on the version of the rig, by the line of the case. */
+const KNOWN = KNOWN_DRAIN_FAILS;
 
 /** This function gives one line for a case or a result: the target and the detail. */
-const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+const line = drainLine;
 
 /** This function gives the line of each known fail of the targets with an id in `ids`, in the order of the cases. */
-const knownFails = (ids: readonly string[]): string[] =>
-  drainTargets
-    .filter((target) => ids.includes(target.id))
-    .flatMap((target) => target.cases.map((one) => line({ target: target.id, detail: one.detail })))
-    .filter((one) => KNOWN[one] !== undefined);
+const knownFails = (ids: readonly string[]): string[] => knownDrainFails(drainTargets.filter((target) => ids.includes(target.id)));
 
 /** This function checks each result of a run against the known fails of `ids`. */
 function expectKnown(results: readonly DrainResult[], ids: readonly string[], fails: readonly string[]): void {
-  expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${line(one)}: ${one.outcome}`)).toEqual([]);
-  expect(results.filter((one) => one.control && one.verdict !== "pass").map((one) => `${line(one)}: ${one.outcome}`)).toEqual([]);
-  expect(results.filter((one) => one.verdict === "fail").map(line)).toEqual(fails);
+  expect(drainRigProblems(results)).toEqual([]);
+  expect(drainFailLines(results)).toEqual(fails);
   expect(ids.length).toBeGreaterThan(0);
 }
 
