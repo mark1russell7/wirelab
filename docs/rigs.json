@@ -8,6 +8,12 @@
       ]
     },
     {
+      "id": "wirelab.probes-container", "title": "The container arms of the bug-class probes, through a fault proxy in Docker", "path": "packages/rig", "runs": ["ci:rig.yml", "ci:rig-arms.yml"], "state": "built", "gated": true,
+      "cells": [
+        { "env": ["container"], "fault": ["split-frame", "delay"], "layer": ["L7"], "load": ["idle"] }
+      ]
+    },
+    {
       "id": "wirelab.suites", "title": "The conformance suites of wirelab (Autobahn, Paho)", "path": "packages/suite-autobahn, packages/suite-mqtt", "runs": ["ci:suite-autobahn.yml"], "state": "built", "gated": true,
       "cells": [
         { "env": ["container"], "fault": ["malformed"], "layer": ["L7"], "load": ["idle"] }

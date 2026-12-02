@@ -7,7 +7,7 @@ import { dimensionsOf } from "../matrix.ts";
 import { apacheArrowTarget } from "../targets/apache-arrow.ts";
 import { awsSdkS3Target } from "../targets/aws-sdk-s3.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
-import { CLASS_ID, adapterProblems, runProbe } from "./c017.ts";
+import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, failLines, runProbe } from "./c017.ts";
 import { writeReport } from "./report.ts";
 
 /**
@@ -21,10 +21,6 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** Each target of C017. */
 const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target];
-
-/** This function gives each fail as one line: the target, the place and the cut. */
-const failLines = (results: Awaited<ReturnType<typeof runProbe>>): string[] =>
-  results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.frame} | ${one.cut}`);
 
 describe("C017: the adapter and the catalog", () => {
   it("has each value of the dimensions frame and cut of the catalog, and no other value", () => {
@@ -44,14 +40,8 @@ describe.runIf(rigEnabled)("C017 on @connectrpc/connect-web", () => {
   it("finds the known instance again: a bare prefix after the end marker ends with no error", async () => {
     const results = await runProbe(connectWebTargets);
     writeReport(results);
-    const fails = results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.frame} | ${one.cut}`);
     // The known instance: the candidate c10 of the W16 review of connect-web 2.3.0.
-    expect(fails).toEqual(
-      expect.arrayContaining([
-        "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes",
-        "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes",
-      ]),
-    );
+    expect(failLines(results)).toEqual(expect.arrayContaining([...CONNECT_WEB_KNOWN_FAILS]));
     // Each cut inside the stream gives an error. Only the cuts after the end marker are known to fail.
     expect(results.filter((one) => one.verdict === "fail" && one.frame !== "after the end marker")).toEqual([]);
   }, 120_000);

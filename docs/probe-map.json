@@ -44,6 +44,20 @@
       ]
     },
     {
+      "id": "wirelab.probes-container",
+      "title": "The container arms of the probes, with the replies through a fault proxy in a Docker container",
+      "path": "packages/rig/src/probes",
+      "runs": ["ci:rig.yml", "ci:rig-arms.yml"],
+      "state": "built",
+      "gated": true,
+      "cells": [
+        {
+          "class": ["C017"],
+          "env": ["container"]
+        }
+      ]
+    },
+    {
       "id": "wirelab.probes-planned",
       "title": "The bug classes with a planned probe",
       "state": "planned",
