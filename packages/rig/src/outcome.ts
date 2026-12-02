@@ -3,7 +3,12 @@
  * compare outcomes across targets and versions.
  */
 import { errorMessage } from "@mark1russell7/text";
-import type { AfterEndRule } from "./targets/target.ts";
+
+/**
+ * The rule of a protocol for a frame after its end marker. `refuse`: the client raises an error. `ignore`: the caller
+ * gets the values of the valid stream, and the client drops the frame.
+ */
+export type AfterEndRule = "refuse" | "ignore";
 
 /** The outcome of one run: the values that the caller got, an error, or no end in the time limit. */
 export type Outcome =
