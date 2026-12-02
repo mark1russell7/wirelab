@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import faye from "faye-websocket";
 import websocket from "websocket";
 import Ws from "ws";
-import { traceWs } from "./trace.ts";
+import { traceFaye, traceWs } from "./trace.ts";
 
 /** The end of one echo session. */
 export interface EchoResult {
@@ -120,6 +120,7 @@ export const fayeClient: EchoClient = {
   echo: (url, timeoutMs) =>
     session(timeoutMs, (end) => {
       const socket = new faye.Client(url);
+      traceFaye(socket);
       let error: string | undefined;
       socket.on("message", (event) => socket.send(event.data));
       socket.on("error", (event) => {
