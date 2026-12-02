@@ -201,10 +201,10 @@ importers:
         version: 0.0.28
       '@procedures/gh':
         specifier: ^0.68.5
-        version: 0.68.19(@opentelemetry/api@1.10.0)(bufferutil@4.2.0)(utf-8-validate@5.0.10)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))
+        version: 0.68.19(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(bufferutil@4.2.0)(utf-8-validate@5.0.10)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))
       '@procedures/npm':
         specifier: ^0.63.0
-        version: 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+        version: 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.22
@@ -216,7 +216,7 @@ importers:
         version: 18.9.0
       polite-crawler:
         specifier: ^0.7.6
-        version: 0.7.14(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+        version: 0.7.14(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -479,6 +479,9 @@ importers:
       '@connectrpc/connect-node':
         specifier: ^2.3.0
         version: 2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+      '@grpc/grpc-js':
+        specifier: ^1.14.7
+        version: 1.14.7
       '@mark1russell7/text':
         specifier: ^0.0.28
         version: 0.0.28
@@ -1098,6 +1101,15 @@ packages:
     peerDependencies:
       graphql: ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
 
+  '@grpc/grpc-js@1.14.7':
+    resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
+    engines: {node: '>=12.10.0'}
+
+  '@grpc/proto-loader@0.8.1':
+    resolution: {integrity: sha512-wtF6h+DY6M3YaDBPAmvuuA6jV8Sif9MjtOI5euKFWRgCDl5PeDpPsHR9u2l6St5ceY8AZgoNDww5+HvEsXFsGg==}
+    engines: {node: '>=6'}
+    hasBin: true
+
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
     engines: {node: '>=6.0.0'}
@@ -1107,6 +1119,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@js-sdsl/ordered-map@4.4.2':
+    resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
   '@mark1russell7/algebra@0.8.10':
     resolution: {integrity: sha512-+BrWHJHSMF/BTOegejCY14W2/3B4gmNhrSwLxitgQF0OYb7NcaovLILnDrDjNtTFgxuuA5Gd2jtlLJprTUO5Yw==}
@@ -1525,6 +1540,33 @@ packages:
   '@procedures/shell@0.68.19':
     resolution: {integrity: sha512-/YEK6o5fsi8rjNjrWxr1TvkkHMS4uhI5ope90WUqAOmh1IgWUqzkXgCAkPG9IYAEyiD5GnJdp3vKX7REW2AiSg==}
     engines: {node: '>=22'}
+
+  '@protobufjs/aspromise@1.1.2':
+    resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
+
+  '@protobufjs/base64@1.1.2':
+    resolution: {integrity: sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==}
+
+  '@protobufjs/codegen@2.0.5':
+    resolution: {integrity: sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==}
+
+  '@protobufjs/eventemitter@1.1.1':
+    resolution: {integrity: sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==}
+
+  '@protobufjs/fetch@1.1.1':
+    resolution: {integrity: sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==}
+
+  '@protobufjs/float@1.0.2':
+    resolution: {integrity: sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==}
+
+  '@protobufjs/path@1.1.2':
+    resolution: {integrity: sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==}
+
+  '@protobufjs/pool@1.1.0':
+    resolution: {integrity: sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==}
+
+  '@protobufjs/utf8@1.1.2':
+    resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
 
   '@publint/pack@0.1.7':
     resolution: {integrity: sha512-4EDEmvxWtgsCnnVeBvtFIFZtUhPPt1+bA9JrSwU4Sa//6oKtzCSlGGXYJr44OD9aGISymbieJ4mCKHUygUDU+g==}
@@ -2069,6 +2111,10 @@ packages:
   aes-js@4.0.0-beta.5:
     resolution: {integrity: sha512-G965FqalsNyrPqgEGON7nIx1e/OVENSgiEIzyC63haUMuvNnwIgIjMs52hlTCKhkBny7A2ORNlfY9Zu+jmGk1Q==}
 
+  ansi-regex@5.0.1:
+    resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
+    engines: {node: '>=8'}
+
   ansi-styles@4.3.0:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
     engines: {node: '>=8'}
@@ -2124,6 +2170,10 @@ packages:
   chalk@4.1.2:
     resolution: {integrity: sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==}
     engines: {node: '>=10'}
+
+  cliui@8.0.1:
+    resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
+    engines: {node: '>=12'}
 
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
@@ -2227,6 +2277,9 @@ packages:
     resolution: {integrity: sha512-qI4JLRKnSzqFqr7hAlS5xQDusBCjKSEG4t4+7aNrIQMHBcsC2TGEhuyABJdYkgSewL57PNLYEiibY2iPKhKpaA==}
     engines: {node: '>=20.19.0'}
 
+  emoji-regex@8.0.0:
+    resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
+
   engine.io-client@6.6.8:
     resolution: {integrity: sha512-DPN6+2uNi3A2cbSR3gqJepLVOnSQmbaJT4USgU+TgGPczEqLQT0i6t05jHrf4TT6rcxABrGp/1As0FyqwIZlGg==}
 
@@ -2272,6 +2325,10 @@ packages:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  escalade@3.2.0:
+    resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
+    engines: {node: '>=6'}
 
   esniff@2.0.1:
     resolution: {integrity: sha512-kTUIGKQ/mDPFoJ0oVfcmyJn4iBDRptjNVIzwIFR7tqWXdVI9xfA2RMwY/gbSpJG3lkdWNEjLap/NqVHZiJsdfg==}
@@ -2356,6 +2413,10 @@ packages:
 
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
+
+  get-caller-file@2.0.5:
+    resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
+    engines: {node: 6.* || 8.* || >= 10.*}
 
   global-directory@4.0.1:
     resolution: {integrity: sha512-wHTUcDUoZ1H5/0iVqEudYW4/kAlN5cZ3j/bXn0Dpbizl9iaUVeWSHqiOjsgk6OW2bkLclbBjzewBz6weQ1zA2Q==}
@@ -2453,6 +2514,10 @@ packages:
   is-core-module@2.18.0:
     resolution: {integrity: sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==}
     engines: {node: '>= 0.4'}
+
+  is-fullwidth-code-point@3.0.0:
+    resolution: {integrity: sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==}
+    engines: {node: '>=8'}
 
   is-installed-globally@1.0.1:
     resolution: {integrity: sha512-li88H4QGRoNMX27jEmY8nR515oJVspAgC/WFMlhHfFV8RJ4QyGpHhXnwAe9gH5RIgKmdYRUmrOhQobcgEjIdSw==}
@@ -2596,11 +2661,17 @@ packages:
   lodash._stringtopath@4.8.0:
     resolution: {integrity: sha512-SXL66C731p0xPDC5LZg4wI5H+dJo/EO4KTqOMwLYCH3+FmmfAKJEZCm6ohGpI+T1xwsDsJCfL4OnhorllvlTPQ==}
 
+  lodash.camelcase@4.3.0:
+    resolution: {integrity: sha512-TwuEnCnxbc3rAvhf/LbG7tJUDzhqXyFnv3dtzLOPgCG/hODL7WFnsbwktkD7yUV0RrreP/l1PALq/YSg6VvjlA==}
+
   lodash.throttle@4.1.1:
     resolution: {integrity: sha512-wIkUCfVKpVsWo3JSZlc+8MB5it+2AN5W8J7YVMST30UrvcQNZ1Okbj+rbVniijTWE6FGYy4XJq/rHkas8qJMLQ==}
 
   lodash.uniqby@4.5.0:
     resolution: {integrity: sha512-IRt7cfTtHy6f1aRVA5n7kT8rgN3N1nH6MOWLcHfpWG2SH19E3JksLK38MktLxZDhlAjCP9jpIXkOnRXlu6oByQ==}
+
+  long@5.3.2:
+    resolution: {integrity: sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==}
 
   lru-cache@10.4.3:
     resolution: {integrity: sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==}
@@ -2741,6 +2812,10 @@ packages:
   proper-lockfile@4.1.2:
     resolution: {integrity: sha512-TjNPblN4BwAWMXU8s9AEz4JmQxnD1NNL7bNOY/AKUzyamc379FWASUhc/K1pL2noVb+XmZKLL68cjzLsiOAMaA==}
 
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
+    engines: {node: '>=12.0.0'}
+
   psl@1.15.0:
     resolution: {integrity: sha512-JZd3gMVBAVQkSs6HdNZo9Sdo0LNcQeMNP3CozBJb3JYC/QUYZTnKxP+f8oWRX4rHP5EurWxqAHTSwUCjlNKa1w==}
 
@@ -2777,6 +2852,10 @@ packages:
   regexp-tree@0.1.27:
     resolution: {integrity: sha512-iETxpjK6YoRWJG5o6hXLwvjYAoW+FEZn9os0PD/b6AP6xQwsa/Y7lCVgIixBbUPMfhu+i2LtdeAqVTgGlQarfA==}
     hasBin: true
+
+  require-directory@2.1.1:
+    resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
+    engines: {node: '>=0.10.0'}
 
   requires-port@1.0.0:
     resolution: {integrity: sha512-KigOCHcocU3XODJxsu8i/j8T9tzT4adHiecwORRQ0ZZFcp7ahwXuRU1m+yuO90C5ZUyGeGfocHDI14M3L3yDAQ==}
@@ -2860,8 +2939,16 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  string-width@4.2.3:
+    resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
+    engines: {node: '>=8'}
+
   string_decoder@1.4.0:
     resolution: {integrity: sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==}
+
+  strip-ansi@6.0.1:
+    resolution: {integrity: sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==}
+    engines: {node: '>=8'}
 
   strip-bom@3.0.0:
     resolution: {integrity: sha512-vavAMRXOgBVNF6nyEEmL3DBK19iRpDcoIwW+swQ+CbGiu7lju6t+JklA1MHweoWtadgt4ISVUsXLyDq34ddcwA==}
@@ -3151,6 +3238,10 @@ packages:
   worker-timers@8.0.36:
     resolution: {integrity: sha512-wItYRUt2Mgkhiy2usQ72CdhPhItozKVJpD5AlZLi6kOYg1FkwuDwoXeo4r8saFqBUfIXVQ+rYBVzVOJ2WKfRtA==}
 
+  wrap-ansi@7.0.0:
+    resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
+    engines: {node: '>=10'}
+
   ws@7.5.14:
     resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
     engines: {node: '>=8.3.0'}
@@ -3215,6 +3306,10 @@ packages:
     resolution: {integrity: sha512-TEU+nJVUUnA4CYJFLvK5X9AOeH4KvDvhIfm0vV1GaQRtchnG0hgK5p8hw/xjv8cunWYCsiPCSDzObPyhEwq3KQ==}
     engines: {node: '>=0.4.0'}
 
+  y18n@5.0.8:
+    resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
+    engines: {node: '>=10'}
+
   yaeti@0.0.6:
     resolution: {integrity: sha512-MvQa//+KcZCUkBTIC9blM+CU9J2GzuTytsOUwf2lidtvkx/6gnEp1QvJv34t9vdjhFmha/mUiNDbN0D0mJWdug==}
     engines: {node: '>=0.10.32'}
@@ -3224,6 +3319,14 @@ packages:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
     hasBin: true
+
+  yargs-parser@21.1.1:
+    resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
+    engines: {node: '>=12'}
+
+  yargs@17.7.3:
+    resolution: {integrity: sha512-GZtjxm/J/4TSxuL3FNYjCmLktBTnIw/rVmKSIyKeYAZpmJB2ig9VauCC5xsa82GNKVKDAqpOn3KVzNt0zmrU0g==}
+    engines: {node: '>=12'}
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
@@ -3667,6 +3770,18 @@ snapshots:
     dependencies:
       graphql: 16.15.0
 
+  '@grpc/grpc-js@1.14.7':
+    dependencies:
+      '@grpc/proto-loader': 0.8.1
+      '@js-sdsl/ordered-map': 4.4.2
+
+  '@grpc/proto-loader@0.8.1':
+    dependencies:
+      lodash.camelcase: 4.3.0
+      long: 5.3.2
+      protobufjs: 7.6.6
+      yargs: 17.7.3
+
   '@jridgewell/resolve-uri@3.1.3': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
@@ -3675,6 +3790,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@js-sdsl/ordered-map@4.4.2': {}
 
   '@mark1russell7/algebra@0.8.10(zod@4.6.7)':
     dependencies:
@@ -3816,7 +3933,7 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       fast-check: 4.11.0
 
-  '@mark1russell7/service@0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)':
+  '@mark1russell7/service@0.11.9(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
@@ -3826,11 +3943,12 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
     optionalDependencies:
+      '@grpc/grpc-js': 1.14.7
       '@opentelemetry/api': 1.10.0
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
 
-  '@mark1russell7/service@0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)':
+  '@mark1russell7/service@0.8.20(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
@@ -3839,6 +3957,7 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
     optionalDependencies:
+      '@grpc/grpc-js': 1.14.7
       '@opentelemetry/api': 1.10.0
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
@@ -3914,14 +4033,14 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@procedures/client@0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/client@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
       '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
       '@mark1russell7/collections': 0.10.2(zod@4.6.7)
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
       '@mark1russell7/rigor-generators': 0.2.9
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+      '@mark1russell7/service': 0.8.20(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       '@types/ws': 8.18.2
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
@@ -3935,14 +4054,14 @@ snapshots:
       - pg
       - utf-8-validate
 
-  '@procedures/client@0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/client@0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
       '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
       '@mark1russell7/coeval': 0.38.3(zod@4.6.7)
       '@mark1russell7/collections': 0.10.2(zod@4.6.7)
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
       '@mark1russell7/rigor-generators': 0.2.9
-      '@mark1russell7/service': 0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+      '@mark1russell7/service': 0.11.9(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       '@types/ws': 8.18.2
       ws: 8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
@@ -3957,10 +4076,10 @@ snapshots:
       - pg
       - utf-8-validate
 
-  '@procedures/compiler@0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/compiler@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
       '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
-      '@procedures/client': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -3972,12 +4091,12 @@ snapshots:
       - pg
       - utf-8-validate
 
-  '@procedures/gh@0.68.19(@opentelemetry/api@1.10.0)(bufferutil@4.2.0)(utf-8-validate@5.0.10)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))':
+  '@procedures/gh@0.68.19(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(bufferutil@4.2.0)(utf-8-validate@5.0.10)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))':
     dependencies:
-      '@mark1russell7/service': 0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
-      '@procedures/client': 0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)
-      '@procedures/http': 0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)
-      '@procedures/shell': 0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@mark1russell7/service': 0.11.9(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+      '@procedures/client': 0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/http': 0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/shell': 0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -3992,9 +4111,9 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@procedures/http@0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/http@0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@procedures/client': 0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -4007,10 +4126,10 @@ snapshots:
       - pg
       - utf-8-validate
 
-  '@procedures/json@0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/json@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@procedures/client': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
-      '@procedures/compiler': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/compiler': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       yaml: 2.9.1
       zod: 4.6.7
     transitivePeerDependencies:
@@ -4024,11 +4143,11 @@ snapshots:
       - typescript-api
       - utf-8-validate
 
-  '@procedures/npm@0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/npm@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@procedures/client': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
-      '@procedures/json': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
-      '@procedures/shell': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/json': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/shell': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -4041,9 +4160,9 @@ snapshots:
       - typescript-api
       - utf-8-validate
 
-  '@procedures/shell@0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/shell@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@procedures/client': 0.63.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -4055,9 +4174,9 @@ snapshots:
       - pg
       - utf-8-validate
 
-  '@procedures/shell@0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
+  '@procedures/shell@0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@procedures/client': 0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)
+      '@procedures/client': 0.68.19(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@grpc/grpc-js'
@@ -4069,6 +4188,26 @@ snapshots:
       - mongodb
       - pg
       - utf-8-validate
+
+  '@protobufjs/aspromise@1.1.2': {}
+
+  '@protobufjs/base64@1.1.2': {}
+
+  '@protobufjs/codegen@2.0.5': {}
+
+  '@protobufjs/eventemitter@1.1.1': {}
+
+  '@protobufjs/fetch@1.1.1':
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+
+  '@protobufjs/float@1.0.2': {}
+
+  '@protobufjs/path@1.1.2': {}
+
+  '@protobufjs/pool@1.1.0': {}
+
+  '@protobufjs/utf8@1.1.2': {}
 
   '@publint/pack@0.1.7':
     dependencies:
@@ -4481,6 +4620,8 @@ snapshots:
 
   aes-js@4.0.0-beta.5: {}
 
+  ansi-regex@5.0.1: {}
+
   ansi-styles@4.3.0:
     dependencies:
       color-convert: 2.0.1
@@ -4541,6 +4682,12 @@ snapshots:
     dependencies:
       ansi-styles: 4.3.0
       supports-color: 7.2.0
+
+  cliui@8.0.1:
+    dependencies:
+      string-width: 4.2.3
+      strip-ansi: 6.0.1
+      wrap-ansi: 7.0.0
 
   color-convert@2.0.1:
     dependencies:
@@ -4660,6 +4807,8 @@ snapshots:
       domelementtype: 3.0.0
       domhandler: 6.0.1
 
+  emoji-regex@8.0.0: {}
+
   engine.io-client@6.6.8(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10):
     dependencies:
       '@socket.io/component-emitter': 3.1.2
@@ -4735,6 +4884,8 @@ snapshots:
       '@esbuild/win32-arm64': 0.28.2
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
+
+  escalade@3.2.0: {}
 
   esniff@2.0.1:
     dependencies:
@@ -4821,6 +4972,8 @@ snapshots:
 
   function-bind@1.1.2: {}
 
+  get-caller-file@2.0.5: {}
+
   global-directory@4.0.1:
     dependencies:
       ini: 4.1.1
@@ -4894,6 +5047,8 @@ snapshots:
   is-core-module@2.18.0:
     dependencies:
       hasown: 2.0.4
+
+  is-fullwidth-code-point@3.0.0: {}
 
   is-installed-globally@1.0.1:
     dependencies:
@@ -4998,12 +5153,16 @@ snapshots:
     dependencies:
       lodash._basetostring: 4.12.0
 
+  lodash.camelcase@4.3.0: {}
+
   lodash.throttle@4.1.1: {}
 
   lodash.uniqby@4.5.0:
     dependencies:
       lodash._baseiteratee: 4.7.0
       lodash._baseuniq: 4.6.0
+
+  long@5.3.2: {}
 
   lru-cache@10.4.3: {}
 
@@ -5129,9 +5288,9 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  polite-crawler@0.7.14(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7):
+  polite-crawler@0.7.14(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7):
     dependencies:
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+      '@mark1russell7/service': 0.8.20(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@mark1russell7/sqlite': 0.3.12
       '@mozilla/readability': 0.6.0
       linkedom: 0.18.15
@@ -5169,6 +5328,20 @@ snapshots:
       graceful-fs: 4.2.12
       retry: 0.12.0
       signal-exit: 3.0.7
+
+  protobufjs@7.6.6:
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+      '@protobufjs/base64': 1.1.2
+      '@protobufjs/codegen': 2.0.5
+      '@protobufjs/eventemitter': 1.1.1
+      '@protobufjs/fetch': 1.1.1
+      '@protobufjs/float': 1.0.2
+      '@protobufjs/path': 1.1.2
+      '@protobufjs/pool': 1.1.0
+      '@protobufjs/utf8': 1.1.2
+      '@types/node': 26.6.11
+      long: 5.3.2
 
   psl@1.15.0:
     dependencies:
@@ -5210,6 +5383,8 @@ snapshots:
       resolve: 1.22.14
 
   regexp-tree@0.1.27: {}
+
+  require-directory@2.1.1: {}
 
   requires-port@1.0.0: {}
 
@@ -5311,9 +5486,19 @@ snapshots:
 
   std-env@4.3.0: {}
 
+  string-width@4.2.3:
+    dependencies:
+      emoji-regex: 8.0.0
+      is-fullwidth-code-point: 3.0.0
+      strip-ansi: 6.0.1
+
   string_decoder@1.4.0:
     dependencies:
       safe-buffer: 5.2.1
+
+  strip-ansi@6.0.1:
+    dependencies:
+      ansi-regex: 5.0.1
 
   strip-bom@3.0.0: {}
 
@@ -5585,6 +5770,12 @@ snapshots:
       worker-timers-broker: 8.0.19
       worker-timers-worker: 9.0.16
 
+  wrap-ansi@7.0.0:
+    dependencies:
+      ansi-styles: 4.3.0
+      string-width: 4.2.3
+      strip-ansi: 6.0.1
+
   ws@7.5.14(bufferutil@4.2.0)(utf-8-validate@5.0.10):
     optionalDependencies:
       bufferutil: 4.2.0
@@ -5612,8 +5803,22 @@ snapshots:
 
   xmlhttprequest-ssl@2.1.2: {}
 
+  y18n@5.0.8: {}
+
   yaeti@0.0.6: {}
 
   yaml@2.9.1: {}
+
+  yargs-parser@21.1.1: {}
+
+  yargs@17.7.3:
+    dependencies:
+      cliui: 8.0.1
+      escalade: 3.2.0
+      get-caller-file: 2.0.5
+      require-directory: 2.1.1
+      string-width: 4.2.3
+      y18n: 5.0.8
+      yargs-parser: 21.1.1
 
   zod@4.6.7: {}

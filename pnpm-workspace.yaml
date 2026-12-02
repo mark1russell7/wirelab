@@ -20,6 +20,9 @@ allowBuilds:
   # msgpackr (the rig) has it as an optional dependency. Its install script builds a native reader. Without it, msgpackr
   # uses its JavaScript reader, and the rig tests that reader.
   msgpackr-extract: false
+  # @grpc/grpc-js (suite-connect) needs it through @grpc/proto-loader. Its postinstall script only prints a warning about
+  # the version range of a dependent.
+  protobufjs: false
 
 # Our own packages: the release train updates them, so the release age check of pnpm does not apply to them.
 minimumReleaseAgeExclude:

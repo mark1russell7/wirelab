@@ -36,6 +36,7 @@ jobs:
       matrix:
         client:
           - connect-node
+          - grpc-js
     name: Suite Connect (${{ matrix.client }})
     env:
       RUNNER_VERSION: v1.0.7
