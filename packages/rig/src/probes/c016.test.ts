@@ -8,7 +8,7 @@ import { connectWebTargets } from "../targets/connect-web.ts";
 import { graphqlWsTargets } from "../targets/graphql-ws.ts";
 import { signalrTarget } from "../targets/signalr.ts";
 import { framesOf, sockjsClientTargets } from "../targets/sockjs-client.ts";
-import { CLASS_ID, adapterProblems, extraCases, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
+import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, extraCases, failLines, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `c017.test.ts`. */
@@ -24,10 +24,6 @@ const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTarge
 /** This function gives each session result that is not a pass as one line: the verdict, the target and the case. */
 const sessionLines = (results: readonly SessionResult[]): string[] =>
   results.filter((one) => one.verdict !== "pass").map((one) => `${one.verdict} | ${one.target} | ${sessionKey(one)}`);
-
-/** This function gives each fail as one line: the target, the place and the frame. */
-const failLines = (results: Awaited<ReturnType<typeof runProbe>>): string[] =>
-  results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.after} | ${one.frame}`);
 
 describe("C016: the adapter and the catalog", () => {
   it("uses only values of the dimensions of C016 in the catalog", () => {
@@ -148,11 +144,7 @@ describe.runIf(rigEnabled)("C016 on @connectrpc/connect-web", () => {
     const results = await runProbe(targets);
     writeReport(results, "c016");
     // The known instance: the candidate c1 of the W16 review of connect-web 2.3.0.
-    expect(failLines(results)).toEqual([
-      "connect-web/connect-stream | end-of-stream frame | data",
-      "connect-web/connect-stream | end-of-stream frame | trailer",
-      "connect-web/connect-stream | second end-of-stream | data",
-    ]);
+    expect(failLines(results)).toEqual([...CONNECT_WEB_KNOWN_FAILS]);
   }, 120_000);
 });
 

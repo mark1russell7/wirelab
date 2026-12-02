@@ -14,17 +14,21 @@ import type { ClientCompatRequest, ClientCompatResponse } from "./gen/connectrpc
 import { Code, HTTPVersion, Protocol, StreamType } from "./gen/connectrpc/conformance/v1/config_pb.js";
 import { UnaryRequestSchema } from "./gen/connectrpc/conformance/v1/service_pb.js";
 import { readSizeDelimited, writeSizeDelimited } from "./protocol.ts";
-import { serve } from "./serve.ts";
+import { callLimitMs, serve } from "./serve.ts";
 
 async function* once(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
   yield bytes;
 }
 
-async function served(requests: ClientCompatRequest[], client = clients["connect-node"]): Promise<ClientCompatResponse[]> {
+async function served(
+  requests: ClientCompatRequest[],
+  client = clients["connect-node"],
+  limit?: (request: ClientCompatRequest) => number,
+): Promise<ClientCompatResponse[]> {
   if (client === undefined) throw new Error("The test has no client.");
   const input = requests.map((request) => [...writeSizeDelimited(toBinary(ClientCompatRequestSchema, request))]).flat();
   const output: number[] = [];
-  await serve(once(new Uint8Array(input)), (bytes) => output.push(...bytes), client);
+  await serve(once(new Uint8Array(input)), (bytes) => output.push(...bytes), client, limit);
   const responses: ClientCompatResponse[] = [];
   for await (const bytes of readSizeDelimited(once(new Uint8Array(output)))) responses.push(fromBinary(ClientCompatResponseSchema, bytes));
   return responses;
@@ -76,6 +80,19 @@ describe("the client program", () => {
     const requests = [create(ClientCompatRequestSchema, { testName: "held" }), create(ClientCompatRequestSchema, { testName: "free" })];
     const names = (await served(requests, answer)).map((response) => response.testName);
     expect(names).toEqual(["free", "held"]);
+  });
+
+  it("gives an error result for a call that passes its time limit", async () => {
+    // A unary call of grpc-js that gets 2 messages never ends (class C007). Before the fix, the runner recorded a setup error.
+    const never = async () => new Promise<never>(() => undefined);
+    const [response] = await served([create(ClientCompatRequestSchema, { testName: "hung" })], never, () => 50);
+    expect(response?.result.case === "error" ? response.result.value.message : "").toMatch(/no result in 50 ms/);
+  });
+
+  it("limits each call to its deadline and a margin, and to less than the wait of the runner", () => {
+    expect(callLimitMs(create(ClientCompatRequestSchema, { timeoutMs: 1000 }))).toBe(3000);
+    expect(callLimitMs(create(ClientCompatRequestSchema, { timeoutMs: 60_000 }))).toBe(18_000);
+    expect(callLimitMs(create(ClientCompatRequestSchema))).toBe(18_000);
   });
 
   it("gives an error result for a method that the client does not have", async () => {

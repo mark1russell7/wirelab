@@ -8,7 +8,7 @@ import * as c032 from "./c032.ts";
 import * as c033 from "./c033.ts";
 import * as c034 from "./c034.ts";
 import * as c041 from "./c041.ts";
-import { caseProblems, expectCode, expectError, expectTrailer, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { caseProblems, expectCode, expectError, expectTrailer, replyFailLines as failLines, replyLine as line, type ReplyCase } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probes start only when `RIG` is `1`, as in `c017.test.ts`. */
@@ -45,34 +45,13 @@ const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
       one.target === "postgrest-js/count-head" ||
       (one.target === "postgrest-js/select" && one.dims["body"] !== "empty"),
   ],
-  // A body that is not JSON loses the code of the HTTP status. The status 422 gives `Unknown`, as the parse error
-  // does, so that case passes by chance. A stream with no end marker gives `Unknown`. The client of graphql-http does
-  // not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the errors of its items (F0178).
-  // pusher-js 8.6.0 does not connect again after an invalid handshake (F0070) or a code with no action (F0072).
-  [
-    c034,
-    (one) =>
-      one.dims["status"] === "stream with no end marker" ||
-      one.target === "graphql-http/query" ||
-      one.target === "graphql-request/batch" ||
-      one.target === "pusher-js/handshake" ||
-      (one.target === "connect-web/connect-unary" &&
-        ["not JSON", "empty"].includes(one.dims["body"] ?? "") &&
-        ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? "")) ||
-      // protobuf-ts 2.11.1 maps an HTTP status with the table of google.rpc, not with the table of gRPC (W34).
-      (one.target === "protobuf-ts/grpc-web-unary" && ["HTTP 400", "HTTP 404", "HTTP 409", "HTTP 412", "HTTP 429", "HTTP 502", "HTTP 504"].includes(one.dims["status"] ?? "")),
-  ],
+  // The known fails of C034 are in `c034.ts`, because the container arm of the probe expects them too.
+  [c034, c034.isKnownFail],
   // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
   // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
   // status after a message is a success.
   [c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status"],
 ];
-
-/** This function gives one line for a case or a result: the target and the detail. */
-const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
-
-/** This function gives each fail of `results` as one line. */
-const failLines = (results: readonly ReplyResult[]): string[] => results.filter((one) => one.verdict === "fail").map(line);
 
 describe("the reply probes: the cases and the catalog", () => {
   const ids = replyTargets.map((one) => one.id);
@@ -153,7 +132,7 @@ describe.runIf(rigEnabled)("the reply probes on each reply target", () => {
   );
 });
 
-/** The arm of this run is an arm of a reply probe: its class has a reply probe, and each of its targets is a reply target. */
+/** The arm of this run is an arm of a reply probe. Its class has a reply probe, and each of its targets is a reply target. */
 const replyArm =
   arm !== undefined && PROBES.some(([probe]) => probe.CLASS_ID === arm.arm.class) && arm.arm.targets.every((id) => replyTargets.some((one) => one.id === id));
 

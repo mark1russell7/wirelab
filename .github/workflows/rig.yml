@@ -1,6 +1,9 @@
 # The probes of the bug-class rig (packages/rig). Each probe runs the matrix of its class on the pinned clients, with a
 # scripted server in the test process. The JSON report of each probe is an artifact of each run. The probes start many
-# servers and clients, so they run here and not on a shared computer. A class with the security flag yes never runs here.
+# servers and clients, so they run here and not on a shared computer. A probe of a class with the security flag yes runs
+# here only on a package with a public finding of the class: its test starts the gate publicRunProblems.
+# The job container starts the container arms of the probes (src/probes/*.container.test.ts). A fault proxy in a Docker
+# container carries each reply of the scripted peer to the client, and splits and delays it on a real socket.
 name: Rig probes
 
 on:
@@ -59,5 +62,55 @@ jobs:
             ${{ runner.temp }}/rig-report.json
             ${{ runner.temp }}/rig-c017.json
             ${{ runner.temp }}/rig-c017-*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  container:
+    name: container rung
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The context runner does not exist in the env of a job, so the paths go to GITHUB_ENV in a step.
+      - name: Set the paths of the report and the records
+        run: |
+          echo "REPORT=$RUNNER_TEMP/rig-container-report.json" >> "$GITHUB_ENV"
+          echo "RIG_PROXY_RECORDS=$RUNNER_TEMP/rig-proxy" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the fault proxy in a container
+        env:
+          RIG_PEER_PORT: "9101"
+          RIG_PROXY_PORTS: "9200-9215"
+        run: node packages/rig/src/container/start-proxy.ts
+      # Each scripted peer listens on the one port RIG_PEER_PORT, the target of the proxy. So the files of the container
+      # arms run one after the other, and not in parallel.
+      - name: Run the container arms of the probes
+        working-directory: packages/rig
+        env:
+          RIG: "1"
+          RIG_PEER_PORT: "9101"
+          RIG_PROXY_PORTS: "9200-9215"
+          RIG_REPORT: ${{ runner.temp }}/rig.json
+        run: pnpm exec vitest run .container.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json="$REPORT"
+      - name: Save the log of the fault proxy
+        if: always()
+        run: docker logs rig-proxy > "$RIG_PROXY_RECORDS/proxy.log" 2>&1 || echo "The fault proxy has no log."
+      - name: Upload the report and the records of the proxy
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-container
+          path: |
+            ${{ runner.temp }}/rig-container-report.json
+            ${{ runner.temp }}/rig-container.json
+            ${{ runner.temp }}/rig-c0*-container.json
+            ${{ runner.temp }}/rig-proxy
           if-no-files-found: warn
           retention-days: 30

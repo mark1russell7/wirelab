@@ -12,7 +12,7 @@ import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts
 import { GRAPHQL_ERRORS, graphqlQueryTargetIds } from "../targets/graphql-over-http.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ReplyTarget } from "../targets/target.ts";
-import { expectCode, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C034";
@@ -254,6 +254,41 @@ export function cases(): ReplyCase[] {
     });
   }
   return [...out, ...grpcWebStatusCases(), ...graphqlCases(), ...pusherCases()];
+}
+
+/**
+ * This function tells if `one` is a case that fails on the releases of the rig.
+ *
+ * On connect-web, a body that is not JSON loses the code of the HTTP status. The status 422 gives `Unknown`, as the
+ * parse error does. Thus that case passes by chance. A stream with no end marker gives `Unknown`. These fails are the
+ * candidates c2 and c3 of the W16 review of connect-web.
+ *
+ * The client of graphql-http does not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the
+ * errors of its items (F0178). After an invalid handshake, pusher-js 8.6.0 does not connect again (F0070). It also does
+ * not connect again after a code with no action (F0072).
+ */
+export function isKnownFail(one: ReplyCase): boolean {
+  return (
+    one.dims["status"] === "stream with no end marker" ||
+    one.target === "graphql-http/query" ||
+    one.target === "graphql-request/batch" ||
+    one.target === "pusher-js/handshake" ||
+    (one.target === "connect-web/connect-unary" &&
+      ["not JSON", "empty"].includes(one.dims["body"] ?? "") &&
+      ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? "")) ||
+    // protobuf-ts 2.11.1 maps an HTTP status with the table of google.rpc, not with the table of gRPC (F0241, W34).
+    (one.target === "protobuf-ts/grpc-web-unary" && ["HTTP 400", "HTTP 404", "HTTP 409", "HTTP 412", "HTTP 429", "HTTP 502", "HTTP 504"].includes(one.dims["status"] ?? ""))
+  );
+}
+
+/**
+ * This function gives the line of each known fail of C034 on the targets with an id in `ids`, in the order of the
+ * cases. A control is not a known fail.
+ */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

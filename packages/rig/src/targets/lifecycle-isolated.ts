@@ -51,8 +51,8 @@ const AMPLIFY_CELL_MS = 40_000;
  */
 const AMPLIFY_SETTLE_MS = 4_000;
 
-/** This function gives the lifecycle target of the provider of `release`. When `withSequences` is false, the target has only its cells. */
-function amplifyTarget(release: "base" | "next", id: string, version: string, withSequences: boolean): LifecycleTarget {
+/** This function gives the lifecycle target of the provider of `release`. */
+function amplifyTarget(release: "base" | "next", id: string, version: string): LifecycleTarget {
   const cells: readonly NamedCell[] = [
     { call: "subscribe", phase: "handshake", control: true, detail: "a subscription whose WebSocket gets its connection_ack", name: `${release}-ack` },
     {
@@ -68,25 +68,20 @@ function amplifyTarget(release: "base" | "next", id: string, version: string, wi
     version,
     cells,
     run: (cell) => runCellInWorker(moduleOf("lifecycle-amplify.ts"), nameOf(cells, cell), AMPLIFY_CELL_MS),
-    ...(withSequences && {
-      sequence: {
-        calls: ["subscribe", "close"],
-        detail: "subscriptions of a client, and a close that unsubscribes each subscription",
-        settleMs: AMPLIFY_SETTLE_MS,
-        open: () => openDriverInWorker(moduleOf("lifecycle-amplify.ts"), release, AMPLIFY_CELL_MS),
-      },
-    }),
+    sequence: {
+      calls: ["subscribe", "close"],
+      detail: "subscriptions of a client, and a close that unsubscribes each subscription",
+      settleMs: AMPLIFY_SETTLE_MS,
+      open: () => openDriverInWorker(moduleOf("lifecycle-amplify.ts"), release, AMPLIFY_CELL_MS),
+    },
   };
 }
 
 /** The lifecycle target of the provider of `aws-amplify` 6.22.2. */
-export const amplifyLifecycleTarget: LifecycleTarget = amplifyTarget("base", "aws-amplify/realtime", "4.10.2", true);
+export const amplifyLifecycleTarget: LifecycleTarget = amplifyTarget("base", "aws-amplify/realtime", "4.10.2");
 
 /**
  * The lifecycle target of the provider of the commit of the fix of F0218 (`amplify-js` #15029). The fix of F0217
  * (`amplify-js` #15027) came later, so this build still has F0217.
- *
- * This target examines the cells only. In CI, its sequence `[close, settle, subscribe, close, settle]` kept the socket open
- * for more than 4 s. On this computer, the same seed passes. W26-R45 finds the cause. Then the target gets its sequences again.
  */
-export const amplifyFixedLifecycleTarget: LifecycleTarget = amplifyTarget("next", "aws-amplify-c08112f/realtime", "4.10.3-unstable-c08112f-20261126145215", false);
+export const amplifyFixedLifecycleTarget: LifecycleTarget = amplifyTarget("next", "aws-amplify-c08112f/realtime", "4.10.3-unstable-c08112f-20261126145215");
