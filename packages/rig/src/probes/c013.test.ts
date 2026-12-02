@@ -2,7 +2,21 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
-import { cellProblems, modelAfter, modelOf, runLifecycleProbe, runSequenceProbe, sameAsModel, sequenceProblems, type LifecycleResult } from "./c013.ts";
+import type { LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
+import {
+  cellProblems,
+  modelAfter,
+  modelOf,
+  parseSequence,
+  runLifecycleProbe,
+  runSequenceProbe,
+  sameAsModel,
+  sequenceProblems,
+  settleTime,
+  traceSequence,
+  type LifecycleResult,
+  type SequenceTrace,
+} from "./c013.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
@@ -152,4 +166,91 @@ describe.runIf(process.env["RIG"] === "1" && lifecycleArm)("the lifecycle probe 
     // The base build gives the fails of the release. Thus the build alone does not change the result.
     expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets.map((one) => one.id)) : []);
   }, 120_000);
+});
+
+describe("the traces of C013", () => {
+  it("read the text of a failed sequence as steps, with a settle at the end of each step", () => {
+    expect(parseSequence("close, settle, subscribe, close, settle")).toEqual([[{ call: "close" }], [{ call: "subscribe" }, { call: "close" }]]);
+    expect(parseSequence("connect, pause 50 ms, close, settle")).toEqual([[{ call: "connect" }, { pause: 50 }, { call: "close" }]]);
+    expect(() => parseSequence("close")).toThrow("does not end with settle");
+    expect(() => parseSequence("settle")).toThrow("a step with no items");
+    expect(() => parseSequence("")).toThrow();
+  });
+
+  it("give the time of the last change when the client agrees with the model at the end, and -1 when it does not", () => {
+    const closed = "state closed, 0 sessions on the peer";
+    const open = "state open, 1 session on the peer";
+    expect(settleTime([{ atMs: 0, observation: closed }], closed)).toBe(0);
+    expect(settleTime([{ atMs: 0, observation: closed }, { atMs: 40, observation: open }, { atMs: 1200, observation: closed }], closed)).toBe(1200);
+    expect(settleTime([{ atMs: 0, observation: closed }, { atMs: 40, observation: open }], closed)).toBe(-1);
+    expect(settleTime([], closed)).toBe(-1);
+  });
+
+  it("record a client that agrees with the model for a short time, opens late, and closes again", async () => {
+    // A fake client: a subscribe opens a session 30 ms later, and a close ends it 60 ms after the open.
+    let observation: LifecycleObservation = { state: "open", peerSessions: 1 };
+    const timers: NodeJS.Timeout[] = [];
+    const driver: LifecycleDriver = {
+      call: (call) => {
+        if (call === "close") {
+          if (observation.state === "open") observation = { state: "closed", peerSessions: 0 };
+          else timers.push(setTimeout(() => (observation = { state: "closed", peerSessions: 0 }), 90));
+        } else timers.push(setTimeout(() => (observation = { state: "open", peerSessions: 1 }), 30));
+      },
+      observe: () => observation,
+      dispose: async () => {
+        for (const timer of timers) clearTimeout(timer);
+      },
+    };
+    const target: LifecycleTarget = {
+      id: "fake/client",
+      package: "fake",
+      version: "0.0.0",
+      cells: [],
+      run: () => Promise.reject(new Error("The fake has no cells.")),
+      sequence: { calls: ["subscribe", "close"], detail: "a fake", open: () => Promise.resolve(driver) },
+    };
+    const trace = await traceSequence(target, "close, settle, subscribe, close, settle", { runs: 1, watchMs: 300, everyMs: 5 });
+    expect(trace.error).toBe(undefined);
+    const [first, second] = trace.runs[0] ?? [];
+    expect(first?.settledMs).toBe(0);
+    expect(second?.changes.map((one) => one.observation)).toEqual([
+      "state closed, 0 sessions on the peer",
+      "state open, 1 session on the peer",
+      "state closed, 0 sessions on the peer",
+    ]);
+    expect(second?.settledMs).toBeGreaterThanOrEqual(90);
+  });
+
+  it("give an error for a target with no sequence driver", async () => {
+    const target: LifecycleTarget = { id: "fake/cells", package: "fake", version: "0.0.0", cells: [], run: () => Promise.reject(new Error("none")) };
+    expect((await traceSequence(target, "close, settle")).error).toBe("The target has no sequence driver.");
+  });
+});
+
+/**
+ * The sequences that failed in CI only, with the targets that replay them and the tracker item of each. The trace of each run
+ * goes to the report `c013-traces`. Thus the report shows the time from the calls to the agreement of each build with the model.
+ */
+const TRACED_SEQUENCES: readonly { readonly item: string; readonly sequence: string; readonly targets: readonly string[] }[] = [
+  { item: "W26-R45", sequence: "close, settle, subscribe, close, settle", targets: ["aws-amplify/realtime", "aws-amplify-c08112f/realtime"] },
+];
+
+describe.runIf(rigEnabled)("the traces of the sequences of C013 that failed in CI only", () => {
+  it("replay each sequence on each of its targets, and each run opens", async () => {
+    const traces: (SequenceTrace & { readonly item: string })[] = [];
+    for (const one of TRACED_SEQUENCES) {
+      for (const id of one.targets) {
+        const target = lifecycleTargets.find((candidate) => candidate.id === id);
+        if (target === undefined) throw new Error(`The trace of ${one.item} names no lifecycle target "${id}".`);
+        traces.push({ item: one.item, ...(await traceSequence(target, one.sequence)) });
+      }
+    }
+    writeReport(traces, "c013-traces");
+    for (const trace of traces) {
+      const times = trace.runs.map((run) => run.map((step) => step.settledMs).join(" "));
+      console.log(`${trace.item} ${trace.target}: the settle time of each step in ms, for each run: ${times.join(" | ")}`);
+    }
+    expect(traces.filter((one) => one.error !== undefined).map((one) => `${one.target}: ${String(one.error)}`)).toEqual([]);
+  }, 600_000);
 });

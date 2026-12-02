@@ -207,13 +207,14 @@ const counterexampleOf = (error: unknown): string => /Counterexample: (.*)/.exec
 /**
  * This function gives random sequences of calls, peer events and pauses to each target. After the items of each step, the
  * client settles and the probe compares it with the model. The seed of a target comes from its id. A fail gives the
- * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences.
+ * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences, and a
+ * target whose sequences have a pause reason.
  */
 export async function runSequenceProbe(targets: readonly LifecycleTarget[], options: SequenceOptions = {}): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];
   for (const target of targets) {
     const { sequence } = target;
-    if (sequence === undefined) continue;
+    if (sequence === undefined || sequence.paused !== undefined) continue;
     const base = {
       class: CLASS_ID,
       target: target.id,
@@ -252,4 +253,129 @@ export async function runSequenceProbe(targets: readonly LifecycleTarget[], opti
     }
   }
   return results;
+}
+
+/**
+ * This function gives the steps of the text of a failed sequence, for example `close, settle, subscribe, close, settle`.
+ * Each `settle` ends a step. A text that does not end with `settle` gives an error.
+ */
+export function parseSequence(text: string): SequenceItem[][] {
+  const steps: SequenceItem[][] = [];
+  let step: SequenceItem[] = [];
+  for (const word of text.split(",").map((one) => one.trim())) {
+    if (word === "settle") {
+      if (step.length === 0) throw new Error(`The sequence "${text}" has a step with no items.`);
+      steps.push(step);
+      step = [];
+      continue;
+    }
+    const pause = /^pause (\d+) ms$/.exec(word);
+    step.push(pause?.[1] === undefined ? { call: word } : { pause: Number(pause[1]) });
+  }
+  if (step.length > 0 || steps.length === 0) throw new Error(`The sequence "${text}" does not end with settle.`);
+  return steps;
+}
+
+/** One change of the observation of a client in a trace: the time in ms after the items of its step. */
+export interface TraceChange {
+  readonly atMs: number;
+  readonly observation: string;
+}
+
+/** The trace of one step of a sequence. */
+export interface StepTrace {
+  /** The text of the items of the step. */
+  readonly step: string;
+  /** The observation that the model gives after the step. */
+  readonly expected: string;
+  /** Each change of the observation, from the end of the items to the end of the trace. */
+  readonly changes: readonly TraceChange[];
+  /** The time in ms of the last change. The client agrees with the model from then to the end. It is -1 when the client does not agree at the end. */
+  readonly settledMs: number;
+}
+
+/**
+ * This function gives the time of the last change of `changes`, when the last observation is `expected`. It gives -1
+ * when the last observation is another observation or when `changes` is empty.
+ */
+export function settleTime(changes: readonly TraceChange[], expected: string): number {
+  const last = changes.at(-1);
+  return last?.observation === expected ? last.atMs : -1;
+}
+
+/** The traces of one sequence on one target. */
+export interface SequenceTrace {
+  readonly class: string;
+  readonly target: string;
+  readonly package: string;
+  readonly version: string;
+  readonly sequence: string;
+  /** The traces of each run: one trace for each step. */
+  readonly runs: readonly (readonly StepTrace[])[];
+  /** The error of a run that did not open or that failed, or no value. */
+  readonly error?: string;
+}
+
+/** The limits of a trace. */
+export interface TraceOptions {
+  /** The number of runs. The default is 5. */
+  readonly runs?: number;
+  /** The time in ms that the trace watches the client after the items of each step. The default is 6 000. */
+  readonly watchMs?: number;
+  /** The time in ms between two reads of the observation. The default is 10. */
+  readonly everyMs?: number;
+}
+
+/** This function makes the items of one step on `driver`. Each call goes into `calls`. */
+async function makeItems(driver: LifecycleDriver, calls: string[], items: readonly SequenceItem[]): Promise<void> {
+  for (const item of items) {
+    if ("pause" in item) await (item.pause === 0 ? turn() : delay(item.pause));
+    else {
+      calls.push(item.call);
+      driver.call(item.call);
+    }
+  }
+}
+
+/**
+ * This function replays the failed sequence `text` on `target`. After the items of each step, it watches the client for
+ * a fixed time and records each change of the observation. A trace shows a client that agrees with the model for a short
+ * time and changes later. It also shows the time from the calls to the agreement. A target with no driver gives an error.
+ */
+export async function traceSequence(target: LifecycleTarget, text: string, options: TraceOptions = {}): Promise<SequenceTrace> {
+  const { sequence } = target;
+  const base = { class: CLASS_ID, target: target.id, package: target.package, version: target.version, sequence: text };
+  if (sequence === undefined) return { ...base, runs: [], error: "The target has no sequence driver." };
+  const steps = parseSequence(text);
+  const watchMs = options.watchMs ?? 6_000;
+  const everyMs = options.everyMs ?? 10;
+  const runs: StepTrace[][] = [];
+  for (let run = 0; run < (options.runs ?? 5); run += 1) {
+    let driver: LifecycleDriver | undefined;
+    try {
+      driver = await sequence.open();
+      const calls: string[] = [];
+      const traces: StepTrace[] = [];
+      for (const items of steps) {
+        await makeItems(driver, calls, items);
+        const start = performance.now();
+        const expected = observationText(modelAfter(calls));
+        const changes: TraceChange[] = [];
+        let last = "";
+        for (let atMs = 0; atMs <= watchMs; atMs = performance.now() - start) {
+          const observation = observationText(driver.observe());
+          if (observation !== last) changes.push({ atMs: Math.round(atMs), observation });
+          last = observation;
+          await delay(everyMs);
+        }
+        traces.push({ step: items.map(itemText).join(", "), expected, changes, settledMs: settleTime(changes, expected) });
+      }
+      runs.push(traces);
+    } catch (error) {
+      return { ...base, runs, error: `run ${String(run + 1)}: ${errorMessage(error)}` };
+    } finally {
+      await driver?.dispose();
+    }
+  }
+  return { ...base, runs };
 }
