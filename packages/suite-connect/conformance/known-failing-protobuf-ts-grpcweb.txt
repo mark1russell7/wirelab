@@ -6,9 +6,10 @@
 Errors/**/unary/unicode-error-message
 
 # The transport does not find the status in the trailers of the body when a trailer name has upper-case letters.
+# The C041 probe of the rig finds it. Its finding waits for W34-R1, which proves the probe.
 gRPC-Web Trailers/**/trailers-in-body/mixed-case
 
-# The transport maps an HTTP status to a code that the gRPC rules do not give.
+# F0241: the transport maps an HTTP status with the table of google.rpc, not with the table of gRPC.
 HTTP to RPC Code Mapping/**/bad-gateway
 HTTP to RPC Code Mapping/**/bad-request
 HTTP to RPC Code Mapping/**/conflict

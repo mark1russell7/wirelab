@@ -1343,5 +1343,10 @@
     "finding": "F0240",
     "class": "C020",
     "role": "primary"
+  },
+  {
+    "finding": "F0241",
+    "class": "C034",
+    "role": "primary"
   }
 ]

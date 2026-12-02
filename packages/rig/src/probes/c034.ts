@@ -1,12 +1,14 @@
 /**
  * The probe of the class C034 on the reply targets: the error code of a wire status is mapped wrong. A Connect unary
- * error has a JSON body. When the body is not an error object, the code comes from the HTTP status. A stream with no
- * end marker is a protocol error. The universal transports of `@connectrpc/connect` give the code of each case. The
- * cases of `pusher-js` send a first frame of the handshake, and the close code of the frame gives the action of the
- * client.
+ * error has a JSON body. When the body is not an error object, the code comes from the HTTP status. A gRPC-web response
+ * with no `grpc-status` gets the code of its HTTP status from the table of gRPC. A stream with no end marker is a
+ * protocol error. The universal transports of `@connectrpc/connect` give the code of each case.
+ *
+ * The cases of `pusher-js` send a first frame of the handshake, and the close code of the frame gives the action of
+ * the client.
  */
 import { concatBytes } from "../cuts.ts";
-import { envelope, stringValue } from "../targets/connect-web.ts";
+import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import { GRAPHQL_ERRORS, graphqlQueryTargetIds } from "../targets/graphql-over-http.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ReplyTarget } from "../targets/target.ts";
@@ -51,7 +53,66 @@ const BODIES: readonly Body[] = [
 const STREAMS: readonly (readonly [string, string, string])[] = [
   ["connect-web/connect-stream", "application/connect+proto", "InvalidArgument"],
   ["connect-web/grpc-web-stream", "application/grpc-web+proto", "Internal"],
+  ["protobuf-ts/grpc-web-stream", "application/grpc-web+proto", "Internal"],
 ];
+
+/** The gRPC-web unary targets of the table of HTTP statuses. */
+const GRPC_WEB_UNARY = ["connect-web/grpc-web-unary", "protobuf-ts/grpc-web-unary"] as const;
+
+/**
+ * The HTTP statuses of a gRPC-web response with no `grpc-status`, with the code of each status. The codes come from the
+ * table of `doc/http-grpc-status-mapping.md` of gRPC. Another status, for example 409, 412 or 422, gives `Unknown`.
+ */
+const GRPC_STATUSES: readonly (readonly [number, string])[] = [
+  [400, "Internal"],
+  [401, "Unauthenticated"],
+  [403, "PermissionDenied"],
+  [404, "Unimplemented"],
+  [409, "Unknown"],
+  [412, "Unknown"],
+  [422, "Unknown"],
+  [429, "Unavailable"],
+  [502, "Unavailable"],
+  [503, "Unavailable"],
+  [504, "Unavailable"],
+];
+
+/**
+ * This function gives the gRPC-web cases of the table of HTTP statuses. Each status has a case with an empty body and a
+ * case with an HTML page. The control has the status 5 in the trailers of an HTTP 200.
+ */
+function grpcWebStatusCases(): ReplyCase[] {
+  const out: ReplyCase[] = [];
+  for (const target of GRPC_WEB_UNARY) {
+    out.push({
+      class: CLASS_ID,
+      target,
+      dims: { body: "gRPC-web trailers" },
+      control: true,
+      detail: "HTTP 200 with grpc-status 5 in the trailer frame",
+      reply: { status: 200, fields: { "content-type": "application/grpc-web+proto" }, body: grpcWebTrailer({ "grpc-status": "5", "grpc-message": "gone" }) },
+      expected: "error NotFound",
+      judge: expectCode("NotFound"),
+    });
+    for (const [status, code] of GRPC_STATUSES) {
+      for (const [body, contentType, text] of [
+        ["empty", "application/grpc-web+proto", ""],
+        ["HTML page", "text/html", "<html><body>Bad Gateway</body></html>"],
+      ] as const) {
+        out.push({
+          class: CLASS_ID,
+          target,
+          dims: { body, status: `HTTP ${String(status)}` },
+          detail: `gRPC-web HTTP ${String(status)} with no grpc-status, ${contentType}, body ${body}`,
+          reply: { status, fields: { "content-type": contentType }, body: text },
+          expected: `error ${code}`,
+          judge: expectCode(code),
+        });
+      }
+    }
+  }
+  return out;
+}
 
 /** The media type of a GraphQL response, with its charset. */
 const GRAPHQL_RESPONSE = "application/graphql-response+json; charset=utf-8";
@@ -156,7 +217,10 @@ function pusherCases(): ReplyCase[] {
   return out;
 }
 
-/** This function gives each case of the probe: each body with each status, and each stream with no end marker. */
+/**
+ * This function gives each case of the probe: each body with each status and each stream with no end marker. It also
+ * gives the table of HTTP statuses of gRPC-web.
+ */
 export function cases(): ReplyCase[] {
   const out: ReplyCase[] = [];
   for (const body of BODIES) {
@@ -189,7 +253,7 @@ export function cases(): ReplyCase[] {
       judge: expectCode(code),
     });
   }
-  return [...out, ...graphqlCases(), ...pusherCases()];
+  return [...out, ...grpcWebStatusCases(), ...graphqlCases(), ...pusherCases()];
 }
 
 /**
@@ -209,7 +273,11 @@ export function isKnownFail(one: ReplyCase): boolean {
     one.target === "graphql-http/query" ||
     one.target === "graphql-request/batch" ||
     one.target === "pusher-js/handshake" ||
-    (["not JSON", "empty"].includes(one.dims["body"] ?? "") && ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? ""))
+    (one.target === "connect-web/connect-unary" &&
+      ["not JSON", "empty"].includes(one.dims["body"] ?? "") &&
+      ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? "")) ||
+    // protobuf-ts 2.11.1 maps an HTTP status with the table of google.rpc, not with the table of gRPC (F0241, W34).
+    (one.target === "protobuf-ts/grpc-web-unary" && ["HTTP 400", "HTTP 404", "HTTP 409", "HTTP 412", "HTTP 429", "HTTP 502", "HTTP 504"].includes(one.dims["status"] ?? ""))
   );
 }
 

@@ -159,7 +159,7 @@
     "class": "C034",
     "state": "proven",
     "file": "packages/rig/src/probes/c034.ts",
-    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13."
+    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34)."
   },
   {
     "class": "C035",
@@ -187,7 +187,9 @@
   },
   {
     "class": "C041",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c041.ts",
+    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport. protobuf-ts reads them as case-sensitive. The header merges of F0174, F0180 and F0181 have no case yet: W34-R1."
   },
   {
     "class": "C042",
