@@ -36,7 +36,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/issues/1901",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect",
     "folder": "packages/connect",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-web-c016",

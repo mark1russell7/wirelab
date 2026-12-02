@@ -1,7 +1,8 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblems, type RigBaseline, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
+import { ARMS } from "./arms.ts";
 
 // The probe map (docs/probe-map.json) records each bug class at each rung, in the format rigor-rigs/1 of
 // @mark1russell7/rigor-testkit. The baseline (docs/probe-baseline.json) holds the state of each pair of a class and a rung.
@@ -13,14 +14,17 @@ const map = JSON.parse(await readFile(mapUrl, "utf8")) as RigMap;
 /** The formats that examine code, not the bytes on a wire. A class with only these formats is a code class. */
 const CODE_FORMATS = new Set(["api-surface", "package-files", "text-document"]);
 
-/** This function gives the classes of the one cell set of a rig of the map, at the rung `process`. */
-function classesOf(id: string): string[] {
+/** This function gives the classes of the one cell set of a rig of the map, at the rung `env`. */
+function classesOf(id: string, env = "process"): string[] {
   const rig = map.rigs.find((each) => each.id === id);
   expect(rig?.cells).toHaveLength(1);
   const cells = rig!.cells[0]!;
-  expect(cells["env"]).toEqual(["process"]);
+  expect(cells["env"]).toEqual([env]);
   return [...(cells["class"] ?? [])].sort();
 }
+
+/** The container arm of the probe of a class is the file `src/probes/<class>.container.test.ts`. */
+const CONTAINER_ARM = /^(c\d{3})\.container\.test\.ts$/;
 
 describe("the probe map", () => {
   it("has no problem", () => {
@@ -39,6 +43,18 @@ describe("the probe map", () => {
         .sort();
     expect(classesOf("wirelab.probes")).toEqual(of(["written", "proven"]));
     expect(classesOf("wirelab.probes-planned")).toEqual(of(["planned"]));
+  });
+
+  it("puts a class at the rung container only when its probe is written or proven and has a container arm", async () => {
+    // The rule: the rig wirelab.probes-container holds exactly the classes with a file src/probes/<class>.container.test.ts.
+    // Each of them has a written or proven probe, and the file runs that probe at the rung container in CI.
+    const files = await readdir(new URL("./probes/", import.meta.url));
+    const arms = files.flatMap((file) => CONTAINER_ARM.exec(file)?.[1]?.toUpperCase() ?? []).sort();
+    expect(classesOf("wirelab.probes-container", "container")).toEqual(arms);
+    const built = new Set(catalog.probes.filter((row) => row.state === "written" || row.state === "proven").map((row) => row.class));
+    expect(arms.filter((id) => !built.has(id))).toEqual([]);
+    // Each arm of rig-arms.yml with the rung container proves a class of that rig.
+    expect(ARMS.filter((arm) => arm.rungs?.includes("container") === true && !arms.includes(arm.class)).map((arm) => arm.id)).toEqual([]);
   });
 
   it("makes each class with no wire format a code class, which exists only at the rung process", () => {

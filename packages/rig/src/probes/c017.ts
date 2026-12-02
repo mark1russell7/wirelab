@@ -28,6 +28,20 @@ export interface ProbeResult {
 }
 
 /**
+ * The known fails of `@connectrpc/connect-web` 2.3.0: the candidate c10 of the W16 review, connect-es#1901. A bare
+ * prefix after the end marker ends with no error. The probe at each rung finds these fails again.
+ */
+export const CONNECT_WEB_KNOWN_FAILS: readonly string[] = [
+  "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes",
+  "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes",
+];
+
+/** This function gives each fail as one line: the target, the place and the cut. */
+export function failLines(results: readonly ProbeResult[]): string[] {
+  return results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.frame} | ${one.cut}`);
+}
+
+/**
  * This function compares the adapter with the catalog. It gives each value of the dimensions `frame` and `cut` of C017
  * that the adapter does not know. It also gives each value of the adapter that the catalog does not have.
  */

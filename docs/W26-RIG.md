@@ -54,10 +54,11 @@ A rung is the environment of a run: `process`, `container`, `kind`, `fabric`, `v
 The probe map `docs/probe-map.json` records each bug class at each rung. Its format is `rigor-rigs/1` of `@mark1russell7/rigor-testkit/rigs`.
 
 - The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
+- The rig `wirelab.probes-container` holds the classes with a container arm. A fault proxy in a Docker container carries each reply to the client.
 - The rig `wirelab.probes-planned` holds the classes with a planned probe.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 
-The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps.
+The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -67,3 +68,20 @@ To add a rung to a class:
 2. Add a rig with the cells of the class at that rung to `docs/probe-map.json`.
 3. In `packages/rig`, start `PROBE_BASELINE=update pnpm exec vitest run src/probe-map.test.ts`.
 4. Commit the new baseline with the change. Thus the baseline holds the gain.
+
+### The rung `container`
+
+At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
+
+- `src/container/start-proxy.ts` starts the proxy. The job `container` of `rig.yml` and the arm jobs of `rig-arms.yml` start it.
+- `src/peer-route.ts` reads the route from `RIG_PEER_PORT`, `RIG_PROXY_PORTS` and `RIG_PROXY_RECORDS`. Each peer takes the next port of the proxy.
+- The proxy writes its plans, its faults and the summary of each connection to the records folder. The workflow keeps the folder as an artifact.
+
+To give a probe a container arm:
+
+1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target that decodes bytes in the test process has no socket, so it has no container arm.
+2. Write `src/probes/<class>.container.test.ts`. Import the probe and its expectations from the probe module. Do not copy the oracle.
+3. Add the class to the rig `wirelab.probes-container` of `docs/probe-map.json`, and update the baseline.
+4. Give each arm of the class with a target on the route the field `"rungs": ["container"]` in `src/arms.json`. Then its base build fails at the rung `container` too, and its fix passes.
+
+The test `probe-map.test.ts` holds this rule: the rig `wirelab.probes-container` has exactly the classes with a file `src/probes/<class>.container.test.ts`. Each of these classes has a written or proven probe. Each arm with the rung `container` proves one of these classes.
