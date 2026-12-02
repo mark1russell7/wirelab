@@ -5,6 +5,7 @@
  *
  * @packageDocumentation
  */
+import type { ClientName } from "./clients.ts";
 
 /** The force of a rule. `MUST`, `MUST NOT` and `SHOULD` come from the spec. `should` is a normative lower-case word. `RFC 9110` is a rule of HTTP that the spec quotes, and `note` is a non-normative note. */
 export type RuleLevel = "MUST" | "MUST NOT" | "SHOULD" | "should" | "RFC 9110" | "note";
@@ -42,8 +43,6 @@ export const rules: readonly Rule[] = [
   { id: "G15", section: "Status Codes", level: "note", text: "A reply 4xx or 5xx of a type that is not GraphQL, for example `text/html`, gives an error that holds the HTTP status." },
 ];
 
-/** The name of a client of the suite: the name of its npm package. */
-export type ClientName = "graphql-http" | "graphql-request" | "@urql/core" | "@apollo/client";
 
 /** One client of the suite. */
 export interface ClientInfo {
@@ -161,5 +160,5 @@ export function verdictOf(check: string, client: ClientName): Verdict {
   return verdicts[check]?.[client] ?? pass;
 }
 
-export { graphqlPath, jsonReply, okReply, responseType, runClient, type Failure, type Mode, type Operation, type OperationKind, type Outcome, type RunOptions } from "./clients.ts";
+export { type ClientName, graphqlPath, jsonReply, okReply, responseType, runClient, type Failure, type Mode, type Operation, type OperationKind, type Outcome, type RunOptions } from "./clients.ts";
 export { anonymousQuery, greetQuery, literalQuery, renameMutation } from "./clients.ts";
