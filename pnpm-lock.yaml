@@ -619,8 +619,8 @@ importers:
   packages/suite-sockjs:
     dependencies:
       '@mark1russell7/algebra':
-        specifier: ^0.9.13
-        version: 0.9.13(zod@4.6.7)
+        specifier: ^0.9.15
+        version: 0.9.15(zod@4.6.7)
       '@mark1russell7/machines':
         specifier: ^0.4.7
         version: 0.4.7(zod@4.6.7)
@@ -1028,8 +1028,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/algebra@0.9.14':
-    resolution: {integrity: sha512-JKiZ1xkc2plsiRr9Wi3YKmV9867oCA8XFSp3axydCWKgVWHY+p0CKI/eEHeD6wEGgCY8fDptc2bEeGE0zRXv1w==}
+  '@mark1russell7/algebra@0.9.15':
+    resolution: {integrity: sha512-ORayAP+LF0Vz482cwAfy+C+qS/RiX8bXRSis6Sx+MgV3DHAD5cnq6KbFavsaSGhPk3NaUUfNu+fet+WAl6AYsg==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3545,7 +3545,7 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@mark1russell7/algebra@0.9.14(zod@4.6.7)':
+  '@mark1russell7/algebra@0.9.15(zod@4.6.7)':
     dependencies:
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
       '@mark1russell7/rigor-statistics': 0.2.36
@@ -3625,7 +3625,7 @@ snapshots:
 
   '@mark1russell7/machines@0.4.7(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/algebra': 0.9.14(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
       zod: 4.6.7
 
@@ -3656,7 +3656,7 @@ snapshots:
 
   '@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/rigor-chaos': 0.3.6
     transitivePeerDependencies:
       - zod
@@ -3686,7 +3686,7 @@ snapshots:
 
   '@mark1russell7/service@0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)':
     dependencies:
-      '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
       '@mark1russell7/files': 0.0.3
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
@@ -3805,7 +3805,7 @@ snapshots:
 
   '@procedures/client@0.68.19(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
-      '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/coeval': 0.38.3(zod@4.6.7)
       '@mark1russell7/collections': 0.10.2(zod@4.6.7)
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)

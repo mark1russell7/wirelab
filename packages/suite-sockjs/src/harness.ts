@@ -13,7 +13,7 @@ import {
   type WebSocketConnection,
   type WebSocketStep,
 } from "@mark1russell7/rigor-testkit/http";
-import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { recordTrace, replay, watchFields, type EventKind as TraceEventKind, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { SOCKJS_CLIENT } from "@mark1russell7/machines";
 import SockJS from "sockjs-client";
 import { eventSourceEvent, eventSourcePrelude, heartbeatFrame, openFrame, parseSent, streamingPrelude } from "./codec.ts";
@@ -294,8 +294,10 @@ function traceOf(socket: SockClient, instance: string, now: () => number): Trace
   };
   const recorder = recordTrace({ instance, machine: SOCKJS_CLIENT.id, view: marksView, start: marksOf(), now });
   watchFields(socket, MARK_FIELDS, () => recorder.change(marksOf()));
-  const event = (on: string): void => {
-    recorder.event(on);
+  // A wrap of a method records its event before the client acts: an event of the kind cause. The listeners of the
+  // client record the events that it emits.
+  const event = (on: string, kind: TraceEventKind = "emit"): void => {
+    recorder.event(on, kind);
     recorder.change(marksOf());
   };
   const before = (name: string, run: (...args: unknown[]) => void): void => {
@@ -324,7 +326,7 @@ function traceOf(socket: SockClient, instance: string, now: () => number): Trace
   if (timeout === undefined) throw new Error("The socket has no method _transportTimeout.");
   methods["_transportTimeout"] = (): unknown => {
     timing = true;
-    event("transport-timeout");
+    event("transport-timeout", "cause");
     try {
       return timeout.apply(socket, []);
     } finally {
@@ -332,15 +334,15 @@ function traceOf(socket: SockClient, instance: string, now: () => number): Trace
     }
   };
   before("_transportClose", () => {
-    if (!timing) event("transport-close");
+    if (!timing) event("transport-close", "cause");
   });
   before("_transportMessage", (message) => {
     const on = FRAME_EVENTS[String(message).slice(0, 1)];
-    if (on !== undefined) event(on);
+    if (on !== undefined) event(on, "cause");
   });
   // close() in CLOSING or CLOSED returns at once. Thus it is no event.
   before("close", () => {
-    if (fields.readyState < 2) event("close");
+    if (fields.readyState < 2) event("close", "cause");
   });
   socket.addEventListener("close", () => event("closed"));
   return recorder;
