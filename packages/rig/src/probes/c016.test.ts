@@ -8,6 +8,7 @@ import { connectWebTargets } from "../targets/connect-web.ts";
 import { graphqlWsTargets } from "../targets/graphql-ws.ts";
 import { signalrTarget } from "../targets/signalr.ts";
 import { framesOf, sockjsClientTargets } from "../targets/sockjs-client.ts";
+import { websocketClientTargets } from "../targets/websocket-clients.ts";
 import { lateFrameOf, websocketNodeTarget } from "../targets/websocket-node.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, extraCases, failLines, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
 import { writeReport } from "./report.ts";
@@ -20,7 +21,7 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target];
 
 /** Each session target of the rig. */
-const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTargets, websocketNodeTarget];
+const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTargets, websocketNodeTarget, ...websocketClientTargets];
 
 /** This function gives each session result that is not a pass as one line: the verdict, the target and the case. */
 const sessionLines = (results: readonly SessionResult[]): string[] =>
