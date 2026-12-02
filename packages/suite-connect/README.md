@@ -26,6 +26,7 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 | `src/clients/connect-node.ts` | The transport of `connect-node` for each request. |
 | `conformance/<client>.yaml` | The features of each client. The runner makes a test case for each mix of features. |
 | `conformance/known-failing-<client>.txt` | The known failures of each client, with the identifier of each finding. |
+| `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause. |
 | `src/gen` | The code of the protocol. `buf generate` makes it from `buf.gen.yaml`. |
 
 - A known failure is a test name pattern. The runner fails when a test of the list passes. Then remove the line.
@@ -38,7 +39,7 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 
    ```sh
    connectconformance --mode client --conf conformance/connect-node.yaml \
-     --known-failing @conformance/known-failing-connect-node.txt -- node src/client-main.ts connect-node
+     --known-failing @conformance/known-failing-connect-node.txt \n     --known-flaky @conformance/known-flaky-connect-node.txt -- node src/client-main.ts connect-node
    ```
 
 ## Add a client
@@ -46,4 +47,5 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 1. Write a function that makes the call of a request and gives its result. Add it to `src/clients.ts`.
 2. Write `conformance/<client>.yaml` with the features of the client.
 3. Write `conformance/known-failing-<client>.txt`. Each line names a finding.
-4. Add the name of the client to the matrix of the workflow `suite-connect.yml`.
+4. Write `conformance/known-flaky-<client>.txt`. Each line names its cause.
+5. Add the name of the client to the matrix of the workflow `suite-connect.yml`.

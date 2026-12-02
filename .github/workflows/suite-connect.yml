@@ -69,6 +69,7 @@ jobs:
           connectconformance --mode client \
             --conf "conformance/$CLIENT.yaml" \
             --known-failing "@conformance/known-failing-$CLIENT.txt" \
+            --known-flaky "@conformance/known-flaky-$CLIENT.txt" \
             -- node src/client-main.ts "$CLIENT" 2>&1 | tee "$RUNNER_TEMP/suite-connect-$CLIENT.txt"
       - name: Upload the output of the runner
         if: always()
