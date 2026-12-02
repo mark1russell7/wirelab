@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import faye from "faye-websocket";
 import websocket from "websocket";
 import Ws from "ws";
-import { traceFaye, traceWs } from "./trace.ts";
+import { traceFaye, traceWebsocketNode, traceWs } from "./trace.ts";
 
 /** The end of one echo session. */
 export interface EchoResult {
@@ -106,6 +106,7 @@ export const websocketClient: EchoClient = {
         opened.on("close", (code) => end(ending(code, error)));
       });
       client.connect(url);
+      traceWebsocketNode(client);
       return () => {
         if (connection === undefined) client.abort();
         else connection.drop();
