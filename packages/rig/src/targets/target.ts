@@ -28,7 +28,7 @@ export interface EnvelopeTarget {
 }
 
 /** The protocols of a reply target. */
-export type ReplyProtocol = "connect" | "grpc-web" | "graphql-over-http" | "json-rpc" | "postgrest" | "pusher";
+export type ReplyProtocol = "connect" | "grpc" | "grpc-web" | "graphql-over-http" | "json-rpc" | "postgrest" | "pusher";
 
 /** The kinds of call of a reply target. */
 export type CallKind = "unary" | "stream";
@@ -161,7 +161,7 @@ export interface WireTarget {
 export type SessionAfter = "end-of-stream frame" | "second end-of-stream" | "completion of the peer" | "local close()";
 
 /** The kinds of the item after the end: the values of the dimension `frame` of C016. */
-export type SessionFrame = "data" | "trailer" | "message batch";
+export type SessionFrame = "data" | "trailer" | "message batch" | "control frame";
 
 /** The direction of the item after the end. `inbound`: from the peer to the caller. `outbound`: from the caller to the peer. */
 export type Direction = "inbound" | "outbound";
@@ -201,7 +201,7 @@ export interface SessionTarget {
   /** The version of the package that the workspace installs. */
   readonly version: string;
   /** The format of the protocol in the catalog. */
-  readonly format: "json-ws" | "text-frame-headers";
+  readonly format: "json-ws" | "text-frame-headers" | "socket-lifecycle";
   /** The cases of the target, in order. */
   readonly cases: readonly SessionCase[];
   /** This function starts one case and gives its record. */

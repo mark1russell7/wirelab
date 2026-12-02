@@ -1,0 +1,13 @@
+diff --git a/packages/core/realtime-js/src/phoenix/channelAdapter.ts b/packages/core/realtime-js/src/phoenix/channelAdapter.ts
+index 6c9570e..b81734c 100644
+--- a/packages/core/realtime-js/src/phoenix/channelAdapter.ts
++++ b/packages/core/realtime-js/src/phoenix/channelAdapter.ts
+@@ -84,7 +84,7 @@ export default class ChannelAdapter {
+ 
+     if (this.channel.pushBuffer.length > MAX_PUSH_BUFFER_SIZE) {
+       const removedPush = this.channel.pushBuffer.shift()!
+-      removedPush.cancelTimeout()
++      removedPush.trigger('timeout', {})
+       this.socket.log(
+         'channel',
+         `discarded push due to buffer overflow: ${removedPush.event}`,

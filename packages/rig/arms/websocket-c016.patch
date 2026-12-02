@@ -1,0 +1,17 @@
+diff --git a/lib/WebSocketConnection.js b/lib/WebSocketConnection.js
+index 219de63..33326d1 100644
+--- a/lib/WebSocketConnection.js
++++ b/lib/WebSocketConnection.js
+@@ -511,6 +511,12 @@ WebSocketConnection.prototype.handleCloseTimer = function() {
+ WebSocketConnection.prototype.processFrame = function(frame) {
+     this._debug('processFrame');
+     this._debug(' -- frame: %s', frame);
++
++    // A frame that was parsed before the close frame of the peer ran must not run after it.
++    if (this.state === STATE_PEER_REQUESTED_CLOSE || this.state === STATE_CLOSED) {
++        this._debug(' -- frame after close: ignored');
++        return;
++    }
+     
+     // Any non-control opcode besides 0x00 (continuation) received in the
+     // middle of a fragmented message is illegal.

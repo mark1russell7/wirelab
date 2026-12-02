@@ -8,6 +8,8 @@ import { connectWebTargets } from "../targets/connect-web.ts";
 import { graphqlWsTargets } from "../targets/graphql-ws.ts";
 import { signalrTarget } from "../targets/signalr.ts";
 import { framesOf, sockjsClientTargets } from "../targets/sockjs-client.ts";
+import { websocketClientTargets } from "../targets/websocket-clients.ts";
+import { lateFrameOf, websocketNodeTarget } from "../targets/websocket-node.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, extraCases, failLines, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
 import { writeReport } from "./report.ts";
 
@@ -19,7 +21,7 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target];
 
 /** Each session target of the rig. */
-const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTargets];
+const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTargets, websocketNodeTarget, ...websocketClientTargets];
 
 /** This function gives each session result that is not a pass as one line: the verdict, the target and the case. */
 const sessionLines = (results: readonly SessionResult[]): string[] =>
@@ -112,8 +114,23 @@ describe("the frames of the sockjs-client cases", () => {
   });
 });
 
+describe("the late frames of the websocket cases", () => {
+  it("send a message, a ping or a second close frame after the close frame of the server, in each delivery", () => {
+    expect(websocketNodeTarget.cases.map((one) => `${one.variant} | ${Array.from(lateFrameOf(one)).join(" ")}`)).toEqual([
+      "same tick | 129 4 108 97 116 101",
+      "same tick | 137 4 108 97 116 101",
+      "same tick | 137 4 108 97 116 101",
+      "same tick | 136 2 3 232",
+      "next tick | 129 4 108 97 116 101",
+      "next tick | 137 4 108 97 116 101",
+      "next tick | 137 4 108 97 116 101",
+      "next tick | 136 2 3 232",
+    ]);
+  });
+});
+
 describe.runIf(rigEnabled)("C016 on the session targets", () => {
-  it("finds the known instances again: F0069 (sockjs-client), F0105 (@microsoft/signalr), F0204 and F0234 (graphql-ws)", async () => {
+  it("finds the known instances again: F0069 (sockjs-client), F0105 (@microsoft/signalr), F0204 and F0234 (graphql-ws), F0246 (websocket)", async () => {
     const results = await runSessionProbe(sessionTargets);
     writeReport(results, "c016-sessions");
     expect(sessionLines(results)).toEqual([
@@ -135,6 +152,11 @@ describe.runIf(rigEnabled)("C016 on the session targets", () => {
       "fail | graphql-ws/server | completion of the peer | data | outbound | subscription, id not re-used",
       // F0235: the listener of an id stays until the release of the operation, after the frames of the same read.
       "fail | graphql-ws/client | completion of the peer | data | inbound | same read",
+      // F0246: a frame after the close frame of the server in the same tick runs, and the connection writes after its end.
+      "fail | websocket/client | end-of-stream frame | data | inbound | same tick",
+      "fail | websocket/client | end-of-stream frame | control frame | inbound | same tick",
+      "fail | websocket/client | end-of-stream frame | control frame | outbound | same tick",
+      "fail | websocket/client | end-of-stream frame | trailer | outbound | same tick",
     ]);
   }, 120_000);
 });

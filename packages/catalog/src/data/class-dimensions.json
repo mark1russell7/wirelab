@@ -571,6 +571,12 @@
   },
   {
     "class": "C007",
+    "dimension": "cause",
+    "order": 6,
+    "value": "a second response message"
+  },
+  {
+    "class": "C007",
     "dimension": "phase",
     "order": 1,
     "value": "connecting"
@@ -1216,6 +1222,12 @@
     "dimension": "frame",
     "order": 3,
     "value": "message batch"
+  },
+  {
+    "class": "C016",
+    "dimension": "frame",
+    "order": 4,
+    "value": "control frame"
   },
   {
     "class": "C017",
@@ -2293,6 +2305,12 @@
   },
   {
     "class": "C034",
+    "dimension": "body",
+    "order": 6,
+    "value": "trailers-only headers"
+  },
+  {
+    "class": "C034",
     "dimension": "status",
     "order": 1,
     "value": "HTTP 400"
@@ -2392,6 +2410,60 @@
     "dimension": "status",
     "order": 17,
     "value": "HTTP 412"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 18,
+    "value": "trailer with no status"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 19,
+    "value": "message and trailer with no status"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 20,
+    "value": "OK with no message"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 21,
+    "value": "two unary messages"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 22,
+    "value": "header status beside a body trailer"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 23,
+    "value": "another content type"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 24,
+    "value": "another codec"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 25,
+    "value": "unknown compression"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 26,
+    "value": "compressed flag with identity"
   },
   {
     "class": "C035",

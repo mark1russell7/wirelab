@@ -29,19 +29,20 @@ HTTP to RPC Code Mapping/**/TLS:true/request-header-fields-too-large
 HTTP to RPC Code Mapping/**/TLS:true/unauthorized
 HTTP to RPC Code Mapping/**/TLS:true/unsupported-media-type
 
-# W36 (class C007): a unary call that gets 2 response messages never ends. The client waits for the deadline.
+# F0250 (class C007, grpc-node#3140): a unary call that gets 2 response messages never ends. The client waits for the deadline.
 gRPC Unexpected Responses/**/unary/multiple-responses
 
-# W36 (class C034): a compressed message with no supported encoding gives an error with no code. Its message is
+# F0247 (class C034, W36): a compressed message with no supported encoding gives an error with no code. Its message is
 # "undefined undefined: undefined".
 gRPC Unexpected Responses/**/unexpected-compression
 gRPC Unexpected Responses/**/unexpected-compressed-message
 
-# W36 (class C017): a stream that the server cuts inside its last message, or inside a length prefix, ends with success.
+# F0249 (class C017, W36): a stream that the server cuts inside its last message, or inside a length prefix, ends
+# with success.
 gRPC Unexpected Responses/**/server-stream/incomplete-message
 gRPC Unexpected Responses/**/server-stream/incomplete-message-prefix
 
-# W36: the server sends compressed messages and its error status at once. The client gives only the first message.
+# W36-R3: the server sends compressed messages and its error status at once. The client gives only the first message.
 # An OK status, an uncompressed message or a gap before the status gives each message.
 Errors/**/TLS:false/server-stream/error-with-responses
 Errors/**/TLS:false/bidi-stream/half-duplex/error-with-responses

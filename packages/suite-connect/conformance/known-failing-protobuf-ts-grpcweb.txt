@@ -22,7 +22,9 @@ HTTP to RPC Code Mapping/**/too-many-requests
 # The C046 probe of the rig finds it.
 Timeouts/**
 
-# The transport gives data_loss or another code where the suite expects internal, unknown or unimplemented.
+# F0244 and F0245: the transport reads a trailer with no grpc-status as OK, and gives data_loss or the header status
+# where the suite expects internal, unknown or unimplemented. The C034 probe of the rig finds them. The C034 case of a
+# stream with no end marker finds no-terminal-status.
 gRPC-Web Unexpected Responses/**/no-terminal-status
 gRPC-Web Unexpected Responses/**/trailers-in-body/missing-status
 gRPC-Web Unexpected Responses/**/trailers-in-body/unary/multiple-responses

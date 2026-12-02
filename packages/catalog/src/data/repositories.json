@@ -302,6 +302,10 @@
     "url": "https://github.com/graphql/graphql-http"
   },
   {
+    "id": "grpc/grpc-node",
+    "url": "https://github.com/grpc/grpc-node"
+  },
+  {
     "id": "grpc/grpc-web",
     "url": "https://github.com/grpc/grpc-web"
   },

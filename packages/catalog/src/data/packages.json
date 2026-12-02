@@ -90,6 +90,11 @@
     "family": "iot"
   },
   {
+    "name": "@grpc/grpc-js",
+    "family": "rpc",
+    "runtime": "node"
+  },
+  {
     "name": "@helia/verified-fetch",
     "family": "p2p"
   },

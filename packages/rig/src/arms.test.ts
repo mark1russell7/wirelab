@@ -17,6 +17,7 @@ import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 
 /** Each target of the rig, from each list of targets. An arm of each class can name a target of these lists. */
@@ -38,6 +39,7 @@ const ids = [
   ...escapeTargets,
   ...drainTargets,
   ...settleTargets,
+  websocketNodeTarget,
 ].map((one) => one.id);
 
 describe("the arms", () => {

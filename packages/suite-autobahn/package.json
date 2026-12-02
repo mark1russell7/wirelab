@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@mark1russell7/algebra": "^0.9.15",
-    "@mark1russell7/machines": "^0.4.9",
+    "@mark1russell7/machines": "^0.4.11",
     "faye-websocket": "~0.11.4",
     "websocket": "^1.0.35",
     "ws": "^8.23.0"

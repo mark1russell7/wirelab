@@ -36,6 +36,18 @@ export const CONNECT_WEB_KNOWN_FAILS: readonly string[] = [
   "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes",
 ];
 
+/** The cuts inside a frame of 5 bytes of prefix, with no cut at a field boundary: the boundary is a cut at 1 byte. */
+const GRPC_CUTS = ["1 byte into the prefix", "prefix width - 1", "after the full prefix with 0 payload bytes", "inside the payload"] as const;
+
+/**
+ * The known fails of `@grpc/grpc-js` 1.14.7 (F0249). A response cut inside a message ends with success when its trailers
+ * have `grpc-status` 0. Each cut of the stream fails. The unary call fails only for a cut after its one message.
+ */
+export const GRPC_JS_KNOWN_FAILS: readonly string[] = [
+  ...(["first", "middle", "after the end marker"] as const).flatMap((place) => GRPC_CUTS.map((cut) => `grpc-js/stream | ${place} | ${cut}`)),
+  ...GRPC_CUTS.map((cut) => `grpc-js/unary | after the end marker | ${cut}`),
+];
+
 /** This function gives each fail as one line: the target, the place and the cut. */
 export function failLines(results: readonly ProbeResult[]): string[] {
   return results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.frame} | ${one.cut}`);

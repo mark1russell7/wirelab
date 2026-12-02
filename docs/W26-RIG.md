@@ -60,7 +60,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 
 The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
 
-The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps. W34 gives C037 and C041 a probe at the rung `process`: 24 gated pairs and 40 planned pairs. The container arms of C004, C007 and C032 (W26-R51) move three more gaps to the gate: 27 gated pairs and 295 gaps. W34 gives C046 a probe at the rung `process`: 28 gated pairs and 39 planned pairs. The container arms of C020, C021 and C041 (W26-R53) move three more gaps to the gate: 31 gated pairs and 292 gaps.
+The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps. W34 gives C037 and C041 a probe at the rung `process`: 24 gated pairs and 40 planned pairs. The container arms of C004, C007 and C032 (W26-R51) move three more gaps to the gate: 27 gated pairs and 295 gaps. W34 gives C046 a probe at the rung `process`: 28 gated pairs and 39 planned pairs. The container arms of C020, C021 and C041 (W26-R54) move three more gaps to the gate: 31 gated pairs and 292 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -97,6 +97,8 @@ The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket case
 - `mqtt/topic-alias` refuses the alias in the client, before it sends a byte.
 - `birpc/on-request` connects its two ends with a channel in the process, with no socket. Thus its one arm, `birpc-39`, stays at the rung `process` too.
 - The IPC cases of `viem/subscribe` use an IPC socket.
+- `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
+- The arms `realtime-js-c007`, `socket-io-client-5622` and `mqtt-2119` (W36-R1) operate at the rung `process`.
 
 The container arm of C032 takes the connect-web calls and the wire targets. The peers of the `mqtt` and `rxjs` targets listen on the route too. The arm `connect-web-c032` also operates at the rung. `mqtt/offline-subscribe` stays at the rung `process`. Its peer cuts the first connection 50 ms after the CONNACK, and the delay of the proxy can move the CONNACK past the cut. `mqtt/suback-partial` and `mqtt/unsuback-failure` stay out until W26-R52: the HTTP framers of `rigor-proxy` 0.4.3 hold an MQTT reply until the close.
 

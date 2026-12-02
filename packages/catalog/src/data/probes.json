@@ -31,9 +31,9 @@
   },
   {
     "class": "C007",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c007.ts",
-    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34)."
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). The target grpc-js/unary-messages found F0250."
   },
   {
     "class": "C008",
@@ -75,13 +75,13 @@
     "class": "C016",
     "state": "proven",
     "file": "packages/rig/src/probes/c016.ts",
-    "note": "It examines the formats length-prefixed-envelope (connect-web), json-ws (signalr, graphql-ws) and text-frame-headers (sockjs-client). Its session targets find F0069, F0105 and F0204 again, and found F0234 and F0235. In CI, it finds each known instance again on the base arms, and it passes on the fixed arms of sockjs-client and graphql-ws. The arm of signalr is W26-R8."
+    "note": "It examines the formats length-prefixed-envelope (connect-web), json-ws (signalr, graphql-ws), text-frame-headers (sockjs-client) and socket-lifecycle (websocket, ws, undici, faye-websocket). Its session targets find F0069, F0105 and F0204 again, and found F0234, F0235 and F0246. In CI, it finds each known instance again on the base arms, and it passes on the fixed arms of sockjs-client, graphql-ws and websocket. The arm of signalr is W26-R8. The late-frame cases operate on a scripted socket that gives the close frame and the late frame as two chunks in one tick. ws, undici and faye-websocket pass each case."
   },
   {
     "class": "C017",
     "state": "proven",
     "file": "packages/rig/src/probes/c017.ts",
-    "note": "It finds F0140, F0145 and F0227 again on the base build of each fix, and it passes on each fixed build (the arms of rig-arms.yml)."
+    "note": "It finds F0140, F0145 and F0227 again on the base build of each fix, and it passes on each fixed build (the arms of rig-arms.yml). The grpc-js targets find F0249 (W36)."
   },
   {
     "class": "C018",
@@ -159,7 +159,7 @@
     "class": "C034",
     "state": "proven",
     "file": "packages/rig/src/probes/c034.ts",
-    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34)."
+    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there. The gRPC targets of @grpc/grpc-js over HTTP/2 find F0247 and F0248 (W36)."
   },
   {
     "class": "C035",

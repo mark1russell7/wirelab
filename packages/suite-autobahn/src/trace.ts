@@ -1,9 +1,10 @@
-// The traces of the ws client and of the faye-websocket client for the replay gate of W11 (replay-gate.test-setup.ts).
+// The traces of the ws, faye-websocket and websocket (WebSocket-Node) clients for the replay gate of W11 (replay-gate.test-setup.ts).
 import type { EventEmitter } from "node:events";
 import type { Machine } from "@mark1russell7/algebra";
 import { recordTrace, replay, watchFields, type TraceRecorder } from "@mark1russell7/algebra/replay";
-import { FAYE_CLIENT, WS_CLIENT } from "@mark1russell7/machines";
+import { FAYE_CLIENT, WEBSOCKET_NODE_CLIENT, WS_CLIENT } from "@mark1russell7/machines";
 import type faye from "faye-websocket";
+import type websocket from "websocket";
 import type Ws from "ws";
 
 /** This map gives the state of the document `ws-client` for each value of the field `_readyState`. It is the view `readyState`. */
@@ -202,6 +203,129 @@ export function traceFaye(socket: faye.Client, instance: string = `faye ${String
   return recorder;
 }
 
+/** This map gives the state of the document `websocket-node-client` for each value of the field `state`. It is the view `state`. */
+export const websocketNodeStateView: Readonly<Record<string, string>> = WEBSOCKET_NODE_CLIENT.observe?.["state"]?.states ?? {};
+
+/** The opcode of a close frame. */
+const CLOSE_OPCODE = 0x08;
+
+/** The fields of a WebSocket-Node client that the trace reads or wraps. Each field is internal to websocket 1.0.35. */
+interface WebsocketNodeClientInternals {
+  readonly _req: EventEmitter | null;
+  abort: () => void;
+}
+
+/** The fields of a WebSocket-Node connection that the trace reads or wraps. Each field is internal to websocket 1.0.35. */
+interface WebsocketNodeConnectionInternals {
+  readonly state: string;
+  readonly connected: boolean;
+  readonly waitingForCloseResponse: boolean;
+  readonly socket: EventEmitter;
+  processFrame: (frame: { readonly opcode: number }) => void;
+  drop: (...args: unknown[]) => void;
+  close: (...args: unknown[]) => void;
+  _closeTimerHandler: () => void;
+}
+
+/**
+ * This function records the transitions of `client` for the document `websocket-node-client` of `@mark1russell7/machines`.
+ * Start it after `client.connect()`, in the same task. It watches the field `state` of the connection, and it records
+ * nothing after the event close of the connection.
+ *
+ * - The listeners of the request, of the connection and of its socket come first, so each event comes before the client acts.
+ * - Before the upgrade, the client has no connection: the state is `connecting`, or `closed` after `connectFailed` or `abort()`.
+ * - A wrap of `processFrame` sees each close frame. A drop in that call is part of `rx.close`.
+ * - A drop with a number is a drop of the connection at a refused frame (`rx.error`). A drop with no number is a call of the application.
+ * - The close timer starts the field `_closeTimerHandler` of the instance, so a wrap of that field sees its end.
+ * - The event close of the connection is the event `closed`. It takes the change immediately before it.
+ */
+export function traceWebsocketNode(
+  client: websocket.client,
+  instance: string = `websocket ${String(recorders.length + 1)}`,
+  now?: () => number,
+): TraceRecorder {
+  const fields = client as unknown as WebsocketNodeClientInternals;
+  let connection: WebsocketNodeConnectionInternals | undefined;
+  let failed = false;
+  let done = false;
+  const stateOf = (): string => (connection !== undefined ? connection.state : failed ? "closed" : "connecting");
+  const recorder = recordTrace({
+    instance,
+    machine: WEBSOCKET_NODE_CLIENT.id,
+    view: websocketNodeStateView,
+    start: stateOf(),
+    ...(now === undefined ? {} : { now }),
+  });
+  recorders.push({ machine: WEBSOCKET_NODE_CLIENT, recorder });
+  const cause = (on: string): void => {
+    if (done) return;
+    recorder.event(on, "cause");
+    recorder.change(stateOf());
+  };
+  const request = fields._req;
+  if (request === null) throw new Error("The client has no request of the upgrade.");
+  // After an abort or a failure, the request can still give events. The client ignores them, so only CONNECTING records them.
+  for (const [name, on] of Object.entries({ upgrade: "rx.upgrade", response: "rx.response", error: "connect-error" })) {
+    request.prependListener(name, () => {
+      if (connection === undefined && !failed) cause(on);
+    });
+  }
+  client.prependListener("connectFailed", () => {
+    failed = true;
+    recorder.change(stateOf());
+  });
+  const abort = fields.abort;
+  fields.abort = (): void => {
+    if (connection === undefined && !failed && fields._req !== null) {
+      cause("abort");
+      failed = true;
+      recorder.change(stateOf());
+    }
+    abort.apply(client, []);
+  };
+  client.prependListener("connect", (opened) => {
+    const live = opened as unknown as WebsocketNodeConnectionInternals;
+    connection = live;
+    recorder.change(stateOf());
+    watchFields(live, ["state"], () => recorder.change(stateOf()));
+    for (const [name, on] of Object.entries(SOCKET_EVENTS)) live.socket.prependListener(name, () => cause(on));
+    for (const [name, on] of Object.entries(DRIVER_DATA_EVENTS)) opened.prependListener(name as "message", () => cause(on));
+    let opcode: number | undefined;
+    const processFrame = live.processFrame;
+    live.processFrame = (frame): void => {
+      if (frame.opcode === CLOSE_OPCODE) cause("rx.close");
+      opcode = frame.opcode;
+      try {
+        processFrame.call(live, frame);
+      } finally {
+        opcode = undefined;
+      }
+    };
+    const drop = live.drop;
+    live.drop = (...args: unknown[]): void => {
+      if (opcode !== CLOSE_OPCODE) cause(typeof args[0] === "number" ? "rx.error" : "drop");
+      drop.apply(live, args);
+    };
+    // close() changes nothing after the connection stops being connected. Thus it is no event there.
+    const close = live.close;
+    live.close = (...args: unknown[]): void => {
+      if (live.connected) cause("close");
+      close.apply(live, args);
+    };
+    const onCloseTimer = live._closeTimerHandler;
+    live._closeTimerHandler = (): void => {
+      if (live.waitingForCloseResponse) cause("close-timeout");
+      onCloseTimer();
+    };
+    opened.prependListener("close", () => {
+      if (done) return;
+      recorder.event("closed");
+      done = true;
+    });
+  });
+  return recorder;
+}
+
 /** This function tells that the replay gate starts after the tests of this file. The setup file of Vitest starts it. */
 export function armReplayGate(): void {
   gateArmed = true;
@@ -216,7 +340,7 @@ export const replayGateArmed = (): boolean => gateArmed;
  */
 export function replayProblems(): string[] {
   const traced = recorders.splice(0);
-  return [WS_CLIENT, FAYE_CLIENT].flatMap((machine) =>
+  return [WS_CLIENT, FAYE_CLIENT, WEBSOCKET_NODE_CLIENT].flatMap((machine) =>
     replay(
       machine,
       traced.filter((one) => one.machine === machine).flatMap((one) => one.recorder.transitions()),
