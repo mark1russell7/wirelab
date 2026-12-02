@@ -52,7 +52,7 @@ describe("the cells of C013", () => {
 
   it("and the calls of each sequence use only values of the catalog, and the model has a rule for each call", () => {
     expect(sequenceProblems(lifecycleTargets)).toEqual([]);
-    for (const target of lifecycleTargets) expect(target.sequence.calls.length).toBeGreaterThan(0);
+    for (const target of lifecycleTargets) expect(target.sequence?.calls.length ?? 1).toBeGreaterThan(0);
   });
 
   it("give each target one control at least", () => {

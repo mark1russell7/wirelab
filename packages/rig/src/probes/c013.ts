@@ -143,13 +143,13 @@ export function modelAfter(calls: readonly string[]): LifecycleObservation {
 
 /** This function gives each problem of the sequences of `targets`: a call outside the catalog, or a call outside the model. */
 export function sequenceProblems(targets: readonly LifecycleTarget[]): string[] {
-  const cases = targets.flatMap((target) => target.sequence.calls.map((call) => ({ class: CLASS_ID, target: target.id, dims: { call } })));
+  const cases = targets.flatMap((target) => (target.sequence?.calls ?? []).map((call) => ({ class: CLASS_ID, target: target.id, dims: { call } })));
   const problems = caseProblems(
     cases,
     targets.map((target) => target.id),
   );
   for (const target of targets) {
-    for (const call of target.sequence.calls) {
+    for (const call of target.sequence?.calls ?? []) {
       if (sequenceRule(call) === undefined) problems.push(`${target.id}: the model has no rule for "${call}" in a sequence.`);
     }
   }
@@ -207,12 +207,13 @@ const counterexampleOf = (error: unknown): string => /Counterexample: (.*)/.exec
 /**
  * This function gives random sequences of calls, peer events and pauses to each target. After the items of each step, the
  * client settles and the probe compares it with the model. The seed of a target comes from its id. A fail gives the
- * shortest sequence that fails. An error of the setup is inconclusive.
+ * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences.
  */
 export async function runSequenceProbe(targets: readonly LifecycleTarget[], options: SequenceOptions = {}): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];
   for (const target of targets) {
     const { sequence } = target;
+    if (sequence === undefined) continue;
     const base = {
       class: CLASS_ID,
       target: target.id,

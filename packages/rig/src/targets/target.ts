@@ -238,8 +238,8 @@ export interface LifecycleTarget {
   readonly cells: readonly LifecycleCell[];
   /** This function starts one cell and gives its observation. */
   run(cell: LifecycleCell): Promise<LifecycleObservation>;
-  /** The random sequences of the target. */
-  readonly sequence: LifecycleSequence;
+  /** The random sequences of the target. A target that only examines the fix of a cell can have no sequences. */
+  readonly sequence?: LifecycleSequence;
 }
 
 /**
