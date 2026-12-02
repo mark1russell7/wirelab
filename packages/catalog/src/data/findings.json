@@ -2413,5 +2413,15 @@
     "kind": "conformance",
     "title": "A gRPC-web response with no grpc-status gets its code from the HTTP table of google.rpc, not from the table of gRPC",
     "note": "The C034 probe finds it on the unary target. httpStatusToGrpc() maps HTTP 400 to INVALID_ARGUMENT, 404 to NOT_FOUND, 409 to ABORTED, 412 to FAILED_PRECONDITION, 429 to RESOURCE_EXHAUSTED, 502 to UNKNOWN and 504 to DEADLINE_EXCEEDED. The table of doc/http-grpc-status-mapping.md gives INTERNAL, UNIMPLEMENTED, UNKNOWN and UNAVAILABLE."
+  },
+  {
+    "id": "F0242",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "conformance",
+    "title": "The status message of a gRPC-web response reaches the caller with its percent escapes, not decoded",
+    "note": "The C037 probe finds it on the unary and the stream targets, in the trailer frame and in trailers-only headers. parseStatus() copies grpc-message with no decode, so \"not%20found\" stays \"not%20found\". The case unicode-error-message of the Connect conformance suite fails for the same cause. The gRPC protocol percent-encodes this header, and connect-web decodes it."
   }
 ]

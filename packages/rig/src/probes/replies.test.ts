@@ -7,6 +7,7 @@ import * as c003 from "./c003.ts";
 import * as c032 from "./c032.ts";
 import * as c033 from "./c033.ts";
 import * as c034 from "./c034.ts";
+import * as c037 from "./c037.ts";
 import * as c041 from "./c041.ts";
 import { caseProblems, expectCode, expectError, expectTrailer, replyFailLines as failLines, replyLine as line, type ReplyCase } from "./replies.ts";
 import { writeReport } from "./report.ts";
@@ -59,6 +60,8 @@ const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[
     ),
   ],
   [c034, c034.knownFailLines],
+  // protobuf-ts 2.11.1 does not decode the percent encoding of grpc-message (W34). The caller gets the text of the wire.
+  [c037, linesWhere(c037, (one) => one.target.startsWith("protobuf-ts/"))],
   // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
   // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
   // status after a message is a success.

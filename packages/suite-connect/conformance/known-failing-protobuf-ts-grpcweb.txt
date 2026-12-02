@@ -2,7 +2,7 @@
 # The first run gave these 25 failures. W34 examines each class, makes its probe and gives it a finding.
 # A class can also be a fault of the client code of this suite. W34 then corrects the client and removes its lines.
 
-# The transport does not decode the percent encoding of grpc-message.
+# F0242: the transport does not decode the percent encoding of grpc-message. The C037 probe of the rig finds it.
 Errors/**/unary/unicode-error-message
 
 # The transport does not find the status in the trailers of the body when a trailer name has upper-case letters.
