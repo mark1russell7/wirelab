@@ -1,10 +1,10 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
-import { cellText, cellsOf, decodeFailLines } from "../decode-probe.ts";
+import { cellText, cellsOf, decodeFailLines, decodeRigProblems } from "../decode-probe.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowRegionTarget } from "../targets/apache-arrow-ipc.ts";
-import { CLASS_ID, DIMENSIONS, runProbe } from "./c020.ts";
+import { CLASS_ID, DIMENSIONS, knownArrowProblems, runProbe } from "./c020.ts";
 import { writeReport } from "./report.ts";
 
 /** The runs of the probe start only when the environment variable `RIG` is `1`, in the workflows of the rig. */
@@ -43,20 +43,8 @@ describe.runIf(rigEnabled)("C020 on apache-arrow", () => {
   it("finds the known instances again: regions past the body, bad value offsets and short columns read with no error", async () => {
     const run = await runProbe([apacheArrowRegionTarget]);
     writeReport([...run.results], "c020-apache-arrow");
-    expect(run.results.filter((one) => !one.control.startsWith("value"))).toEqual([]);
-    // The known instances: F0199 (apache/arrow-js#548), F0239 (#556: the value offsets of a Utf8 column) and F0240
-    // (#557: a column shorter than its batch). 21.2.0 reads each crafted region with no error.
-    expect(decodeFailLines(run)).toEqual(expect.arrayContaining([
-      "apache-arrow/ipc-regions | buffer of a column | end past the body | the data of x ends 8 bytes after the body",
-      "apache-arrow/ipc-regions | nested container size | end past the body | the batch and each column declare 6 rows, and the buffers hold 4",
-      "apache-arrow/ipc-regions | nested field | end past the body | the last value offset of s ends 8 bytes after its data",
-      "apache-arrow/ipc-regions | nested field | start past the data | the value 3 of s starts 8 bytes after its data",
-      "apache-arrow/ipc-regions | nested field | size below the minimum | the value 2 of s has size -1",
-      "apache-arrow/ipc-regions | nested container size | size below the minimum | the column x declares 2 rows in a batch of 4",
-      "apache-arrow/ipc-regions | nested container size | size 0 | the column x declares 0 rows in a batch of 4",
-    ]));
-    expect(decodeFailLines(run)).toHaveLength(run.results.length);
-    expect(run.results).toHaveLength(10);
+    expect(decodeRigProblems(run)).toEqual([]);
+    expect(knownArrowProblems(run)).toEqual([]);
   }, 120_000);
 });
 

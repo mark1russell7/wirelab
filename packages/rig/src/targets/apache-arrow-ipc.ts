@@ -6,7 +6,7 @@ import { Dictionary, Int32, Table, Utf8, tableFromIPC, tableToIPC, vectorFromArr
 import { FileBlock, Footer } from "apache-arrow/ipc/metadata/file";
 import { BufferRegion, FieldNode, Message, RecordBatch } from "apache-arrow/ipc/metadata/message";
 import { APACHE_ARROW } from "./apache-arrow.ts";
-import type { CraftedInput, Decoders, DecodeTarget } from "./target.ts";
+import type { CraftedInput, Decoders, DecodeSource, DecodeTarget } from "./target.ts";
 
 /** The continuation marker before the metadata length of each message. */
 const CONTINUATION = 0xffff_ffff;
@@ -114,16 +114,22 @@ function fileOf(head: Uint8Array, footer: Footer, recordBatches: readonly FileBl
 /** This function gives a copy of the block `block` at the offset `offset`. */
 const blockAt = (block: FileBlock, offset: number): FileBlock => new FileBlock(block.metaDataLength, block.bodyLength, offset);
 
+/**
+ * This function reads the table of `source` with `tableFromIPC`. Bytes in memory go to the sync reader. A response goes
+ * to the async reader, which reads the body in the pieces of the socket.
+ */
+const tableOf = async (source: DecodeSource): Promise<Table> => (source instanceof Uint8Array ? tableFromIPC(source) : tableFromIPC(source));
+
 /** The decoders of this module. The worker of `decode-run.ts` starts them. */
 export const decoders: Decoders = {
   /** This decoder gives the count of rows and of batches. It reads no value, so its time does not grow with a declared count. */
-  table(bytes) {
-    const table = tableFromIPC(bytes);
+  async table(source) {
+    const table = await tableOf(source);
     return [`rows ${String(table.numRows)}`, `batches ${String(table.batches.length)}`];
   },
   /** This decoder gives the count of rows and the value of each row of each column as text. */
-  rows(bytes) {
-    const table = tableFromIPC(bytes);
+  async rows(source) {
+    const table = await tableOf(source);
     if (table.numRows > MAX_LISTED_ROWS) return [`rows ${String(table.numRows)}, more than ${String(MAX_LISTED_ROWS)} to list`];
     const columns = table.schema.fields.map((field) => {
       const column = table.getChild(field.name);

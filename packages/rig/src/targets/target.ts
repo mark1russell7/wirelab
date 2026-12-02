@@ -430,8 +430,14 @@ export interface SettleTarget {
   readonly cases: readonly SettleCase[];
 }
 
-/** The decoders of a module of a decode target: each one gives the values of the bytes as text, or throws. */
-export type Decoders = Readonly<Record<string, (bytes: Uint8Array) => readonly string[]>>;
+/**
+ * The source of one decode: the bytes in memory, or the HTTP response of a scripted peer. The response body comes from
+ * the socket in pieces, so the decoder reads it with its streaming reader.
+ */
+export type DecodeSource = Uint8Array | Promise<Response>;
+
+/** The decoders of a module of a decode target: each one gives the values of the source as text, or throws. */
+export type Decoders = Readonly<Record<string, (source: DecodeSource) => readonly string[] | Promise<readonly string[]>>>;
 
 /** One crafted input of a decode target: the name of its variant and its bytes. */
 export interface CraftedInput {

@@ -1,10 +1,15 @@
 /**
  * The parent side of the decode probes (C020 and C021). It starts one decoder in a new worker with a limit of time and
  * a limit of heap memory. A decoder that loops with no end cannot stop itself, so only the end of its worker stops it.
+ *
+ * The decoder reads the bytes from memory, or from the HTTP response of a scripted peer on the route of
+ * `peer-route.ts`. At the rung `container`, the fault proxy splits and delays that response.
  */
 import { Worker } from "node:worker_threads";
+import type { ScriptedServer } from "@mark1russell7/rigor-testkit/http";
 import type { DecodeInput, DecodeReport } from "./decode-worker.ts";
 import type { Outcome } from "./outcome.ts";
+import { startPeer } from "./peer-route.ts";
 
 /** The limits of one decode. */
 export interface DecodeLimits {
@@ -23,9 +28,33 @@ export interface DecoderRef {
   readonly name: string;
 }
 
-/** This function starts the decoder `decoder` on `bytes` in a new worker and gives its outcome. */
-export function runDecode(decoder: DecoderRef, bytes: Uint8Array, limits: DecodeLimits): Promise<DecodeOutcome> {
-  const input: DecodeInput = { module: decoder.module, decoder: decoder.name, bytes };
+/**
+ * The source of the bytes of a decode. `memory` gives the bytes to the worker. `wire` starts a scripted peer that sends
+ * the bytes as the body of one HTTP response, and the decoder reads the response.
+ */
+export type DecodeVia = "memory" | "wire";
+
+/** The path of the response of the scripted peer of a decode over the wire. */
+const WIRE_PATH = "/ipc";
+
+/**
+ * This function starts the decoder `decoder` on `bytes` in a new worker and gives its outcome. With `via` set to `wire`,
+ * the worker reads the bytes from a scripted peer, and the function closes the peer after the outcome.
+ */
+export async function runDecode(decoder: DecoderRef, bytes: Uint8Array, limits: DecodeLimits, via: DecodeVia = "memory"): Promise<DecodeOutcome> {
+  if (via === "memory") return decodeInWorker({ module: decoder.module, decoder: decoder.name, bytes }, limits);
+  const peer: ScriptedServer = await startPeer({
+    routes: [{ method: "GET", path: WIRE_PATH, replies: [{ status: 200, fields: { "content-type": "application/octet-stream" }, body: bytes }] }],
+  });
+  try {
+    return await decodeInWorker({ module: decoder.module, decoder: decoder.name, url: `${peer.url}${WIRE_PATH}` }, limits);
+  } finally {
+    await peer.close();
+  }
+}
+
+/** This function starts one decode of `input` in a new worker, and ends the worker at the limits `limits`. */
+function decodeInWorker(input: DecodeInput, limits: DecodeLimits): Promise<DecodeOutcome> {
   return new Promise<DecodeOutcome>((resolve) => {
     const worker = new Worker(new URL("./decode-worker.ts", import.meta.url), {
       workerData: input,

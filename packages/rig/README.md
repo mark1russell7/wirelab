@@ -36,6 +36,8 @@ The probes C008 and C013 also have an arm at the rung `container`. Their targets
 
 The probes C004, C007 and C032 also have an arm at the rung `container`. The C004 arm sends the drain scenarios through the proxy, also the scenarios of the scripted SockJS server. The C007 arm sends the WebSocket settle scenarios of `realtime-js` and `viem`. The C032 arm sends the trailers-only responses of connect-web and the replies of the wire targets of `rxjs` and `socket.io-client`. The MQTT targets stay out until W26-R52.
 
+The probes C020, C021 and C041 also have an arm at the rung `container`. The C020 and C021 arms send each Arrow IPC input as the body of an HTTP response through the proxy. The decoder reads the response with `tableFromIPC`. The C041 arm sends the gRPC-web trailer frames with mixed-case names to `connect-web` and `protobuf-ts`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

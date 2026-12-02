@@ -8,13 +8,13 @@ import { concatBytes } from "../cuts.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ReplyTarget } from "../targets/target.ts";
-import { expectCode, expectTrailer, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, expectTrailer, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C041";
 
-/** The gRPC-web targets of the probe. */
-const TARGETS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
+/** The ids of the gRPC-web targets of the probe. */
+export const TARGET_IDS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
 
 /** This function gives a judge that expects the value `value` and no error. */
 export function expectValue(value: string): (outcome: Outcome) => Verdict {
@@ -51,7 +51,7 @@ const lowerCase = (fields: Readonly<Record<string, string>>): Record<string, str
 /** This function gives each case of the probe: each frame on each target, in mixed case and in lower case. */
 export function cases(): ReplyCase[] {
   const out: ReplyCase[] = [];
-  for (const target of TARGETS) {
+  for (const target of TARGET_IDS) {
     for (const frame of FRAMES) {
       for (const control of [true, false]) {
         const fields = control ? lowerCase(frame.fields) : frame.fields;
@@ -70,6 +70,23 @@ export function cases(): ReplyCase[] {
     }
   }
   return out;
+}
+
+/**
+ * This function tells if `one` is a known fail. `@protobuf-ts/grpcweb-transport` 2.11.1 reads the names of the trailer
+ * frame as case-sensitive (W34). A frame `Grpc-Status: 5` gives DATA_LOSS on a unary call and a success on a server
+ * stream. `Grpc-Status: 0` passes by chance, because a missing status after a message is a success. Each case of
+ * `@connectrpc/connect-web` 2.3.0 passes.
+ */
+export function isKnownFail(one: ReplyCase): boolean {
+  return one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status";
+}
+
+/** This function gives the line of each known fail on the targets in `ids`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

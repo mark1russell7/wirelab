@@ -63,10 +63,8 @@ const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[
   [c034, c034.knownFailLines],
   // protobuf-ts 2.11.1 does not decode the percent encoding of grpc-message (W34). The caller gets the text of the wire.
   [c037, linesWhere(c037, (one) => one.target.startsWith("protobuf-ts/"))],
-  // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
-  // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
-  // status after a message is a success.
-  [c041, linesWhere(c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status")],
+  // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34, `c041.ts`).
+  [c041, c041.knownFailLines],
   // The timeout option of protobuf-ts 2.11.1 only sends grpc-timeout (F0243, W34). A stalled response hangs the call
   // until the time limit of the rig. The abort signal ends each stalled call.
   [c046, linesWhere(c046, (one) => one.target.startsWith("protobuf-ts/") && one.dims["control"] === "timeout option")],
