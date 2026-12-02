@@ -13,6 +13,8 @@ import {
   type WebSocketConnection,
   type WebSocketStep,
 } from "@mark1russell7/rigor-testkit/http";
+import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { SOCKJS_CLIENT } from "@mark1russell7/machines";
 import SockJS from "sockjs-client";
 import { eventSourceEvent, eventSourcePrelude, heartbeatFrame, openFrame, parseSent, streamingPrelude } from "./codec.ts";
 
@@ -242,6 +244,125 @@ export interface Session {
   sent(): readonly (string | undefined)[];
   /** This method closes the client and then the server. */
   end(): Promise<void>;
+  /** This method gives the transitions of the client for the document `sockjs-client` from its constructor. */
+  transitions(): readonly Transition[];
+}
+
+/**
+ * This map gives the state of the document `sockjs-client` for each value of the marks of a client. It is the view
+ * `marks` of the document. The function `traceOf` gives the marks.
+ */
+export const marksView: Readonly<Record<string, string>> = SOCKJS_CLIENT.observe?.["marks"]?.states ?? {};
+
+/** The trace recorders of the clients of this test file. The replay gate replays them after the tests of the file. */
+const recorders: TraceRecorder[] = [];
+
+/** The names of the values of `readyState`, in order. */
+const READY_STATES = ["connecting", "open", "closing", "closed"];
+
+/** The fields of a client that change its marks. */
+const MARK_FIELDS = ["readyState", "_ir", "_transport"];
+
+/** The event of the document for the type of each frame, from its first character. */
+const FRAME_EVENTS: Readonly<Record<string, string>> = { o: "rx.open", h: "rx.heartbeat", a: "rx.message", m: "rx.message", c: "rx.close" };
+
+/** The receiver of `/info` of a client. Its method `_cleanup` gets `true` at a reply and `false` at its timer. */
+interface InfoReceiver {
+  _cleanup(wasClean: boolean): void;
+  once(event: "finish", listener: () => void): void;
+}
+
+/** The fields and the methods of a client that the trace reads or wraps. */
+interface SockInternals {
+  readonly readyState: number;
+  readonly _ir: InfoReceiver | null | undefined;
+  readonly _transport: unknown;
+}
+
+/**
+ * This function records the transitions of `socket` for the document `sockjs-client` of `@mark1russell7/machines`. The
+ * marks are the name of `readyState`, then `info` and `transport`. Each event and each write of a field of
+ * `MARK_FIELDS` calculates them again. The function wraps the methods of the socket that its transports and its timers
+ * call. The socket looks them up at each call, so a wrap after the constructor sees each call.
+ */
+function traceOf(socket: SockClient, instance: string, now: () => number): TraceRecorder {
+  const fields = socket as unknown as SockInternals;
+  const methods = socket as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const marksOf = (): string => {
+    const marks = [READY_STATES[fields.readyState] ?? String(fields.readyState), fields._ir != null && "info", fields._transport != null && "transport"];
+    return marks.filter((mark) => mark !== false).join(" ");
+  };
+  const recorder = recordTrace({ instance, machine: SOCKJS_CLIENT.id, view: marksView, start: marksOf(), now });
+  watchFields(socket, MARK_FIELDS, () => recorder.change(marksOf()));
+  const event = (on: string): void => {
+    recorder.event(on);
+    recorder.change(marksOf());
+  };
+  const before = (name: string, run: (...args: unknown[]) => void): void => {
+    const original = methods[name];
+    if (original === undefined) throw new Error(`The socket has no method ${name}.`);
+    methods[name] = (...args: unknown[]): unknown => {
+      run(...args);
+      return original.apply(socket, args);
+    };
+  };
+  // The listener of the receiver comes after the listener of the socket. The changes of the socket before it in the
+  // same task go to its event.
+  const receiver = fields._ir;
+  if (receiver != null) {
+    let cause = "rx.info";
+    const cleanup = receiver._cleanup.bind(receiver);
+    receiver._cleanup = (wasClean: boolean): void => {
+      cause = wasClean ? "rx.info" : "info-timeout";
+      cleanup(wasClean);
+    };
+    receiver.once("finish", () => event(cause));
+  }
+  // _transportTimeout calls _transportClose. That call is part of the event transport-timeout.
+  let timing = false;
+  const timeout = methods["_transportTimeout"];
+  if (timeout === undefined) throw new Error("The socket has no method _transportTimeout.");
+  methods["_transportTimeout"] = (): unknown => {
+    timing = true;
+    event("transport-timeout");
+    try {
+      return timeout.apply(socket, []);
+    } finally {
+      timing = false;
+    }
+  };
+  before("_transportClose", () => {
+    if (!timing) event("transport-close");
+  });
+  before("_transportMessage", (message) => {
+    const on = FRAME_EVENTS[String(message).slice(0, 1)];
+    if (on !== undefined) event(on);
+  });
+  // close() in CLOSING or CLOSED returns at once. Thus it is no event.
+  before("close", () => {
+    if (fields.readyState < 2) event("close");
+  });
+  socket.addEventListener("close", () => event("closed"));
+  return recorder;
+}
+
+let gateArmed = false;
+
+/** This function tells that the replay gate starts after the tests of this file. The setup file of Vitest starts it. */
+export function armReplayGate(): void {
+  gateArmed = true;
+}
+
+/** This function gives true when the replay gate starts after the tests of this file. */
+export const replayGateArmed = (): boolean => gateArmed;
+
+/**
+ * This function replays the trace of each client of this test file against the document `sockjs-client`, and gives
+ * each disagreement. Then it forgets the traces. The replay gate of `replay-gate.test-setup.ts` uses it after each file.
+ */
+export function replayProblems(): string[] {
+  const transitions = recorders.splice(0).flatMap((recorder) => recorder.transitions());
+  return replay(SOCKJS_CLIENT, transitions);
 }
 
 /** This function gives the path of a target, with no query. */
@@ -283,6 +404,8 @@ export function startClient(server: ScriptedServer, client: ClientOptions): Sess
   const messages: string[] = [];
   const closes: CloseRecord[] = [];
   const socket = new SockJS(`${server.url}${basePath}${client.query ?? ""}`, null, options) as unknown as SockClient;
+  const trace = traceOf(socket, `session ${String(recorders.length + 1)}`, elapsed);
+  recorders.push(trace);
   const record = (kind: EventKind, detail: string): void => {
     events.push({ at: elapsed(), kind, detail, readyState: socket.readyState });
   };
@@ -335,6 +458,7 @@ export function startClient(server: ScriptedServer, client: ClientOptions): Sess
         await server.close();
       }
     },
+    transitions: () => trace.transitions(),
   };
 }
 
