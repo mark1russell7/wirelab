@@ -28,6 +28,8 @@ The target of `@aws-sdk/client-s3` 3.1175.0 is the event stream of `SelectObject
 
 The probe also has an arm at the rung `container`, `src/probes/c017.container.test.ts`. The job `container` of `rig.yml` starts a fault proxy in a Docker container. The proxy splits and delays each reply of the connect-web targets on a real socket. The arm expects the same fails as the rung `process`.
 
+The probes C016 and C034 also have an arm at the rung `container`: `src/probes/c016.container.test.ts` and `src/probes/c034.container.test.ts`. The C016 arm sends the frames after the end marker of each connect-web stream through the proxy. The C034 arm sends the error bodies and the streams with no end marker of the connect-web calls through the proxy.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

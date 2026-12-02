@@ -89,6 +89,8 @@ jobs:
           RIG_PEER_PORT: "9101"
           RIG_PROXY_PORTS: "9200-9215"
         run: node packages/rig/src/container/start-proxy.ts
+      # Each scripted peer listens on the one port RIG_PEER_PORT, the target of the proxy. So the files of the container
+      # arms run one after the other, and not in parallel.
       - name: Run the container arms of the probes
         working-directory: packages/rig
         env:
@@ -96,7 +98,7 @@ jobs:
           RIG_PEER_PORT: "9101"
           RIG_PROXY_PORTS: "9200-9215"
           RIG_REPORT: ${{ runner.temp }}/rig.json
-        run: pnpm exec vitest run .container.test.ts --reporter=default --reporter=json --outputFile.json="$REPORT"
+        run: pnpm exec vitest run .container.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json="$REPORT"
       - name: Save the log of the fault proxy
         if: always()
         run: docker logs rig-proxy > "$RIG_PROXY_RECORDS/proxy.log" 2>&1 || echo "The fault proxy has no log."
@@ -108,6 +110,7 @@ jobs:
           path: |
             ${{ runner.temp }}/rig-container-report.json
             ${{ runner.temp }}/rig-container.json
+            ${{ runner.temp }}/rig-c0*-container.json
             ${{ runner.temp }}/rig-proxy
           if-no-files-found: warn
           retention-days: 30

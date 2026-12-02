@@ -70,6 +70,21 @@ export interface ProbeResult {
 }
 
 /**
+ * The known fails of `@connectrpc/connect-web` 2.3.0: the candidate c1 of the W16 review. The Connect stream delivers
+ * the frames after its `EndStreamResponse`. The probe at each rung finds these fails again, and no other fail.
+ */
+export const CONNECT_WEB_KNOWN_FAILS: readonly string[] = [
+  "connect-web/connect-stream | end-of-stream frame | data",
+  "connect-web/connect-stream | end-of-stream frame | trailer",
+  "connect-web/connect-stream | second end-of-stream | data",
+];
+
+/** This function gives each fail as one line: the target, the place and the frame. */
+export function failLines(results: readonly ProbeResult[]): string[] {
+  return results.filter((one) => one.verdict === "fail").map((one) => `${one.target} | ${one.after} | ${one.frame}`);
+}
+
+/**
  * This function compares the adapter with the catalog. It gives each value of the probe that the catalog does not have
  * for C016. The catalog has more values, for other formats, so it is not a problem that the probe does not use them.
  */

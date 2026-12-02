@@ -1,7 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
+import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
 import { concatBytes } from "../cuts.ts";
 import { outcomeText } from "../outcome.ts";
 import { containerRouteOf } from "../peer-route.ts";
@@ -21,23 +20,6 @@ const arm = currentArm(process.env);
 /** The targets of C017 with a scripted peer. The other targets decode bytes in the test process, with no socket. */
 const targets = connectWebTargets;
 
-/** This function gives the lines of the JSON lines file `name` of the records of the proxy. */
-function recordLines(name: string): unknown[] {
-  if (route?.records === undefined) throw new Error("The route has no folder of records: set RIG_PROXY_RECORDS.");
-  const file = join(route.records, name);
-  if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line) => JSON.parse(line) as unknown);
-}
-
-/** This function waits until `test` is true or `limitMs` goes by. The proxy writes a record when a connection closes. */
-async function waitFor(test: () => boolean, limitMs: number): Promise<void> {
-  const end = Date.now() + limitMs;
-  while (!test() && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 100));
-}
-
 describe.runIf(route !== undefined && arm === undefined)("C017 at the rung container, on @connectrpc/connect-web", () => {
   it("gives the values of each valid stream through the proxy, so the route works", async () => {
     for (const target of targets) {
@@ -47,15 +29,16 @@ describe.runIf(route !== undefined && arm === undefined)("C017 at the rung conta
   }, 60_000);
 
   it("finds the known instance again across the container network", async () => {
+    const before = proxyCounts(route);
     const results = await runProbe(targets);
     writeReport(results, "container");
     expect(failLines(results)).toEqual(expect.arrayContaining([...CONNECT_WEB_KNOWN_FAILS]));
     // Each cut inside the stream gives an error, as at the rung process.
     expect(results.filter((one) => one.verdict === "fail" && one.frame !== "after the end marker")).toEqual([]);
     // The proxy closed a connection for each call at least, and it applied the faults of its plan.
-    await waitFor(() => recordLines("connections.jsonl").length >= results.length, 5_000);
-    expect(recordLines("connections.jsonl").length).toBeGreaterThanOrEqual(results.length);
-    expect(recordLines("faults.jsonl").length).toBeGreaterThan(0);
+    const added = await proxyCountsAfter(route, before, results.length);
+    expect(added.connections).toBeGreaterThanOrEqual(results.length);
+    expect(added.faults).toBeGreaterThan(0);
   }, 180_000);
 });
 
