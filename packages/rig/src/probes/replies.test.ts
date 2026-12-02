@@ -22,35 +22,47 @@ interface Probe {
   readonly runProbe: typeof c001.runProbe;
 }
 
+/** This function gives the line of each case of `probe` on the targets in `ids` that is not a control and that `fails` selects. */
+function linesWhere(probe: Probe, fails: (one: ReplyCase) => boolean): (ids: readonly string[]) => string[] {
+  return (ids) =>
+    probe
+      .cases()
+      .filter((one) => ids.includes(one.target) && one.control !== true && fails(one))
+      .map(line);
+}
+
 /**
- * Each reply probe, with the cases that fail on `@connectrpc/connect-web` 2.3.0. These fails are the candidates of the
+ * Each reply probe, with the lines of the cases that fail. On `@connectrpc/connect-web` 2.3.0, these fails are the candidates of the
  * W16 review of connect-web: c4 (C001), c5 (C003), c11 (C032), c6 (C033), and c2 and c3 (C034). The other targets add their
- * known fails, for example the fails of `@protobuf-ts/grpcweb-transport` of W34.
+ * known fails, for example the fails of `@protobuf-ts/grpcweb-transport` of W34. A probe module with a container arm
+ * keeps its known fails, because the container arm expects them too.
  */
-const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
+const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[] = [
   // Each key of `Object.prototype` gives a code that is not a code.
-  [c001, () => true],
+  [c001, c001.knownFailLines],
   // Each bad escape replaces the code of the wire.
-  [c003, () => true],
+  [c003, c003.knownFailLines],
   // A trailers-only stream loses its trailers.
-  [c032, () => true],
-  // The details with the code 0 hide the status 13. The bodies that are not an object give an error on connect-web.
-  // viem 2.58.0 gives `undefined` for an empty 200 (F0159). postgrest-js gives a success for a HEAD 404 (F0168) and
-  // for a 500 with a JSON scalar that is not empty (F0169).
+  [c032, linesWhere(c032, () => true)],
+  // The details with the code 0 hide the status 13 on connect-web (`c033.ts`). viem 2.58.0 gives `undefined` for an
+  // empty 200 (F0159). postgrest-js gives a success for a HEAD 404 (F0168) and for a 500 with a JSON scalar that is
+  // not empty (F0169).
   [
     c033,
-    (one) =>
-      one.dims["status"] === "grpc-status 13 with details code 0" ||
-      (one.target === "viem@2.58.0/send-raw" && one.dims["status"] === "200 with empty body") ||
-      one.target === "postgrest-js/count-head" ||
-      (one.target === "postgrest-js/select" && one.dims["body"] !== "empty"),
+    linesWhere(
+      c033,
+      (one) =>
+        c033.isConnectWebKnownFail(one) ||
+        (one.target === "viem@2.58.0/send-raw" && one.dims["status"] === "200 with empty body") ||
+        one.target === "postgrest-js/count-head" ||
+        (one.target === "postgrest-js/select" && one.dims["body"] !== "empty"),
+    ),
   ],
-  // The known fails of C034 are in `c034.ts`, because the container arm of the probe expects them too.
-  [c034, c034.isKnownFail],
+  [c034, c034.knownFailLines],
   // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
   // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
   // status after a message is a success.
-  [c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status"],
+  [c041, linesWhere(c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status")],
 ];
 
 describe("the reply probes: the cases and the catalog", () => {
@@ -115,18 +127,13 @@ describe("the judges", () => {
 });
 
 describe.runIf(rigEnabled)("the reply probes on each reply target", () => {
-  it.each(PROBES.map(([probe, fails]) => [probe.CLASS_ID, probe, fails] as const))(
+  it.each(PROBES.map(([probe, knownFails]) => [probe.CLASS_ID, probe, knownFails] as const))(
     "%s finds the known instances again, and each control passes",
-    async (id, probe, fails) => {
+    async (id, probe, knownFails) => {
       const results = await probe.runProbe(replyTargets);
       writeReport(results, id.toLowerCase());
       expect(results.filter((one) => one.control && one.verdict !== "pass").map(line)).toEqual([]);
-      expect(failLines(results)).toEqual(
-        probe
-          .cases()
-          .filter((one) => one.control !== true && fails(one))
-          .map(line),
-      );
+      expect(failLines(results)).toEqual(knownFails(replyTargets.map((one) => one.id)));
     },
     120_000,
   );
