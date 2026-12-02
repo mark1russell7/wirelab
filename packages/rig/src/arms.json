@@ -687,5 +687,19 @@
     "build": "npx --yes pnpm@11.21.0 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.21.0 run build",
     "folder": ".",
     "copy": ["dist"]
+  },
+  {
+    "id": "protobuf-ts-c037",
+    "class": "C037",
+    "targets": ["protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"],
+    "package": "@protobuf-ts/grpcweb-transport",
+    "repository": "timostamm/protobuf-ts",
+    "base": "3f14440c5e52dd8223ac1919ad7f44e31432c667",
+    "patch": "arms/protobuf-ts-c037.patch",
+    "fixLink": "https://github.com/timostamm/protobuf-ts/blob/3f14440c5e52dd8223ac1919ad7f44e31432c667/packages/grpcweb-transport/src/grpc-web-format.ts#L314-L332",
+    "build": "rm package.json package-lock.json && cd packages/grpcweb-transport && npm install --no-save --no-audit --no-fund --ignore-scripts @protobuf-ts/runtime@2.11.1 @protobuf-ts/runtime-rpc@2.11.1 typescript@3.9.10 && npm run build",
+    "folder": "packages/grpcweb-transport",
+    "copy": ["build"],
+    "sparse": ["packages/grpcweb-transport"]
   }
 ]

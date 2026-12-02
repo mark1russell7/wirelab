@@ -1,7 +1,8 @@
 /**
  * The reply probes: the probes of the classes whose fault is in the error part of a response. A case is one HTTP
  * response for one target, the values of the dimensions of its class, and a judge. The judge gives the verdict of the
- * outcome. Each class has a file with its cases: `c001.ts`, `c003.ts`, `c032.ts`, `c033.ts`, `c034.ts` and `c041.ts`.
+ * outcome. Each class has a file with its cases: `c001.ts`, `c003.ts`, `c032.ts`, `c033.ts`, `c034.ts`,
+ * `c037.ts` and `c041.ts`.
  */
 import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { catalog } from "@wirelab/catalog";

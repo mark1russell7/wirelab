@@ -254,7 +254,7 @@
     "class=C036&env=process": "planned",
     "class=C036&env=vendor": "gap",
     "class=C036&env=vm": "gap",
-    "class=C037&env=process": "planned",
+    "class=C037&env=process": "gated",
     "class=C038&env=container": "gap",
     "class=C038&env=fabric": "gap",
     "class=C038&env=hardware": "gap",

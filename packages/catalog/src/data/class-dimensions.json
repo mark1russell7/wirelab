@@ -2551,6 +2551,24 @@
   },
   {
     "class": "C037",
+    "dimension": "escape",
+    "order": 8,
+    "value": "%20"
+  },
+  {
+    "class": "C037",
+    "dimension": "escape",
+    "order": 9,
+    "value": "%C3%A9"
+  },
+  {
+    "class": "C037",
+    "dimension": "escape",
+    "order": 10,
+    "value": "%25"
+  },
+  {
+    "class": "C037",
     "dimension": "place",
     "order": 1,
     "value": "string literal"
@@ -2566,6 +2584,12 @@
     "dimension": "place",
     "order": 3,
     "value": "text value"
+  },
+  {
+    "class": "C037",
+    "dimension": "place",
+    "order": 4,
+    "value": "status message"
   },
   {
     "class": "C038",
