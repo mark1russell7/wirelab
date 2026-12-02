@@ -27,7 +27,7 @@ const VALID_BROADCAST = JSON.stringify([null, null, TOPIC, "broadcast", { type: 
  * outcome is the event of the first broadcast that the channel gets.
  */
 async function joinThenSend(frame: string | Buffer): Promise<EscapeOutcome> {
-  const port = await startWsPeer((socket) => {
+  const peer = await startWsPeer((socket) => {
     socket.on("message", (data: RawData, isBinary) => {
       if (isBinary) return;
       const [joinRef, ref, topic, event] = JSON.parse(String(data)) as readonly [string | null, string | null, string, string];
@@ -37,7 +37,7 @@ async function joinThenSend(frame: string | Buffer): Promise<EscapeOutcome> {
       socket.send(VALID_BROADCAST);
     });
   });
-  const client = new RealtimeClient(`ws://127.0.0.1:${String(port)}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
+  const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
   return settleWithin(3_000, (settle) => {
     client
       .channel("room")

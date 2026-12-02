@@ -3,10 +3,10 @@
  * WebSocket, with the upgrade from the long-poll transport to WebSocket. F0034, F0035, F0036 and F0238 are the known instances.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { Socket } from "engine.io-client";
 import { WebSocketServer, type WebSocket } from "ws";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget } from "./target.ts";
 
@@ -139,10 +139,11 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
       });
     });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  const listen = peerListen();
+  await new Promise<void>((resolve) => server.listen(listen.port, listen.host, () => resolve()));
   try {
     return await use({
-      url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
+      url: `http://${peerAddressOf(server).authority}`,
       sessions: () => [...sessions.values()].filter((one) => one.live).length,
       got: () => [...sessions.values()].flatMap((one) => one.got),
       closeSessions: () => {

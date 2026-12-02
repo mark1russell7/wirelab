@@ -5,6 +5,7 @@
  */
 import { WebSocketProvider } from "ethers";
 import type { WebSocket } from "ws";
+import type { PeerAddress } from "../peer-route.ts";
 import { settleWithin, startWsPeer } from "./escape-peer.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
 
@@ -22,7 +23,7 @@ function resultOf(method: string): string {
 }
 
 /** This function starts a peer that answers each JSON-RPC request, and sends `script.frame` once after its trigger. */
-function startPeer(script: PeerScript): Promise<number> {
+function startPeer(script: PeerScript): Promise<PeerAddress> {
   return startWsPeer((socket: WebSocket) => {
     let sent = false;
     socket.on("message", (data) => {
@@ -41,8 +42,8 @@ function startPeer(script: PeerScript): Promise<number> {
  * `error` event of the provider.
  */
 async function afterChainId(frame: string): Promise<EscapeOutcome> {
-  const port = await startPeer({ after: "eth_chainId", frame });
-  const provider = new WebSocketProvider(`ws://127.0.0.1:${String(port)}`);
+  const peer = await startPeer({ after: "eth_chainId", frame });
+  const provider = new WebSocketProvider(`ws://${peer.authority}`);
   return settleWithin(2_000, (settle) => {
     void provider.on("error", (error: unknown) => {
       settle(`error event: ${(error as { readonly code?: string }).code ?? String(error)}`);
@@ -56,8 +57,8 @@ async function afterChainId(frame: string): Promise<EscapeOutcome> {
  * gives the first `block` event or the first `error` event of the provider.
  */
 async function afterSubscribe(frame: string): Promise<EscapeOutcome> {
-  const port = await startPeer({ after: "eth_subscribe", frame });
-  const provider = new WebSocketProvider(`ws://127.0.0.1:${String(port)}`);
+  const peer = await startPeer({ after: "eth_subscribe", frame });
+  const provider = new WebSocketProvider(`ws://${peer.authority}`);
   return settleWithin(2_000, (settle) => {
     const end = (outcome: string): void => {
       settle(outcome);

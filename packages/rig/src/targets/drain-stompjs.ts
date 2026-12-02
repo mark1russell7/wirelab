@@ -20,7 +20,7 @@ async function deactivateWhileConnecting(connectionTimeout: number): Promise<Esc
       if (raw.toString().startsWith("CONNECT")) connect();
     });
   });
-  const url = `ws://127.0.0.1:${String(peer.port)}`;
+  const url = `ws://${peer.authority}`;
   const client = new Client({ webSocketFactory: () => new WebSocket(url, ["v12.stomp"]), connectionTimeout, reconnectDelay: 0, heartbeatIncoming: 0, heartbeatOutgoing: 0 });
   client.activate();
   // The scenario clears its own limit. A timer of the scenario that stays changes the result of the drain.
@@ -51,7 +51,7 @@ async function heartbeatLost(reads: boolean): Promise<EscapeOutcome> {
       if (!reads) request.socket.pause();
     });
   });
-  const url = `ws://127.0.0.1:${String(peer.port)}`;
+  const url = `ws://${peer.authority}`;
   let lost = 0;
   let first: () => void = () => undefined;
   const lostOnce = new Promise<void>((resolve) => (first = resolve));

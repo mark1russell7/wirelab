@@ -35,7 +35,7 @@ export const realtimeLifecycleTarget: LifecycleTarget = {
       live.add(socket);
       socket.on("close", () => live.delete(socket));
     });
-    const client = new RealtimeClient(`ws://127.0.0.1:${String(peer.port)}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
+    const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
     try {
       client.connect();
       await connected(client, 2_000);
@@ -63,7 +63,7 @@ export const realtimeLifecycleTarget: LifecycleTarget = {
         live.add(socket);
         socket.on("close", () => live.delete(socket));
       });
-      const client = new RealtimeClient(`ws://127.0.0.1:${String(peer.port)}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
+      const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
       const dispose = async (): Promise<void> => {
         await Promise.race([client.disconnect(), delay(500)]);
         await peer.close();

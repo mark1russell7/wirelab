@@ -58,7 +58,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 - The rig `wirelab.probes-planned` holds the classes with a planned probe.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 
-The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
+The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps. The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -75,19 +75,27 @@ At the rung `container`, the bytes of each call go across a real container netwo
 
 - `src/container/start-proxy.ts` starts the proxy. The job `container` of `rig.yml` and the arm jobs of `rig-arms.yml` start it.
 - `src/peer-route.ts` reads the route from `RIG_PEER_PORT`, `RIG_PROXY_PORTS` and `RIG_PROXY_RECORDS`. Each peer takes the next port of the proxy.
+- `src/peer-route.ts` is the one home of the route. `startPeer` starts a scripted server on it. A target with its own server takes its listen address from `peerListen` and the address of its URLs from `peerAddress` or `peerAddressOf`.
+- A worker of a scenario starts with the port of the proxy at its thread id. The runner of the scenarios waits for the end of a worker, so its peer frees `RIG_PEER_PORT`.
 - The proxy writes its plans, its faults and the summary of each connection to the records folder. The workflow keeps the folder as an artifact.
 - `src/container/records.ts` reads the records. A probe counts the connections and the faults before and after its run, because the files hold the lines of each probe.
 - Each peer listens on the one port `RIG_PEER_PORT`. Thus the job `container` starts the files of the container arms one after the other.
 
 The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
 
-The class C032 has an arm on these targets, `connect-web-c032`, but no container arm yet. Its one case is a trailers-only response with an empty body, so the proxy changes only the head of the reply. The classes C008 and C013 have targets on WebSocket peers that do not start with `startPeer`. The classes C020 and C021 decode bytes in the test process, and C054 examines types.
+The container arms of C008 and C013 take the targets with a peer in the test process on the route. C008 takes `realtime-js/socket`, `engine.io-client/handshake`, `pusher-js/socket` and `ethers/websocket`. C013 takes `partysocket/ws`, `socket.io-client/namespace`, `engine.io-client/socket` and `realtime-js/client`. Their arms also operate at the rung: `realtime-js-c008`, `engine-io-client-c008`, `pusher-js-c008`, `partysocket-c013`, `socket-io-client-c013`, `engine-io-client-c013` and `realtime-js-c013`.
+
+The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client` and `aws-amplify` stay at the rung `process`, and the random sequences of C013 stay there too.
+
+The class C032 has an arm on these targets, `connect-web-c032`, but no container arm yet. Its one case is a trailers-only response with an empty body, so the proxy changes only the head of the reply. The classes C020 and C021 decode bytes in the test process, and C054 examines types.
 
 The classes C004 and C007 have no container arm. No arm of C004 exists. The one arm of C007, `birpc-39`, connects its two ends with a channel in the process, with no socket.
 
+The drain targets of C004 and the WebSocket settle targets of C007 use the peers of `src/targets/escape-peer.ts`, so these peers are on the route too. A container arm of these classes needs only its test file.
+
 To give a probe a container arm:
 
-1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target that decodes bytes in the test process has no socket, so it has no container arm.
+1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target with its own server listens on `peerListen()` and gives the URL of `peerAddressOf(server)`. A target that decodes bytes in the test process has no socket, so it has no container arm.
 2. Write `src/probes/<class>.container.test.ts`. Import the probe and its expectations from the probe module. Do not copy the oracle.
 3. Add the class to the rig `wirelab.probes-container` of `docs/probe-map.json`, and update the baseline.
 4. Give each arm of the class with a target on the route the field `"rungs": ["container"]` in `src/arms.json`. Then its base build fails at the rung `container` too, and its fix passes.

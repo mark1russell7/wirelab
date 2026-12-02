@@ -90,6 +90,43 @@ export function cellProblems(targets: readonly LifecycleTarget[]): string[] {
   return problems;
 }
 
+/** The findings of each cell that fails on the version of the rig, by the line of the cell. A ", " divides two findings. */
+export const KNOWN_LIFECYCLE_FAILS: Readonly<Record<string, string>> = {
+  "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000": "F0039",
+  "partysocket/ws | reconnect() during a backoff wait of 10 s": "F0048",
+  "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply": "F0057",
+  "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply": "F0058",
+  "engine.io-client/socket | close() while the handshake request of polling waits for its reply": "F0034",
+  "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket": "F0036",
+  "engine.io-client/socket | a close packet of the peer on WebSocket": "F0035",
+  "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
+  "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
+  "realtime-js/client | connect() while disconnect() closes the socket": "F0016",
+  "sockjs-client/page | close() while xhr-streaming waits for the load of the page": "F0095",
+  "tus-js-client/upload | abort(true) after start(), before the first request": "F0190",
+  "tus-js-client-next/upload | abort(true) after start(), before the first request": "F0190",
+  "aws-amplify/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217, F0218",
+  "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217",
+};
+
+/** This function gives one line for a cell or a result: the target and the detail. */
+export const lifecycleLine = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+
+/** This function gives the line of each known fail of `targets`, in the order of the cells. */
+export function knownLifecycleFails(targets: readonly LifecycleTarget[]): string[] {
+  return targets
+    .flatMap((target) => target.cells.map((cell) => lifecycleLine({ target: target.id, detail: cell.detail })))
+    .filter((one) => KNOWN_LIFECYCLE_FAILS[one] !== undefined);
+}
+
+/** This function gives each result of `results` that is not a verdict of the target: an error of the setup, or a control that fails. */
+export function lifecycleRigProblems(results: readonly LifecycleResult[]): string[] {
+  return results.filter((one) => one.verdict === "inconclusive" || (one.control && one.verdict !== "pass")).map((one) => `${lifecycleLine(one)}: ${one.outcome}`);
+}
+
+/** This function gives the line of each fail of `results`. */
+export const lifecycleFailLines = (results: readonly LifecycleResult[]): string[] => results.filter((one) => one.verdict === "fail").map(lifecycleLine);
+
 /** This function starts each cell of each target, one cell at a time, and gives each result. A throw is inconclusive. */
 export async function runLifecycleProbe(targets: readonly LifecycleTarget[]): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];

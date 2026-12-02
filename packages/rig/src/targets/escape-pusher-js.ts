@@ -3,6 +3,7 @@
  * subscribes to a presence channel with the `channel_data` of the authorization hook.
  */
 import pusherModule from "pusher-js";
+import type { PeerAddress } from "../peer-route.ts";
 import { settleWithin, startWsPeer } from "./escape-peer.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
 
@@ -12,13 +13,13 @@ const Pusher = pusherModule as unknown as typeof pusherModule.default;
 /** The frame `pusher:connection_established` of a connection. */
 const ESTABLISHED = JSON.stringify({ event: "pusher:connection_established", data: JSON.stringify({ socket_id: "1.1", activity_timeout: 120 }) });
 
-/** This function gives the options of a client for the peer on `port`, with no retry of other transports. */
-const options = (port: number): ConstructorParameters<typeof Pusher>[1] => ({ cluster: "mt1", wsHost: "127.0.0.1", wsPort: port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
+/** This function gives the options of a client for `peer`, with no retry of other transports. */
+const options = (peer: PeerAddress): ConstructorParameters<typeof Pusher>[1] => ({ cluster: "mt1", wsHost: peer.host, wsPort: peer.port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
 
 /** This function starts a peer that sends `frame` as its first frame, and gives the first `error` event or the state `connected`. */
 async function handshakeError(frame: string): Promise<EscapeOutcome> {
-  const port = await startWsPeer((socket) => socket.send(frame));
-  const client = new Pusher("app-key", options(port));
+  const peer = await startWsPeer((socket) => socket.send(frame));
+  const client = new Pusher("app-key", options(peer));
   return settleWithin(3_000, (settle) => {
     client.connection.bind("error", (event: { readonly type: string }) => settle(`error event: ${event.type}`));
     client.connection.bind("connected", () => settle("connected"));
@@ -30,7 +31,7 @@ async function handshakeError(frame: string): Promise<EscapeOutcome> {
  * event `pusher:subscription_succeeded` or `pusher:subscription_error`.
  */
 async function presence(channelData: string): Promise<EscapeOutcome> {
-  const port = await startWsPeer((socket) => {
+  const peer = await startWsPeer((socket) => {
     socket.on("message", (raw) => {
       const message = JSON.parse(String(raw)) as { readonly event: string; readonly data: { readonly channel: string } };
       if (message.event !== "pusher:subscribe") return;
@@ -40,7 +41,7 @@ async function presence(channelData: string): Promise<EscapeOutcome> {
     socket.send(ESTABLISHED);
   });
   const client = new Pusher("app-key", {
-    ...options(port),
+    ...options(peer),
     channelAuthorization: {
       customHandler: (_params: unknown, callback: (error: Error | null, data: { auth: string; channel_data: string }) => void) =>
         callback(null, { auth: "app-key:signature", channel_data: channelData }),

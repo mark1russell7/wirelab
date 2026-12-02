@@ -32,6 +32,8 @@ The probes C016 and C034 also have an arm at the rung `container`: `src/probes/c
 
 The reply probes C001, C003 and C033 also have an arm at the rung `container`. Each arm sends the error parts of the connect-web replies through the proxy. C001 sends code strings, C003 sends status messages with a bad escape, and C033 sends the status 13 with details of the code 0. `src/probes/reply-container.ts` holds their shared check of the controls.
 
+The probes C008 and C013 also have an arm at the rung `container`. Their targets start their own WebSocket and HTTP peers. Each peer takes its listen address from `peerListen` and the address of its URLs from `peerAddress` of `src/peer-route.ts`. The C008 arm sends the malformed frames of the escape targets through the proxy. The C013 arm sends the upgrades, frames and polls of the lifecycle cells through the proxy.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

@@ -66,7 +66,7 @@ async function wsUnsubscribeAfterCut(release: Release): Promise<EscapeOutcome> {
       } else if (request.id !== null) socket.send(JSON.stringify({ jsonrpc: "2.0", id: request.id, result: true }));
     });
   });
-  const url = `ws://127.0.0.1:${String(peer.port)}`;
+  const url = `ws://${peer.authority}`;
   const options = { reconnect: { delay: 1_500, attempts: 5 }, keepAlive: false, timeout: 1_000 } as const;
   const value: Subscriber | undefined = release === "base" ? webSocket(url, options)({ retryCount: 0 }).value : fixedWebSocket(url, options)({ retryCount: 0 }).value;
   const subscription = await value?.subscribe({ params: ["newHeads"], onData: () => undefined, onError: () => undefined });
