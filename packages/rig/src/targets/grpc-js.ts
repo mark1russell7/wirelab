@@ -172,7 +172,7 @@ function metadataPairs(metadata: grpc.Metadata): (readonly [string, string])[] {
  * This function makes one call of `kind` to a server that answers with `reply`. It gives the values and the trailers that
  * the caller got, or the error of the call. The option `timeoutMs` of the caller goes to the deadline of the call.
  */
-export async function grpcJsCall(kind: CallKind, reply: GrpcReply, call?: CallOptions, limit = limitMs): Promise<Outcome> {
+export async function grpcJsCall(kind: CallKind, reply: GrpcReply, call?: CallOptions, limit: number = limitMs): Promise<Outcome> {
   const server = await startGrpcServer(reply);
   const client = new grpc.Client(server.target, grpc.credentials.createInsecure());
   try {
