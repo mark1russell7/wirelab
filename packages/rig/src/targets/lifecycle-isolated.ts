@@ -51,11 +51,8 @@ const AMPLIFY_CELL_MS = 40_000;
  */
 const AMPLIFY_SETTLE_MS = 4_000;
 
-/**
- * This function gives the lifecycle target of the provider of `release`. When `paused` has a reason, the random sequences
- * skip the target, and the traces of C013 still use its driver.
- */
-function amplifyTarget(release: "base" | "next", id: string, version: string, paused?: string): LifecycleTarget {
+/** This function gives the lifecycle target of the provider of `release`. */
+function amplifyTarget(release: "base" | "next", id: string, version: string): LifecycleTarget {
   const cells: readonly NamedCell[] = [
     { call: "subscribe", phase: "handshake", control: true, detail: "a subscription whose WebSocket gets its connection_ack", name: `${release}-ack` },
     {
@@ -75,7 +72,6 @@ function amplifyTarget(release: "base" | "next", id: string, version: string, pa
       calls: ["subscribe", "close"],
       detail: "subscriptions of a client, and a close that unsubscribes each subscription",
       settleMs: AMPLIFY_SETTLE_MS,
-      ...(paused !== undefined && { paused }),
       open: () => openDriverInWorker(moduleOf("lifecycle-amplify.ts"), release, AMPLIFY_CELL_MS),
     },
   };
@@ -87,14 +83,5 @@ export const amplifyLifecycleTarget: LifecycleTarget = amplifyTarget("base", "aw
 /**
  * The lifecycle target of the provider of the commit of the fix of F0218 (`amplify-js` #15029). The fix of F0217
  * (`amplify-js` #15027) came later, so this build still has F0217.
- *
- * The random sequences skip this target. In CI, its sequence `[close, settle, subscribe, close, settle]` kept the socket
- * open for more than 4 s. On this computer, the same seed passes. The trace of W26-R45 replays the sequence on the two
- * builds. Then the target gets its sequences again.
  */
-export const amplifyFixedLifecycleTarget: LifecycleTarget = amplifyTarget(
-  "next",
-  "aws-amplify-c08112f/realtime",
-  "4.10.3-unstable-c08112f-20261126145215",
-  "W26-R45: the sequence [close, settle, subscribe, close, settle] failed in CI only",
-);
+export const amplifyFixedLifecycleTarget: LifecycleTarget = amplifyTarget("next", "aws-amplify-c08112f/realtime", "4.10.3-unstable-c08112f-20261126145215");

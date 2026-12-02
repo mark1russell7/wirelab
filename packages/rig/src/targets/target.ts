@@ -252,11 +252,6 @@ export interface LifecycleSequence {
    * documented delay, for example a close 1 s after the last unsubscribe, needs more.
    */
   readonly settleMs?: number;
-  /**
-   * The reason that the random sequences skip the target, with the id of the tracker item that ends it. A trace of C013
-   * still uses the driver.
-   */
-  readonly paused?: string;
   /** This function starts a peer and a client, and gives the driver when the client is open. */
   open(): Promise<LifecycleDriver>;
 }

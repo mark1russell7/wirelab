@@ -12,6 +12,7 @@ import {
   runSequenceProbe,
   sameAsModel,
   sequenceProblems,
+  settled,
   settleTime,
   traceSequence,
   type LifecycleResult,
@@ -166,6 +167,44 @@ describe.runIf(process.env["RIG"] === "1" && lifecycleArm)("the lifecycle probe 
     // The base build gives the fails of the release. Thus the build alone does not change the result.
     expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets.map((one) => one.id)) : []);
   }, 120_000);
+});
+
+/** This function gives a driver whose observation follows `script`: each entry starts at its time in milliseconds after the start. */
+function scriptedDriver(script: readonly (readonly [number, LifecycleObservation])[]): LifecycleDriver {
+  const start = Date.now();
+  return {
+    call: () => undefined,
+    observe: () => script.filter(([atMs]) => atMs <= Date.now() - start).at(-1)?.[1] ?? { state: "closed", peerSessions: 0 },
+    dispose: async () => undefined,
+  };
+}
+
+const CLOSED: LifecycleObservation = { state: "closed", peerSessions: 0 };
+const OPEN: LifecycleObservation = { state: "open", peerSessions: 1 };
+
+describe("the settle of C013 (W26-R45)", () => {
+  it("does not accept a stale agreement: the client opens after the first read and closes later", async () => {
+    // The trace of CI, at a scale of 1 to 4: closed at 0 ms, open at 10 ms, closed at 250 ms.
+    const start = Date.now();
+    const observed = await settled(scriptedDriver([[0, CLOSED], [10, OPEN], [250, CLOSED]]), CLOSED, 1_000, 50, 5);
+    expect(observed).toEqual(CLOSED);
+    expect(Date.now() - start).toBeGreaterThanOrEqual(300);
+  });
+
+  it("starts the hold again after a break in the agreement", async () => {
+    const start = Date.now();
+    const observed = await settled(scriptedDriver([[0, CLOSED], [30, OPEN], [60, CLOSED]]), CLOSED, 1_000, 80, 5);
+    expect(observed).toEqual(CLOSED);
+    expect(Date.now() - start).toBeGreaterThanOrEqual(140);
+  });
+
+  it("gives the last observation when no agreement starts in the limit", async () => {
+    expect(await settled(scriptedDriver([[0, OPEN]]), CLOSED, 60, 20, 5)).toEqual(OPEN);
+  });
+
+  it("gives the observation that disagrees when the client changes after the hold starts and stays changed", async () => {
+    expect(await settled(scriptedDriver([[0, CLOSED], [10, OPEN]]), CLOSED, 100, 200, 5)).toEqual(OPEN);
+  });
 });
 
 describe("the traces of C013", () => {

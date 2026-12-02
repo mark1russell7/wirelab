@@ -118,8 +118,11 @@ export const PAUSES: readonly number[] = [0, 10, 50, 200];
 /** The maximum time in milliseconds for the client to agree with the model after the items of a step, when the target gives no `settleMs`. */
 const SETTLE_LIMIT = 1_500;
 
-/** The time in milliseconds that the probe waits after the client agrees with the model, before it compares again. */
+/** The time in milliseconds of unbroken agreement with the model that ends a settle. */
 const HOLD = 200;
+
+/** The time in milliseconds between two reads of a settle. */
+const SETTLE_EVERY = 20;
 
 /** This function gives the text of an item of a sequence. */
 export const itemText = (item: SequenceItem): string => ("call" in item ? item.call : `pause ${String(item.pause)} ms`);
@@ -160,12 +163,22 @@ export function sequenceProblems(targets: readonly LifecycleTarget[]): string[] 
 class SequenceMismatch extends Error {}
 
 /**
- * This function waits until the observation of `driver` agrees with `expected`, for `limit` milliseconds at most.
- * Then it waits `HOLD` milliseconds more, so that a late session or a late close also shows, and gives the observation.
+ * This function waits until the observation of `driver` agrees with `expected` for `hold` milliseconds with no break. A
+ * read that does not agree starts the wait again. The agreement starts in `limit` milliseconds at most. The function gives
+ * the last observation.
+ *
+ * An agreement at once is not sufficient. The first read after the calls can come before the client acts on them (W26-R45).
+ * For example, the cached observation of a closed client agrees with a close. Then the client opens 10 ms later.
  */
-async function settled(driver: LifecycleDriver, expected: LifecycleObservation, limit: number): Promise<LifecycleObservation> {
-  for (let waited = 0; waited < limit && sameAsModel(driver.observe(), expected) !== "pass"; waited += 20) await delay(20);
-  await delay(HOLD);
+export async function settled(driver: LifecycleDriver, expected: LifecycleObservation, limit: number, hold: number = HOLD, every: number = SETTLE_EVERY): Promise<LifecycleObservation> {
+  let since: number | undefined;
+  for (let waited = 0; waited <= limit + hold; waited += every) {
+    const observation = driver.observe();
+    if (sameAsModel(observation, expected) !== "pass") since = undefined;
+    else if (waited - (since ??= waited) >= hold) return observation;
+    if (since === undefined && waited >= limit) return observation;
+    await delay(every);
+  }
   return driver.observe();
 }
 
@@ -207,14 +220,13 @@ const counterexampleOf = (error: unknown): string => /Counterexample: (.*)/.exec
 /**
  * This function gives random sequences of calls, peer events and pauses to each target. After the items of each step, the
  * client settles and the probe compares it with the model. The seed of a target comes from its id. A fail gives the
- * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences, and a
- * target whose sequences have a pause reason.
+ * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences.
  */
 export async function runSequenceProbe(targets: readonly LifecycleTarget[], options: SequenceOptions = {}): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];
   for (const target of targets) {
     const { sequence } = target;
-    if (sequence === undefined || sequence.paused !== undefined) continue;
+    if (sequence === undefined) continue;
     const base = {
       class: CLASS_ID,
       target: target.id,
