@@ -20,8 +20,8 @@ function handshakeOutcome(socket: Socket): Promise<EscapeOutcome> {
 
 /** This function starts a WebSocket peer that sends `packet` as its first frame, and a client on the WebSocket transport. */
 async function overWebSocket(packet: string): Promise<EscapeOutcome> {
-  const port = await startWsPeer((socket) => socket.send(packet));
-  return handshakeOutcome(new Socket(`http://127.0.0.1:${String(port)}`, { transports: ["websocket"] }));
+  const peer = await startWsPeer((socket) => socket.send(packet));
+  return handshakeOutcome(new Socket(`http://${peer.authority}`, { transports: ["websocket"] }));
 }
 
 /**
@@ -30,7 +30,7 @@ async function overWebSocket(packet: string): Promise<EscapeOutcome> {
  */
 async function overFetch(cut: boolean): Promise<EscapeOutcome> {
   const body = `0${HANDSHAKE}`;
-  const port = await startHttpPeer((request, response) => {
+  const peer = await startHttpPeer((request, response) => {
     if (request.method !== "GET") {
       response.end("ok");
       return;
@@ -42,7 +42,7 @@ async function overFetch(cut: boolean): Promise<EscapeOutcome> {
       setTimeout(() => request.socket.destroy(), 50);
     } else response.end(body);
   });
-  return handshakeOutcome(new Socket(`http://127.0.0.1:${String(port)}`, { transports: [Fetch] }));
+  return handshakeOutcome(new Socket(`http://${peer.authority}`, { transports: [Fetch] }));
 }
 
 /** The scenarios of the target `engine.io-client/handshake`. */

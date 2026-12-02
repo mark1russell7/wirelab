@@ -42,8 +42,12 @@ export function runScenario(module: string, scenario: string, options: ScenarioO
       done = true;
       clearTimeout(limit);
       clearTimeout(drainLimit);
-      resolve(run);
-      void worker.terminate();
+      // The result goes out after the worker stops. Thus the peer of the worker frees its port before the next scenario
+      // starts. At the rung `container`, each peer listens on the one port `RIG_PEER_PORT`.
+      worker.terminate().then(
+        () => resolve(run),
+        () => resolve(run),
+      );
     };
     const limit = setTimeout(() => end({ report: faultReport(`The worker gave no report in ${String(WORKER_LIMIT_MS)} ms.`), exitMs: undefined }), WORKER_LIMIT_MS);
     worker.once("message", (message: ScenarioReport) => {

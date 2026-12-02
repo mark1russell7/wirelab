@@ -4,7 +4,11 @@ import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
 import type { LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
 import {
+  KNOWN_LIFECYCLE_FAILS,
   cellProblems,
+  knownLifecycleFails,
+  lifecycleFailLines,
+  lifecycleLine,
   modelAfter,
   modelOf,
   parseSequence,
@@ -15,7 +19,6 @@ import {
   settled,
   settleTime,
   traceSequence,
-  type LifecycleResult,
   type SequenceTrace,
 } from "./c013.ts";
 import { writeReport } from "./report.ts";
@@ -28,37 +31,17 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const lifecycleArm =
   arm !== undefined && arm.arm.class === "C013" && arm.arm.targets.every((id) => lifecycleTargets.some((one) => one.id === id));
 
-/** The findings of each cell that fails on the version of the rig, by the line of the cell. A ", " divides two findings. */
-const KNOWN: Readonly<Record<string, string>> = {
-  "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000": "F0039",
-  "partysocket/ws | reconnect() during a backoff wait of 10 s": "F0048",
-  "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply": "F0057",
-  "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply": "F0058",
-  "engine.io-client/socket | close() while the handshake request of polling waits for its reply": "F0034",
-  "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket": "F0036",
-  "engine.io-client/socket | a close packet of the peer on WebSocket": "F0035",
-  "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
-  "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
-  "realtime-js/client | connect() while disconnect() closes the socket": "F0016",
-  "sockjs-client/page | close() while xhr-streaming waits for the load of the page": "F0095",
-  "tus-js-client/upload | abort(true) after start(), before the first request": "F0190",
-  "tus-js-client-next/upload | abort(true) after start(), before the first request": "F0190",
-  "aws-amplify/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217, F0218",
-  "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217",
-};
+/** The findings of each cell that fails on the version of the rig, by the line of the cell. */
+const KNOWN = KNOWN_LIFECYCLE_FAILS;
 
 /** This function gives one line for a cell or a result: the target and the detail. */
-const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+const line = lifecycleLine;
 
 /** This function gives each fail of `results` as one line. */
-const failLines = (results: readonly LifecycleResult[]): string[] => results.filter((one) => one.verdict === "fail").map(line);
+const failLines = lifecycleFailLines;
 
 /** This function gives the line of each known fail of the targets with an id in `ids`, in the order of the cells. */
-const knownFails = (ids: readonly string[]): string[] =>
-  lifecycleTargets
-    .filter((target) => ids.includes(target.id))
-    .flatMap((target) => target.cells.map((cell) => line({ target: target.id, detail: cell.detail })))
-    .filter((one) => KNOWN[one] !== undefined);
+const knownFails = (ids: readonly string[]): string[] => knownLifecycleFails(lifecycleTargets.filter((target) => ids.includes(target.id)));
 
 describe("the cells of C013", () => {
   it("use only values of the catalog, and the model has a rule for each cell", () => {

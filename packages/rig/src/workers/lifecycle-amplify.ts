@@ -89,12 +89,12 @@ interface Client {
 type Core = { readonly Amplify: { configure(config: object): void }; readonly Hub: { listen(channel: string, callback: (data: { payload: { event: string; data?: unknown } }) => void): () => void } };
 type Generate = (params: { amplify: unknown }) => { graphql(options: { query: string }): unknown };
 
-/** This function starts a client of `release` on the peer at `port`. */
-function clientOf(release: Release, port: number): Client {
+/** This function starts a client of `release` on the peer at `authority`. */
+function clientOf(release: Release, authority: string): Client {
   const core = (release === "base" ? baseCore : nextCore) as unknown as Core;
   const generate = release === "base" ? (baseClient as unknown as Generate) : (nextClient as unknown as Generate);
   core.Amplify.configure({
-    API: { GraphQL: { endpoint: `http://127.0.0.1:${String(port)}/graphql`, region: "us-east-1", defaultAuthMode: "apiKey", apiKey: "da2-wirelab" } },
+    API: { GraphQL: { endpoint: `http://${authority}/graphql`, region: "us-east-1", defaultAuthMode: "apiKey", apiKey: "da2-wirelab" } },
   });
   let state = "Disconnected";
   const stop = core.Hub.listen("api", ({ payload }) => {
@@ -123,7 +123,7 @@ async function until(done: () => boolean, ms: number): Promise<void> {
  */
 async function subscribeCell(release: Release, ackFirst: boolean): Promise<LifecycleObservation> {
   const peer = await startPeer(ackFirst);
-  const client = clientOf(release, peer.peer.port);
+  const client = clientOf(release, peer.peer.authority);
   const subscription = client.subscribe();
   try {
     await until(() => peer.started() > 0, 25_000);
@@ -139,7 +139,7 @@ async function subscribeCell(release: Release, ackFirst: boolean): Promise<Lifec
 /** This function opens a client of `release` with one subscription, and gives its driver. */
 async function openDriver(release: Release): Promise<LifecycleDriver> {
   const peer = await startPeer(true);
-  const client = clientOf(release, peer.peer.port);
+  const client = clientOf(release, peer.peer.authority);
   const subscriptions = [client.subscribe()];
   await until(() => client.state() === "Connected" && peer.live.size === 1, 5_000);
   if (client.state() !== "Connected") {

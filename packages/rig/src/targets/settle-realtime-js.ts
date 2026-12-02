@@ -18,7 +18,7 @@ const PUSHES = 101;
 /** This function sends 101 presence pushes before the join, and gives the outcome of the push `which`. */
 async function overflow(which: "first" | "last"): Promise<EscapeOutcome> {
   const peer = await openWsPeer(() => undefined);
-  const client = new RealtimeClient(`ws://127.0.0.1:${String(peer.port)}/realtime/v1`, { params: { apikey: "anon" }, timeout: 5_000, logger: () => undefined });
+  const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, timeout: 5_000, logger: () => undefined });
   const channel = client.channel("room");
   channel.subscribe();
   const sends = Array.from({ length: PUSHES }, (_, n) => channel.send({ type: "presence", event: "track", payload: { n } }, { timeout: PUSH_TIMEOUT_MS }));

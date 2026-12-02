@@ -1,7 +1,7 @@
 import { get } from "node:http";
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
-import { containerRouteOf, startPeer } from "./peer-route.ts";
+import { containerRouteOf, peerAddress, peerAddressOf, peerListen, startPeer } from "./peer-route.ts";
 
 /** This function gets the body of `url` on a new connection, with no pool of connections. */
 function bodyOf(url: string): Promise<string> {
@@ -70,5 +70,29 @@ describe("the route of the scripted peer", () => {
     expect(urls[0]).not.toBe(urls[1]);
     expect(urls[0]).toBe(urls[2]);
     expect(urls.every((url) => /^http:\/\/127\.0\.0\.1:920[01]$/.test(url))).toBe(true);
+  });
+
+  it("gives the listen address and the URL address of a peer with its own server at the rung process", () => {
+    expect(peerListen({})).toEqual({ host: "127.0.0.1", port: 0 });
+    expect(peerAddress(4321, {})).toEqual({ host: "127.0.0.1", port: 4321, authority: "127.0.0.1:4321" });
+  });
+
+  it("gives the port of the peer to listen on, and the turning ports of the proxy to connect to, at the rung container", async () => {
+    const env = { RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORT: "9101", RIG_PROXY_HOST: "proxy.test" };
+    expect(peerListen(env)).toEqual({ host: "0.0.0.0", port: 9101 });
+    const first = peerAddress(9101, env);
+    const second = peerAddress(9101, env);
+    expect(first.host).toBe("proxy.test");
+    expect(first.authority).toBe(`proxy.test:${String(first.port)}`);
+    expect([first.port, second.port].sort()).toEqual([9200, 9201]);
+    // A server with its own listener gives its address through the same route.
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const own = peerAddressOf(server, {});
+      expect(own.authority).toBe(`127.0.0.1:${String(own.port)}`);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 });

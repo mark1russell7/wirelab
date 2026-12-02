@@ -12,7 +12,7 @@ const TIMEOUT_MS = 5_000;
 /** This function connects a client to a peer, waits for the open socket, and then disconnects the client. */
 async function connectThenDisconnect(): Promise<EscapeOutcome> {
   const peer = await openWsPeer(() => undefined);
-  const client = new RealtimeClient(`ws://127.0.0.1:${String(peer.port)}/realtime/v1`, { params: { apikey: "anon" }, timeout: TIMEOUT_MS, logger: () => undefined });
+  const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, timeout: TIMEOUT_MS, logger: () => undefined });
   client.connect();
   const deadline = performance.now() + 3_000;
   while (!client.isConnected() && performance.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));

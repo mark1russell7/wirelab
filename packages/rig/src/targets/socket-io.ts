@@ -2,11 +2,11 @@
  * The wire target of `socket.io-client`. A scripted peer of `ws` speaks Engine.IO 4 on the WebSocket transport. It
  * opens the session, accepts the main namespace and acknowledges each event.
  */
-import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { Manager, io, type Socket } from "socket.io-client";
 import { WebSocketServer } from "ws";
 import { outcomeOf } from "../outcome.ts";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget, WireTarget } from "./target.ts";
 
@@ -25,7 +25,7 @@ const EVENT = /^2(\d+)(\[.*)$/s;
  */
 async function withPeer<T>(use: (url: string, wire: string[]) => Promise<T>): Promise<T> {
   const wire: string[] = [];
-  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const server = new WebSocketServer(peerListen());
   server.on("connection", (socket) => {
     socket.send(OPEN);
     socket.on("message", (data) => {
@@ -44,7 +44,7 @@ async function withPeer<T>(use: (url: string, wire: string[]) => Promise<T>): Pr
   });
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
-    return await use(`ws://127.0.0.1:${String((server.address() as AddressInfo).port)}`, wire);
+    return await use(`ws://${peerAddressOf(server).authority}`, wire);
   } finally {
     for (const socket of server.clients) socket.terminate();
     await new Promise((resolve) => server.close(resolve));
@@ -106,7 +106,7 @@ interface NamespacePeer {
  */
 async function withNamespacePeer<T>(acceptDelay: number, use: (peer: NamespacePeer) => Promise<T>): Promise<T> {
   const live = new Map<object, number>();
-  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const server = new WebSocketServer(peerListen());
   server.on("connection", (socket) => {
     live.set(socket, 0);
     socket.on("close", () => live.delete(socket));
@@ -129,7 +129,7 @@ async function withNamespacePeer<T>(acceptDelay: number, use: (peer: NamespacePe
   });
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
-    const url = `ws://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+    const url = `ws://${peerAddressOf(server).authority}`;
     return await use({ url, sessions: () => [...live.values()].reduce((sum, one) => sum + one, 0) });
   } finally {
     for (const socket of server.clients) socket.terminate();

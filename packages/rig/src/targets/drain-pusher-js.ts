@@ -23,7 +23,7 @@ async function disconnect(backoff: boolean): Promise<EscapeOutcome> {
     socket.send(established(connections));
     if (backoff && connections === 1) setTimeout(() => socket.close(4100, "Over capacity"), 100);
   });
-  const client = new Pusher("app-key", { cluster: "mt1", wsHost: "127.0.0.1", wsPort: peer.port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
+  const client = new Pusher("app-key", { cluster: "mt1", wsHost: peer.host, wsPort: peer.port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
   const outcome = await settleWithin(3_000, (settle) => {
     if (backoff) client.connection.bind("connecting_in", () => settle("connecting_in event, then disconnect()"));
     else client.connection.bind("connected", () => settle("connected, then disconnect()"));

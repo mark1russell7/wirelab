@@ -12,7 +12,7 @@ const DELAY_MS = 4_000;
 /** This function starts a peer that accepts or refuses the upgrade, closes the client at its first `open` or `error` event, and closes the peer. */
 async function closeAfter(accept: boolean): Promise<EscapeOutcome> {
   const peer = await openWsPeer(() => undefined, accept);
-  const client = new WebSocket(`ws://127.0.0.1:${String(peer.port)}/`, undefined, { minReconnectionDelay: DELAY_MS, maxReconnectionDelay: DELAY_MS });
+  const client = new WebSocket(`ws://${peer.authority}/`, undefined, { minReconnectionDelay: DELAY_MS, maxReconnectionDelay: DELAY_MS });
   const outcome = await settleWithin(3_000, (settle) => {
     client.addEventListener("open", () => settle("open event, then close()"));
     client.addEventListener("error", () => settle("error event, then close()"));

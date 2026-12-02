@@ -420,7 +420,8 @@
     "fixLink": "https://github.com/supabase/supabase-js/blob/02d2e8f12079955a28901d95e8513846d01a3c3e/packages/core/realtime-js/src/lib/serializer.ts#L143",
     "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
     "folder": "packages/core/realtime-js",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "engine-io-client-c008",
@@ -433,7 +434,8 @@
     "fixLink": "https://github.com/socketio/socket.io/blob/e94e021452b1020172fe2b7bafb646f38e96427c/packages/engine.io-client/lib/socket.ts#L768",
     "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
     "folder": "packages/engine.io-client",
-    "copy": ["build"]
+    "copy": ["build"],
+    "rungs": ["container"]
   },
   {
     "id": "pusher-js-c008",
@@ -446,7 +448,8 @@
     "fixLink": "https://github.com/pusher/pusher-js/blob/6ea9e1597cc4633af8f4041172a4cca47604bcfc/src/core/connection/handshake/index.ts#L63",
     "build": "npm ci --ignore-scripts && make node",
     "folder": ".",
-    "copy": ["dist/node"]
+    "copy": ["dist/node"],
+    "rungs": ["container"]
   },
   {
     "id": "partysocket-c008",
@@ -590,7 +593,8 @@
     "fixLink": "https://github.com/cloudflare/partykit/blob/f0a2e97d233f24545b2648aec2ed6a191e11074e/packages/partysocket/src/ws.ts#L672",
     "build": "npm ci --ignore-scripts && npm run build -w partysocket",
     "folder": "packages/partysocket",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "socket-io-client-c013",
@@ -603,7 +607,8 @@
     "fixLink": "https://github.com/socketio/socket.io/pull/5623",
     "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client && npm run compile -w socket.io-parser && npm run compile -w socket.io-client",
     "folder": "packages/socket.io-client",
-    "copy": ["build"]
+    "copy": ["build"],
+    "rungs": ["container"]
   },
   {
     "id": "engine-io-client-c013",
@@ -616,7 +621,8 @@
     "fixLink": "https://github.com/socketio/socket.io/pull/5575",
     "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
     "folder": "packages/engine.io-client",
-    "copy": ["build"]
+    "copy": ["build"],
+    "rungs": ["container"]
   },
   {
     "id": "realtime-js-c013",
@@ -629,7 +635,8 @@
     "fixLink": "https://github.com/supabase/supabase-js/pull/2816",
     "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
     "folder": "packages/core/realtime-js",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "arrow-js-551",

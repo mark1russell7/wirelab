@@ -60,8 +60,8 @@ function urlStorage(fails: boolean): base.UrlStorage {
  */
 async function upload(release: "base" | "next", start: Start, fails: boolean): Promise<EscapeOutcome> {
   const offsets = new Map<string, number>();
-  const port = await startHttpPeer((request, response) => answer(offsets, request, response));
-  const endpoint = `http://127.0.0.1:${String(port)}/files/`;
+  const peer = await startHttpPeer((request, response) => answer(offsets, request, response));
+  const endpoint = `http://${peer.authority}/files/`;
   return settleWithin(3_000, (settle) => {
     const options = {
       endpoint,

@@ -2,11 +2,11 @@
  * The cause target of `partysocket`: `close()` with a close code that the WebSocket API rejects. A peer of `ws` accepts
  * each connection. `partysocket` uses the global WebSocket of Node.js, which accepts only the codes 1000 and 3000 to 4999.
  */
-import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { openWsPeer } from "./escape-peer.ts";
 import { heldPeer, openOrClean, untilOpen } from "./held-peer.ts";
 import type { CauseTarget, LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget, TypeTarget } from "./target.ts";
@@ -25,10 +25,10 @@ interface Closable {
 
 /** This function starts a peer that accepts each connection, gives the URL of the peer to `use`, and gives the result of `use`. */
 async function withPeer<T>(use: (url: string) => Promise<T>): Promise<T> {
-  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const server = new WebSocketServer(peerListen());
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
-    return await use(`ws://127.0.0.1:${String((server.address() as AddressInfo).port)}/`);
+    return await use(`ws://${peerAddressOf(server).authority}/`);
   } finally {
     // The peer ends each connection, also the inner socket that the trigger leaves open (F0038).
     for (const socket of server.clients) socket.terminate();
@@ -75,7 +75,7 @@ export const partysocketCloseCodeTarget: CauseTarget = {
  * `use`. With `endFirst`, the peer ends the first connection at once, so the client enters its backoff wait.
  */
 async function withCountingPeer<T>(endFirst: boolean, use: (url: string, sessions: () => number) => Promise<T>): Promise<T> {
-  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const server = new WebSocketServer(peerListen());
   let connections = 0;
   server.on("connection", (socket) => {
     connections += 1;
@@ -83,7 +83,7 @@ async function withCountingPeer<T>(endFirst: boolean, use: (url: string, session
   });
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
-    const url = `ws://127.0.0.1:${String((server.address() as AddressInfo).port)}/`;
+    const url = `ws://${peerAddressOf(server).authority}/`;
     return await use(url, () => [...server.clients].filter((one) => one.readyState === one.OPEN).length);
   } finally {
     for (const socket of server.clients) socket.terminate();
@@ -155,7 +155,7 @@ export const partysocketLifecycleTarget: LifecycleTarget = {
 /** This function gives the message of the error event of `partysocket/ws` when the peer refuses the upgrade. */
 const errorMessageOfRefusal = async (): Promise<unknown> => {
   const peer = await openWsPeer(() => undefined, false);
-  const socket = new ReconnectingWebSocket(`ws://127.0.0.1:${String(peer.port)}/`, [], { maxRetries: 0 });
+  const socket = new ReconnectingWebSocket(`ws://${peer.authority}/`, [], { maxRetries: 0 });
   try {
     return await new Promise<unknown>((resolve, reject) => {
       const limit = setTimeout(() => reject(new Error("no error event in 2000 ms")), 2_000);
