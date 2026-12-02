@@ -8,11 +8,13 @@ This package holds the conformance suite of Connect, gRPC and gRPC-Web for RPC c
 | --- | --- | --- |
 | `connect-node` | `@connectrpc/connect-node` | Connect, gRPC and gRPC-Web, over HTTP/1.1 and HTTP/2 |
 | `grpc-js` | `@grpc/grpc-js` | gRPC over HTTP/2, with the binary codec |
+| `protobuf-ts-grpc` | `@protobuf-ts/grpc-transport` | gRPC over HTTP/2, on a channel of `grpc-js` |
+| `protobuf-ts-grpcweb` | `@protobuf-ts/grpcweb-transport` | gRPC-Web over HTTP/1.1 with `fetch`: unary calls and server streams |
 
 - `connect-node` is the control. The Connect project tests it with this suite, with no known failures.
 - The control proves the suite. Version 2.3.0 fails 24 of 6600 cases. The tag v2.3.1 of `connect-es` has the two fixes, but npm does not have this version.
 - No project tests `grpc-js` with this suite. The client has no generated code: it calls each method by its path, with the codec of `@bufbuild/protobuf`.
-- The transports of `protobuf-ts` come next.
+- No project tests the transports of `protobuf-ts` with this suite. The clients give each transport the codec of `@bufbuild/protobuf`, thus the suite tests the transports.
 
 ## What the suite tests
 
@@ -27,6 +29,7 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 | `src/clients.ts` | The clients under test, by name. |
 | `src/clients/connect-node.ts` | The transport of `connect-node` for each request. |
 | `src/clients/grpc-js.ts` | The channel and the calls of `grpc-js` for each request. |
+| `src/clients/protobuf-ts.ts` | The calls of the two `protobuf-ts` transports for each request. |
 | `conformance/<client>.yaml` | The features of each client. The runner makes a test case for each mix of features. |
 | `conformance/known-failing-<client>.txt` | The known failures of each client, with the identifier of each finding. |
 | `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause. |

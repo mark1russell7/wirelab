@@ -1,0 +1,1 @@
+# The known flaky cases of protobuf-ts-grpcweb: one test name pattern on each line, with its cause. A flaky case can pass or fail.

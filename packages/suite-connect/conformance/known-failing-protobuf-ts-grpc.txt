@@ -1,0 +1,1 @@
+# The known failures of protobuf-ts-grpc: one test name pattern on each line, with the finding that tells its fault.

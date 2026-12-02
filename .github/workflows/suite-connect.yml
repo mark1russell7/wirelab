@@ -37,6 +37,8 @@ jobs:
         client:
           - connect-node
           - grpc-js
+          - protobuf-ts-grpc
+          - protobuf-ts-grpcweb
     name: Suite Connect (${{ matrix.client }})
     env:
       RUNNER_VERSION: v1.0.7

@@ -24,6 +24,10 @@
     "@connectrpc/connect": "^2.3.0",
     "@connectrpc/connect-node": "^2.3.0",
     "@grpc/grpc-js": "^1.14.7",
-    "@mark1russell7/text": "^0.0.28"
+    "@mark1russell7/text": "^0.0.28",
+    "@protobuf-ts/grpc-transport": "^2.11.1",
+    "@protobuf-ts/grpcweb-transport": "^2.11.1",
+    "@protobuf-ts/runtime": "^2.11.1",
+    "@protobuf-ts/runtime-rpc": "^2.11.1"
   }
 }
