@@ -30,7 +30,8 @@ export interface LifecycleRule {
  * The lifecycle model. A close ends the client and each of its sessions, in each phase before the end. A connect
  * during the connect or the handshake makes no second session. A connect during or after a close opens the client
  * again with one session. A reconnect opens the client again at once, with one session, also during a backoff wait.
- * A close packet of the peer ends the client and its session.
+ * A close packet of the peer ends the client and its session. An abort ends the client and each of its sessions, as a
+ * close does. A subscribe opens the client with one session, also when the first connect fails and a retry connects.
  *
  * When the peer closes the probe transport of an upgrade, the client stays open on its old transport. Thus a send after
  * the close reaches the peer.
@@ -40,6 +41,8 @@ export const LIFECYCLE_MODEL: readonly LifecycleRule[] = [
   { call: "connect", phases: ["connecting", "handshake", "closing", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "reconnect", phases: ["open", "backoff"], expect: { state: "open", peerSessions: 1 } },
   { call: "peer close packet", phases: ["open"], expect: { state: "closed", peerSessions: 0 } },
+  { call: "abort", phases: ["connecting", "handshake", "open"], expect: { state: "closed", peerSessions: 0 } },
+  { call: "subscribe", phases: ["handshake", "open", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "peer transport close", phases: ["upgrade"], expect: { state: "open", peerSessions: 1, delivered: true } },
 ];
 
