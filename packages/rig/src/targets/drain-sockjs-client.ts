@@ -3,9 +3,18 @@
  * after an open, while a transport connects, or while the request of `/info` is pending. The scripted server ends each
  * connection at its close, and that end clears the timer of `/info`. So the scenario of F0068 counts the requests of
  * `/info` that start after `close()`.
+ *
+ * The scripted server listens on the route of `src/peer-route.ts`. Thus at the rung `container`, each request and each
+ * WebSocket of the client goes through the fault proxy.
  */
-import { openFrame, startSession, until } from "@wirelab/suite-sockjs";
+import { openFrame, sockServerOptions, startClient, until, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
+import { startPeer } from "../peer-route.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
+
+/** This function starts the scripted server of `script` on the route, and a client with `client` on it. */
+async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
+  return startClient(await startPeer(sockServerOptions(script)), client);
+}
 
 /** The option `timeout` of the client in ms. A transport timer that stays after `close()` keeps the worker alive this long. */
 const TIMEOUT_MS = 6_000;
@@ -37,7 +46,12 @@ async function closeWhileTransportConnects(): Promise<EscapeOutcome> {
   }
 }
 
-/** The option `timeout` of the client in ms in the fallback scenarios. It is longer than `rto` times the round trips of a local run. */
+/**
+ * The option `timeout` of the client in ms in the fallback scenarios. It is longer than `rto` times the round trips of a local run.
+ * The open frame of the control comes `POLL_OPEN_MS` after the start of `xhr-polling`, 500 ms before this timeout. The proxy of
+ * the rung `container` adds approximately 50 ms of delay and 15 ms of split gaps to a connection (`src/container/plan.ts`), so
+ * the margin stays sufficient.
+ */
 const FALLBACK_TIMEOUT_MS = 2_000;
 
 /** The time in ms after the start of `xhr-polling` before the server sends the open frame. */

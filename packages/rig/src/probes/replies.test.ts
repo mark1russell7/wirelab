@@ -44,7 +44,7 @@ const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[
   // Each bad escape replaces the code of the wire.
   [c003, c003.knownFailLines],
   // A trailers-only stream loses its trailers.
-  [c032, linesWhere(c032, () => true)],
+  [c032, c032.knownFailLines],
   // The details with the code 0 hide the status 13 on connect-web (`c033.ts`). viem 2.58.0 gives `undefined` for an
   // empty 200 (F0159). postgrest-js gives a success for a HEAD 404 (F0168) and for a 500 with a JSON scalar that is
   // not empty (F0169).

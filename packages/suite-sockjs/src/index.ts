@@ -16,6 +16,8 @@ export {
   serverId,
   sessionId,
   sessionPath,
+  sockServerOptions,
+  startClient,
   startSession,
   startSockServer,
   transports,

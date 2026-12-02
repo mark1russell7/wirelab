@@ -1,13 +1,13 @@
 /**
  * The targets of `rxjs`: the codec of the app and `multiplex` in `webSocket`. A peer of `ws` sends the frames of a
- * script to the client and records each frame of the client.
+ * script to the client and records each frame of the client. The peer listens on the route of `src/peer-route.ts`.
  */
-import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { take } from "rxjs";
 import { webSocket } from "rxjs/webSocket";
 import { WebSocketServer, type WebSocket } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import type { CauseTarget, TypeTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
@@ -21,14 +21,14 @@ interface PeerScript {
 
 /** This function starts the peer with `script`, gives the URL of the peer to `use`, and gives the result of `use`. */
 async function withPeer<T>(script: PeerScript, use: (url: string) => Promise<T>): Promise<T> {
-  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const server = new WebSocketServer(peerListen());
   server.on("connection", (socket) => {
     script.open?.(socket);
     socket.on("message", (data) => script.frame?.(socket, String(data)));
   });
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
-    return await use(`ws://127.0.0.1:${String((server.address() as AddressInfo).port)}`);
+    return await use(`ws://${peerAddressOf(server).authority}`);
   } finally {
     for (const socket of server.clients) socket.terminate();
     await new Promise((resolve) => server.close(resolve));

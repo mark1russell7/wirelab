@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
 import { wireTargets } from "../targets/wire-targets.ts";
-import { runWireProbe, wireCases, wireVerdict } from "./c032.ts";
+import { KNOWN_WIRE_FAILS, knownWireFails, runWireProbe, wireCases, wireVerdict } from "./c032.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
@@ -15,13 +15,7 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const wireArm = arm !== undefined && arm.arm.class === "C032" && arm.arm.targets.every((id) => wireTargets.some((one) => one.id === id));
 
 /** The finding of each wire target. The trigger of each target fails on the version of the rig. */
-const KNOWN: Readonly<Record<string, string>> = {
-  "mqtt/suback-partial": "F0115",
-  "mqtt/offline-subscribe": "F0120",
-  "mqtt/unsuback-failure": "F0121",
-  "rxjs/multiplex-submsg": "F0004",
-  "socket.io-client/retries-ack": "F0064",
-};
+const KNOWN = KNOWN_WIRE_FAILS;
 
 /** This function gives one line for a case or a result: the target and the detail. */
 const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
@@ -30,10 +24,7 @@ const line = (one: { readonly target: string; readonly detail: string }): string
 const failLines = (results: readonly ReplyResult[]): string[] => results.filter((one) => one.verdict === "fail").map(line);
 
 /** This function gives the line of the trigger of each wire target of `targets`. Each one fails on the versions of the rig. */
-const knownFails = (targets: readonly { readonly id: string }[]): string[] =>
-  wireCases(wireTargets.filter((one) => targets.some((target) => target.id === one.id)))
-    .filter((one) => one.control !== true)
-    .map(line);
+const knownFails = (targets: readonly { readonly id: string }[]): string[] => knownWireFails(wireTargets.filter((one) => targets.some((target) => target.id === one.id)));
 
 describe("the wire cases of C032", () => {
   const cases = wireCases(wireTargets);
