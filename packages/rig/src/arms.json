@@ -716,5 +716,44 @@
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
     "sparse": ["packages/grpcweb-transport"]
+  },
+  {
+    "id": "realtime-js-c007",
+    "class": "C007",
+    "targets": ["realtime-js/push-buffer"],
+    "package": "@supabase/realtime-js",
+    "repository": "supabase/supabase-js",
+    "base": "02d2e8f12079955a28901d95e8513846d01a3c3e",
+    "patch": "arms/realtime-js-c007.patch",
+    "fixLink": "https://github.com/supabase/supabase-js/pull/2671",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts && npx --yes pnpm@11.1.2 --filter @supabase/realtime-js run build",
+    "folder": "packages/core/realtime-js",
+    "copy": ["dist"]
+  },
+  {
+    "id": "socket-io-client-5622",
+    "class": "C007",
+    "targets": ["socket.io-client/volatile"],
+    "package": "socket.io-client",
+    "repository": "mark1russell7/socket.io",
+    "base": "545e9848500d6133c9a1cdb6fee87009d0150f9c",
+    "fix": "1c55bfa432988c229dbb5ea9d63ff7377c4b386c",
+    "fixLink": "https://github.com/socketio/socket.io/pull/5622",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client && npm run compile -w socket.io-parser && npm run compile -w socket.io-client",
+    "folder": "packages/socket.io-client",
+    "copy": ["build"]
+  },
+  {
+    "id": "mqtt-2119",
+    "class": "C007",
+    "targets": ["mqtt/topic-alias"],
+    "package": "mqtt",
+    "repository": "mqttjs/MQTT.js",
+    "base": "1a29bebea638799398de6c2b40b7f7c155deab6e",
+    "fix": "da07af26655cedf82be1b4301cc14987f62b59fd",
+    "fixLink": "https://github.com/mqttjs/MQTT.js/pull/2119",
+    "build": "npm ci --ignore-scripts && npm run build:ts",
+    "folder": ".",
+    "copy": ["build"]
   }
 ]

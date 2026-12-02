@@ -31,9 +31,9 @@
   },
   {
     "class": "C007",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c007.ts",
-    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34)."
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). The target grpc-js/unary-messages found F0250."
   },
   {
     "class": "C008",

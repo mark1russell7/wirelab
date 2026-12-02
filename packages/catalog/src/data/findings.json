@@ -2483,5 +2483,15 @@
     "kind": "correctness",
     "title": "A response cut inside a message ends with success when its trailers have grpc-status 0",
     "note": "The C017 probe finds it on the stream target at each cut: in the length prefix, after the prefix and inside the payload, of the first, a middle or a frame after the last message. The unary call fails the same way for a cut frame after its one message. The client drops the bytes of the incomplete message at the end of the stream. The Connect conformance cases incomplete-message and incomplete-message-prefix of gRPC Unexpected Responses fail for the same cause."
+  },
+  {
+    "id": "F0250",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "correctness",
+    "title": "A unary call that gets 2 response messages and the status OK never ends",
+    "note": "The C007 probe finds it on the target grpc-js/unary-messages. The call has no deadline, and its callback does not run. The same call with 1 message resolves. The closed issue grpc-node#2768 told the same fault, and 1.10.10 had its fix. The Connect conformance cases unary/multiple-responses of gRPC Unexpected Responses wait until their deadline for the same cause."
   }
 ]
