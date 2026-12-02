@@ -1,1 +1,6 @@
 # The known failures of grpc-js: one test name pattern on each line, with the finding that tells its fault.
+
+# grpc/grpc-node#3127: a secure channel to an IP address sets the address as the TLS server name. Node 25 and later
+# refuse this, so no TLS connection opens. The pull request grpc/grpc-node#3129 has the fix.
+**/TLS:true/**
+TLS Client Certs/**

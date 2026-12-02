@@ -1,3 +1,4 @@
+import type { EventEmitter } from "node:events";
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import type { DescMessage, DescMethod, Message, MessageShape } from "@bufbuild/protobuf";
 import { BinaryReader, WireType } from "@bufbuild/protobuf/wire";
@@ -111,6 +112,8 @@ interface Call {
   readonly metadata: Metadata;
   live: grpc.Call | undefined;
   status: Promise<StatusObject> | undefined;
+  /** The first `error` event of a stream. A stream with no listener for it stops the process. */
+  error: unknown;
 }
 
 function cancel(call: Call): void {
@@ -124,6 +127,10 @@ function watch<T extends grpc.Call>(call: Call, live: T): T {
     call.result.responseHeaders = metadataHeaders(metadata);
   });
   call.status = new Promise((resolve) => live.on("status", resolve));
+  // The type of a unary call has no `error` event, but each call of `@grpc/grpc-js` is an event emitter.
+  (live as EventEmitter).on("error", (error: unknown) => {
+    call.error ??= error;
+  });
   return live;
 }
 
@@ -181,6 +188,7 @@ async function serverStream(client: grpc.Client, call: Call, method: DescMethod)
     cancel(call);
   }
   for await (const response of stream) receive(call, (response as Response).payload);
+  if (call.error !== undefined) throw call.error;
 }
 
 async function clientStream(client: grpc.Client, call: Call, method: DescMethod): Promise<void> {
@@ -233,6 +241,7 @@ async function bidiStream(client: grpc.Client, call: Call, method: DescMethod): 
     if (next.done === true) break;
     receive(call, next.value.payload);
   }
+  if (call.error !== undefined) throw call.error;
 }
 
 /**
@@ -277,6 +286,7 @@ export async function invokeGrpcJsClient(request: ClientCompatRequest): Promise<
     metadata: grpcMetadata(request),
     live: undefined,
     status: undefined,
+    error: undefined,
   };
   const client = new grpc.Client(channel.target, channel.credentials, channel.options);
   try {

@@ -54,12 +54,28 @@ function unaryRequest(port: number, protocol: Protocol): ClientCompatRequest {
 }
 
 describe("the client program", () => {
-  it("answers each request with its test name, in order", async () => {
+  it("answers each request with its test name", async () => {
     const answer = async () => create(ClientResponseResultSchema);
     const names = (await served([create(ClientCompatRequestSchema, { testName: "a" }), create(ClientCompatRequestSchema, { testName: "b" })], answer)).map(
       (response) => response.testName,
     );
     expect(names).toEqual(["a", "b"]);
+  });
+
+  it("answers a later request while an earlier call waits", async () => {
+    // A call that hangs stops only its own case. Before the fix, it stopped each case after it.
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const answer = async (request: ClientCompatRequest) => {
+      if (request.testName === "held") await held;
+      else release();
+      return create(ClientResponseResultSchema);
+    };
+    const requests = [create(ClientCompatRequestSchema, { testName: "held" }), create(ClientCompatRequestSchema, { testName: "free" })];
+    const names = (await served(requests, answer)).map((response) => response.testName);
+    expect(names).toEqual(["free", "held"]);
   });
 
   it("gives an error result for a method that the client does not have", async () => {
