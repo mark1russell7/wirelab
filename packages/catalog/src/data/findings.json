@@ -2455,6 +2455,16 @@
     "note": "The C034 probe finds it on the unary target. A unary response with no message or with 2 messages gives DATA_LOSS, and the gRPC table gives UNIMPLEMENTED. A message with the compressed flag gives DATA_LOSS (premature EOF), and the table gives INTERNAL. A content type that is not gRPC-web gives INTERNAL, and the table gives UNKNOWN. A header grpc-status wins over the trailer frame of the body. The 8 cases of grpc-web-client/unexpected in the known fails of the Connect conformance suite fail for the same causes."
   },
   {
+    "id": "F0246",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "correctness",
+    "title": "A frame that comes after the close frame of the server in the same tick still runs, so a clean close ends with 1006",
+    "note": "The C016 probe finds it on the client of websocket 1.0.35. The connection parses a frame only while connected is true, but it runs each frame in a later tick. When the close frame 1000 and a late message, ping or close come as two chunks in one tick, the late frame runs after the close: the application gets the message or the ping, and the connection writes a pong or a close after socket.end(). The write fails with ERR_STREAM_WRITE_AFTER_END, so the connection gives the event error and closes with 1006, not 1000. One tick later, the connection ignores the frame. The Autobahn cases of suite-autobahn showed these traces in CI."
+  },
+  {
     "id": "F0247",
     "package": "@grpc/grpc-js",
     "version": "1.14.7",

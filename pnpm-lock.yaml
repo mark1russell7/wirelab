@@ -392,6 +392,9 @@ importers:
       viem-2.58.1:
         specifier: npm:viem@2.58.1
         version: viem@2.58.1(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7)
+      websocket:
+        specifier: 1.0.35
+        version: 1.0.35(supports-color@7.2.0)
       ws:
         specifier: 8.23.0
         version: 8.23.0(bufferutil@4.2.0)(utf-8-validate@5.0.10)
@@ -405,6 +408,9 @@ importers:
       '@types/sockjs-client':
         specifier: ^1.5.4
         version: 1.5.4
+      '@types/websocket':
+        specifier: 1.0.10
+        version: 1.0.10
       '@types/ws':
         specifier: 8.18.2
         version: 8.18.2
