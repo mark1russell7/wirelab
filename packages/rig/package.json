@@ -52,7 +52,7 @@
     "engine.io-client": "6.6.8",
     "ethers": "6.17.0",
     "fast-check": "^4.11.0",
-    "faye-websocket": "0.11.4",
+    "faye-websocket": "0.12.0",
     "graphql": "16.15.0",
     "graphql-request": "7.4.0",
     "graphql-ws": "6.4.3",
