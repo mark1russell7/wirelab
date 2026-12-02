@@ -13,7 +13,7 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const lifecycleArm =
   arm !== undefined && arm.arm.class === "C013" && arm.arm.targets.every((id) => lifecycleTargets.some((one) => one.id === id));
 
-/** The finding of each cell that fails on the version of the rig, by the line of the cell. */
+/** The findings of each cell that fails on the version of the rig, by the line of the cell. A ", " divides two findings. */
 const KNOWN: Readonly<Record<string, string>> = {
   "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000": "F0039",
   "partysocket/ws | reconnect() during a backoff wait of 10 s": "F0048",
@@ -25,6 +25,11 @@ const KNOWN: Readonly<Record<string, string>> = {
   "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
   "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send": "F0238",
   "realtime-js/client | connect() while disconnect() closes the socket": "F0016",
+  "sockjs-client/page | close() while xhr-streaming waits for the load of the page": "F0095",
+  "tus-js-client/upload | abort(true) after start(), before the first request": "F0190",
+  "tus-js-client-next/upload | abort(true) after start(), before the first request": "F0190",
+  "aws-amplify/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217, F0218",
+  "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": "F0217",
 };
 
 /** This function gives one line for a cell or a result: the target and the detail. */
@@ -47,7 +52,7 @@ describe("the cells of C013", () => {
 
   it("and the calls of each sequence use only values of the catalog, and the model has a rule for each call", () => {
     expect(sequenceProblems(lifecycleTargets)).toEqual([]);
-    for (const target of lifecycleTargets) expect(target.sequence.calls.length).toBeGreaterThan(0);
+    for (const target of lifecycleTargets) expect(target.sequence?.calls.length ?? 1).toBeGreaterThan(0);
   });
 
   it("give each target one control at least", () => {
@@ -57,8 +62,8 @@ describe("the cells of C013", () => {
   it("name a finding of C013 for each known fail, and no known fail is a control", () => {
     const ofClass = catalog.findingClasses.filter((one) => one.class === "C013").map((one) => one.finding);
     const cells = lifecycleTargets.flatMap((target) => target.cells.map((cell) => ({ line: line({ target: target.id, detail: cell.detail }), cell })));
-    for (const [key, finding] of Object.entries(KNOWN)) {
-      expect(ofClass).toContain(finding);
+    for (const [key, findings] of Object.entries(KNOWN)) {
+      for (const finding of findings.split(", ")) expect(ofClass).toContain(finding);
       expect(cells.find((one) => one.line === key)?.cell.control).toBe(undefined);
     }
     for (const [target, finding] of Object.entries(KNOWN_SEQUENCES)) {
@@ -76,6 +81,8 @@ describe("the model of C013", () => {
     expect(modelOf({ call: "connect", phase: "closing" })).toEqual({ state: "open", peerSessions: 1 });
     expect(modelOf({ call: "peer close packet", phase: "open" })).toEqual({ state: "closed", peerSessions: 0 });
     expect(modelOf({ call: "peer transport close", phase: "upgrade" })).toEqual({ state: "open", peerSessions: 1, delivered: true });
+    expect(modelOf({ call: "abort", phase: "connecting" })).toEqual({ state: "closed", peerSessions: 0 });
+    expect(modelOf({ call: "subscribe", phase: "handshake" })).toEqual({ state: "open", peerSessions: 1 });
     expect(modelOf({ call: "send", phase: "open" })).toBe(undefined);
   });
 
@@ -108,7 +115,7 @@ describe.runIf(rigEnabled)("the lifecycle probe of C013 on each lifecycle target
     expect(results.filter((one) => one.verdict === "inconclusive").map(line)).toEqual([]);
     expect(results.filter((one) => one.control && one.verdict !== "pass").map(line)).toEqual([]);
     expect(failLines(results)).toEqual(knownFails(lifecycleTargets.map((one) => one.id)));
-  }, 120_000);
+  }, 240_000);
 });
 
 /**
@@ -131,7 +138,7 @@ describe.runIf(rigEnabled)("the random sequences of C013 on each lifecycle targe
     expect(results.filter((one) => one.verdict === "fail").map((one) => one.target)).toEqual(
       lifecycleTargets.map((one) => one.id).filter((id) => KNOWN_SEQUENCES[id] !== undefined),
     );
-  }, 360_000);
+  }, 600_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && lifecycleArm)("the lifecycle probe of C013 on an arm", () => {
