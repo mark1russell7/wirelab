@@ -2287,6 +2287,12 @@
   },
   {
     "class": "C034",
+    "dimension": "body",
+    "order": 5,
+    "value": "gRPC-web trailers"
+  },
+  {
+    "class": "C034",
     "dimension": "status",
     "order": 1,
     "value": "HTTP 400"
@@ -2338,6 +2344,54 @@
     "dimension": "status",
     "order": 9,
     "value": "invalid handshake"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 10,
+    "value": "HTTP 401"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 11,
+    "value": "HTTP 403"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 12,
+    "value": "HTTP 404"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 13,
+    "value": "HTTP 429"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 14,
+    "value": "HTTP 502"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 15,
+    "value": "HTTP 504"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 16,
+    "value": "HTTP 409"
+  },
+  {
+    "class": "C034",
+    "dimension": "status",
+    "order": 17,
+    "value": "HTTP 412"
   },
   {
     "class": "C035",
@@ -2629,6 +2683,12 @@
   },
   {
     "class": "C041",
+    "dimension": "headers",
+    "order": 5,
+    "value": "gRPC-web trailer frame"
+  },
+  {
+    "class": "C041",
     "dimension": "name",
     "order": 1,
     "value": "Authorization vs authorization"
@@ -2638,6 +2698,18 @@
     "dimension": "name",
     "order": 2,
     "value": "Prefer"
+  },
+  {
+    "class": "C041",
+    "dimension": "name",
+    "order": 3,
+    "value": "Grpc-Status vs grpc-status"
+  },
+  {
+    "class": "C041",
+    "dimension": "name",
+    "order": 4,
+    "value": "X-Trailer vs x-trailer"
   },
   {
     "class": "C042",

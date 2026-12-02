@@ -7,6 +7,7 @@ import * as c003 from "./c003.ts";
 import * as c032 from "./c032.ts";
 import * as c033 from "./c033.ts";
 import * as c034 from "./c034.ts";
+import * as c041 from "./c041.ts";
 import { caseProblems, expectCode, expectError, expectTrailer, replyFailLines as failLines, replyLine as line, type ReplyCase } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
@@ -23,7 +24,8 @@ interface Probe {
 
 /**
  * Each reply probe, with the cases that fail on `@connectrpc/connect-web` 2.3.0. These fails are the candidates of the
- * W16 review of connect-web: c4 (C001), c5 (C003), c11 (C032), c6 (C033), and c2 and c3 (C034).
+ * W16 review of connect-web: c4 (C001), c5 (C003), c11 (C032), c6 (C033), and c2 and c3 (C034). The other targets add their
+ * known fails, for example the fails of `@protobuf-ts/grpcweb-transport` of W34.
  */
 const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
   // Each key of `Object.prototype` gives a code that is not a code.
@@ -45,6 +47,10 @@ const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
   ],
   // The known fails of C034 are in `c034.ts`, because the container arm of the probe expects them too.
   [c034, c034.isKnownFail],
+  // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
+  // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
+  // status after a message is a success.
+  [c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status"],
 ];
 
 describe("the reply probes: the cases and the catalog", () => {
@@ -126,7 +132,7 @@ describe.runIf(rigEnabled)("the reply probes on each reply target", () => {
   );
 });
 
-/** The arm of this run is an arm of a reply probe: its class has a reply probe, and each of its targets is a reply target. */
+/** The arm of this run is an arm of a reply probe. Its class has a reply probe, and each of its targets is a reply target. */
 const replyArm =
   arm !== undefined && PROBES.some(([probe]) => probe.CLASS_ID === arm.arm.class) && arm.arm.targets.every((id) => replyTargets.some((one) => one.id === id));
 
