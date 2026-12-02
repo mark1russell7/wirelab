@@ -62,6 +62,8 @@ The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pai
 
 The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22 gated pairs and 298 gaps. W34 gives C037 and C041 a probe at the rung `process`: 24 gated pairs and 40 planned pairs. The container arms of C004, C007 and C032 (W26-R51) move three more gaps to the gate: 27 gated pairs and 295 gaps. W34 gives C046 a probe at the rung `process`: 28 gated pairs and 39 planned pairs. The container arms of C020, C021 and C041 (W26-R54) move three more gaps to the gate: 31 gated pairs and 292 gaps.
 
+C037 gets the format `url-and-headers` (W26-R55). Thus it is not a code class, and it has a pair at each rung: 368 pairs. The container arms of C037 and C046 (W26-R55) move two pairs to the gate: 33 gated pairs and 296 gaps. C037 adds 5 gaps, at `kind`, `fabric`, `vm`, `vendor` and `hardware`.
+
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
 To add a rung to a class:
@@ -105,6 +107,10 @@ The container arm of C032 takes the connect-web calls and the wire targets. The 
 The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `startPeer` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
 
 The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
+
+The container arms of C037 and C046 take the same gRPC-web targets. C037 sends status messages with percent escapes in the trailer frame and in the headers of a trailers-only response. C046 stalls each response before the headers, after the headers or after the first message. The peer and the proxy keep the connection open, so only the control of the caller ends the call. The arms `protobuf-ts-c037` and `protobuf-ts-c046` also operate at the rung.
+
+The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
 C054 examines types, so it is a code class, only at the rung `process`.
 

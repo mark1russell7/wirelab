@@ -38,6 +38,8 @@ The probes C004, C007 and C032 also have an arm at the rung `container`. The C00
 
 The probes C020, C021 and C041 also have an arm at the rung `container`. The C020 and C021 arms send each Arrow IPC input as the body of an HTTP response through the proxy. The decoder reads the response with `tableFromIPC`. The C041 arm sends the gRPC-web trailer frames with mixed-case names to `connect-web` and `protobuf-ts`.
 
+The probes C037 and C046 also have an arm at the rung `container`. The C037 arm sends status messages with percent escapes to `connect-web` and `protobuf-ts`. The C046 arm sends responses that stall on a connection that stays open.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
