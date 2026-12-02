@@ -439,6 +439,12 @@ importers:
 
   packages/suite-autobahn:
     dependencies:
+      '@mark1russell7/algebra':
+        specifier: ^0.9.15
+        version: 0.9.15(zod@4.6.7)
+      '@mark1russell7/machines':
+        specifier: ^0.4.8
+        version: 0.4.8(zod@4.6.7)
       faye-websocket:
         specifier: ~0.11.4
         version: 0.11.4
@@ -1243,6 +1249,12 @@ packages:
 
   '@mark1russell7/machines@0.4.7':
     resolution: {integrity: sha512-Vz1sb9wU7Qvlg94mx0htFw/51n1DhJcrgqG48h3axT0oTXu/AnrlUWTHf+JRDTBC5JI2VWttpQxXWX+NC/nE6w==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+
+  '@mark1russell7/machines@0.4.8':
+    resolution: {integrity: sha512-0SqsskjmHv3MBKUkQ1L9A+W+B16oJPbScBF97AmXn6cwhEkjSTTAKWnlWllau+mFM2NDdyP02sqPRtz9qZnzCQ==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3936,6 +3948,12 @@ snapshots:
       zod: 4.6.7
 
   '@mark1russell7/machines@0.4.7(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
+      '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
+      zod: 4.6.7
+
+  '@mark1russell7/machines@0.4.8(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
