@@ -452,8 +452,8 @@ importers:
         specifier: ^0.9.15
         version: 0.9.15(zod@4.6.7)
       '@mark1russell7/machines':
-        specifier: ^0.4.10
-        version: 0.4.10(zod@4.6.7)
+        specifier: ^0.4.11
+        version: 0.4.11(zod@4.6.7)
       faye-websocket:
         specifier: ~0.11.4
         version: 0.11.4
@@ -1244,8 +1244,8 @@ packages:
     resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/machines@0.4.10':
-    resolution: {integrity: sha512-nLMZglCD+he+8J73yYxLGiUFvMd7aHE/Jzr5OcfM8b06eqvfFjDJS6YOfmo94c0F41bo5Ddn61nsBSCUHQY2SA==}
+  '@mark1russell7/machines@0.4.11':
+    resolution: {integrity: sha512-yMABzphhGlYG2M/IQHL56rU+/Iwzcgvc2Z2mGKpvd9FrWmsxj8O4w3QHQYWNC2yuBU14kXQ4v1KW7RIsuHxaOA==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3944,7 +3944,7 @@ snapshots:
 
   '@mark1russell7/files@0.0.9': {}
 
-  '@mark1russell7/machines@0.4.10(zod@4.6.7)':
+  '@mark1russell7/machines@0.4.11(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
