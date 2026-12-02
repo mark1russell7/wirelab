@@ -27,6 +27,11 @@ const KNOWN: Readonly<Record<string, string>> = {
   "partysocket/url-provider | a URL provider that rejects with null": "F0040",
   "viem/ipc | a reply of eth_chainId that is JSON with no value": "F0151",
   "realtime-js/socket | a text frame that is not JSON": "F0236",
+  "ethers/websocket | a frame that is not JSON": "F0135",
+  "ethers/websocket | an eth_subscription message with no params": "F0135",
+  "tus-js-client/url-storage | an upload that starts with a creation request, and a URL storage that rejects": "F0191",
+  "tus-js-client/url-storage | an upload that starts with a resume of a known URL, and a URL storage that rejects": "F0191",
+  "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects": "F0191",
 };
 
 /**

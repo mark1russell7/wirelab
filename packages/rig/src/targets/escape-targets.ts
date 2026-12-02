@@ -10,6 +10,22 @@ const viemCases: EscapeTarget["cases"] = [
   { input: "frame that is not JSON", phase: "open", transport: "ipc", detail: "a reply of eth_chainId that is JSON with no value", scenario: "base-cut" },
 ];
 
+/**
+ * The cases of the URL storage of `tus-js-client`. Each way to start an upload saves its URL in the URL storage once.
+ * The three ways are a creation request, the HEAD request of a known URL, and the creation of two partial uploads.
+ */
+const tusCases = (release: "base" | "next"): EscapeTarget["cases"] =>
+  (
+    [
+      ["create", "a creation request"],
+      ["resume", "a resume of a known URL"],
+      ["parallel", "two partial uploads"],
+    ] as const
+  ).flatMap(([start, text]) => [
+    { input: "storage rejects", phase: "handshake", transport: "http", control: true, detail: `an upload that starts with ${text}, and a URL storage that saves it`, scenario: `${release}-${start}-saves` },
+    { input: "storage rejects", phase: "handshake", transport: "http", detail: `an upload that starts with ${text}, and a URL storage that rejects`, scenario: `${release}-${start}-storage-rejects` },
+  ]);
+
 /** The targets of the probe of C008, in order. */
 export const escapeTargets: readonly EscapeTarget[] = [
   {
@@ -67,4 +83,18 @@ export const escapeTargets: readonly EscapeTarget[] = [
     module: moduleOf("escape-viem.ts"),
     cases: viemCases.map((one) => ({ ...one, scenario: one.scenario.replace("base-", "fixed-") })),
   },
+  {
+    id: "ethers/websocket",
+    package: "ethers",
+    version: "6.17.0",
+    module: moduleOf("escape-ethers.ts"),
+    cases: [
+      { input: "JSON of a wrong shape", phase: "open", transport: "websocket", control: true, detail: "a reply with an id of no request", scenario: "reply-unknown-id" },
+      { input: "frame that is not JSON", phase: "open", transport: "websocket", detail: "a frame that is not JSON", scenario: "frame-not-json" },
+      { input: "JSON of a wrong shape", phase: "stream", transport: "websocket", control: true, detail: "an eth_subscription message with the block of a subscription", scenario: "subscription-valid" },
+      { input: "JSON of a wrong shape", phase: "stream", transport: "websocket", detail: "an eth_subscription message with no params", scenario: "subscription-no-params" },
+    ],
+  },
+  { id: "tus-js-client/url-storage", package: "tus-js-client", version: "4.3.1", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("base") },
+  { id: "tus-js-client-next/url-storage", package: "tus-js-client", version: "5.0.0-pre3", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("next") },
 ];

@@ -684,6 +684,12 @@
     "value": "webtransport"
   },
   {
+    "class": "C008",
+    "dimension": "transport",
+    "order": 6,
+    "value": "http"
+  },
+  {
     "class": "C009",
     "dimension": "source",
     "order": 1,
