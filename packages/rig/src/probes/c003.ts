@@ -11,7 +11,7 @@ import { concatBytes } from "../cuts.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import type { CauseTarget, ReplyTarget } from "../targets/target.ts";
-import { expectCode, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C003";
@@ -98,6 +98,17 @@ export function cases(): ReplyCase[] {
     }
   }
   return out;
+}
+
+/**
+ * This function gives the line of each known fail of the reply cases on the targets in `ids`, in the order of the
+ * cases. On `@connectrpc/connect-web` 2.3.0, each bad escape replaces the code of the wire. Thus each case that is
+ * not a control is a known fail.
+ */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true)
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

@@ -14,7 +14,7 @@ import { dimensionsOf } from "../matrix.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import { connectEndStream, envelope, stringValue } from "../targets/connect-web.ts";
 import type { KeyTarget, ReplyTarget } from "../targets/target.ts";
-import { expectCode, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C001";
@@ -52,6 +52,17 @@ function casesOf(key: string, control: boolean): ReplyCase[] {
 export function cases(): ReplyCase[] {
   const keys = dimensionsOf(catalog.classDimensions, CLASS_ID, ["key"])["key"] ?? [];
   return [...casesOf(CONTROL_KEY, true), ...keys.flatMap((key) => casesOf(key, false))];
+}
+
+/**
+ * This function gives the line of each known fail of the reply cases on the targets in `ids`, in the order of the
+ * cases. On `@connectrpc/connect-web` 2.3.0, each key of `Object.prototype` gives a code that is not a code. Thus
+ * each case that is not a control is a known fail.
+ */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true)
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

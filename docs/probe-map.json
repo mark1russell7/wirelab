@@ -52,7 +52,7 @@
       "gated": true,
       "cells": [
         {
-          "class": ["C016", "C017", "C034"],
+          "class": ["C001", "C003", "C016", "C017", "C033", "C034"],
           "env": ["container"]
         }
       ]

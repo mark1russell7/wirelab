@@ -64,7 +64,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect/src/protocol-connect/code-string.ts#L53",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect",
     "folder": "packages/connect",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-c003",
@@ -77,7 +78,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect/src/protocol-grpc/trailer-status.ts#L127",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect",
     "folder": "packages/connect",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-c033",
@@ -90,7 +92,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect/src/protocol-grpc/trailer-status.ts#L103-L105",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect",
     "folder": "packages/connect",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-web-c032",
