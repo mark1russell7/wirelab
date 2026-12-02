@@ -8,6 +8,9 @@ allowBuilds:
   esbuild: true
   # Its install script only checks the native package, which pnpm installs as an optional dependency.
   "@swc/core": false
+  # suite-connect makes its protocol code with it. Its install script only finds the native package, which pnpm installs
+  # as an optional dependency. The bin script finds that package at run time too.
+  "@bufbuild/buf": false
   # websocket (suite-autobahn) needs these two. Each install script runs node-gyp-build, but the package has prebuilt
   # binaries for the usual platforms, and node-gyp-build finds them at run time.
   bufferutil: false
