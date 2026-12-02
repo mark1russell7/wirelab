@@ -9,6 +9,7 @@ This package holds the conformance suite of Connect, gRPC and gRPC-Web for RPC c
 | `connect-node` | `@connectrpc/connect-node` | Connect, gRPC and gRPC-Web, over HTTP/1.1 and HTTP/2 |
 
 - `connect-node` is the control. The Connect project tests it with this suite, with no known failures.
+- The control proves the suite. Version 2.3.0 fails 24 of 6600 cases. The tag v2.3.1 of `connect-es` has the two fixes, but npm does not have this version.
 - Clients that no project tests with this suite come next: the transports of `protobuf-ts` and `@grpc/grpc-js`.
 
 ## What the suite tests

@@ -1,2 +1,15 @@
 # The known failures of connect-node: one test name pattern on each line, with the finding that tells its fault.
-# connect-node is the control. The Connect project runs the suite against it with no known failures, so this list is empty.
+# connect-node is the control. Version 2.3.0 on npm has two faults, and the tag v2.3.1 of connect-es has their fixes.
+# W32 removes these lines when version 2.3.1 is on npm.
+
+# connectrpc/connect-es#1874: the gRPC-Web client does not copy the headers of a trailers-only response into the trailers.
+Basic/HTTPVersion:2/Protocol:PROTOCOL_GRPC_WEB/**/(grpc server impl)/bidi-stream/half-duplex/no-responses
+
+# connectrpc/connect-es#1858: the client reports a truncated stream as invalid_argument, not as internal.
+Connect Unexpected Responses/**/client-stream/no-end-stream
+Connect Unexpected Responses/**/server-stream/no-end-stream
+Connect Unexpected Responses/**/bidi-stream/half-duplex/no-end-stream
+Connect Unexpected Responses/**/server-stream/incomplete-message
+Connect Unexpected Responses/**/server-stream/incomplete-message-prefix
+gRPC Unexpected Responses/**/server-stream/incomplete-message
+gRPC Unexpected Responses/**/server-stream/incomplete-message-prefix

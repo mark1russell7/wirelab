@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   # Each week, so that a new release of a client in the range of package.json gets a run
   schedule:
-    - cron: "42 6 * * 1"
+    - cron: "12 6 * * 1"
 
 permissions:
   contents: read
