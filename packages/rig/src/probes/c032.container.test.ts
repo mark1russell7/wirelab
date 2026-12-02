@@ -29,8 +29,12 @@ const targets = connectWebReplyTargets;
 /**
  * The wire targets of C032 with a peer on the route. `mqtt/offline-subscribe` stays at the rung `process`: its peer cuts
  * the first connection 50 ms after the CONNACK, and the delay of the proxy can move the CONNACK past the cut.
+ *
+ * `mqtt/suback-partial` and `mqtt/unsuback-failure` stay out until W26-R52. The HTTP framers of `rigor-proxy` 0.4.3 hold
+ * the bytes of a stream that is not HTTP until the close, so each MQTT client times out. rigor#434 corrects the framers.
  */
-const wires = wireTargets.filter((one) => one.id !== "mqtt/offline-subscribe");
+const LATER = new Set(["mqtt/offline-subscribe", "mqtt/suback-partial", "mqtt/unsuback-failure"]);
+const wires = wireTargets.filter((one) => !LATER.has(one.id));
 
 describe.runIf(route !== undefined && arm === undefined)("C032 at the rung container, on @connectrpc/connect-web and the wire targets", () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
