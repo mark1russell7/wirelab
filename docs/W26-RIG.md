@@ -46,3 +46,24 @@ The first adapter is format 1.
 Some classes are in the security set: injection, desync and smuggling, prototype pollution, cleartext, parser differentials, out-of-bounds reads and denial of service. A probe of such a class can find a fault that is not public yet. Its results go only to `wirelab-held`, and its runs on packages with an open report happen only in private. A result becomes public after the disclosure.
 
 The gate `publicRunProblems` of `packages/rig/src/security-gate.ts` holds this rule. A probe of a security class runs in the public rig only on a package with a public finding of the class. A public finding tells that the project chose a public channel for faults of the class. The tests of the probes of C020 and C021 start the gate on each of their targets.
+
+## Rungs
+
+A rung is the environment of a run: `process`, `container`, `kind`, `fabric`, `vm`, `vendor` or `hardware`. These words are the `env` words of the rig map of `mark1russell7/rigor`.
+
+The probe map `docs/probe-map.json` records each bug class at each rung. Its format is `rigor-rigs/1` of `@mark1russell7/rigor-testkit/rigs`.
+
+- The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
+- The rig `wirelab.probes-planned` holds the classes with a planned probe.
+- A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
+
+The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps.
+
+The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
+
+To add a rung to a class:
+
+1. Write the target or the workflow that starts the probe of the class at the new rung.
+2. Add a rig with the cells of the class at that rung to `docs/probe-map.json`.
+3. In `packages/rig`, start `PROBE_BASELINE=update pnpm exec vitest run src/probe-map.test.ts`.
+4. Commit the new baseline with the change. Thus the baseline holds the gain.
