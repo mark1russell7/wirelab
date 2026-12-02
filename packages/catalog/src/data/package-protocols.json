@@ -112,6 +112,10 @@
     "protocol": "foxglove-ws"
   },
   {
+    "package": "@grpc/grpc-js",
+    "protocol": "grpc"
+  },
+  {
     "package": "@helia/verified-fetch",
     "protocol": "ipfs"
   },

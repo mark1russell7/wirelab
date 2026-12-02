@@ -44,11 +44,19 @@ export interface Protocol {
 }
 
 /** A package of the npm registry. `entry` is the module of the browser client when it is not the package root. */
+/**
+ * The runtimes of a package that is not a browser client. A package with the runtime `node` operates only on Node. The
+ * client kind of a protocol tells how a page speaks it, so such a package does not count for the client kind.
+ */
+export const PACKAGE_RUNTIMES = ["node"] as const;
+export type PackageRuntime = (typeof PACKAGE_RUNTIMES)[number];
+
 export interface Package {
   readonly name: string;
   readonly family: string;
   readonly entry?: string;
   readonly note?: string;
+  readonly runtime?: PackageRuntime;
 }
 
 /** A package speaks a protocol. A package can speak more than one. */
@@ -424,7 +432,7 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
     required: { id: "text", name: "text", family: "text", kind: PROTOCOL_KINDS, client: CLIENT_KINDS },
     optional: { spec: "url", gateway: "text", note: "text" },
   },
-  packages: { key: ["name"], required: { name: "text", family: "text" }, optional: { entry: "text", note: "text" } },
+  packages: { key: ["name"], required: { name: "text", family: "text" }, optional: { entry: "text", note: "text", runtime: PACKAGE_RUNTIMES } },
   packageProtocols: { key: ["package", "protocol"], required: { package: "text", protocol: "text" } },
   packageLinks: { key: ["from", "relation", "to"], required: { from: "text", relation: LINK_RELATIONS, to: "text" } },
   sources: { key: ["at", "id"], required: { id: "text", at: "time", what: "text" }, optional: { note: "text" } },
@@ -583,11 +591,12 @@ function keyProblems(c: Catalog): string[] {
   }
   const spoken = new Map<string, number>();
   const speakers = new Map<string, number>();
+  const nodeOnly = new Set(c.packages.filter((p) => p.runtime !== undefined).map((p) => p.name));
   for (const s of c.packageProtocols) {
     need(packages, s.package, `packageProtocols ${s.package}`);
     need(protocols, s.protocol, `packageProtocols ${s.package}`);
     spoken.set(s.package, (spoken.get(s.package) ?? 0) + 1);
-    speakers.set(s.protocol, (speakers.get(s.protocol) ?? 0) + 1);
+    if (!nodeOnly.has(s.package)) speakers.set(s.protocol, (speakers.get(s.protocol) ?? 0) + 1);
   }
   for (const p of c.packages) if (!spoken.has(p.name)) problems.push(`packages ${p.name} speaks no protocol.`);
   for (const p of c.protocols) {
