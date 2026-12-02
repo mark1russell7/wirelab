@@ -270,14 +270,14 @@ importers:
         specifier: 2.3.0
         version: 2.3.0(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@mark1russell7/rigor-generators':
-        specifier: ^0.2.7
-        version: 0.2.9
+        specifier: ^0.2.10
+        version: 0.2.10
       '@mark1russell7/rigor-proxy':
         specifier: ^0.4.1
         version: 0.4.3(zod@4.6.7)
       '@mark1russell7/rigor-testkit':
-        specifier: ^0.2.5
-        version: 0.2.5(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
+        specifier: ^0.2.7
+        version: 0.2.7(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       '@mark1russell7/text':
         specifier: ^0.0.28
         version: 0.0.28
@@ -484,7 +484,7 @@ importers:
         version: 0.4.3(zod@4.6.7)
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
-        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
+        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       engine.io-client:
         specifier: ^6.6.8
         version: 6.6.8(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
@@ -515,7 +515,7 @@ importers:
         version: 1.5.1
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
-        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
+        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       '@urql/core':
         specifier: 6.0.3
         version: 6.0.3(graphql@16.15.0)
@@ -592,7 +592,7 @@ importers:
         version: 0.4.3(zod@4.6.7)
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
-        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
+        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       '@wirelab/suite-engineio':
         specifier: workspace:*
         version: link:../suite-engineio
@@ -623,7 +623,7 @@ importers:
         version: 0.4.3(zod@4.6.7)
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
-        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
+        version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       sockjs-client:
         specifier: ^1.6.1
         version: 1.6.1(supports-color@7.2.0)
@@ -1126,8 +1126,8 @@ packages:
     resolution: {integrity: sha512-WIo/zJhj8RRRdNCz8JKEXOMZ4iPSh1h3igFGiWgRoAZGgETPuW7bP2oBgKVbMKEHn66c+hoXuCnwrIjguBaByA==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/rigor-generators@0.2.9':
-    resolution: {integrity: sha512-ssTLlGcAJ8Se13LEmj6YkkuKLtjZMtYEbZi/l/E4Y4z9pknGBepQOJzwKO3YNfPVRRwkUEvi0ECYDr7HoqsH1g==}
+  '@mark1russell7/rigor-generators@0.2.10':
+    resolution: {integrity: sha512-/exYn3Jxc2+8QyE9e6/ZC4NJt29gnFI/dgg8hrPQ32eleHoye4eDsWNIWEYXPCUisyZC08jhG8uT/s0QMbNrJQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-proxy@0.4.3':
@@ -1178,13 +1178,14 @@ packages:
       ltx:
         optional: true
 
-  '@mark1russell7/rigor-testkit@0.2.5':
-    resolution: {integrity: sha512-gcb0M4ENGAw0zuV4Dixtjz753QRUpmxIrbKzaJuT7W84bAH47XLEIcwCwoRL0X4TPlVoKMVoVqGfrZBosBbYuw==}
+  '@mark1russell7/rigor-testkit@0.2.7':
+    resolution: {integrity: sha512-9TKPoPfPYGpUVsMsrlM5W4c5ZIrhU2862SzrUga6FkaN2DtHTGYXYDhZAyPopWzsqtAz83xdl2971mS8LWrPJA==}
     engines: {node: '>=22'}
+    hasBin: true
     peerDependencies:
-      '@mark1russell7/rigor-chaos': ^0.3.2 || ^0.4.0
-      '@mark1russell7/rigor-generators': ^0.1.18 || ^0.2.0
-      '@mark1russell7/rigor-proxy': ^0.4.1 || ^0.5.0
+      '@mark1russell7/rigor-chaos': ^0.5.0
+      '@mark1russell7/rigor-generators': ^0.2.10
+      '@mark1russell7/rigor-proxy': ^0.5.2
       '@opentelemetry/api': ^1.10.0
       '@opentelemetry/api-logs': ^0.213.0 || ^0.223.0
       '@opentelemetry/sdk-logs': ^3.0.0
@@ -3544,7 +3545,7 @@ snapshots:
   '@mark1russell7/coeval@0.38.3(zod@4.6.7)':
     dependencies:
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
     transitivePeerDependencies:
       - zod
 
@@ -3612,12 +3613,12 @@ snapshots:
 
   '@mark1russell7/rigor-chaos@0.3.6':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-statistics': 0.2.36
 
   '@mark1russell7/rigor-generators@0.1.19': {}
 
-  '@mark1russell7/rigor-generators@0.2.9': {}
+  '@mark1russell7/rigor-generators@0.2.10': {}
 
   '@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7)':
     dependencies:
@@ -3632,20 +3633,19 @@ snapshots:
 
   '@mark1russell7/rigor-statistics@0.2.36':
     dependencies:
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
 
-  '@mark1russell7/rigor-testkit@0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)':
+  '@mark1russell7/rigor-testkit@0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)':
     optionalDependencies:
       '@mark1russell7/rigor-chaos': 0.3.6
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-proxy': 0.4.3(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       fast-check: 4.11.0
 
-  '@mark1russell7/rigor-testkit@0.2.5(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.9)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)':
+  '@mark1russell7/rigor-testkit@0.2.7(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)':
     optionalDependencies:
-      '@mark1russell7/rigor-chaos': 0.3.6
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-proxy': 0.4.3(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       fast-check: 4.11.0
@@ -3754,7 +3754,7 @@ snapshots:
       '@mark1russell7/coeval': 0.34.0(zod@4.6.7)
       '@mark1russell7/collections': 0.10.2(zod@4.6.7)
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       '@types/ws': 8.18.2
@@ -3775,7 +3775,7 @@ snapshots:
       '@mark1russell7/coeval': 0.38.3(zod@4.6.7)
       '@mark1russell7/collections': 0.10.2(zod@4.6.7)
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.9
+      '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/service': 0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@opentelemetry/api': 1.10.0
       '@types/ws': 8.18.2

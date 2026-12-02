@@ -1,6 +1,7 @@
 # The probes of the bug-class rig (packages/rig). Each probe runs the matrix of its class on the pinned clients, with a
 # scripted server in the test process. The JSON report of each probe is an artifact of each run. The probes start many
-# servers and clients, so they run here and not on a shared computer. A class with the security flag yes never runs here.
+# servers and clients, so they run here and not on a shared computer. A probe of a class with the security flag yes runs
+# here only on a package with a public finding of the class: its test starts the gate publicRunProblems.
 name: Rig probes
 
 on:
