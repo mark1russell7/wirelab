@@ -1,0 +1,19 @@
+# The features of the client protobuf-ts-grpcweb for the conformance runner. The runner makes a test case for each mix
+# of these features. The gRPC-Web transport of `protobuf-ts` uses the fetch of Node.js: HTTP/1.1 with no TLS. The fetch
+# sends no request stream, thus the transport has only unary calls and server streams. It does not compress.
+features:
+  versions:
+    - HTTP_VERSION_1
+  protocols:
+    - PROTOCOL_GRPC_WEB
+  codecs:
+    - CODEC_PROTO
+  compressions:
+    - COMPRESSION_IDENTITY
+  streamTypes:
+    - STREAM_TYPE_UNARY
+    - STREAM_TYPE_SERVER_STREAM
+  supportsTls: false
+  supportsTrailers: false
+  supportsH2c: false
+  supportsMessageReceiveLimit: false

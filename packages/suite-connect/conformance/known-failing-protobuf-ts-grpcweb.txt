@@ -1,0 +1,32 @@
+# The known failures of protobuf-ts-grpcweb: one test name pattern on each line, with the finding that tells its fault.
+# The first run gave these 25 failures. W34 examines each class, makes its probe and gives it a finding.
+# A class can also be a fault of the client code of this suite. W34 then corrects the client and removes its lines.
+
+# The transport does not decode the percent encoding of grpc-message.
+Errors/**/unary/unicode-error-message
+
+# The transport does not find the status in the trailers of the body when a trailer name has upper-case letters.
+gRPC-Web Trailers/**/trailers-in-body/mixed-case
+
+# The transport maps an HTTP status to a code that the gRPC rules do not give.
+HTTP to RPC Code Mapping/**/bad-gateway
+HTTP to RPC Code Mapping/**/bad-request
+HTTP to RPC Code Mapping/**/conflict
+HTTP to RPC Code Mapping/**/gateway-timeout
+HTTP to RPC Code Mapping/**/not-found
+HTTP to RPC Code Mapping/**/precondition-failed
+HTTP to RPC Code Mapping/**/too-many-requests
+
+# The transport sends the timeout in grpc-timeout, but it does not stop the call at the deadline.
+Timeouts/**
+
+# The transport gives data_loss or another code where the suite expects internal, unknown or unimplemented.
+gRPC-Web Unexpected Responses/**/no-terminal-status
+gRPC-Web Unexpected Responses/**/trailers-in-body/missing-status
+gRPC-Web Unexpected Responses/**/trailers-in-body/unary/multiple-responses
+gRPC-Web Unexpected Responses/**/trailers-in-body/unary/ok-but-no-response
+gRPC-Web Unexpected Responses/**/trailers-only/ignore-header-if-body-present
+gRPC-Web Unexpected Responses/**/trailers-only/unary/ok-but-no-response
+gRPC-Web Unexpected Responses/**/unexpected-compressed-message
+gRPC-Web Unexpected Responses/**/unexpected-compression
+gRPC-Web Unexpected Responses/**/unexpected-content-type
