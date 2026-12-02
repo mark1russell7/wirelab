@@ -177,6 +177,10 @@
   },
   {
     "class": "C016",
+    "format": "socket-lifecycle"
+  },
+  {
+    "class": "C016",
     "format": "text-frame-headers"
   },
   {

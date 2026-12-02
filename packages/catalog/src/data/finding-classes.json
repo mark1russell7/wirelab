@@ -1358,5 +1358,10 @@
     "finding": "F0243",
     "class": "C046",
     "role": "primary"
+  },
+  {
+    "finding": "F0246",
+    "class": "C016",
+    "role": "primary"
   }
 ]

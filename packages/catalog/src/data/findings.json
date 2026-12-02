@@ -2433,5 +2433,15 @@
     "kind": "resource",
     "title": "The timeout option only sends the grpc-timeout header, so a response that stalls hangs the call past the deadline",
     "note": "The C046 probe finds it on the unary and the stream targets, before the headers, after the headers and mid-body. The transport has no timer: it gives the timeout to the server in grpc-timeout, and the fetch gets only the abort signal of the caller. The abort signal ends each stalled call. The doc of RpcOptions gives the timeout as a deadline of the call. The Connect conformance cases Timeouts fail for the same cause. Upstream issue timostamm/protobuf-ts#502 (open) tells of it."
+  },
+  {
+    "id": "F0246",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "correctness",
+    "title": "A frame that comes after the close frame of the server in the same tick still runs, so a clean close ends with 1006",
+    "note": "The C016 probe finds it on the client of websocket 1.0.35. The connection parses a frame only while connected is true, but it runs each frame in a later tick. When the close frame 1000 and a late message, ping or close come as two chunks in one tick, the late frame runs after the close: the application gets the message or the ping, and the connection writes a pong or a close after socket.end(). The write fails with ERR_STREAM_WRITE_AFTER_END, so the connection gives the event error and closes with 1006, not 1000. One tick later, the connection ignores the frame. The Autobahn cases of suite-autobahn showed these traces in CI."
   }
 ]

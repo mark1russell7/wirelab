@@ -716,5 +716,18 @@
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
     "sparse": ["packages/grpcweb-transport"]
+  },
+  {
+    "id": "websocket-c016",
+    "class": "C016",
+    "targets": ["websocket/client"],
+    "package": "websocket",
+    "repository": "theturtle32/WebSocket-Node",
+    "base": "162a07a0cd38aee9280491cc3a2ab32b489b634b",
+    "patch": "arms/websocket-c016.patch",
+    "fixLink": "https://github.com/theturtle32/WebSocket-Node/blob/162a07a0cd38aee9280491cc3a2ab32b489b634b/lib/WebSocketConnection.js#L511-L514",
+    "build": "true",
+    "folder": ".",
+    "copy": ["lib"]
   }
 ]
