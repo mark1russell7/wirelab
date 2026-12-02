@@ -1360,6 +1360,16 @@
     "role": "primary"
   },
   {
+    "finding": "F0244",
+    "class": "C034",
+    "role": "primary"
+  },
+  {
+    "finding": "F0245",
+    "class": "C034",
+    "role": "primary"
+  },
+  {
     "finding": "F0246",
     "class": "C016",
     "role": "primary"
