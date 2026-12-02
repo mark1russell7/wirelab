@@ -1,0 +1,30 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-format.ts b/packages/grpcweb-transport/src/grpc-web-format.ts
+index b64779a..ee0ed05 100644
+--- a/packages/grpcweb-transport/src/grpc-web-format.ts
++++ b/packages/grpcweb-transport/src/grpc-web-format.ts
+@@ -318,7 +318,7 @@ function parseStatus(headers: HttpHeaders): [GrpcStatusCode | undefined, string
+     if (m !== undefined) {
+         if (Array.isArray(m))
+             return [GrpcStatusCode.INTERNAL, "invalid grpc-web message"];
+-        message = m;
++        message = decodeGrpcMessage(m);
+     }
+     let s = headers['grpc-status'];
+     if (s !== undefined) {
+@@ -332,6 +332,16 @@ function parseStatus(headers: HttpHeaders): [GrpcStatusCode | undefined, string
+ }
+ 
+ 
++// grpc-message is percent-encoded on the wire; a bad escape keeps the raw text
++function decodeGrpcMessage(m: string): string {
++    try {
++        return decodeURIComponent(m);
++    } catch {
++        return m;
++    }
++}
++
++
+ // skips grpc-web headers
+ function parseMetadata(headers: HttpHeaders): RpcMetadata {
+     let meta: RpcMetadata = {};

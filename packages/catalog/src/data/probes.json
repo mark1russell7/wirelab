@@ -171,9 +171,9 @@
   },
   {
     "class": "C037",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c037.ts",
-    "note": "It examines the percent escapes of the gRPC-web status message on connect-web and @protobuf-ts/grpcweb-transport, in the trailer frame and in trailers-only headers. protobuf-ts does not decode them (W34)."
+    "note": "It examines the percent escapes of the gRPC-web status message on connect-web and @protobuf-ts/grpcweb-transport, in the trailer frame and in trailers-only headers. It finds F0242 on @protobuf-ts/grpcweb-transport 2.11.1 and on the base build of the arm protobuf-ts-c037, and it passes on the fixed build (W34)."
   },
   {
     "class": "C038",
