@@ -211,7 +211,9 @@
   },
   {
     "class": "C046",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c046.ts",
+    "note": "It examines the timeout option and the abort signal on the gRPC-web targets of connect-web and @protobuf-ts/grpcweb-transport, with a response that stalls before the headers, after the headers or mid-body. It finds F0243 on @protobuf-ts/grpcweb-transport 2.11.1 and on the base build of the arm protobuf-ts-c046, and it passes on the fixed build (W34). A cut mid-body is not in it yet."
   },
   {
     "class": "C047",

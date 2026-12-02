@@ -1,0 +1,113 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-transport.ts b/packages/grpcweb-transport/src/grpc-web-transport.ts
+index ef7be62..1543422 100644
+--- a/packages/grpcweb-transport/src/grpc-web-transport.ts
++++ b/packages/grpcweb-transport/src/grpc-web-transport.ts
+@@ -99,14 +99,15 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             maybeStatus: RpcStatus | undefined,
+             defStatus = new Deferred<RpcStatus>(),
+             maybeTrailer: RpcMetadata | undefined,
+-            defTrailer = new Deferred<RpcMetadata>();
++            defTrailer = new Deferred<RpcMetadata>(),
++            deadline = deadlineSignal(opt.timeout, options.abort);
+ 
+         fetch(url, {
+             ...fetchInit,
+             method: 'POST',
+             headers: createGrpcWebRequestHeader(new globalThis.Headers(), format, opt.timeout, opt.meta),
+             body: createGrpcWebRequestBody(inputBytes, format),
+-            signal: options.abort ?? null // node-fetch@3.0.0-beta.9 rejects `undefined`
++            signal: deadline.signal ?? null // node-fetch@3.0.0-beta.9 rejects `undefined`
+         })
+             .then(fetchResponse => {
+                 let [code, detail, meta] = readGrpcWebResponseHeader(fetchResponse);
+@@ -155,6 +156,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+                 if (maybeStatus.code !== 'OK')
+                     throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
+ 
++                deadline.done();
+                 responseStream.notifyComplete();
+                 defStatus.resolve(maybeStatus);
+                 defTrailer.resolve(maybeTrailer || {});
+@@ -162,9 +164,13 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             })
+ 
+             .catch(reason => {
++                deadline.done();
+                 let error: RpcError;
+                 if (reason instanceof RpcError)
+                     error = reason;
++                else if (reason instanceof Error && reason.name === 'AbortError' && deadline.expired())
++                    // the timer of the timeout option aborted the call
++                    error = new RpcError('deadline exceeded', GrpcStatusCode[GrpcStatusCode.DEADLINE_EXCEEDED]);
+                 else if (reason instanceof Error && reason.name === 'AbortError')
+                     // aborted
+                     error = new RpcError(reason.message, GrpcStatusCode[GrpcStatusCode.CANCELLED]);
+@@ -208,14 +214,15 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             maybeStatus: RpcStatus | undefined,
+             defStatus = new Deferred<RpcStatus>(),
+             maybeTrailer: RpcMetadata | undefined,
+-            defTrailer = new Deferred<RpcMetadata>();
++            defTrailer = new Deferred<RpcMetadata>(),
++            deadline = deadlineSignal(opt.timeout, options.abort);
+ 
+         fetch(url, {
+             ...fetchInit,
+             method: 'POST',
+             headers: createGrpcWebRequestHeader(new globalThis.Headers(), format, opt.timeout, opt.meta),
+             body: createGrpcWebRequestBody(inputBytes, format),
+-            signal: options.abort ?? null // node-fetch@3.0.0-beta.9 rejects `undefined`
++            signal: deadline.signal ?? null // node-fetch@3.0.0-beta.9 rejects `undefined`
+         })
+             .then(fetchResponse => {
+                 let [code, detail, meta] = readGrpcWebResponseHeader(fetchResponse);
+@@ -266,6 +273,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+                 if (!maybeMessage)
+                     throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
+ 
++                deadline.done();
+                 defMessage.resolve(maybeMessage);
+                 if (maybeStatus.code !== 'OK')
+                     throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
+@@ -276,9 +284,13 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             })
+ 
+             .catch(reason => {
++                deadline.done();
+                 let error: RpcError;
+                 if (reason instanceof RpcError)
+                     error = reason;
++                else if (reason instanceof Error && reason.name === 'AbortError' && deadline.expired())
++                    // the timer of the timeout option aborted the call
++                    error = new RpcError('deadline exceeded', GrpcStatusCode[GrpcStatusCode.DEADLINE_EXCEEDED]);
+                 else if (reason instanceof Error && reason.name === 'AbortError')
+                     // aborted
+                     error = new RpcError(reason.message, GrpcStatusCode[GrpcStatusCode.CANCELLED]);
+@@ -308,3 +320,28 @@ export class GrpcWebFetchTransport implements RpcTransport {
+ }
+ 
+ 
++// the timeout option covers the whole call: a timer aborts the request and the body at the deadline
++function deadlineSignal(timeout: number | Date | undefined, abort: AbortSignal | undefined): { signal: AbortSignal | undefined, expired: () => boolean, done: () => void } {
++    if (timeout === undefined)
++        return {signal: abort, expired: () => false, done: () => undefined};
++    const controller = new AbortController();
++    const ms = typeof timeout === "number" ? timeout : timeout.getTime() - Date.now();
++    let expired = false;
++    const timer = setTimeout(() => {
++        expired = true;
++        controller.abort();
++    }, Math.max(0, ms));
++    const onAbort = () => controller.abort();
++    if (abort?.aborted)
++        controller.abort();
++    else
++        abort?.addEventListener("abort", onAbort);
++    return {
++        signal: controller.signal,
++        expired: () => expired,
++        done: () => {
++            clearTimeout(timer);
++            abort?.removeEventListener("abort", onAbort);
++        }
++    };
++}

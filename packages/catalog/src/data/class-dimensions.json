@@ -3027,18 +3027,24 @@
     "class": "C046",
     "dimension": "stall",
     "order": 1,
-    "value": "after headers"
+    "value": "before headers"
   },
   {
     "class": "C046",
     "dimension": "stall",
     "order": 2,
-    "value": "mid-body"
+    "value": "after headers"
   },
   {
     "class": "C046",
     "dimension": "stall",
     "order": 3,
+    "value": "mid-body"
+  },
+  {
+    "class": "C046",
+    "dimension": "stall",
+    "order": 4,
     "value": "cut mid-body"
   },
   {

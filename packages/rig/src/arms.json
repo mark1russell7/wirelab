@@ -701,5 +701,19 @@
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
     "sparse": ["packages/grpcweb-transport"]
+  },
+  {
+    "id": "protobuf-ts-c046",
+    "class": "C046",
+    "targets": ["protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"],
+    "package": "@protobuf-ts/grpcweb-transport",
+    "repository": "timostamm/protobuf-ts",
+    "base": "3f14440c5e52dd8223ac1919ad7f44e31432c667",
+    "patch": "arms/protobuf-ts-c046.patch",
+    "fixLink": "https://github.com/timostamm/protobuf-ts/blob/3f14440c5e52dd8223ac1919ad7f44e31432c667/packages/grpcweb-transport/src/grpc-web-transport.ts#L104-L110",
+    "build": "rm package.json package-lock.json && cd packages/grpcweb-transport && npm install --no-save --no-audit --no-fund --ignore-scripts @protobuf-ts/runtime@2.11.1 @protobuf-ts/runtime-rpc@2.11.1 typescript@3.9.10 && npm run build",
+    "folder": "packages/grpcweb-transport",
+    "copy": ["build"],
+    "sparse": ["packages/grpcweb-transport"]
   }
 ]
