@@ -1,0 +1,48 @@
+# @wirelab/suite-connect
+
+This package holds the conformance suite of Connect, gRPC and gRPC-Web for RPC clients. The runner of `connectrpc/conformance` starts its reference server. It sends each test case to a client program, and the client program makes the call. Then the runner compares the result to the expected result.
+
+## The clients
+
+| Name | Package | Protocols |
+| --- | --- | --- |
+| `connect-node` | `@connectrpc/connect-node` | Connect, gRPC and gRPC-Web, over HTTP/1.1 and HTTP/2 |
+
+- `connect-node` is the control. The Connect project tests it with this suite, with no known failures.
+- Clients that no project tests with this suite come next: the transports of `protobuf-ts` and `@grpc/grpc-js`.
+
+## What the suite tests
+
+The runner is a fixed reference: the release v1.0.7 at the checksum in the workflow. The code of the protocol comes from the same version.
+
+| File | What it has |
+| --- | --- |
+| `src/client-main.ts` | The client program: `node src/client-main.ts <client>`. |
+| `src/serve.ts` | The loop of the client program: a request in, a response out. |
+| `src/protocol.ts` | The frames of the runner, the headers, the cancel timing and the errors. |
+| `src/connect-es.ts` | The calls of each method with a client of `@connectrpc/connect`, for each transport of the Connect API. |
+| `src/clients.ts` | The clients under test, by name. |
+| `src/clients/connect-node.ts` | The transport of `connect-node` for each request. |
+| `conformance/<client>.yaml` | The features of each client. The runner makes a test case for each mix of features. |
+| `conformance/known-failing-<client>.txt` | The known failures of each client, with the identifier of each finding. |
+| `src/gen` | The code of the protocol. `buf generate` makes it from `buf.gen.yaml`. |
+
+- A known failure is a test name pattern. The runner fails when a test of the list passes. Then remove the line.
+- The unit tests need no runner. They examine the frames, the headers, the errors and a call to a closed port.
+
+## Start the suite on your computer
+
+1. Download the runner for your system from the release v1.0.7 of `connectrpc/conformance`, and examine its checksum.
+2. Start the suite from this folder:
+
+   ```sh
+   connectconformance --mode client --conf conformance/connect-node.yaml \
+     --known-failing @conformance/known-failing-connect-node.txt -- node src/client-main.ts connect-node
+   ```
+
+## Add a client
+
+1. Write a function that makes the call of a request and gives its result. Add it to `src/clients.ts`.
+2. Write `conformance/<client>.yaml` with the features of the client.
+3. Write `conformance/known-failing-<client>.txt`. Each line names a finding.
+4. Add the name of the client to the matrix of the workflow `suite-connect.yml`.

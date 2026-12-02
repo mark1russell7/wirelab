@@ -1,0 +1,2 @@
+# The known failures of connect-node: one test name pattern on each line, with the finding that tells its fault.
+# connect-node is the control. The Connect project runs the suite against it with no known failures, so this list is empty.
