@@ -2,8 +2,32 @@
 
 # grpc/grpc-node#3127: the transport wraps @grpc/grpc-js. A secure channel to an IP address sets the address as the
 # TLS server name. Node 25 and later refuse this, so no TLS connection opens. grpc/grpc-node#3129 has the fix.
-**/TLS:true/**
+# Some TLS cases expect the code of the failed connection, so they pass by chance: known-flaky-protobuf-ts-grpc.txt
+# has them. A known failure overrides a known flaky case, so these lines do not match them.
 TLS Client Certs/**
+Basic/**/TLS:true/**
+Deadline Propagation/**/TLS:true/**
+Duplicate Metadata/**/TLS:true/**
+Errors/**/TLS:true/**
+Timeouts/**/TLS:true/**
+Unexpected Responses/**/TLS:true/**
+gRPC Empty Responses/**/TLS:true/**
+gRPC Proto Sub-Format Responses/**/TLS:true/**
+gRPC Trailers/**/TLS:true/**
+gRPC Unexpected Responses/**/TLS:true/**
+Client Cancellation/**/TLS:true/bidi-stream/full-duplex/**
+Client Cancellation/**/TLS:true/bidi-stream/half-duplex/cancel-after-responses
+Client Cancellation/**/TLS:true/server-stream/cancel-after-responses
+HTTP to RPC Code Mapping/**/TLS:true/bad-request
+HTTP to RPC Code Mapping/**/TLS:true/conflict
+HTTP to RPC Code Mapping/**/TLS:true/forbidden
+HTTP to RPC Code Mapping/**/TLS:true/http-version-not-supported
+HTTP to RPC Code Mapping/**/TLS:true/not-found
+HTTP to RPC Code Mapping/**/TLS:true/payload-too-large
+HTTP to RPC Code Mapping/**/TLS:true/precondition-failed
+HTTP to RPC Code Mapping/**/TLS:true/request-header-fields-too-large
+HTTP to RPC Code Mapping/**/TLS:true/unauthorized
+HTTP to RPC Code Mapping/**/TLS:true/unsupported-media-type
 
 # The faults of @grpc/grpc-js 1.14.7 that known-failing-grpc-js.txt tells. The transport gives them to its caller.
 # W36 (class C007): a unary call that gets 2 response messages never ends. The client waits for the deadline.
