@@ -193,12 +193,15 @@ export function cases(): ReplyCase[] {
 }
 
 /**
- * This function tells if `one` is a case that fails on the releases of the rig. A body that is not JSON loses the code
- * of the HTTP status. The status 422 gives `Unknown`, as the parse error does, so that case passes by chance. A stream
- * with no end marker gives `Unknown`. These fails are the candidates c2 and c3 of the W16 review of connect-web. The
- * client of graphql-http does not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the errors
- * of its items (F0178). pusher-js 8.6.0 does not connect again after an invalid handshake (F0070) or a code with no
- * action (F0072).
+ * This function tells if `one` is a case that fails on the releases of the rig.
+ *
+ * On connect-web, a body that is not JSON loses the code of the HTTP status. The status 422 gives `Unknown`, as the
+ * parse error does. Thus that case passes by chance. A stream with no end marker gives `Unknown`. These fails are the
+ * candidates c2 and c3 of the W16 review of connect-web.
+ *
+ * The client of graphql-http does not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the
+ * errors of its items (F0178). After an invalid handshake, pusher-js 8.6.0 does not connect again (F0070). It also does
+ * not connect again after a code with no action (F0072).
  */
 export function isKnownFail(one: ReplyCase): boolean {
   return (
@@ -212,7 +215,7 @@ export function isKnownFail(one: ReplyCase): boolean {
 
 /**
  * This function gives the line of each known fail of C034 on the targets with an id in `ids`, in the order of the
- * cases. A control is never a known fail.
+ * cases. A control is not a known fail.
  */
 export function knownFailLines(ids: readonly string[]): string[] {
   return cases()

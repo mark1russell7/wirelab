@@ -42,8 +42,8 @@ export async function waitFor(test: () => boolean, limitMs: number): Promise<voi
 
 /**
  * This function gives the counts of the records that the proxy on `route` added after `before`. Each call of a probe
- * closes one connection at least, so the function waits until the proxy recorded `calls` new connections or until
- * `RECORD_WAIT_MS` goes by. The proxy writes a record only when a connection closes.
+ * closes one connection at least. The proxy writes a record only when a connection closes. Thus the function waits for
+ * `calls` new connections, for `RECORD_WAIT_MS` at most.
  */
 export async function proxyCountsAfter(route: ContainerRoute | undefined, before: ProxyCounts, calls: number): Promise<ProxyCounts> {
   await waitFor(() => proxyCounts(route).connections - before.connections >= calls, RECORD_WAIT_MS);
