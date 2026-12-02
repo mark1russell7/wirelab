@@ -58,7 +58,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 - The rig `wirelab.probes-planned` holds the classes with a planned probe.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 
-The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps.
+The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -79,7 +79,9 @@ At the rung `container`, the bytes of each call go across a real container netwo
 - `src/container/records.ts` reads the records. A probe counts the connections and the faults before and after its run, because the files hold the lines of each probe.
 - Each peer listens on the one port `RIG_PEER_PORT`. Thus the job `container` starts the files of the container arms one after the other.
 
-The container arms are C016, C017 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-web-c016`, `connect-es-1901` and `connect-web-c034`.
+The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
+
+The class C032 has an arm on these targets, `connect-web-c032`, but no container arm yet. Its one case is a trailers-only response with an empty body, so the proxy changes only the head of the reply. The classes C008 and C013 have targets on WebSocket peers that do not start with `startPeer`. The classes C020 and C021 decode bytes in the test process, and C054 examines types.
 
 The classes C004 and C007 have no container arm. No arm of C004 exists. The one arm of C007, `birpc-39`, connects its two ends with a channel in the process, with no socket.
 
