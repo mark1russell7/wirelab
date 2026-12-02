@@ -6,7 +6,7 @@ import { concatBytes } from "../cuts.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import { graphqlQueryTargetIds } from "../targets/graphql-over-http.ts";
 import type { ReplyTarget } from "../targets/target.ts";
-import { expectCode, expectError, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, expectError, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C033";
@@ -32,9 +32,12 @@ const BODIES: readonly (readonly [string, string])[] = [
   ['""', '""'],
 ];
 
+/** The value of the dimension `status` of the cases with the status 13 and the details of the code 0. */
+const DETAILS_STATUS = "grpc-status 13 with details code 0";
+
 /** This function gives the 3 gRPC-web cases of one target: the 2 places of the details, and the control. */
 function grpcWebCases(target: string): ReplyCase[] {
-  const details = { status: "grpc-status 13 with details code 0" };
+  const details = { status: DETAILS_STATUS };
   const shared = { class: CLASS_ID, target, expected: "error Internal", judge: expectCode("Internal") };
   return [
     {
@@ -138,6 +141,23 @@ export function cases(): ReplyCase[] {
     });
   }
   return [...out, ...httpTargetCases()];
+}
+
+/**
+ * This function tells if `one` is a known fail on `@connectrpc/connect-web` 2.3.0. The details with the code 0 hide the
+ * status 13. The other cases of connect-web pass. The known fails of the other targets are in `replies.test.ts`.
+ */
+export function isConnectWebKnownFail(one: ReplyCase): boolean {
+  return one.target.startsWith("connect-web/") && one.dims["status"] === DETAILS_STATUS;
+}
+
+/**
+ * This function gives the line of each known fail of connect-web on the targets in `ids`, in the order of the cases. A control is not a known fail.
+ */
+export function connectWebKnownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isConnectWebKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */
