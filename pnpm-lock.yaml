@@ -455,8 +455,8 @@ importers:
         specifier: ^0.9.15
         version: 0.9.15(zod@4.6.7)
       '@mark1russell7/machines':
-        specifier: ^0.4.9
-        version: 0.4.9(zod@4.6.7)
+        specifier: ^0.4.11
+        version: 0.4.11(zod@4.6.7)
       faye-websocket:
         specifier: ~0.11.4
         version: 0.11.4
@@ -1247,6 +1247,12 @@ packages:
     resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/machines@0.4.11':
+    resolution: {integrity: sha512-yMABzphhGlYG2M/IQHL56rU+/Iwzcgvc2Z2mGKpvd9FrWmsxj8O4w3QHQYWNC2yuBU14kXQ4v1KW7RIsuHxaOA==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+
   '@mark1russell7/machines@0.4.5':
     resolution: {integrity: sha512-ZdunfE4PIoRWMdLeD34nIs9S0zN8+n2IG55k0rBo4xXPL/Qe7pjugnmdw/gOevRifr0WRP32EulighoNNsWlKQ==}
     engines: {node: '>=22.19'}
@@ -1261,12 +1267,6 @@ packages:
 
   '@mark1russell7/machines@0.4.7':
     resolution: {integrity: sha512-Vz1sb9wU7Qvlg94mx0htFw/51n1DhJcrgqG48h3axT0oTXu/AnrlUWTHf+JRDTBC5JI2VWttpQxXWX+NC/nE6w==}
-    engines: {node: '>=22.19'}
-    peerDependencies:
-      zod: ^4.1.0
-
-  '@mark1russell7/machines@0.4.9':
-    resolution: {integrity: sha512-n5uI1L0Ua56dNFuORf3UhI/WY/UUzcOOUrjhESbA0ldic7jgwuceR3Q0HAm1TPrDggmvJiVWSwJ9ye3YngbQOA==}
     engines: {node: '>=22.19'}
     peerDependencies:
       zod: ^4.1.0
@@ -3947,6 +3947,12 @@ snapshots:
 
   '@mark1russell7/files@0.0.9': {}
 
+  '@mark1russell7/machines@0.4.11(zod@4.6.7)':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
+      '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
+      zod: 4.6.7
+
   '@mark1russell7/machines@0.4.5(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.13(zod@4.6.7)
@@ -3960,12 +3966,6 @@ snapshots:
       zod: 4.6.7
 
   '@mark1russell7/machines@0.4.7(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
-      '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
-      zod: 4.6.7
-
-  '@mark1russell7/machines@0.4.9(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
