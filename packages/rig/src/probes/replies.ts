@@ -2,13 +2,13 @@
  * The reply probes: the probes of the classes whose fault is in the error part of a response. A case is one HTTP
  * response for one target, the values of the dimensions of its class, and a judge. The judge gives the verdict of the
  * outcome. Each class has a file with its cases: `c001.ts`, `c003.ts`, `c032.ts`, `c033.ts`, `c034.ts`,
- * `c037.ts` and `c041.ts`.
+ * `c037.ts`, `c041.ts` and `c046.ts`.
  */
 import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { catalog } from "@wirelab/catalog";
 import { dimensionsOf } from "../matrix.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
-import type { ReplyTarget } from "../targets/target.ts";
+import type { CallOptions, ReplyTarget } from "../targets/target.ts";
 
 /** One case of a reply probe. */
 export interface ReplyCase {
@@ -24,6 +24,8 @@ export interface ReplyCase {
   readonly control?: boolean;
   /** The response of the case. */
   readonly reply: ScriptedReply;
+  /** The options of the caller for the call of the case, for example a timeout. No value gives a call with no options. */
+  readonly call?: CallOptions;
   /** The outcome that the judge expects, in words, for a report. */
   readonly expected: string;
   /** This function gives the verdict of the outcome. */
@@ -113,7 +115,7 @@ export async function runReplyCases(cases: readonly ReplyCase[], targets: readon
   for (const one of cases) {
     const target = targets.find((candidate) => candidate.id === one.target);
     if (target === undefined) continue;
-    const outcome = await target.reply(one.reply);
+    const outcome = await target.reply(one.reply, one.call);
     results.push({
       class: one.class,
       target: target.id,

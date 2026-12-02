@@ -9,7 +9,8 @@ import { MessageType, ScalarType } from "@protobuf-ts/runtime";
 import type { MethodInfo, RpcMetadata, ServiceInfo } from "@protobuf-ts/runtime-rpc";
 import { startScriptedServer, type ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { outcomeOf, type Outcome } from "../outcome.ts";
-import type { CallKind, ReplyTarget } from "./target.ts";
+import { callerSignal } from "./caller-signal.ts";
+import type { CallKind, CallOptions, ReplyTarget } from "./target.ts";
 
 /** The package and the version of the targets. The version is the version that the workspace installs. */
 export const PROTOBUF_TS_GRPCWEB = { package: "@protobuf-ts/grpcweb-transport", version: "2.11.1" } as const;
@@ -57,26 +58,34 @@ function trailerPairs(metadata: RpcMetadata): (readonly [string, string])[] {
 
 /**
  * This function makes one call of `kind` to a scripted server that answers with `reply`. It gives the values and the
- * trailers that the caller got, or the error of the call.
+ * trailers that the caller got, or the error of the call. The call uses the options `call` of the caller: `timeoutMs`
+ * goes to the option `timeout` of `RpcOptions`.
  */
-async function callWith(kind: CallKind, reply: ScriptedReply): Promise<Outcome> {
+async function callWith(kind: CallKind, reply: ScriptedReply, call?: CallOptions): Promise<Outcome> {
   const path = kind === "stream" ? "/test.Svc/Stream" : "/test.Svc/Unary";
   const server = await startScriptedServer({ routes: [{ method: "POST", path, replies: [reply] }] });
   try {
     const transport = new GrpcWebFetchTransport({ baseUrl: server.url, format: "binary" });
     return await outcomeOf(
-      async (abort) => {
+      async (limit) => {
+        const caller = callerSignal(limit, call);
+        const abort = caller.signal;
+        const timeout = call?.timeoutMs;
         // A call of the transport takes the options after the merge with the options of the transport, as `stackIntercept` does.
-        const options = transport.mergeOptions({ abort });
+        const options = transport.mergeOptions(timeout === undefined ? { abort } : { abort, timeout });
         const values: string[] = [];
-        if (kind === "unary") {
-          const call = transport.unary(unaryMethod, { value: "x" }, options);
-          values.push((await call.response).value);
-          return { values, trailers: trailerPairs(await call.trailers) };
+        try {
+          if (kind === "unary") {
+            const made = transport.unary(unaryMethod, { value: "x" }, options);
+            values.push((await made.response).value);
+            return { values, trailers: trailerPairs(await made.trailers) };
+          }
+          const made = transport.serverStreaming(streamMethod, { value: "x" }, options);
+          for await (const one of made.responses) values.push(one.value);
+          return { values, trailers: trailerPairs(await made.trailers) };
+        } finally {
+          caller.stop();
         }
-        const call = transport.serverStreaming(streamMethod, { value: "x" }, options);
-        for await (const one of call.responses) values.push(one.value);
-        return { values, trailers: trailerPairs(await call.trailers) };
       },
       limitMs,
       connectCodeName,
@@ -88,7 +97,7 @@ async function callWith(kind: CallKind, reply: ScriptedReply): Promise<Outcome> 
 
 /** This function makes the reply target of one kind of call. */
 function target(id: string, kind: CallKind): ReplyTarget {
-  return { id, ...PROTOBUF_TS_GRPCWEB, protocol: "grpc-web", call: kind, reply: (reply) => callWith(kind, reply) };
+  return { id, ...PROTOBUF_TS_GRPCWEB, protocol: "grpc-web", call: kind, reply: (reply, call) => callWith(kind, reply, call) };
 }
 
 /** Each reply target of `@protobuf-ts/grpcweb-transport`. */
