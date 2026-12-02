@@ -7,7 +7,9 @@ import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { Client as UrqlClient, fetchExchange } from "@urql/core";
 import { createClient } from "graphql-http";
 import { ClientError, GraphQLClient } from "graphql-request";
-import type { ClientName } from "./index.ts";
+
+/** The name of a client of the suite: the name of its npm package. */
+export type ClientName = "graphql-http" | "graphql-request" | "@urql/core" | "@apollo/client";
 
 /** The path of the GraphQL endpoint of the scripted server. */
 export const graphqlPath: string = "/graphql";
