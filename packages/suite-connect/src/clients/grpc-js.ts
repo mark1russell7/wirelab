@@ -1,3 +1,4 @@
+import type { EventEmitter } from "node:events";
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import type { DescMessage, DescMethod, Message, MessageShape } from "@bufbuild/protobuf";
 import { BinaryReader, WireType } from "@bufbuild/protobuf/wire";
@@ -126,7 +127,8 @@ function watch<T extends grpc.Call>(call: Call, live: T): T {
     call.result.responseHeaders = metadataHeaders(metadata);
   });
   call.status = new Promise((resolve) => live.on("status", resolve));
-  live.on("error", (error: unknown) => {
+  // The type of a unary call has no `error` event, but each call of `@grpc/grpc-js` is an event emitter.
+  (live as EventEmitter).on("error", (error: unknown) => {
     call.error ??= error;
   });
   return live;
