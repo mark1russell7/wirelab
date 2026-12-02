@@ -43,7 +43,15 @@ export interface Arm {
    * field, the fix closes each fail of the probe.
    */
   readonly covers?: readonly string[];
+  /**
+   * The rungs of the arm after the rung `process`. With `container`, the arm job also starts the container arm of the
+   * probe of its class, through a fault proxy in a Docker container.
+   */
+  readonly rungs?: readonly string[];
 }
+
+/** The rungs that an arm can have after the rung `process`. */
+export const ARM_RUNGS: readonly string[] = ["container"];
 
 /** The arms of the rig. */
 export const ARMS: readonly Arm[] = data;
@@ -66,6 +74,7 @@ export function armProblems(arms: readonly Arm[], targets: readonly string[], pa
     if (arm.base === arm.fix) problems.push(`${arm.id}: the base and the fix are the same commit.`);
     if (arm.patch !== undefined && !patchExists(arm.patch)) problems.push(`${arm.id}: the patch "${arm.patch}" does not exist.`);
     if (arm.copy.length === 0) problems.push(`${arm.id}: the arm copies no folder.`);
+    for (const rung of arm.rungs ?? []) if (!ARM_RUNGS.includes(rung)) problems.push(`${arm.id}: the rig has no rung "${rung}" for an arm.`);
     if (arm.sparse !== undefined && !arm.sparse.some((path) => arm.folder === path || arm.folder.startsWith(`${path}/`))) {
       problems.push(`${arm.id}: the sparse checkout does not hold the folder "${arm.folder}".`);
     }

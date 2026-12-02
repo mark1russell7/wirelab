@@ -26,6 +26,8 @@ The target of `apache-arrow` 21.2.0 is `tableFromIPC` on an Arrow IPC stream of 
 
 The target of `@aws-sdk/client-s3` 3.1175.0 is the event stream of `SelectObjectContentCommand`, with `@smithy/core` 3.41.0. A local request handler gives the bytes. Each event message is one frame with a prefix of 4 bytes: its total length.
 
+The probe also has an arm at the rung `container`, `src/probes/c017.container.test.ts`. The job `container` of `rig.yml` starts a fault proxy in a Docker container. The proxy splits and delays each reply of the connect-web targets on a real socket. The arm expects the same fails as the rung `process`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
