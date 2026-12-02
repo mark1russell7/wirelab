@@ -60,15 +60,39 @@ async function unary(client: ConformanceClient, call: Call, idempotent: boolean)
   receive(call, response.payload);
 }
 
+/**
+ * This function starts to read `responses` at once and gives its iterator. The promise client of `@connectrpc/connect`
+ * starts a stream call before the first `next()`. It reads the result of the call only in the first `next()`. Thus a
+ * call that fails before the first read gives an unhandled rejection, and Node.js stops the process (W35).
+ */
+function readNow<T>(responses: AsyncIterable<T>): AsyncIterator<T> {
+  const iterator = responses[Symbol.asyncIterator]();
+  const first = iterator.next();
+  // The caller awaits `first` later. This handler only stops the report of an unhandled rejection before that await.
+  first.catch(() => undefined);
+  let read = false;
+  return {
+    next: () => {
+      if (read) return iterator.next();
+      read = true;
+      return first;
+    },
+  };
+}
+
 async function serverStream(client: ConformanceClient, call: Call): Promise<void> {
   await wait(call.request.requestDelayMs);
-  const responses = client.serverStream(singleRequestMessage(call.request, ServerStreamRequestSchema), call.options);
+  const responses = readNow(client.serverStream(singleRequestMessage(call.request, ServerStreamRequestSchema), call.options));
   const { afterCloseSendMs } = cancelTiming(call.request);
   if (afterCloseSendMs >= 0) {
     await wait(afterCloseSendMs);
     call.controller.abort();
   }
-  for await (const response of responses) receive(call, response.payload);
+  for (;;) {
+    const next = await responses.next();
+    if (next.done === true) break;
+    receive(call, next.value.payload);
+  }
 }
 
 async function clientStream(client: ConformanceClient, call: Call): Promise<void> {
@@ -92,7 +116,7 @@ async function clientStream(client: ConformanceClient, call: Call): Promise<void
 async function bidiStream(client: ConformanceClient, call: Call): Promise<void> {
   const timing = cancelTiming(call.request);
   const requests = createWritableIterable<BidiStreamRequest>();
-  const responses = client.bidiStream(requests, call.options)[Symbol.asyncIterator]();
+  const responses = readNow(client.bidiStream(requests, call.options));
   const fullDuplex = call.request.streamType === StreamType.FULL_DUPLEX_BIDI_STREAM;
   for (const message of requestMessages(call.request, BidiStreamRequestSchema)) {
     await wait(call.request.requestDelayMs);

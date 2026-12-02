@@ -1,3 +1,5 @@
+import { createServer as createHttp2Server } from "node:http2";
+import type { ServerHttp2Stream } from "node:http2";
 import { createServer } from "node:net";
 import type { AddressInfo } from "node:net";
 import { create, toBinary } from "@bufbuild/protobuf";
@@ -9,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { ClientCompatRequestSchema } from "../gen/connectrpc/conformance/v1/client_compat_pb.js";
 import type { ClientCompatRequest } from "../gen/connectrpc/conformance/v1/client_compat_pb.js";
 import { Code, Codec, Compression, HTTPVersion, Protocol, StreamType } from "../gen/connectrpc/conformance/v1/config_pb.js";
-import { HeaderSchema, ServerStreamRequestSchema, UnaryRequestSchema } from "../gen/connectrpc/conformance/v1/service_pb.js";
+import { HeaderSchema, ServerStreamRequestSchema, ServerStreamResponseSchema, UnaryRequestSchema } from "../gen/connectrpc/conformance/v1/service_pb.js";
 import { grpcJsChannel, grpcMetadata, invokeGrpcJsClient, metadataHeaders, statusDetails } from "./grpc-js.ts";
 
 function unaryRequest(port: number, init: MessageInitShape<typeof ClientCompatRequestSchema> = {}): ClientCompatRequest {
@@ -36,6 +38,31 @@ async function closedPort(): Promise<number> {
   const { port } = server.address() as AddressInfo;
   await new Promise<void>((resolve) => server.close(() => resolve()));
   return port;
+}
+
+/** This function gives a gRPC frame of `message` with no compression. */
+function grpcFrame(message: Uint8Array): Buffer {
+  const frame = Buffer.alloc(5 + message.byteLength);
+  frame.writeUInt32BE(message.byteLength, 1);
+  frame.set(message, 5);
+  return frame;
+}
+
+/**
+ * This function starts an HTTP/2 server that answers each call with 2 messages in one write, then the status INTERNAL.
+ * It gives the port and a function that stops the server.
+ */
+async function errorAfterMessages(): Promise<{ port: number; close: () => Promise<void> }> {
+  const message = toBinary(ServerStreamResponseSchema, create(ServerStreamResponseSchema, { payload: { data: new Uint8Array([1]) } }));
+  const server = createHttp2Server();
+  server.on("stream", (stream: ServerHttp2Stream) => {
+    stream.respond({ ":status": 200, "content-type": "application/grpc" }, { waitForTrailers: true });
+    stream.on("wantTrailers", () => stream.sendTrailers({ "grpc-status": "13", "grpc-message": "server stream failed" }));
+    stream.end(Buffer.concat([grpcFrame(message), grpcFrame(message)]));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return { port, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
 }
 
 describe("grpcJsChannel", () => {
@@ -107,6 +134,24 @@ describe("invokeGrpcJsClient", () => {
     });
     const result = await invokeGrpcJsClient(request);
     expect(result.error?.code).toBe(Code.UNAVAILABLE);
+  });
+
+  it("records each message of a server stream that ends with an error, in 20 calls at once", async () => {
+    // The parallel serve makes many calls at once, and the clients of one target share one connection.
+    const server = await errorAfterMessages();
+    try {
+      const request = unaryRequest(server.port, {
+        method: "ServerStream",
+        streamType: StreamType.SERVER_STREAM,
+        requestMessages: [anyPack(ServerStreamRequestSchema, create(ServerStreamRequestSchema))],
+      });
+      const results = await Promise.all(Array.from({ length: 20 }, () => invokeGrpcJsClient(request)));
+      expect(results.map((result) => `${String(result.error?.code)}:${String(result.payloads.length)}`)).toEqual(
+        Array.from({ length: 20 }, () => `${String(Code.INTERNAL)}:2`),
+      );
+    } finally {
+      await server.close();
+    }
   });
 
   it("refuses a method that the service does not have", async () => {
