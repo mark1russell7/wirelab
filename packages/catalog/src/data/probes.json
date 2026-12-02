@@ -61,7 +61,7 @@
     "class": "C013",
     "state": "proven",
     "file": "packages/rig/src/probes/c013.ts",
-    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R36 adds the other instances, and W26-R28 the random sequences."
+    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R28 adds the random sequences. The targets of sockjs-client, tus-js-client and aws-amplify give F0095, F0190, F0217 and F0218 again. Two of them run their client in a worker with its own globals: a page that loads, and a WebSocket class (W26-R36)."
   },
   {
     "class": "C014",

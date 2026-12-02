@@ -30,7 +30,9 @@ export interface LifecycleRule {
  * The lifecycle model. A close ends the client and each of its sessions, in each phase before the end. A connect
  * during the connect or the handshake makes no second session. A connect during or after a close opens the client
  * again with one session. A reconnect opens the client again at once, with one session, also during a backoff wait.
- * A close packet of the peer ends the client and its session.
+ *
+ * A close packet of the peer ends the client and its session. An abort ends the client and each of its sessions, as a
+ * close does. A subscribe opens the client with one session, also when the first connect fails and a retry connects.
  *
  * When the peer closes the probe transport of an upgrade, the client stays open on its old transport. Thus a send after
  * the close reaches the peer.
@@ -40,6 +42,8 @@ export const LIFECYCLE_MODEL: readonly LifecycleRule[] = [
   { call: "connect", phases: ["connecting", "handshake", "closing", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "reconnect", phases: ["open", "backoff"], expect: { state: "open", peerSessions: 1 } },
   { call: "peer close packet", phases: ["open"], expect: { state: "closed", peerSessions: 0 } },
+  { call: "abort", phases: ["connecting", "handshake", "open"], expect: { state: "closed", peerSessions: 0 } },
+  { call: "subscribe", phases: ["handshake", "open", "after-close"], expect: { state: "open", peerSessions: 1 } },
   { call: "peer transport close", phases: ["upgrade"], expect: { state: "open", peerSessions: 1, delivered: true } },
 ];
 
@@ -111,7 +115,7 @@ export type SequenceItem = { readonly call: string } | { readonly pause: number 
 /** The pauses of a sequence, in milliseconds. They put the next call in a transition of each target. */
 export const PAUSES: readonly number[] = [0, 10, 50, 200];
 
-/** The maximum time in milliseconds for the client to agree with the model after the items of a step. */
+/** The maximum time in milliseconds for the client to agree with the model after the items of a step, when the target gives no `settleMs`. */
 const SETTLE_LIMIT = 1_500;
 
 /** The time in milliseconds that the probe waits after the client agrees with the model, before it compares again. */
@@ -139,13 +143,13 @@ export function modelAfter(calls: readonly string[]): LifecycleObservation {
 
 /** This function gives each problem of the sequences of `targets`: a call outside the catalog, or a call outside the model. */
 export function sequenceProblems(targets: readonly LifecycleTarget[]): string[] {
-  const cases = targets.flatMap((target) => target.sequence.calls.map((call) => ({ class: CLASS_ID, target: target.id, dims: { call } })));
+  const cases = targets.flatMap((target) => (target.sequence?.calls ?? []).map((call) => ({ class: CLASS_ID, target: target.id, dims: { call } })));
   const problems = caseProblems(
     cases,
     targets.map((target) => target.id),
   );
   for (const target of targets) {
-    for (const call of target.sequence.calls) {
+    for (const call of target.sequence?.calls ?? []) {
       if (sequenceRule(call) === undefined) problems.push(`${target.id}: the model has no rule for "${call}" in a sequence.`);
     }
   }
@@ -156,11 +160,11 @@ export function sequenceProblems(targets: readonly LifecycleTarget[]): string[] 
 class SequenceMismatch extends Error {}
 
 /**
- * This function waits until the observation of `driver` agrees with `expected`, for `SETTLE_LIMIT` milliseconds at most.
+ * This function waits until the observation of `driver` agrees with `expected`, for `limit` milliseconds at most.
  * Then it waits `HOLD` milliseconds more, so that a late session or a late close also shows, and gives the observation.
  */
-async function settled(driver: LifecycleDriver, expected: LifecycleObservation): Promise<LifecycleObservation> {
-  for (let waited = 0; waited < SETTLE_LIMIT && sameAsModel(driver.observe(), expected) !== "pass"; waited += 20) await delay(20);
+async function settled(driver: LifecycleDriver, expected: LifecycleObservation, limit: number): Promise<LifecycleObservation> {
+  for (let waited = 0; waited < limit && sameAsModel(driver.observe(), expected) !== "pass"; waited += 20) await delay(20);
   await delay(HOLD);
   return driver.observe();
 }
@@ -169,7 +173,7 @@ async function settled(driver: LifecycleDriver, expected: LifecycleObservation):
  * This function makes the items of one step. Then it compares the settled client with the model. A call that throws and a
  * difference from the model give a `SequenceMismatch`.
  */
-async function runItems(driver: LifecycleDriver, calls: string[], items: readonly SequenceItem[]): Promise<void> {
+async function runItems(driver: LifecycleDriver, calls: string[], items: readonly SequenceItem[], limit: number): Promise<void> {
   for (const item of items) {
     if ("pause" in item) {
       await (item.pause === 0 ? turn() : delay(item.pause));
@@ -183,7 +187,7 @@ async function runItems(driver: LifecycleDriver, calls: string[], items: readonl
     }
   }
   const expected = modelAfter(calls);
-  const observed = await settled(driver, expected);
+  const observed = await settled(driver, expected, limit);
   if (sameAsModel(observed, expected) !== "pass") throw new SequenceMismatch(`expected ${observationText(expected)}, observed ${observationText(observed)}`);
 }
 
@@ -203,12 +207,13 @@ const counterexampleOf = (error: unknown): string => /Counterexample: (.*)/.exec
 /**
  * This function gives random sequences of calls, peer events and pauses to each target. After the items of each step, the
  * client settles and the probe compares it with the model. The seed of a target comes from its id. A fail gives the
- * shortest sequence that fails. An error of the setup is inconclusive.
+ * shortest sequence that fails. An error of the setup is inconclusive. The probe skips a target with no sequences.
  */
 export async function runSequenceProbe(targets: readonly LifecycleTarget[], options: SequenceOptions = {}): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];
   for (const target of targets) {
     const { sequence } = target;
+    if (sequence === undefined) continue;
     const base = {
       class: CLASS_ID,
       target: target.id,
@@ -224,7 +229,7 @@ export async function runSequenceProbe(targets: readonly LifecycleTarget[], opti
     );
     const steps = fc
       .array(item, { minLength: 1, maxLength: 4 })
-      .map((items) => asyncStep<LifecycleDriver, string[]>(`${items.map(itemText).join(", ")}, settle`, (driver, calls) => runItems(driver, calls, items)));
+      .map((items) => asyncStep<LifecycleDriver, string[]>(`${items.map(itemText).join(", ")}, settle`, (driver, calls) => runItems(driver, calls, items, sequence.settleMs ?? SETTLE_LIMIT)));
     let runs = 0;
     try {
       await runModelAsync<LifecycleDriver, string[]>({

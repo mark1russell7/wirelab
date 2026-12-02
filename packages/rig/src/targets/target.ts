@@ -234,8 +234,8 @@ export interface LifecycleTarget {
   readonly cells: readonly LifecycleCell[];
   /** This function starts one cell and gives its observation. */
   run(cell: LifecycleCell): Promise<LifecycleObservation>;
-  /** The random sequences of the target. */
-  readonly sequence: LifecycleSequence;
+  /** The random sequences of the target. A target that only examines the fix of a cell can have no sequences. */
+  readonly sequence?: LifecycleSequence;
 }
 
 /**
@@ -247,6 +247,11 @@ export interface LifecycleSequence {
   readonly calls: readonly string[];
   /** The text of the setup. */
   readonly detail: string;
+  /**
+   * The maximum time in ms for the client to agree with the model after a step. The default is 1500 ms. A client with a
+   * documented delay, for example a close 1 s after the last unsubscribe, needs more.
+   */
+  readonly settleMs?: number;
   /** This function starts a peer and a client, and gives the driver when the client is open. */
   open(): Promise<LifecycleDriver>;
 }
