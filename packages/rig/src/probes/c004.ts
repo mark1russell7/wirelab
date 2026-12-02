@@ -64,6 +64,40 @@ export function drainCaseProblems(targets: readonly DrainTarget[]): string[] {
   );
 }
 
+/**
+ * The finding of each case that fails on the version of the rig, by the line of the case. In F0068, F0096 and F0224, the
+ * scenario counts the late runs of a timer callback.
+ */
+export const KNOWN_DRAIN_FAILS: Readonly<Record<string, string>> = {
+  "realtime-js/timers | httpSend with a fetch that rejects": "F0019",
+  "realtime-js/timers | disconnect() after an open socket": "F0015",
+  "partysocket/backoff | close() after the error of a refused upgrade": "F0049",
+  "sockjs-client/timers | close() while xhr-streaming connects": "F0098",
+  "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100": "F0078",
+  "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s": "F0226",
+  "stompjs/heartbeat | heartbeat lost, and the peer stops reading": "F0224",
+  "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s": "F0096",
+  "sockjs-client/info | close() before the timer that starts the request of /info": "F0068",
+};
+
+/** This function gives one line for a case or a result: the target and the detail. */
+export const drainLine = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownDrainFails(targets: readonly DrainTarget[]): string[] {
+  return targets
+    .flatMap((target) => target.cases.map((one) => drainLine({ target: target.id, detail: one.detail })))
+    .filter((one) => KNOWN_DRAIN_FAILS[one] !== undefined);
+}
+
+/** This function gives each result of `results` that is not a verdict of the target: a fault of the rig, or a control that fails. */
+export function drainRigProblems(results: readonly DrainResult[]): string[] {
+  return results.filter((one) => one.verdict === "inconclusive" || (one.control && one.verdict !== "pass")).map((one) => `${drainLine(one)}: ${one.outcome}`);
+}
+
+/** This function gives the line of each fail of `results`. */
+export const drainFailLines = (results: readonly DrainResult[]): string[] => results.filter((one) => one.verdict === "fail").map(drainLine);
+
 /** This function starts each case of each target, one case at a time, and gives each result. */
 export async function runDrainProbe(targets: readonly DrainTarget[]): Promise<DrainResult[]> {
   const results: DrainResult[] = [];

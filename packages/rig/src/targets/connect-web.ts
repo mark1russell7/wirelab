@@ -12,7 +12,8 @@ import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { concatBytes, type Frame, type FramedStream } from "../cuts.ts";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import { startPeer } from "../peer-route.ts";
-import type { CallKind, EnvelopeTarget, ReplyProtocol, ReplyTarget } from "./target.ts";
+import { callerSignal } from "./caller-signal.ts";
+import type { CallKind, CallOptions, EnvelopeTarget, ReplyProtocol, ReplyTarget } from "./target.ts";
 
 /** The package and the version of the targets. The version is the version that the workspace installs. */
 export const CONNECT_WEB = { package: "@connectrpc/connect-web", version: "2.3.0" } as const;
@@ -47,9 +48,10 @@ if (found === undefined) throw new Error("The descriptor of the rig has no servi
 const service = found;
 
 /** The options of a call of the client of `test.Svc`. `onTrailer` gets the trailers of the call. */
-interface CallOptions {
+interface SvcCallOptions {
   readonly signal: AbortSignal;
   readonly onTrailer: (trailers: Headers) => void;
+  readonly timeoutMs?: number;
 }
 
 /**
@@ -57,8 +59,8 @@ interface CallOptions {
  * comes from this interface.
  */
 interface SvcClient {
-  unary(request: { value: string }, options: CallOptions): Promise<{ value?: unknown }>;
-  stream(request: { value: string }, options: CallOptions): AsyncIterable<{ value?: unknown }>;
+  unary(request: { value: string }, options: SvcCallOptions): Promise<{ value?: unknown }>;
+  stream(request: { value: string }, options: SvcCallOptions): AsyncIterable<{ value?: unknown }>;
 }
 
 /** This function gives the binary form of `StringValue { value }`. */
@@ -110,9 +112,9 @@ const CONTENT_TYPES: Readonly<Record<ConnectProtocol, Readonly<Record<CallKind, 
 
 /**
  * This function makes one call of `kind` over `protocol` to a scripted server that answers with `reply`. It gives the
- * values and the trailers that the caller got, or the error of the call.
+ * values and the trailers that the caller got, or the error of the call. The call uses the options `call` of the caller.
  */
-async function callWith(protocol: ConnectProtocol, kind: CallKind, reply: ScriptedReply): Promise<Outcome> {
+async function callWith(protocol: ConnectProtocol, kind: CallKind, reply: ScriptedReply, call?: CallOptions): Promise<Outcome> {
   const path = kind === "stream" ? "/test.Svc/Stream" : "/test.Svc/Unary";
   const server = await startPeer({ routes: [{ method: "POST", path, replies: [reply] }] });
   try {
@@ -120,16 +122,24 @@ async function callWith(protocol: ConnectProtocol, kind: CallKind, reply: Script
     const made = protocol === "connect" ? createConnectTransport({ baseUrl, useBinaryFormat: true }) : createGrpcWebTransport({ baseUrl });
     const client = createClient(service, made) as unknown as SvcClient;
     return await outcomeOf(
-      async (signal) => {
+      async (limit) => {
+        const caller = callerSignal(limit, call);
+        const signal = caller.signal;
+        const timeoutMs = call?.timeoutMs;
         let trailers: (readonly [string, string])[] = [];
         const onTrailer = (got: Headers): void => {
           trailers = [...got.entries()];
         };
+        const options: SvcCallOptions = timeoutMs === undefined ? { signal, onTrailer } : { signal, onTrailer, timeoutMs };
         const values: string[] = [];
-        if (kind === "unary") {
-          values.push(String((await client.unary({ value: "x" }, { signal, onTrailer })).value));
-        } else {
-          for await (const one of client.stream({ value: "x" }, { signal, onTrailer })) values.push(String(one.value));
+        try {
+          if (kind === "unary") {
+            values.push(String((await client.unary({ value: "x" }, options)).value));
+          } else {
+            for await (const one of client.stream({ value: "x" }, options)) values.push(String(one.value));
+          }
+        } finally {
+          caller.stop();
         }
         return { values, trailers };
       },
@@ -154,7 +164,7 @@ function target(id: string, protocol: ConnectProtocol, kind: CallKind, valid: Fr
     afterEnd: "refuse",
     stream: () => valid,
     run: (bytes) => callWith(protocol, kind, { status: 200, fields: { "content-type": contentType }, body: bytes }),
-    reply: (reply) => callWith(protocol, kind, reply),
+    reply: (reply, call) => callWith(protocol, kind, reply, call),
   };
 }
 
@@ -181,7 +191,7 @@ export const connectWebUnaryTarget: ReplyTarget = {
   ...CONNECT_WEB,
   protocol: "connect",
   call: "unary",
-  reply: (reply) => callWith("connect", "unary", reply),
+  reply: (reply, call) => callWith("connect", "unary", reply, call),
 };
 
 /** Each reply target of `@connectrpc/connect-web`. */

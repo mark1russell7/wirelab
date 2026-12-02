@@ -1,12 +1,14 @@
 /**
  * The targets of `mqtt`. A scripted peer on TCP answers the packets of the client. The cause targets of C003 use a peer
  * that grants each connection and sends no other packet. The wire targets of C032 use a script for each connection.
+ * The peer listens on the route of `src/peer-route.ts`. Thus at the rung `container`, the client connects to the fault proxy.
  */
-import { createServer, type AddressInfo, type Socket } from "node:net";
+import { createServer, type Socket } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { connect, type IClientOptions, type MqttClient } from "mqtt";
 import mqttPacket from "mqtt-packet";
 import { outcomeOf, type Outcome } from "../outcome.ts";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import type { CauseTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the targets. The version is the version that the workspace installs. */
@@ -54,9 +56,10 @@ async function withScriptedPeer<T>(script: PeerScript, use: (url: string) => Pro
     socket.on("error", () => undefined);
     socket.on("close", () => sockets.delete(socket));
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { host, port } = peerListen();
+  await new Promise<void>((resolve) => server.listen(port, host, resolve));
   try {
-    return await use(`mqtt://127.0.0.1:${String((server.address() as AddressInfo).port)}`);
+    return await use(`mqtt://${peerAddressOf(server).authority}`);
   } finally {
     for (const socket of sockets) socket.destroy();
     await new Promise((resolve) => server.close(resolve));

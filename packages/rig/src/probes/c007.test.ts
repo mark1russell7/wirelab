@@ -2,7 +2,18 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { settleTargets } from "../targets/settle-targets.ts";
-import { runSettleProbe, settleCaseProblems, settleText, settleVerdict, type SettleResult } from "./c007.ts";
+import {
+  KNOWN_SETTLE_FAILS,
+  knownSettleFails,
+  runSettleProbe,
+  settleCaseProblems,
+  settleFailLines,
+  settleLine,
+  settleRigProblems,
+  settleText,
+  settleVerdict,
+  type SettleResult,
+} from "./c007.ts";
 import { writeReport } from "./report.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
@@ -12,32 +23,19 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 /** The arm of this run is an arm of the settle probe: its class is C007, and each of its targets is a settle target. */
 const settleArm = arm !== undefined && arm.arm.class === "C007" && arm.arm.targets.every((id) => settleTargets.some((one) => one.id === id));
 
-/** The finding of each case that fails on the version of the rig. */
-const KNOWN: Readonly<Record<string, string>> = {
-  "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops": "F0018",
-  "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects": "F0056",
-  "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum": "F0090",
-  "viem/subscribe | an IPC subscribe that the peer cuts": "F0157",
-  "viem/subscribe | a WebSocket unsubscribe while the socket is closed": "F0153",
-  "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",
-  "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()": "F0187",
-};
+/** The finding of each case that fails on the version of the rig, by the line of the case. */
+const KNOWN = KNOWN_SETTLE_FAILS;
 
 /** This function gives one line for a case or a result: the target and the detail. */
-const line = (one: { readonly target: string; readonly detail: string }): string => `${one.target} | ${one.detail}`;
+const line = settleLine;
 
 /** This function gives the line of each known fail of the targets with an id in `ids`, in the order of the cases. */
-const knownFails = (ids: readonly string[]): string[] =>
-  settleTargets
-    .filter((target) => ids.includes(target.id))
-    .flatMap((target) => target.cases.map((one) => line({ target: target.id, detail: one.detail })))
-    .filter((one) => KNOWN[one] !== undefined);
+const knownFails = (ids: readonly string[]): string[] => knownSettleFails(settleTargets.filter((target) => ids.includes(target.id)));
 
 /** This function checks each result of a run against the known fails of `ids`. */
 function expectKnown(results: readonly SettleResult[], ids: readonly string[], fails: readonly string[]): void {
-  expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${line(one)}: ${one.outcome}`)).toEqual([]);
-  expect(results.filter((one) => one.control && one.verdict !== "pass").map((one) => `${line(one)}: ${one.outcome}`)).toEqual([]);
-  expect(results.filter((one) => one.verdict === "fail").map(line)).toEqual(fails);
+  expect(settleRigProblems(results)).toEqual([]);
+  expect(settleFailLines(results)).toEqual(fails);
   expect(ids.length).toBeGreaterThan(0);
 }
 

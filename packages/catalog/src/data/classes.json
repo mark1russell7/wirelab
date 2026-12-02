@@ -356,9 +356,9 @@
   },
   {
     "id": "C046",
-    "title": "A timeout or an abort stops covering the call when the headers arrive, so a stalled or lost body hangs.",
-    "rule": "The timeout and the abort signal cover the whole call, the body too, on each transport; a connection that drops mid-body ends the call.",
-    "oracle": "The scripted peer sends headers and then stalls or cuts; the call ends with a timeout or close within the bound.",
+    "title": "A timeout or an abort does not cover the whole call, so a stalled response or a lost body hangs.",
+    "rule": "The timeout and the abort signal cover the whole call, before the headers and the body too, on each transport; a connection that drops mid-body ends the call.",
+    "oracle": "The scripted peer stalls before the headers, after the headers or mid-body, or cuts; the call ends with a timeout or close within the bound.",
     "security": "no",
     "cwe": "CWE-400"
   },

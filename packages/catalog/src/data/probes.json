@@ -159,7 +159,7 @@
     "class": "C034",
     "state": "proven",
     "file": "packages/rig/src/probes/c034.ts",
-    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34)."
+    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there."
   },
   {
     "class": "C035",
@@ -211,7 +211,9 @@
   },
   {
     "class": "C046",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c046.ts",
+    "note": "It examines the timeout option and the abort signal on the gRPC-web targets of connect-web and @protobuf-ts/grpcweb-transport, with a response that stalls before the headers, after the headers or mid-body. It finds F0243 on @protobuf-ts/grpcweb-transport 2.11.1 and on the base build of the arm protobuf-ts-c046, and it passes on the fixed build (W34). A cut mid-body is not in it yet."
   },
   {
     "class": "C047",

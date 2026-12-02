@@ -34,6 +34,17 @@ export type ReplyProtocol = "connect" | "grpc-web" | "graphql-over-http" | "json
 export type CallKind = "unary" | "stream";
 
 /**
+ * The options of the caller for one call of a reply target. A target that takes an option applies it through the API
+ * of its client. The probe of C046 uses them, and it starts its cases only on the targets that take them.
+ */
+export interface CallOptions {
+  /** The timeout of the call in ms, through the timeout option of the client. */
+  readonly timeoutMs?: number;
+  /** The caller aborts the call through its abort signal this number of ms after the start of the call. */
+  readonly abortAfterMs?: number;
+}
+
+/**
  * A target that takes one whole HTTP response: the status, the fields and the body. The probes of the error classes
  * use it, because an error of these protocols is in the status, the fields or the trailers. A target of a WebSocket
  * protocol takes the body as the first frame of the server.
@@ -49,8 +60,11 @@ export interface ReplyTarget {
   readonly protocol: ReplyProtocol;
   /** The kind of the call. */
   readonly call: CallKind;
-  /** This function sends `reply` to the client as the response of one call and gives the outcome of the call. */
-  reply(reply: ScriptedReply): Promise<Outcome>;
+  /**
+   * This function sends `reply` to the client as the response of one call and gives the outcome of the call. The call
+   * uses the options `call` of the caller. A target that does not take an option ignores it.
+   */
+  reply(reply: ScriptedReply, call?: CallOptions): Promise<Outcome>;
 }
 
 /**

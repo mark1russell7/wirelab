@@ -9,6 +9,7 @@ import * as c033 from "./c033.ts";
 import * as c034 from "./c034.ts";
 import * as c037 from "./c037.ts";
 import * as c041 from "./c041.ts";
+import * as c046 from "./c046.ts";
 import { caseProblems, expectCode, expectError, expectTrailer, replyFailLines as failLines, replyLine as line, type ReplyCase } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
@@ -44,7 +45,7 @@ const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[
   // Each bad escape replaces the code of the wire.
   [c003, c003.knownFailLines],
   // A trailers-only stream loses its trailers.
-  [c032, linesWhere(c032, () => true)],
+  [c032, c032.knownFailLines],
   // The details with the code 0 hide the status 13 on connect-web (`c033.ts`). viem 2.58.0 gives `undefined` for an
   // empty 200 (F0159). postgrest-js gives a success for a HEAD 404 (F0168) and for a 500 with a JSON scalar that is
   // not empty (F0169).
@@ -66,6 +67,9 @@ const PROBES: readonly (readonly [Probe, (ids: readonly string[]) => string[]])[
   // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
   // status after a message is a success.
   [c041, linesWhere(c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status")],
+  // The timeout option of protobuf-ts 2.11.1 only sends grpc-timeout (F0243, W34). A stalled response hangs the call
+  // until the time limit of the rig. The abort signal ends each stalled call.
+  [c046, linesWhere(c046, (one) => one.target.startsWith("protobuf-ts/") && one.dims["control"] === "timeout option")],
 ];
 
 describe("the reply probes: the cases and the catalog", () => {
