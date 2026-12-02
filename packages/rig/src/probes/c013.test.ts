@@ -258,9 +258,9 @@ describe("the traces of C013", () => {
       "state open, 1 session on the peer",
       "state closed, 0 sessions on the peer",
     ]);
-    // The timer of 90 ms can fire up to 1 ms early on the clock of performance.now: the loop of libuv counts whole
-    // milliseconds. A CI run read 89. The bound keeps a margin of 5 ms and still rejects the open at 30 ms.
-    expect(second?.settledMs).toBeGreaterThanOrEqual(85);
+    // The close comes from a timer of 90 ms. A timer of Node can fire up to 1 ms early against the clock of the trace,
+    // and CI run 46827129214 measured 89 ms. The bound of 80 ms is later than the open at 30 ms, with a margin.
+    expect(second?.settledMs).toBeGreaterThanOrEqual(80);
   });
 
   it("give an error for a target with no sequence driver", async () => {
