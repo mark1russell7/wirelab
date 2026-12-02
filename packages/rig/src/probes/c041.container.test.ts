@@ -25,7 +25,7 @@ const targets = replyTargets.filter((one) => (TARGET_IDS as readonly string[]).i
 
 describe.runIf(route !== undefined && arm === undefined)("C041 at the rung container, on connect-web and protobuf-ts", () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
-    expect(targets.map((one) => one.id)).toEqual([...TARGET_IDS]);
+    expect(targets.map((one) => one.id).sort()).toEqual([...TARGET_IDS].sort());
     const before = proxyCounts(route);
     const results = await runProbe(targets);
     writeReport(results, "c041-container");
