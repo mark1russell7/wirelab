@@ -4,3 +4,26 @@
 # TLS server name. Node 25 and later refuse this, so no TLS connection opens. grpc/grpc-node#3129 has the fix.
 **/TLS:true/**
 TLS Client Certs/**
+
+# The faults of @grpc/grpc-js 1.14.7 that known-failing-grpc-js.txt tells. The transport gives them to its caller.
+# W36 (class C007): a unary call that gets 2 response messages never ends. The client waits for the deadline.
+gRPC Unexpected Responses/**/unary/multiple-responses
+
+# W36 (class C034): a compressed message with no supported encoding gives the code unknown with no message.
+gRPC Unexpected Responses/**/unexpected-compression
+gRPC Unexpected Responses/**/unexpected-compressed-message
+
+# W36 (class C017): a stream that the server cuts inside its last message, or inside a length prefix, ends with success.
+gRPC Unexpected Responses/**/server-stream/incomplete-message
+gRPC Unexpected Responses/**/server-stream/incomplete-message-prefix
+
+# W36: the server sends compressed messages and its error status at once. The client gives only the first message.
+# The gRPC server of the suite compresses only with gzip.
+Errors/**/TLS:false/server-stream/error-with-responses
+Errors/**/TLS:false/bidi-stream/half-duplex/error-with-responses
+Errors/**/Compression:COMPRESSION_GZIP/TLS:false/(grpc server impl)/server-stream/error-with-responses
+Errors/**/Compression:COMPRESSION_GZIP/TLS:false/(grpc server impl)/bidi-stream/half-duplex/error-with-responses
+Duplicate Metadata/**/TLS:false/server-stream/error-with-responses
+Duplicate Metadata/**/TLS:false/bidi-stream/half-duplex/error-with-responses
+Duplicate Metadata/**/Compression:COMPRESSION_GZIP/TLS:false/(grpc server impl)/server-stream/error-with-responses
+Duplicate Metadata/**/Compression:COMPRESSION_GZIP/TLS:false/(grpc server impl)/bidi-stream/half-duplex/error-with-responses

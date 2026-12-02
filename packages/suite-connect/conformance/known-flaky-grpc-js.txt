@@ -1,1 +1,18 @@
 # The known flaky cases of grpc-js: one test name pattern on each line, with its cause. A flaky case can pass or fail.
+
+# grpc/grpc-node#3127: no TLS connection opens (known-failing-grpc-js.txt). These cases expect UNAVAILABLE, the code of
+# the failed connection, or CANCELED from a cancel that comes before the failure. Thus they pass by chance.
+Client Cancellation/**/TLS:true/bidi-stream/half-duplex/cancel-after-close-send
+Client Cancellation/**/TLS:true/bidi-stream/half-duplex/cancel-before-close-send
+Client Cancellation/**/TLS:true/client-stream/cancel-after-close-send
+Client Cancellation/**/TLS:true/client-stream/cancel-before-close-send
+Client Cancellation/**/TLS:true/server-stream/cancel-after-close-send
+Client Cancellation/**/TLS:true/unary/cancel-after-close-send
+HTTP to RPC Code Mapping/**/TLS:true/bad-gateway
+HTTP to RPC Code Mapping/**/TLS:true/gateway-timeout
+HTTP to RPC Code Mapping/**/TLS:true/service-unavailable
+HTTP to RPC Code Mapping/**/TLS:true/too-many-requests
+
+# W33: at the deadline, the gRPC server of the suite resets the stream with CANCEL. The reset can come before the timer
+# of the client, and then the client gives canceled, not deadline_exceeded. connect-node has the same race.
+Timeouts/**/TLS:false/(grpc server impl)/**

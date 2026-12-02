@@ -1,1 +1,5 @@
 # The known flaky cases of protobuf-ts-grpc: one test name pattern on each line, with its cause. A flaky case can pass or fail.
+
+# W33: at the deadline, the gRPC server of the suite resets the stream with CANCEL. The reset can come before the timer
+# of the client, and then the client gives canceled, not deadline_exceeded. connect-node and grpc-js have the same race.
+Timeouts/**/TLS:false/(grpc server impl)/**
