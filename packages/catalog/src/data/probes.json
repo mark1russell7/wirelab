@@ -39,7 +39,7 @@
     "class": "C008",
     "state": "proven",
     "file": "packages/rig/src/probes/c008.ts",
-    "note": "Each case runs in a new worker that records each escape. Escape targets of realtime-js, engine.io-client, pusher-js, partysocket and viem give F0022, F0026, F0029, F0040, F0072, F0076 and F0151 again, and found F0236. Each arm base gives its known fails, and each arm patch passes (W26-R31). W26-R32 adds the other instances."
+    "note": "Each case runs in a new worker that records each escape. Escape targets of realtime-js, engine.io-client, pusher-js, partysocket, viem, ethers and tus-js-client give F0022, F0026, F0029, F0040, F0072, F0076, F0135, F0151 and F0191 again, and found F0236. Each arm base gives its known fails, and each arm patch passes (W26-R31). The targets of viem 2.58.1 and tus-js-client 5.0.0-pre3 have the fixes, and pass (W26-R32). F0027 needs WebTransport, which Node.js does not have (W26-R43)."
   },
   {
     "class": "C009",

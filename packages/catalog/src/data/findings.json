@@ -1906,7 +1906,7 @@
     "found": "2026-11-18",
     "kind": "correctness",
     "title": "A URL storage that cannot save the upload stops the upload with no callback",
-    "note": "_createUpload() calls _saveUploadInUrlStorage().then() with no catch. When addUpload() rejects, no PATCH request goes out, neither onSuccess nor onError runs, and the rejection is not handled. Main (5.0.0-pre3) gives onError."
+    "note": "_createUpload() calls _saveUploadInUrlStorage().then() with no catch. When addUpload() rejects, no PATCH request goes out, neither onSuccess nor onError runs, and the rejection is not handled. The escape probe of C008 finds the same fault after the HEAD request of a resume, and after the creation of the partial uploads of a parallel upload, where the upload ends with onSuccess. 5.0.0-pre3 gives onError in the 3 cases."
   },
   {
     "id": "F0192",
