@@ -1224,6 +1224,12 @@
     "value": "message batch"
   },
   {
+    "class": "C016",
+    "dimension": "frame",
+    "order": 4,
+    "value": "control frame"
+  },
+  {
     "class": "C017",
     "dimension": "cut",
     "order": 1,

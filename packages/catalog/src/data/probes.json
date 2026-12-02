@@ -75,7 +75,7 @@
     "class": "C016",
     "state": "proven",
     "file": "packages/rig/src/probes/c016.ts",
-    "note": "It examines the formats length-prefixed-envelope (connect-web), json-ws (signalr, graphql-ws) and text-frame-headers (sockjs-client). Its session targets find F0069, F0105 and F0204 again, and found F0234 and F0235. In CI, it finds each known instance again on the base arms, and it passes on the fixed arms of sockjs-client and graphql-ws. The arm of signalr is W26-R8."
+    "note": "It examines the formats length-prefixed-envelope (connect-web), json-ws (signalr, graphql-ws), text-frame-headers (sockjs-client) and socket-lifecycle (websocket). Its session targets find F0069, F0105 and F0204 again, and found F0234, F0235 and F0246. In CI, it finds each known instance again on the base arms, and it passes on the fixed arms of sockjs-client, graphql-ws and websocket. The arm of signalr is W26-R8."
   },
   {
     "class": "C017",

@@ -4732,6 +4732,28 @@
     "note": "Private vulnerability reporting is off and there is no security policy."
   },
   {
+    "repository": "theturtle32/WebSocket-Node",
+    "topic": "ai",
+    "checked": "2026-12-02",
+    "value": "none-stated",
+    "evidence": "https://github.com/theturtle32/WebSocket-Node",
+    "note": "The default branch has no CONTRIBUTING, AGENTS or SECURITY file."
+  },
+  {
+    "repository": "theturtle32/WebSocket-Node",
+    "topic": "cla",
+    "checked": "2026-12-02",
+    "value": "none",
+    "evidence": "https://github.com/theturtle32/WebSocket-Node"
+  },
+  {
+    "repository": "theturtle32/WebSocket-Node",
+    "topic": "contributions",
+    "checked": "2026-12-02",
+    "value": "open",
+    "evidence": "https://github.com/theturtle32/WebSocket-Node/pulls"
+  },
+  {
     "repository": "tidbcloud/serverless-js",
     "topic": "ai",
     "checked": "2026-11-16",
