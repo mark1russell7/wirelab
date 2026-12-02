@@ -1,0 +1,18 @@
+# The features of the client grpc-js for the conformance runner. The runner makes a test case for each mix of these
+# features. The client has the gRPC protocol over HTTP/2 only, with the binary codec. It compresses with gzip and deflate.
+features:
+  versions:
+    - HTTP_VERSION_2
+  protocols:
+    - PROTOCOL_GRPC
+  codecs:
+    - CODEC_PROTO
+  compressions:
+    - COMPRESSION_IDENTITY
+    - COMPRESSION_GZIP
+    - COMPRESSION_DEFLATE
+  supportsTls: true
+  supportsTlsClientCerts: true
+  supportsTrailers: true
+  supportsH2c: true
+  supportsMessageReceiveLimit: true
