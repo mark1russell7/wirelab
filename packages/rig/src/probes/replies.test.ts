@@ -7,6 +7,7 @@ import * as c003 from "./c003.ts";
 import * as c032 from "./c032.ts";
 import * as c033 from "./c033.ts";
 import * as c034 from "./c034.ts";
+import * as c041 from "./c041.ts";
 import { caseProblems, expectCode, expectError, expectTrailer, type ReplyCase, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
@@ -23,7 +24,8 @@ interface Probe {
 
 /**
  * Each reply probe, with the cases that fail on `@connectrpc/connect-web` 2.3.0. These fails are the candidates of the
- * W16 review of connect-web: c4 (C001), c5 (C003), c11 (C032), c6 (C033), and c2 and c3 (C034).
+ * W16 review of connect-web: c4 (C001), c5 (C003), c11 (C032), c6 (C033), and c2 and c3 (C034). The other targets add their
+ * known fails, for example the fails of `@protobuf-ts/grpcweb-transport` of W34.
  */
 const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
   // Each key of `Object.prototype` gives a code that is not a code.
@@ -54,8 +56,16 @@ const PROBES: readonly (readonly [Probe, (one: ReplyCase) => boolean])[] = [
       one.target === "graphql-http/query" ||
       one.target === "graphql-request/batch" ||
       one.target === "pusher-js/handshake" ||
-      (["not JSON", "empty"].includes(one.dims["body"] ?? "") && ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? "")),
+      (one.target === "connect-web/connect-unary" &&
+        ["not JSON", "empty"].includes(one.dims["body"] ?? "") &&
+        ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? "")) ||
+      // protobuf-ts 2.11.1 maps an HTTP status with the table of google.rpc, not with the table of gRPC (W34).
+      (one.target === "protobuf-ts/grpc-web-unary" && ["HTTP 400", "HTTP 404", "HTTP 409", "HTTP 412", "HTTP 429", "HTTP 502", "HTTP 504"].includes(one.dims["status"] ?? "")),
   ],
+  // protobuf-ts 2.11.1 reads the names of the trailer frame as case-sensitive (W34). A frame Grpc-Status: 5 gives
+  // DATA_LOSS on a unary call and a success on a server stream. Grpc-Status: 0 passes by chance, because a missing
+  // status after a message is a success.
+  [c041, (one) => one.target.startsWith("protobuf-ts/") && one.detail !== "one message and the trailer frame Grpc-Status"],
 ];
 
 /** This function gives one line for a case or a result: the target and the detail. */

@@ -42,7 +42,7 @@ describe("the reach of a sample change", () => {
   });
 
   it("of the reply probes is each arm of a class with a reply probe", () => {
-    const replyClasses = ["C001", "C003", "C032", "C033", "C034"];
+    const replyClasses = ["C001", "C003", "C032", "C033", "C034", "C041"];
     expect(reached([src("probes/replies.test.ts")])).toEqual(ARMS.filter((arm) => replyClasses.includes(arm.class)).map((arm) => arm.id));
   });
 
