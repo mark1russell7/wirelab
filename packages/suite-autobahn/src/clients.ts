@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import faye from "faye-websocket";
 import websocket from "websocket";
 import Ws from "ws";
+import { traceWs } from "./trace.ts";
 
 /** The end of one echo session. */
 export interface EchoResult {
@@ -72,6 +73,7 @@ export const wsClient: EchoClient = {
   echo: (url, timeoutMs) =>
     session(timeoutMs, (end) => {
       const socket = new Ws(url);
+      traceWs(socket);
       let error: string | undefined;
       socket.on("message", (data, isBinary) => socket.send(data, { binary: isBinary }));
       socket.on("error", (failure) => {
