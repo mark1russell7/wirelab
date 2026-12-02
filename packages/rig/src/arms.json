@@ -106,7 +106,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect-web/src/grpc-web-transport.ts#L267-L280",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect && find packages/connect-web/src -name '*.spec.ts' -delete && npm run build -w packages/connect-web",
     "folder": "packages/connect-web",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-web-c034",

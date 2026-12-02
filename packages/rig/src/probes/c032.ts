@@ -11,7 +11,7 @@ import { concatBytes } from "../cuts.ts";
 import { connectEndStream, envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import { outcomeText, type Verdict } from "../outcome.ts";
 import type { ReplyTarget, WireRule, WireRun, WireTarget } from "../targets/target.ts";
-import { expectTrailer, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectTrailer, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C032";
@@ -60,6 +60,17 @@ export function cases(): ReplyCase[] {
   ];
 }
 
+/**
+ * This function gives the line of each known fail of the reply cases on the targets in `ids`, in the order of the cases.
+ * On `@connectrpc/connect-web` 2.3.0, a trailers-only stream loses its trailers. Thus each case that is not a control is a
+ * known fail.
+ */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true)
+    .map(replyLine);
+}
+
 /** This function starts the probe on `targets` and gives each result. */
 export function runProbe(targets: readonly ReplyTarget[]): Promise<ReplyResult[]> {
   return runReplyCases(cases(), targets);
@@ -81,6 +92,22 @@ export function wireCases(targets: readonly WireTarget[]): WireCase[] {
     { class: CLASS_ID, target: target.id, dims: {}, detail: `control: ${target.reference}`, control: true },
     { class: CLASS_ID, target: target.id, dims: { call: target.call, reply: target.reply }, detail: target.trigger },
   ]);
+}
+
+/** The finding of each wire target. The trigger of each target fails on the version of the rig. */
+export const KNOWN_WIRE_FAILS: Readonly<Record<string, string>> = {
+  "mqtt/suback-partial": "F0115",
+  "mqtt/offline-subscribe": "F0120",
+  "mqtt/unsuback-failure": "F0121",
+  "rxjs/multiplex-submsg": "F0004",
+  "socket.io-client/retries-ack": "F0064",
+};
+
+/** This function gives the line of the trigger of each wire target of `targets` with a known fail, in the order of the cases. */
+export function knownWireFails(targets: readonly WireTarget[]): string[] {
+  return wireCases(targets)
+    .filter((one) => one.control !== true && KNOWN_WIRE_FAILS[one.target] !== undefined)
+    .map(replyLine);
 }
 
 /** This function gives a rule or a run as text: the kind of the outcome or its text, and the packets. */
