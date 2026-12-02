@@ -50,7 +50,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect/src/protocol-connect/transport.ts#L273-L298",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect && find packages/connect-web/src -name '*.spec.ts' -delete && npm run build -w packages/connect-web",
     "folder": "packages/connect-web",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "connect-c001",
@@ -115,7 +116,8 @@
     "fixLink": "https://github.com/connectrpc/connect-es/blob/6b7c593d1a26db0be3c2c35500f50e9925354444/packages/connect-web/src/connect-transport.ts#L212-L218",
     "build": "npm ci --ignore-scripts && npm run build -w packages/connect && find packages/connect-web/src -name '*.spec.ts' -delete && npm run build -w packages/connect-web",
     "folder": "packages/connect-web",
-    "copy": ["dist"]
+    "copy": ["dist"],
+    "rungs": ["container"]
   },
   {
     "id": "sockjs-client-c016",

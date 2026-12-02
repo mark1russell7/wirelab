@@ -96,6 +96,16 @@ export function caseProblems(cases: readonly Pick<ReplyCase, "class" | "target" 
   return [...problems];
 }
 
+/** This function gives one line for a case or a result: the target and the detail. */
+export function replyLine(one: { readonly target: string; readonly detail: string }): string {
+  return `${one.target} | ${one.detail}`;
+}
+
+/** This function gives each fail of `results` as one line: the target and the detail. */
+export function replyFailLines(results: readonly ReplyResult[]): string[] {
+  return results.filter((one) => one.verdict === "fail").map(replyLine);
+}
+
 /** This function sends each case to its target, one case at a time, and gives each result. A case with no target is skipped. */
 export async function runReplyCases(cases: readonly ReplyCase[], targets: readonly ReplyTarget[]): Promise<ReplyResult[]> {
   const results: ReplyResult[] = [];

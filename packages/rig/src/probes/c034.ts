@@ -10,7 +10,7 @@ import { envelope, stringValue } from "../targets/connect-web.ts";
 import { GRAPHQL_ERRORS, graphqlQueryTargetIds } from "../targets/graphql-over-http.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ReplyTarget } from "../targets/target.ts";
-import { expectCode, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { expectCode, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C034";
@@ -190,6 +190,34 @@ export function cases(): ReplyCase[] {
     });
   }
   return [...out, ...graphqlCases(), ...pusherCases()];
+}
+
+/**
+ * This function tells if `one` is a case that fails on the releases of the rig. A body that is not JSON loses the code
+ * of the HTTP status. The status 422 gives `Unknown`, as the parse error does, so that case passes by chance. A stream
+ * with no end marker gives `Unknown`. These fails are the candidates c2 and c3 of the W16 review of connect-web. The
+ * client of graphql-http does not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the errors
+ * of its items (F0178). pusher-js 8.6.0 does not connect again after an invalid handshake (F0070) or a code with no
+ * action (F0072).
+ */
+export function isKnownFail(one: ReplyCase): boolean {
+  return (
+    one.dims["status"] === "stream with no end marker" ||
+    one.target === "graphql-http/query" ||
+    one.target === "graphql-request/batch" ||
+    one.target === "pusher-js/handshake" ||
+    (["not JSON", "empty"].includes(one.dims["body"] ?? "") && ["HTTP 400", "HTTP 503"].includes(one.dims["status"] ?? ""))
+  );
+}
+
+/**
+ * This function gives the line of each known fail of C034 on the targets with an id in `ids`, in the order of the
+ * cases. A control is never a known fail.
+ */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */
