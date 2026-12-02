@@ -2,7 +2,8 @@
  * The parent side of the lifecycle targets that run their client in a worker. A worker has its own globals. Thus a target
  * can give its client a page that loads, or its own WebSocket class. The other targets do not see it.
  *
- * A module of such a target exports `cells` and `sequences` (see `WorkerLifecycleModule`). The worker loads the module,
+ * A module of such a target is in the folder `src/workers`, because only a worker loads it. It exports `cells` and
+ * `sequences` (refer to `WorkerLifecycleModule`). The worker loads the module,
  * starts one cell or one sequence driver, and gives each observation to the parent.
  */
 import { Worker } from "node:worker_threads";
@@ -38,7 +39,7 @@ export type LifecycleParentMessage = { readonly kind: "call"; readonly call: str
 const DISPOSE_LIMIT_MS = 3_000;
 
 /** This function starts a worker for the cell or the sequence `name` of `module`. */
-const startWorker = (input: LifecycleWorkerInput): Worker => new Worker(new URL("./lifecycle-worker-entry.ts", import.meta.url), { workerData: input });
+const startWorker = (input: LifecycleWorkerInput): Worker => new Worker(new URL("../workers/lifecycle-worker-entry.ts", import.meta.url), { workerData: input });
 
 /**
  * This function starts the cell `name` of `module` in a new worker and gives its observation. A failure of the cell, an

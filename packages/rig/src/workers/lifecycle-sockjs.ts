@@ -9,7 +9,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
-import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "./target.ts";
+import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "../targets/target.ts";
 
 /**
  * The document of the page. It is not loaded until `loadPage` runs. A page with no domain has a null origin, and

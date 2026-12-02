@@ -4,7 +4,7 @@
  */
 import { parentPort, workerData } from "node:worker_threads";
 import { errorMessage } from "@mark1russell7/text";
-import type { LifecycleParentMessage, LifecycleWorkerInput, LifecycleWorkerMessage, WorkerLifecycleModule } from "./lifecycle-worker.ts";
+import type { LifecycleParentMessage, LifecycleWorkerInput, LifecycleWorkerMessage, WorkerLifecycleModule } from "../targets/lifecycle-worker.ts";
 
 const input = workerData as LifecycleWorkerInput;
 const port = parentPort;

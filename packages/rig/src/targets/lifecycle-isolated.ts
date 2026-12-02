@@ -6,8 +6,8 @@
 import { openDriverInWorker, runCellInWorker } from "./lifecycle-worker.ts";
 import type { LifecycleCell, LifecycleTarget } from "./target.ts";
 
-/** This function gives the URL of a module of a worker in this folder. */
-const moduleOf = (file: string): string => new URL(`./${file}`, import.meta.url).href;
+/** This function gives the URL of a module of a worker in the folder `src/workers`. */
+const moduleOf = (file: string): string => new URL(`../workers/${file}`, import.meta.url).href;
 
 /** A cell and the name of its function in the module of the worker. */
 type NamedCell = LifecycleCell & { readonly name: string };
@@ -45,6 +45,12 @@ export const sockjsLifecycleTarget: LifecycleTarget = {
 /** The time in ms for one cell of the provider. A cell with a retry waits 15 s for the ack, and up to 5 s for the retry. */
 const AMPLIFY_CELL_MS = 40_000;
 
+/**
+ * The time in ms for the provider to agree with the model after a step. The provider closes its socket 1 s after the last
+ * unsubscribe, and an unsubscribe during a connect waits for the connect.
+ */
+const AMPLIFY_SETTLE_MS = 4_000;
+
 /** This function gives the lifecycle target of the provider of `release`. */
 function amplifyTarget(release: "base" | "next", id: string, version: string): LifecycleTarget {
   const cells: readonly NamedCell[] = [
@@ -65,6 +71,7 @@ function amplifyTarget(release: "base" | "next", id: string, version: string): L
     sequence: {
       calls: ["subscribe", "close"],
       detail: "subscriptions of a client, and a close that unsubscribes each subscription",
+      settleMs: AMPLIFY_SETTLE_MS,
       open: () => openDriverInWorker(moduleOf("lifecycle-amplify.ts"), release, AMPLIFY_CELL_MS),
     },
   };

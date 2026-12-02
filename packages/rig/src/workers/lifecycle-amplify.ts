@@ -12,8 +12,8 @@ import { generateClient as baseClient } from "@aws-amplify/api-graphql/internals
 import * as nextCore from "amplify-core-next";
 import { generateClient as nextClient } from "amplify-api-graphql-next/internals";
 import { WebSocket as WsClient, type WebSocket } from "ws";
-import { openWsPeer, type ClosablePeer } from "./escape-peer.ts";
-import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "./target.ts";
+import { openWsPeer, type ClosablePeer } from "../targets/escape-peer.ts";
+import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "../targets/target.ts";
 
 /** The WebSocket class of the worker: a `ws` client that opens a `wss://` URL as `ws://`. */
 class LocalWebSocket extends WsClient {

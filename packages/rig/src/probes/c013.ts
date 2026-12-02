@@ -30,6 +30,7 @@ export interface LifecycleRule {
  * The lifecycle model. A close ends the client and each of its sessions, in each phase before the end. A connect
  * during the connect or the handshake makes no second session. A connect during or after a close opens the client
  * again with one session. A reconnect opens the client again at once, with one session, also during a backoff wait.
+ *
  * A close packet of the peer ends the client and its session. An abort ends the client and each of its sessions, as a
  * close does. A subscribe opens the client with one session, also when the first connect fails and a retry connects.
  *
@@ -114,7 +115,7 @@ export type SequenceItem = { readonly call: string } | { readonly pause: number 
 /** The pauses of a sequence, in milliseconds. They put the next call in a transition of each target. */
 export const PAUSES: readonly number[] = [0, 10, 50, 200];
 
-/** The maximum time in milliseconds for the client to agree with the model after the items of a step. */
+/** The maximum time in milliseconds for the client to agree with the model after the items of a step, when the target gives no `settleMs`. */
 const SETTLE_LIMIT = 1_500;
 
 /** The time in milliseconds that the probe waits after the client agrees with the model, before it compares again. */
@@ -159,11 +160,11 @@ export function sequenceProblems(targets: readonly LifecycleTarget[]): string[] 
 class SequenceMismatch extends Error {}
 
 /**
- * This function waits until the observation of `driver` agrees with `expected`, for `SETTLE_LIMIT` milliseconds at most.
+ * This function waits until the observation of `driver` agrees with `expected`, for `limit` milliseconds at most.
  * Then it waits `HOLD` milliseconds more, so that a late session or a late close also shows, and gives the observation.
  */
-async function settled(driver: LifecycleDriver, expected: LifecycleObservation): Promise<LifecycleObservation> {
-  for (let waited = 0; waited < SETTLE_LIMIT && sameAsModel(driver.observe(), expected) !== "pass"; waited += 20) await delay(20);
+async function settled(driver: LifecycleDriver, expected: LifecycleObservation, limit: number): Promise<LifecycleObservation> {
+  for (let waited = 0; waited < limit && sameAsModel(driver.observe(), expected) !== "pass"; waited += 20) await delay(20);
   await delay(HOLD);
   return driver.observe();
 }
@@ -172,7 +173,7 @@ async function settled(driver: LifecycleDriver, expected: LifecycleObservation):
  * This function makes the items of one step. Then it compares the settled client with the model. A call that throws and a
  * difference from the model give a `SequenceMismatch`.
  */
-async function runItems(driver: LifecycleDriver, calls: string[], items: readonly SequenceItem[]): Promise<void> {
+async function runItems(driver: LifecycleDriver, calls: string[], items: readonly SequenceItem[], limit: number): Promise<void> {
   for (const item of items) {
     if ("pause" in item) {
       await (item.pause === 0 ? turn() : delay(item.pause));
@@ -186,7 +187,7 @@ async function runItems(driver: LifecycleDriver, calls: string[], items: readonl
     }
   }
   const expected = modelAfter(calls);
-  const observed = await settled(driver, expected);
+  const observed = await settled(driver, expected, limit);
   if (sameAsModel(observed, expected) !== "pass") throw new SequenceMismatch(`expected ${observationText(expected)}, observed ${observationText(observed)}`);
 }
 
@@ -227,7 +228,7 @@ export async function runSequenceProbe(targets: readonly LifecycleTarget[], opti
     );
     const steps = fc
       .array(item, { minLength: 1, maxLength: 4 })
-      .map((items) => asyncStep<LifecycleDriver, string[]>(`${items.map(itemText).join(", ")}, settle`, (driver, calls) => runItems(driver, calls, items)));
+      .map((items) => asyncStep<LifecycleDriver, string[]>(`${items.map(itemText).join(", ")}, settle`, (driver, calls) => runItems(driver, calls, items, sequence.settleMs ?? SETTLE_LIMIT)));
     let runs = 0;
     try {
       await runModelAsync<LifecycleDriver, string[]>({
