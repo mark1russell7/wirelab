@@ -38,15 +38,15 @@
     "@protobuf-ts/grpcweb-transport": "2.11.1",
     "@protobuf-ts/runtime": "2.11.1",
     "@protobuf-ts/runtime-rpc": "2.11.1",
-    "@smithy/core": "3.41.0",
+    "@smithy/core": "3.41.1",
     "@stomp/stompjs": "7.5.0",
     "@supabase/postgrest-js": "2.119.2",
     "@supabase/realtime-js": "2.119.2",
     "@wirelab/catalog": "workspace:*",
     "@wirelab/suite-graphql-http": "workspace:*",
     "@wirelab/suite-sockjs": "workspace:*",
-    "amplify-api-graphql-next": "npm:@aws-amplify/api-graphql@4.10.3-unstable-c08112f-20261126145215",
-    "amplify-core-next": "npm:@aws-amplify/core@6.19.4-unstable-c08112f-20261126145215",
+    "amplify-api-graphql-next": "npm:@aws-amplify/api-graphql@4.10.3-unstable-e91a326-20261105094005",
+    "amplify-core-next": "npm:@aws-amplify/core@6.19.4-unstable-e91a326-20261105094005",
     "apache-arrow": "21.2.0",
     "aws4fetch": "1.0.20",
     "birpc": "4.2.0",
@@ -72,9 +72,9 @@
     "tus-js-client": "4.3.1",
     "tus-js-client-5": "npm:tus-js-client@5.0.0-pre3",
     "undici": "8.14.0",
-    "viem": "2.58.0",
-    "viem-2.58.1": "npm:viem@2.58.1",
+    "viem": "2.58.8",
+    "viem-2.58.1": "npm:viem@2.58.8",
     "websocket": "1.0.35",
-    "ws": "8.23.0"
+    "ws": "8.23.1"
   }
 }
