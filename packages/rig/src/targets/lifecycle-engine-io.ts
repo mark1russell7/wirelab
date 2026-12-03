@@ -36,6 +36,8 @@ interface Session {
   socket: WebSocket | undefined;
   /** The peer sent the pong of a successful probe, and the upgrade packet did not come yet. */
   upgrading: boolean;
+  /** The peer starts this function once, when it next holds a poll of the session. */
+  held: (() => void) | undefined;
   /** The data of each message packet that the peer got from the client. */
   got: string[];
 }
@@ -75,7 +77,7 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
     if (sid === null) {
       next += 1;
       const id = `rig-${String(next)}`;
-      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, upgrading: false, got: [] });
+      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, upgrading: false, held: undefined, got: [] });
       setTimeout(() => {
         if (!response.destroyed) response.end(open(id));
       }, options.handshakeDelay);
@@ -100,6 +102,9 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
     // During an upgrade, the peer ends each poll with a noop at once. Thus the client can pause the polling transport.
     if (session.upgrading) return void response.end("6");
     session.poll = response;
+    const held = session.held;
+    session.held = undefined;
+    held?.();
   });
   const wss = new WebSocketServer({ noServer: true });
   server.on("upgrade", (request: IncomingMessage, socket, head) => {
@@ -110,7 +115,7 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
         // A WebSocket with no session id is a handshake on the WebSocket transport.
         next += 1;
         const id = `rig-${String(next)}`;
-        session = { live: true, poll: undefined, queue: [], socket: ws, upgrading: false, got: [] };
+        session = { live: true, poll: undefined, queue: [], socket: ws, upgrading: false, held: undefined, got: [] };
         sessions.set(id, session);
         ws.send(open(id));
       }
@@ -121,13 +126,18 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
           const { failure, afterPong } = options.probe;
           const fail = (): void => (failure === "reset" ? ws.terminate() : ws.close(1000));
           if (!afterPong) return fail();
-          ws.send("3probe");
           // The probe fails 50 ms after its pong, and the held poll ends 250 ms later. Thus the failure comes while the
-          // client pauses the polling transport.
-          setTimeout(fail, 50);
-          setTimeout(() => {
-            if (own.poll !== undefined) send(own, "6");
-          }, 300);
+          // client pauses the polling transport. The pong waits for a held poll: with no held poll, the pause of the
+          // client ends at once, and the client upgrades before the failure (W26-R57).
+          const pong = (): void => {
+            ws.send("3probe");
+            setTimeout(fail, 50);
+            setTimeout(() => {
+              if (own.poll !== undefined) send(own, "6");
+            }, 300);
+          };
+          if (own.poll !== undefined) pong();
+          else own.held = pong;
           return;
         }
         if (text === "2probe") {
