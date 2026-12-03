@@ -1,6 +1,6 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
-import { currentArm } from "../arms.ts";
+import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowStateTarget } from "../targets/state-apache-arrow.ts";
 import type { ValueTarget } from "../targets/target.ts";
@@ -74,5 +74,22 @@ describe.runIf(rigEnabled)("C023 on each state target", () => {
     writeReport(results, "c023-state");
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails(targets));
+  });
+});
+
+describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C023 on an arm", () => {
+  it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
+    if (arm === undefined) throw new Error("This run has no arm.");
+    const armTargets = targets.filter((one) => arm.arm.targets.includes(one.id));
+    expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
+    const results = await runProbe(armTargets);
+    writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);
+    expectSound(results);
+    // The base build gives the fails of the release. Thus the build alone does not change the result.
+    if (arm.kind === "base") expect(replyFailLines(results)).toEqual(knownFails(armTargets));
+    // The fix closes the cells that it covers. Each other known fail stays, and no new fail occurs.
+    const covered = (line: string): boolean => (arm.arm.covers ?? [line]).some((cell) => line === cell || line.startsWith(`${cell} | `));
+    if (arm.kind === "fixed") expect(replyFailLines(results)).toEqual(knownFails(armTargets).filter((line) => !covered(line)));
+    expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });

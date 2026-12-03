@@ -12,7 +12,7 @@ import type { CraftedInput, Decoders, DecodeSource, DecodeTarget } from "./targe
 const CONTINUATION = 0xffff_ffff;
 
 /** The magic text at the start and at the end of an Arrow IPC file. */
-export const MAGIC = new TextEncoder().encode("ARROW1");
+export const MAGIC: Uint8Array = new TextEncoder().encode("ARROW1");
 
 /** The most rows that the decoder `rows` lists. A crafted input of C020 declares at most a few rows. */
 const MAX_LISTED_ROWS = 64;

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ARMS, armProblems, armRunProblems } from "./arms.ts";
 import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
+import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
@@ -29,6 +30,7 @@ const ids = [
   apacheArrowTarget,
   apacheArrowRegionTarget,
   apacheArrowLoopTarget,
+  apacheArrowStateTarget,
   awsSdkS3Target,
   ...replyTargets,
   ...sockjsClientTargets,
