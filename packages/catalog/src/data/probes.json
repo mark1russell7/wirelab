@@ -119,7 +119,7 @@
     "class": "C024",
     "state": "written",
     "file": "packages/rig/src/probes/c024.ts",
-    "note": "It gives round trips and pairs of equal paths in memory to bson 7.3.4, msgpackr 2.1.4, protobufjs 8.8.1, viem 2.58.0 and graphql-request 7.4.0. It finds F0160, F0161, F0201, F0127, F0156 and F0179. No arm proves it yet (W26-R62)."
+    "note": "It gives round trips and pairs of equal paths in memory to bson 7.3.4, msgpackr 2.1.4, protobufjs 8.8.1, viem 2.58.0 and graphql-request 7.4.0. It finds F0160, F0161, F0201, F0127, F0156 and F0179. The arm viem-5571 proves it on the fix of F0156 (W26-R63)."
   },
   {
     "class": "C025",
