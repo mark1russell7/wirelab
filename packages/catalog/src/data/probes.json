@@ -107,7 +107,7 @@
     "class": "C022",
     "state": "written",
     "file": "packages/rig/src/probes/c022.ts",
-    "note": "It gives Arrow IPC with Schema.endianness = Big and a big-endian body to apache-arrow 21.2.0, as a stream and as a file. It finds F0200 on both paths. The project has no fix commit, so no arm proves it (W26-R57)."
+    "note": "It gives Arrow IPC with Schema.endianness = Big and a big-endian body to apache-arrow 21.2.0, as a stream and as a file. It finds F0200 on both paths. The project has no fix commit, so no arm proves it (W26-R58)."
   },
   {
     "class": "C023",
@@ -127,7 +127,7 @@
     "class": "C026",
     "state": "written",
     "file": "packages/rig/src/probes/c026.ts",
-    "note": "It gives bad scalars in the Extended JSON wrappers $numberInt, $numberLong, $timestamp and $binary to EJSON.parse of bson 7.3.4. It finds F0166 and F0167. The arm js-bson-968 closes the cell of the subtype. The other cells have no fix commit (W26-R57)."
+    "note": "It gives bad scalars in the Extended JSON wrappers $numberInt, $numberLong, $timestamp and $binary to EJSON.parse of bson 7.3.4. It finds F0166 and F0167. The arm js-bson-968 closes the cell of the subtype. The other cells have no fix commit (W26-R58)."
   },
   {
     "class": "C027",
