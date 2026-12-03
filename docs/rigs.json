@@ -14,7 +14,7 @@
       ]
     },
     {
-      "id": "wirelab.suites", "title": "The conformance suites of wirelab (Autobahn, Paho)", "path": "packages/suite-autobahn, packages/suite-mqtt", "runs": ["ci:suite-autobahn.yml"], "state": "built", "gated": true,
+      "id": "wirelab.suites", "title": "The conformance suites of wirelab (Autobahn, Paho)", "path": "packages/suite-autobahn, packages/suite-mqtt", "runs": ["ci:suite-autobahn.yml", "ci:suite-mqtt.yml"], "state": "built", "gated": true,
       "cells": [
         { "env": ["container"], "fault": ["malformed"], "layer": ["L7"], "load": ["idle"] }
       ]
