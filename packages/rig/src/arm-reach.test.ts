@@ -178,7 +178,9 @@ describe("the closure of each arm", () => {
       return typeof value === "object" && typeof id === "string" ? [id] : [];
     };
     const problems: string[] = [];
-    for (const path of [...texts.keys()].filter((one) => one.startsWith(src("targets/")))) {
+    // A test file gives no arm target, and its import in a test starts its suites in the wrong place.
+    const modules = [...texts.keys()].filter((one) => one.startsWith(src("targets/")) && !one.endsWith(".test.ts"));
+    for (const path of modules) {
       const module = (await import(`${root}${path}`)) as Record<string, unknown>;
       for (const id of new Set(Object.values(module).flatMap(ids))) {
         const home = homes.get(id);
