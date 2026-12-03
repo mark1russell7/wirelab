@@ -1717,6 +1717,24 @@
   },
   {
     "class": "C025",
+    "dimension": "badValue",
+    "order": 9,
+    "value": "2^32+1"
+  },
+  {
+    "class": "C025",
+    "dimension": "badValue",
+    "order": 10,
+    "value": "-Infinity"
+  },
+  {
+    "class": "C025",
+    "dimension": "badValue",
+    "order": 11,
+    "value": "NaN"
+  },
+  {
+    "class": "C025",
     "dimension": "field",
     "order": 1,
     "value": "int32"

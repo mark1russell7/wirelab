@@ -1,0 +1,15 @@
+diff --git a/index.js b/index.js
+index d55b688..a8e87d5 100644
+--- a/index.js
++++ b/index.js
+@@ -1690,6 +1690,10 @@ exports.encode.bytes = 0
+ exports.decode = function (buf, offset) {
+   if (!offset) offset = 0
+ 
++  // a compression pointer is an offset from the start of the message (RFC 1035, section 4.1.4)
++  buf = buf.subarray(offset)
++  offset = 0
++
+   const oldOffset = offset
+   const result = header.decode(buf, offset)
+   offset += header.decode.bytes

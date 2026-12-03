@@ -64,6 +64,8 @@ The container arms of C008 and C013 (W26-R50) move two more gaps to the gate: 22
 
 C037 gets the format `url-and-headers` (W26-R55). Thus it is not a code class, and it has a pair at each rung: 368 pairs. The container arms of C037 and C046 (W26-R55) move two pairs to the gate: 33 gated pairs and 296 gaps. C037 adds 5 gaps, at `kind`, `fabric`, `vm`, `vendor` and `hardware`.
 
+W26-R56 gives C025 and C053 a probe at the rung `process`: 35 gated pairs, 296 gaps and 37 planned pairs. Both probes operate on bytes in memory, so they stay at `process`.
+
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
 To add a rung to a class:

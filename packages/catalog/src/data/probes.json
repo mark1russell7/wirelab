@@ -117,7 +117,9 @@
   },
   {
     "class": "C025",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c025.ts",
+    "note": "It examines the fixed-width fields of msgpackr and hls.js: a float32 with no decimal digits, an int64 past 2^63, an Invalid Date and a 128-bit IV. It finds F0203, F0130 and F0131 on the versions of the rig. On the base build of the arm msgpackr-242 it finds F0203, and it passes on the fixed build (W26-R56)."
   },
   {
     "class": "C026",
@@ -241,7 +243,9 @@
   },
   {
     "class": "C053",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c053.ts",
+    "note": "It examines the return value, the offset, the bytes count and the compression pointer base of the codecs of dns-packet 5.6.1. It finds F0214, F0215, F0216 and F0251. Each base arm gives the known fails, and each fixed arm closes its cell (W26-R56)."
   },
   {
     "class": "C054",
