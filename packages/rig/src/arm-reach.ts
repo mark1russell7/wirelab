@@ -235,8 +235,8 @@ export const FINDING_CLASSES: string = `${CATALOG_DATA}finding-classes.json`;
 
 /**
  * This function gives the tables of the catalog that the source files `paths` read: each name after `catalog.`. It gives
- * undefined when a file can read any table: it imports a value of `@wirelab/catalog` other than `catalog`, or it uses
- * `catalog` or the type `Catalog` in a different way. A destructure, a call with `catalog` and a parameter of the
+ * undefined when a file can read any table. One cause is an import of a value of `@wirelab/catalog` other than
+ * `catalog`. A different use of `catalog` or of the type `Catalog` is the other cause. A destructure, a call with `catalog` and a parameter of the
  * type `Catalog` can read a table with no text `catalog.` in the file. The tables come from the code, so a new read
  * of an arm changes them.
  */
@@ -346,8 +346,8 @@ function findingLinks(entries: readonly unknown[]): Map<string, string[]> {
 }
 
 /**
- * This function gives the classes of an entry of the catalog: each class id (`C017`) in the entry, and the classes of
- * each finding id (`F0001`) in the entry. An entry with no class gives an empty set.
+ * This function gives the classes of an entry of the catalog. These are each class id (`C017`) in the entry. They are
+ * also the classes of each finding id (`F0001`) in the entry. An entry with no class gives an empty set.
  */
 function classesOf(entry: unknown, links: ReadonlyMap<string, readonly string[]>): Set<string> {
   const classes = new Set<string>();
@@ -372,8 +372,8 @@ export interface CatalogData {
 
 /**
  * This function gives the classes whose entries a change of the data file `path` adds, changes or removes. It gives
- * undefined when the change can alter each class: a new or removed file, a file that is not a list, or a changed entry
- * with no class. An entry counts as changed when its text is in one version and not in the other.
+ * undefined when the change can alter each class. Examples are a new file, a removed file and a file that is not a
+ * list. A changed entry with no class is a different example. An entry counts as changed when its text is in one version and not in the other.
  */
 export function changedClasses(path: string, data: CatalogData): Set<string> | undefined {
   const before = entriesOf(data.before.get(path));
@@ -416,8 +416,8 @@ export interface ReachInput {
 
 /**
  * This function gives each arm that the change reaches, with the changed paths that reach it, in the order of the arms.
- * A change of a data file of the catalog reaches an arm when its closure reads the table of the file, and the change
- * alters an entry of the class of the arm (`changedClasses`). Each other path reaches each arm. Examples are a path
+ * A change of a data file of the catalog reaches an arm when two conditions are true. The closure of the arm reads the
+ * table of the file. The change alters an entry of the class of the arm (`changedClasses`). Each other path reaches each arm. Examples are a path
  * outside the rig, the lockfile and a configuration file of the rig.
  */
 export function armReach(input: ReachInput): Map<string, string[]> {
