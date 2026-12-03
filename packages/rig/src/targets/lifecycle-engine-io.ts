@@ -14,13 +14,18 @@ import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarg
 const SEPARATOR = "\x1e";
 
 /** The options of the peer. */
-interface PeerOptions {
+export interface PeerOptions {
   /** The milliseconds from the handshake request to its reply. The peer makes the session when the request comes. */
   readonly handshakeDelay: number;
   /** The upgrades that the OPEN packet offers. */
   readonly upgrades: readonly string[];
   /** The failure of the probe WebSocket: a reset or a close frame, before the pong of the probe or after it. */
   readonly probe?: { readonly failure: "reset" | "close frame"; readonly afterPong: boolean } | undefined;
+  /**
+   * The milliseconds from the noop of a successful probe to its pong. With no value, the pong comes first. A delay of the
+   * probe WebSocket in the fault proxy puts the noop first too (W26-R57).
+   */
+  readonly pongDelay?: number | undefined;
 }
 
 /** One session of the peer: its held poll, its packets that wait for a poll, and its WebSocket after an upgrade. */
@@ -29,12 +34,14 @@ interface Session {
   poll: ServerResponse | undefined;
   queue: string[];
   socket: WebSocket | undefined;
+  /** The peer sent the pong of a successful probe, and the upgrade packet did not come yet. */
+  upgrading: boolean;
   /** The data of each message packet that the peer got from the client. */
   got: string[];
 }
 
 /** The peer of the target: its URL, the number of its live sessions, and a close packet to each live session. */
-interface EnginePeer {
+export interface EnginePeer {
   readonly url: string;
   sessions(): number;
   closeSessions(): void;
@@ -46,7 +53,7 @@ interface EnginePeer {
  * This function starts the peer, gives it to `use`, and stops it. A session ends at a close packet of the client, at
  * a close packet of the peer, and at the close of its WebSocket. The end of a request does not end a session.
  */
-async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) => Promise<T>): Promise<T> {
+export async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) => Promise<T>): Promise<T> {
   const sessions = new Map<string, Session>();
   let next = 0;
   const open = (sid: string): string =>
@@ -68,7 +75,7 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
     if (sid === null) {
       next += 1;
       const id = `rig-${String(next)}`;
-      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, got: [] });
+      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, upgrading: false, got: [] });
       setTimeout(() => {
         if (!response.destroyed) response.end(open(id));
       }, options.handshakeDelay);
@@ -90,6 +97,8 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
       session.queue = [];
       return;
     }
+    // During an upgrade, the peer ends each poll with a noop at once. Thus the client can pause the polling transport.
+    if (session.upgrading) return void response.end("6");
     session.poll = response;
   });
   const wss = new WebSocketServer({ noServer: true });
@@ -101,7 +110,7 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
         // A WebSocket with no session id is a handshake on the WebSocket transport.
         next += 1;
         const id = `rig-${String(next)}`;
-        session = { live: true, poll: undefined, queue: [], socket: ws, got: [] };
+        session = { live: true, poll: undefined, queue: [], socket: ws, upgrading: false, got: [] };
         sessions.set(id, session);
         ws.send(open(id));
       }
@@ -122,13 +131,19 @@ async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) =
           return;
         }
         if (text === "2probe") {
-          ws.send("3probe");
-          // The held poll ends with a noop, so the client can pause the polling transport.
+          // The held poll ends with a noop, so the client can pause the polling transport. The noop can come before the
+          // pong. Then the client polls again, and the peer ends that poll with a noop too (W26-R57). A server of
+          // engine.io sends a noop each 100 ms until the upgrade.
+          own.upgrading = true;
+          const pong = (): void => ws.send("3probe");
+          if (options.pongDelay === undefined) pong();
           if (own.poll !== undefined) send(own, "6");
+          if (options.pongDelay !== undefined) setTimeout(pong, options.pongDelay);
           return;
         }
         if (text === "5") {
           // As a server does at the upgrade, the peer sends the packets that wait for a poll on the new transport.
+          own.upgrading = false;
           own.socket = ws;
           for (const packet of own.queue) ws.send(packet);
           own.queue = [];
@@ -168,13 +183,13 @@ const SENT = "after the probe";
 /** The state of a socket: open, connecting while it opens, and closed after that. */
 const stateOf = (socket: Socket): LifecycleState => (socket.readyState === "open" ? "open" : socket.readyState === "opening" ? "connecting" : "closed");
 
-/** This function waits for the event `name` of `socket`, or for `ms` milliseconds. */
-const once = (socket: Socket, name: "open" | "upgrade" | "upgradeError", ms: number): Promise<void> =>
-  new Promise<void>((resolve) => {
-    const limit = setTimeout(resolve, ms);
+/** This function waits for the event `name` of `socket`, or for `ms` milliseconds. It gives true when the event came. */
+const once = (socket: Socket, name: "open" | "upgrade" | "upgradeError", ms: number): Promise<boolean> =>
+  new Promise<boolean>((resolve) => {
+    const limit = setTimeout(() => resolve(false), ms);
     socket.once(name, () => {
       clearTimeout(limit);
-      resolve();
+      resolve(true);
     });
   });
 
@@ -232,7 +247,8 @@ export const engineIoLifecycleTarget: LifecycleTarget = {
           socket.once("open", () => socket.close());
         } else if (cell.detail.includes("upgrade listener")) {
           socket.once("upgrade", () => socket.close());
-          await once(socket, "upgrade", 2_000);
+          // A socket with no upgrade did not get to the phase of the cell. Thus the result is not a verdict of the target.
+          if (!(await once(socket, "upgrade", 2_000))) throw new Error("The socket did not upgrade to WebSocket in 2 s.");
         } else {
           await once(socket, "open", 2_000);
           socket.close();
