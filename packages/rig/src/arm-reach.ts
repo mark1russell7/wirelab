@@ -266,9 +266,10 @@ export function catalogTables(texts: ReadonlyMap<string, string>, paths: Iterabl
 
 /**
  * This function gives the code of `text` with no comments, no text of strings and no import statements, so only code
- * names stay. The code in `${}` of a template stays. A regular expression literal stays as code.
+ * names stay. The code in `${}` of a template stays. A regular expression literal stays as code. With `keepStrings`, the
+ * function removes only the comments.
  */
-export function codeOf(text: string): string {
+export function codeOf(text: string, keepStrings = false): string {
   let code = "";
   // The open templates: each entry is the depth of braces of the code in its `${}`.
   const templates: number[] = [];
@@ -299,14 +300,17 @@ export function codeOf(text: string): string {
       at = end < 0 ? text.length : end + 2;
       code += " ";
     } else if (char === '"' || char === "'") {
+      const start = at;
       at += 1;
       skipText(char);
-      code += '""';
+      code += keepStrings ? text.slice(start, at) : '""';
     } else if (char === "`" || (char === "}" && templates.at(-1) === 0)) {
       if (char === "}") templates.pop();
+      const start = at;
       at += 1;
-      code += "``";
-      if (skipText("`")) {
+      const open = skipText("`");
+      code += keepStrings ? text.slice(start, at) : "``";
+      if (open) {
         templates.push(0);
         code += " ";
       }
@@ -316,7 +320,7 @@ export function codeOf(text: string): string {
       at += 1;
     }
   }
-  return code.replace(/\bimport\s[^;]*?\bfrom\s*""\s*;?/g, " ");
+  return keepStrings ? code : code.replace(/\bimport\s[^;]*?\bfrom\s*""\s*;?/g, " ");
 }
 
 /** This function gives the table of the catalog of a data file: `class-dimensions.json` gives `classDimensions`. */
@@ -396,6 +400,79 @@ export function changedClasses(path: string, data: CatalogData): Set<string> | u
 }
 
 /** The input of `armReach`. */
+/** The workflow of the arm jobs. */
+export const RIG_WORKFLOW = ".github/workflows/rig-arms.yml";
+
+/**
+ * The files and folders at the root that an arm job does not read, each with its reason. A folder ends with `/`. A path
+ * of this list still reaches an arm when a source file of the closure of the arm names it.
+ */
+export const INERT_ROOT: Readonly<Record<string, string>> = {
+  "renovate.json": "Only the Renovate app reads it.",
+  LICENSE: "No code reads it.",
+  ".gitignore": "A checkout writes each file of the commit. This file changes no file of the commit.",
+  "ste.config.json": "Only the prose lint reads it.",
+  ".dependency-cruiser.ts": "Only the import lint reads it.",
+  "tsconfig.scripts.json": "Only the type check of the root scripts reads it.",
+  "docs/": "The pnpm workspace has only `packages/*`, and the arm job starts no root script.",
+  "repros/": "The pnpm workspace has only `packages/*`, so the install of an arm does not read it.",
+  "scripts/": "The arm job starts no root script.",
+};
+
+/**
+ * This function gives the folders of the packages that the rig uses through `workspace:`, and the folder of the rig. It
+ * follows each `workspace:` dependency of each such package. `manifests` has the `package.json` of each folder of
+ * `packages`.
+ */
+export function workspaceFolders(manifests: ReadonlyMap<string, string>): Set<string> {
+  const folders = new Map<string, { folder: string; uses: string[] }>();
+  for (const [path, text] of manifests) {
+    const manifest = JSON.parse(text) as { name?: string; dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const pins = { ...manifest.dependencies, ...manifest.devDependencies };
+    const uses = Object.entries(pins)
+      .filter(([, pin]) => pin.startsWith("workspace:"))
+      .map(([name]) => name);
+    if (manifest.name !== undefined) folders.set(manifest.name, { folder: posix.dirname(path), uses });
+  }
+  const seen = new Set<string>([RIG]);
+  const next = [...folders.values()].filter((one) => one.folder === RIG);
+  while (next.length > 0) {
+    const one = next.pop();
+    for (const name of one?.uses ?? []) {
+      const used = folders.get(name);
+      if (used !== undefined && !seen.has(used.folder)) {
+        seen.add(used.folder);
+        next.push(used);
+      }
+    }
+  }
+  return seen;
+}
+
+/**
+ * This function tells if a change of `path`, a path outside the rig, can alter an arm job. The manifest of each package
+ * is an input of the install. The other files of a package count only when the rig uses the package. Each other
+ * workflow and each path of `INERT_ROOT` count only when `named` is true. Each other path can alter an arm job.
+ */
+export function reachesFromOutside(path: string, workspace: ReadonlySet<string> | undefined, named: boolean): boolean {
+  const folder = /^packages\/[^/]+/.exec(path)?.[0];
+  if (folder !== undefined) return workspace === undefined || path === `${folder}/package.json` || workspace.has(folder) || named;
+  if (path.startsWith(".github/workflows/")) return path === RIG_WORKFLOW || named;
+  const inert = Object.keys(INERT_ROOT).some((entry) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry));
+  return !inert || named;
+}
+
+/**
+ * This function tells if the code or a string of a file of `paths` names `path`. A comment does not count. The name is
+ * the file name of `path`, or the entry of `INERT_ROOT` of its folder.
+ */
+export function namesPath(texts: ReadonlyMap<string, string>, paths: Iterable<string>, path: string): boolean {
+  const entry = Object.keys(INERT_ROOT).find((one) => one.endsWith("/") && path.startsWith(one));
+  const name = entry ?? posix.basename(path);
+  for (const one of paths) if (codeOf(texts.get(one) ?? "", true).includes(name)) return true;
+  return false;
+}
+
 export interface ReachInput {
   /** The arms after the change. */
   readonly arms: readonly Arm[];
@@ -412,16 +489,22 @@ export interface ReachInput {
   readonly baseTexts?: ReadonlyMap<string, string>;
   /** The changed data files of the catalog before and after the change. Without it, a change of the data reaches each arm. */
   readonly catalog?: CatalogData;
+  /**
+   * The `package.json` of each folder of `packages` after the change, with its path. Without it, each path outside the
+   * rig reaches each arm.
+   */
+  readonly manifests?: ReadonlyMap<string, string>;
 }
 
 /**
  * This function gives each arm that the change reaches, with the changed paths that reach it, in the order of the arms.
  * A change of a data file of the catalog reaches an arm when two conditions are true. The closure of the arm reads the
- * table of the file. The change alters an entry of the class of the arm (`changedClasses`). Each other path reaches each arm. Examples are a path
- * outside the rig, the lockfile and a configuration file of the rig.
+ * table of the file. The change alters an entry of the class of the arm (`changedClasses`). A path outside the rig reaches an arm when
+ * `reachesFromOutside` is true. Each other path of the rig reaches each arm.
  */
 export function armReach(input: ReachInput): Map<string, string[]> {
-  const { arms, baseArms, changed, texts, baseTexts, catalog } = input;
+  const { arms, baseArms, changed, texts, baseTexts, catalog, manifests } = input;
+  const workspace = manifests === undefined ? undefined : workspaceFolders(manifests);
   const onlyTypes = (path: string): boolean => {
     const after = texts.get(path);
     const before = baseTexts?.get(path);
@@ -456,8 +539,10 @@ export function armReach(input: ReachInput): Map<string, string[]> {
         if (tables !== undefined && !tables.has(tableOf(path))) continue;
         if (classes === undefined || classes.has(arm.class)) add(arm, path);
       }
-    } else {
+    } else if (path.startsWith(`${RIG}/`) || manifests === undefined) {
       for (const arm of arms) add(arm, path);
+    } else {
+      for (const arm of arms) if (reachesFromOutside(path, workspace, namesPath(texts, closures.get(arm.id) ?? [], path))) add(arm, path);
     }
   }
   return new Map([...reach].filter(([, paths]) => paths.length > 0));
