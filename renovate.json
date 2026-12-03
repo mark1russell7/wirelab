@@ -15,6 +15,21 @@
       "enabled": false
     },
     {
+      "description": "The rig tests the exact versions of its targets: each pin in the dependencies of packages/rig is a target with a known fault. A new version can fix the fault, and then the probe loses a known instance. So Renovate changes no target pin. The tools (the rigor packages, the packages of this repository and fast-check) keep their updates.",
+      "matchFileNames": [
+        "packages/rig/package.json"
+      ],
+      "matchDepTypes": [
+        "dependencies"
+      ],
+      "matchPackageNames": [
+        "!@mark1russell7/**",
+        "!@wirelab/**",
+        "!fast-check"
+      ],
+      "enabled": false
+    },
+    {
       "description": "graphql-ws accepts only graphql 15 or 16 as a peer. With graphql 17, the suite gets a second copy of graphql, and each schema check fails. This hold ends when graphql-ws accepts graphql 17 (ROADMAP item W29).",
       "matchPackageNames": [
         "graphql"
