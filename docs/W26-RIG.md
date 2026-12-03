@@ -68,6 +68,8 @@ W26-R56 gives C025 and C053 a probe at the rung `process`: 35 gated pairs, 296 g
 
 W26-R58 gives C022 and C026 a probe at the rung `process`: 37 gated pairs, 296 gaps and 35 planned pairs. Both probes operate on bytes in memory, so they stay at `process`.
 
+W26-R59 gives C035 a probe at the rung `process`: 38 gated pairs, 296 gaps and 34 planned pairs. The probe operates on strings in memory, so it stays at `process`.
+
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
 To add a rung to a class:
