@@ -74,7 +74,7 @@ W26-R60 gives C023 a probe at the rung `process`: 39 gated pairs, 296 gaps and 3
 
 W26-R62 gives C024 a probe at the rung `process`: 40 gated pairs, 296 gaps and 32 planned pairs. Each call encodes and decodes in memory, or compares two paths of one codec, so the probe stays at `process`. The fetch of the GET case is in memory too. The arm `viem-5571` proves the probe (W26-R63). It builds the ESM files of `viem` at the commit before viem#5571 and at its merge.
 
-W26-R64 gives C042 a probe at the rung `process`: 41 gated pairs, 296 gaps and 31 planned pairs. Each case calls one option in two call forms in memory. The fetch of `graphql-request` is in memory, `aws4fetch` only signs, and each `partysocket` socket starts closed. So the probe stays at `process`. No arm proves the probe yet: W26-R65 adds the arm of the `aws4fetch` fixes.
+W26-R64 gives C042 a probe at the rung `process`: 41 gated pairs, 296 gaps and 31 planned pairs. Each case calls one option in two call forms in memory. The fetch of `graphql-request` is in memory, `aws4fetch` only signs, and each `partysocket` socket starts closed. So the probe stays at `process`. The arms `aws4fetch-90` and `aws4fetch-91` prove the probe (W26-R65). Each fix commits its built `dist` files, so the arms copy them with no build.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
