@@ -332,6 +332,25 @@ describe("a plan that reaches no arm", () => {
   });
 });
 
+describe("a draft pull request", () => {
+  const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
+
+  it("starts no arm, and the event ready_for_review starts the arms on the head", () => {
+    expect(workflow).toMatch(/\n {2}pull_request:\n {4}types: \[opened, synchronize, reopened, ready_for_review\]\n/);
+    // The job changes skips on a draft, so the plan and the arms skip after it.
+    expect(workflow).toMatch(/\n {4}name: Changes\n(?: {4}#.*\n)* {4}if: \$\{\{ github\.event\.pull_request\.draft != true \}\}\n/);
+  });
+
+  it("fails the check of the gate on a draft, because GitHub counts a skipped check as a pass", () => {
+    const gate = workflow.slice(workflow.indexOf("\n  rig-arms-ok:\n"));
+    expect(gate).toMatch(/\n {4}if: \$\{\{ !cancelled\(\) \}\}\n/);
+    const refuse = gate.indexOf("- name: Refuse a draft");
+    expect(refuse).toBeGreaterThan(0);
+    expect(refuse).toBeLessThan(gate.indexOf("/.github/actions/gate-summary@"));
+    expect(gate.slice(refuse)).toMatch(/^- name: Refuse a draft\n {8}if: \$\{\{ github\.event\.pull_request\.draft == true \}\}\n {8}run: \|\n(?: {10}.*\n)* {10}exit 1\n/);
+  });
+});
+
 describe("a change to a file with only types", () => {
   const target = src("targets/target.ts");
   const text = texts.get(target) ?? "";

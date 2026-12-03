@@ -16,10 +16,16 @@
 # or a step of this file. rig-arms-nightly.yml starts each arm each night on the branch rig-arms/nightly, at the tip of
 # the default branch, and its check fails on the default branch when that run did not pass.
 # A dispatch starts each arm: gh workflow run rig-arms.yml -R mark1russell7/wirelab --ref <branch>
+#
+# A draft pull request starts no arm. Most pushes after a green run of the arms are new work, not a fix of an arm, so
+# that run gave no new information. Open a pull request as a draft while you push. Mark it ready when its head is
+# the head to merge. The event ready_for_review then starts the arms on that head. On a draft, the check
+# "Rig arms OK" fails. GitHub counts a skipped check as a pass, so a skip lets a merge pass with no arm.
 name: Rig arms
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +43,8 @@ defaults:
 jobs:
   changes:
     name: Changes
+    # A dispatch has no pull request, so the field draft is null.
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -213,6 +221,11 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
+      - name: Refuse a draft
+        if: ${{ github.event.pull_request.draft == true }}
+        run: |
+          echo "::error title=Rig arms OK::The pull request is a draft, so no arm ran. Mark it ready to start the arms on its head."
+          exit 1
       - uses: mark1russell7/template/.github/actions/gate-summary@8a9d8ff3dcf942949dfd77b7303578a7fdc51ba9 # main
         with:
           needs: ${{ toJSON(needs) }}
