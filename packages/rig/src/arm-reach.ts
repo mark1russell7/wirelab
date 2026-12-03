@@ -319,3 +319,13 @@ export function armRows(arms: readonly Arm[]): ArmRow[] {
     })),
   );
 }
+
+/**
+ * This function gives the rows of the one arm of the smoke run of `rig-arms.yml`. That arm is the first arm with the
+ * rung `container`. When no arm has that rung, it is the first arm. A pull request that changes only the lockfile or
+ * the workflow starts the smoke run.
+ */
+export function smokeRows<T extends Pick<ArmRow, "id" | "container">>(rows: readonly T[]): T[] {
+  const id = (rows.find((row) => row.container === "true") ?? rows[0])?.id;
+  return rows.filter((row) => row.id === id);
+}

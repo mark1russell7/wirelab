@@ -2,10 +2,11 @@
  * The plan job of the workflow `rig-arms.yml` starts this file with `node`, in the root of the repository. The argument
  * is the commit before the change. The file writes the line `matrix=<rows>` of the arms that the change reaches, and it
  * writes each reached arm with its paths to stderr. The job has no install, so the file uses `node:` modules and `git`.
+ * The second argument `--smoke` keeps only the arm of the smoke run (`smokeRows`).
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { ARMS_FILE, RIG, armReach, armRows } from "./arm-reach.ts";
+import { ARMS_FILE, RIG, armReach, armRows, smokeRows } from "./arm-reach.ts";
 import type { Arm } from "./arms.ts";
 
 const base = process.argv[2];
@@ -38,4 +39,7 @@ const baseTexts = new Map(
 const reach = armReach({ arms, baseArms, changed, texts, baseTexts });
 for (const [id, paths] of reach) process.stderr.write(`${id}: ${paths.join(", ")}\n`);
 process.stderr.write(`The change reaches ${String(reach.size)} of ${String(arms.length)} arms.\n`);
-process.stdout.write(`matrix=${JSON.stringify(armRows(arms.filter((arm) => reach.has(arm.id))))}\n`);
+const rows = armRows(arms.filter((arm) => reach.has(arm.id)));
+const smoke = process.argv[3] === "--smoke";
+if (smoke) process.stderr.write(`The smoke run keeps the arm ${smokeRows(rows)[0]?.id ?? "(none)"}.\n`);
+process.stdout.write(`matrix=${JSON.stringify(smoke ? smokeRows(rows) : rows)}\n`);

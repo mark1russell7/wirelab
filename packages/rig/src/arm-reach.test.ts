@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ARMS_FILE, RIG, armReach, armRows, cutsTargets, importsOf, targetHomes, typesOnly } from "./arm-reach.ts";
+import { ARMS_FILE, RIG, armReach, armRows, cutsTargets, importsOf, smokeRows, targetHomes, typesOnly } from "./arm-reach.ts";
 import { ARMS, type Arm } from "./arms.ts";
 
 /** The folder of the repository. */
@@ -207,5 +207,16 @@ describe("the rows of the matrix", () => {
     expect(rows.find((row) => row.id === "signalr-c016")).toEqual(expect.objectContaining({ sparse: "src/SignalR/clients/ts" }));
     const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
     expect(workflow).toMatch(/\n {10}sparse-checkout: \$\{\{ matrix\.sparse \}\}\n/);
+  });
+
+  it("keep the two rows of one arm with the rung container for the smoke run", () => {
+    const rows = armRows(ARMS);
+    const first = ARMS.find((arm) => arm.rungs?.includes("container") === true)?.id;
+    expect(smokeRows(rows).map((row) => `${row.id} ${row.kind}`)).toEqual([`${String(first)} base`, `${String(first)} fixed`]);
+    const plain = rows.filter((row) => row.container !== "true");
+    expect(smokeRows(plain).map((row) => row.id)).toEqual([plain[0]?.id, plain[0]?.id]);
+    expect(smokeRows([])).toEqual([]);
+    const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
+    expect(workflow).toContain('node packages/rig/src/arm-plan.ts "$base" --smoke >> "$GITHUB_OUTPUT"');
   });
 });

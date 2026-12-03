@@ -1,0 +1,97 @@
+# The nightly run of each arm of the bug-class rig (rig-arms.yml).
+#
+# A pull request starts only the arms that its change can reach, and a pull request that changes only the lockfile or
+# rig-arms.yml starts the smoke run of one arm. So this workflow starts each arm each night at the tip of the default
+# branch. The arms never run on the default branch (rig-arms.yml tells why). So the job start moves the branch
+# rig-arms/nightly to the tip of the default branch, and it starts rig-arms.yml on that branch.
+#
+# A full run of the arms takes about 2 hours. The job check starts 6 hours after the job start, on the default branch.
+# It fails when the last nightly run of rig-arms.yml did not pass in the last 24 hours. A failed scheduled run on the
+# default branch tells the owner the same night.
+# A person starts a step: gh workflow run rig-arms-nightly.yml -R mark1russell7/wirelab -f step=start (or step=check)
+name: Rig arms nightly
+
+on:
+  schedule:
+    - cron: "57 4 * * *"
+    - cron: "57 10 * * *"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "start: move rig-arms/nightly and start each arm. check: examine the last nightly run."
+        type: choice
+        options: [start, check]
+        default: start
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  start:
+    name: Start
+    if: (github.event_name == 'schedule' && github.event.schedule == '57 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.step == 'start')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+      REF: ${{ github.ref }}
+      DEFAULT: refs/heads/${{ github.event.repository.default_branch }}
+    steps:
+      # The branch rig-arms/nightly gets the commit of this run. The job deletes the branch and makes it again, so the
+      # move has no check of the commits between the two tips.
+      - name: Move rig-arms/nightly
+        run: |
+          if [ "$REF" != "$DEFAULT" ]; then
+            echo "::error::Start the nightly run on the default branch, so the arms build its tip."
+            exit 1
+          fi
+          gh api -X DELETE "repos/$REPO/git/refs/heads/rig-arms/nightly" >/dev/null 2>&1 || echo "The branch rig-arms/nightly is not there."
+          gh api -X POST "repos/$REPO/git/refs" -f ref=refs/heads/rig-arms/nightly -f sha="$SHA" >/dev/null
+          echo "rig-arms/nightly is at $SHA."
+      - name: Start each arm
+        run: gh workflow run rig-arms.yml -R "$REPO" --ref rig-arms/nightly
+
+  check:
+    name: Check
+    if: (github.event_name == 'schedule' && github.event.schedule == '57 10 * * *') || (github.event_name == 'workflow_dispatch' && inputs.step == 'check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Examine the last nightly run
+        run: |
+          run=$(gh run list -R "$REPO" -w rig-arms.yml -b rig-arms/nightly -e workflow_dispatch -L 1 --json databaseId,status,conclusion,createdAt,url)
+          echo "$run"
+          if [ "$(jq length <<<"$run")" = 0 ]; then
+            echo "::error::rig-arms.yml has no run on rig-arms/nightly."
+            exit 1
+          fi
+          age=$(( $(date +%s) - $(date -d "$(jq -r '.[0].createdAt' <<<"$run")" +%s) ))
+          status=$(jq -r '.[0].status' <<<"$run")
+          conclusion=$(jq -r '.[0].conclusion' <<<"$run")
+          url=$(jq -r '.[0].url' <<<"$run")
+          if [ "$age" -gt 86400 ]; then
+            echo "::error::The last nightly run of the arms started $(( age / 3600 )) hours ago, not in the last 24 hours: $url"
+            exit 1
+          fi
+          if [ "$status" != completed ] || [ "$conclusion" != success ]; then
+            echo "::error::The last nightly run of the arms is $status with the conclusion '$conclusion': $url"
+            exit 1
+          fi
+          echo "The last nightly run of the arms passed: $url"
