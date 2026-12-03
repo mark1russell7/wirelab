@@ -72,6 +72,8 @@ W26-R59 gives C035 a probe at the rung `process`: 38 gated pairs, 296 gaps and 3
 
 W26-R60 gives C023 a probe at the rung `process`: 39 gated pairs, 296 gaps and 33 planned pairs. The probe changes the order and the count of the messages of Arrow IPC in memory, so it stays at `process`. F0252 is a finding after the first day of the gate, so the probe is proven. The patch arm `arrow-js-c023` builds `apache-arrow` 21.2.0 with three checks. Each fail of the class closes on that build.
 
+W26-R62 gives C024 a probe at the rung `process`: 40 gated pairs, 296 gaps and 32 planned pairs. Each call encodes and decodes in memory, or compares two paths of one codec, so the probe stays at `process`. The fetch of the GET case is in memory too. No arm proves the probe yet: W26-R63 adds the arm of the `viem` fix.
+
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
 To add a rung to a class:
