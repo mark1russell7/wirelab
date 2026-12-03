@@ -48,6 +48,7 @@
     "amplify-api-graphql-next": "npm:@aws-amplify/api-graphql@4.10.3-unstable-c08112f-20261126145215",
     "amplify-core-next": "npm:@aws-amplify/core@6.19.4-unstable-c08112f-20261126145215",
     "apache-arrow": "21.2.0",
+    "aws4fetch": "1.0.20",
     "birpc": "4.2.0",
     "bson": "7.3.4",
     "dns-packet": "5.6.1",

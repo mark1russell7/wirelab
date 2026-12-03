@@ -207,7 +207,9 @@
   },
   {
     "class": "C042",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c042.ts",
+    "note": "It gives one option in two call forms in memory to graphql-request 7.4.0, aws4fetch 1.0.20 and partysocket 1.3.0. It finds F0176, F0177, F0183, F0193, F0194, F0041 and F0042. No arm proves it yet (W26-R64)."
   },
   {
     "class": "C043",
