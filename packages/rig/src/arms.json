@@ -897,5 +897,18 @@
     "folder": ".",
     "copy": ["lib"],
     "covers": ["bson/ejson | $binary subType"]
+  },
+  {
+    "id": "viem-5571",
+    "class": "C024",
+    "targets": ["viem/trim"],
+    "package": "viem",
+    "repository": "wevm/viem",
+    "base": "c8b2a59799dcb908e11691dc78c646f4311b098b",
+    "fix": "515d5a5fe6c0acc90fe82eede8593b6531a3cd60",
+    "fixLink": "https://github.com/wevm/viem/pull/5571",
+    "build": "pnpm install --frozen-lockfile --ignore-scripts && pnpm exec tsc --project ./tsconfig.build.json --outDir ./src/_esm && printf '{\"type\": \"module\",\"sideEffects\":false}' > ./src/_esm/package.json",
+    "folder": "src",
+    "copy": ["_esm"]
   }
 ]

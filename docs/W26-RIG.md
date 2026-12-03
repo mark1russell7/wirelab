@@ -72,7 +72,7 @@ W26-R59 gives C035 a probe at the rung `process`: 38 gated pairs, 296 gaps and 3
 
 W26-R60 gives C023 a probe at the rung `process`: 39 gated pairs, 296 gaps and 33 planned pairs. The probe changes the order and the count of the messages of Arrow IPC in memory, so it stays at `process`. F0252 is a finding after the first day of the gate, so the probe is proven. The patch arm `arrow-js-c023` builds `apache-arrow` 21.2.0 with three checks. Each fail of the class closes on that build.
 
-W26-R62 gives C024 a probe at the rung `process`: 40 gated pairs, 296 gaps and 32 planned pairs. Each call encodes and decodes in memory, or compares two paths of one codec, so the probe stays at `process`. The fetch of the GET case is in memory too. No arm proves the probe yet: W26-R63 adds the arm of the `viem` fix.
+W26-R62 gives C024 a probe at the rung `process`: 40 gated pairs, 296 gaps and 32 planned pairs. Each call encodes and decodes in memory, or compares two paths of one codec, so the probe stays at `process`. The fetch of the GET case is in memory too. The arm `viem-5571` proves the probe (W26-R63). It builds the ESM files of `viem` at the commit before viem#5571 and at its merge.
 
 W26-R64 gives C042 a probe at the rung `process`: 41 gated pairs, 296 gaps and 31 planned pairs. Each case calls one option in two call forms in memory. The fetch of `graphql-request` is in memory, `aws4fetch` only signs, and each `partysocket` socket starts closed. So the probe stays at `process`. No arm proves the probe yet: W26-R65 adds the arm of the `aws4fetch` fixes.
 
