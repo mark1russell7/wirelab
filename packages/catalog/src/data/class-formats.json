@@ -388,6 +388,10 @@
     "format": "text-document"
   },
   {
+    "class": "C037",
+    "format": "url-and-headers"
+  },
+  {
     "class": "C038",
     "format": "api-surface"
   },

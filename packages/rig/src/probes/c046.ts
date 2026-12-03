@@ -14,7 +14,7 @@ import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import type { Outcome, Verdict } from "../outcome.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import type { CallOptions, ReplyTarget } from "../targets/target.ts";
-import { runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C046";
@@ -22,8 +22,8 @@ export const CLASS_ID = "C046";
 /** The content type of a binary gRPC-web response. */
 const GRPC_WEB = "application/grpc-web+proto";
 
-/** The gRPC-web targets of the probe. Each one takes the call options `timeoutMs` and `abortAfterMs`. */
-const TARGETS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
+/** The ids of the gRPC-web targets of the probe. Each one takes the call options `timeoutMs` and `abortAfterMs`. */
+export const TARGET_IDS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
 
 /** The time of the control in ms. It is much shorter than the time limit of the rig (5000 ms). */
 const CONTROL_MS = 300;
@@ -83,7 +83,7 @@ export function expectValue(): (outcome: Outcome) => Verdict {
 /** This function gives each case of the probe: each control with each stall on each target, and a control case for each control. */
 export function cases(): ReplyCase[] {
   const out: ReplyCase[] = [];
-  for (const target of TARGETS) {
+  for (const target of TARGET_IDS) {
     for (const control of CONTROLS) {
       out.push({
         class: CLASS_ID,
@@ -111,6 +111,22 @@ export function cases(): ReplyCase[] {
     }
   }
   return out;
+}
+
+/**
+ * This function tells if `one` is a known fail. The timeout option of `@protobuf-ts/grpcweb-transport` 2.11.1 only
+ * sends `grpc-timeout` (F0243, W34). A stalled response hangs the call until the time limit of the rig. The abort
+ * signal ends each stalled call. Each case of `@connectrpc/connect-web` 2.3.0 passes.
+ */
+export function isKnownFail(one: ReplyCase): boolean {
+  return one.target.startsWith("protobuf-ts/") && one.dims["control"] === "timeout option";
+}
+
+/** This function gives the line of each known fail on the targets in `ids`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

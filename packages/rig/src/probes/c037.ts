@@ -11,7 +11,7 @@ import { concatBytes } from "../cuts.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import type { ReplyTarget } from "../targets/target.ts";
-import { runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C037";
@@ -19,8 +19,8 @@ export const CLASS_ID = "C037";
 /** The content type of a binary gRPC-web response. */
 const GRPC_WEB = "application/grpc-web+proto";
 
-/** The gRPC-web targets of the probe. */
-const TARGETS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
+/** The ids of the gRPC-web targets of the probe. */
+export const TARGET_IDS = ["connect-web/grpc-web-unary", "connect-web/grpc-web-stream", "protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"] as const;
 
 /** One place of a status message in a gRPC-web response. */
 interface Place {
@@ -83,7 +83,7 @@ export function expectMessage(code: string, text: string, wire: string): (outcom
 /** This function gives each case of the probe: each place with each message on each target, and a control for each place. */
 export function cases(): ReplyCase[] {
   const out: ReplyCase[] = [];
-  for (const target of TARGETS) {
+  for (const target of TARGET_IDS) {
     for (const place of PLACES) {
       out.push({
         class: CLASS_ID,
@@ -109,6 +109,22 @@ export function cases(): ReplyCase[] {
     }
   }
   return out;
+}
+
+/**
+ * This function tells if `one` is a known fail. `@protobuf-ts/grpcweb-transport` 2.11.1 does not decode the percent
+ * encoding of `grpc-message` (F0242, W34). The caller gets the text of the wire. Each case of `@connectrpc/connect-web`
+ * 2.3.0 passes.
+ */
+export function isKnownFail(one: ReplyCase): boolean {
+  return one.target.startsWith("protobuf-ts/");
+}
+
+/** This function gives the line of each known fail on the targets in `ids`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(ids: readonly string[]): string[] {
+  return cases()
+    .filter((one) => ids.includes(one.target) && one.control !== true && isKnownFail(one))
+    .map(replyLine);
 }
 
 /** This function starts the probe on `targets` and gives each result. */

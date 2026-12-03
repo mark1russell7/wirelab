@@ -703,7 +703,8 @@
     "build": "rm package.json package-lock.json && cd packages/grpcweb-transport && npm install --no-save --no-audit --no-fund --ignore-scripts @protobuf-ts/runtime@2.11.1 @protobuf-ts/runtime-rpc@2.11.1 typescript@3.9.10 && npm run build",
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
-    "sparse": ["packages/grpcweb-transport"]
+    "sparse": ["packages/grpcweb-transport"],
+    "rungs": ["container"]
   },
   {
     "id": "protobuf-ts-c046",
@@ -717,7 +718,8 @@
     "build": "rm package.json package-lock.json && cd packages/grpcweb-transport && npm install --no-save --no-audit --no-fund --ignore-scripts @protobuf-ts/runtime@2.11.1 @protobuf-ts/runtime-rpc@2.11.1 typescript@3.9.10 && npm run build",
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
-    "sparse": ["packages/grpcweb-transport"]
+    "sparse": ["packages/grpcweb-transport"],
+    "rungs": ["container"]
   },
   {
     "id": "realtime-js-c007",
