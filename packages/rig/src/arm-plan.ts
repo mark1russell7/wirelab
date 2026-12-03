@@ -50,7 +50,13 @@ const catalog = {
   before: known(catalogPaths.map((path) => [path, shown(path)])),
   after: known(catalogPaths.map((path) => [path, existsSync(path) ? readFileSync(path, "utf8") : undefined])),
 };
-const reach = armReach({ arms, baseArms, changed, texts, baseTexts, catalog });
+// The manifest of each package after the change. It tells which packages the rig uses through `workspace:`.
+const manifests = new Map(
+  lines(git("ls-files", "packages/*/package.json"))
+    .filter((path) => existsSync(path))
+    .map((path) => [path, readFileSync(path, "utf8")] as const),
+);
+const reach = armReach({ arms, baseArms, changed, texts, baseTexts, catalog, manifests });
 for (const [id, paths] of reach) process.stderr.write(`${id}: ${paths.join(", ")}\n`);
 process.stderr.write(`The change reaches ${String(reach.size)} of ${String(arms.length)} arms.\n`);
 const rows = armRows(arms.filter((arm) => reach.has(arm.id)));

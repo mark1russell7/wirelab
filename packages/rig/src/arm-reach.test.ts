@@ -6,7 +6,9 @@ import {
   ARMS_FILE,
   CATALOG_DATA,
   FINDING_CLASSES,
+  INERT_ROOT,
   RIG,
+  RIG_WORKFLOW,
   armReach,
   armRows,
   catalogTables,
@@ -14,10 +16,13 @@ import {
   codeOf,
   cutsTargets,
   importsOf,
+  namesPath,
+  reachesFromOutside,
   smokeRows,
   tableOf,
   targetHomes,
   typesOnly,
+  workspaceFolders,
 } from "./arm-reach.ts";
 import { ARMS, type Arm } from "./arms.ts";
 
@@ -87,6 +92,124 @@ describe("a change to shared code of the rig", () => {
     const shared = [src("outcome.ts"), src("arms.ts"), src("cuts.ts"), src("matrix.ts"), src("targets/target.ts"), src("probes/report.ts")];
     const config = [`${RIG}/package.json`, `${RIG}/vitest.config.ts`, "pnpm-lock.yaml", ".github/workflows/rig-arms.yml"];
     for (const path of [...shared, ...config]) expect(reached([path]), path).toEqual(all);
+  });
+});
+
+/** The `package.json` of each folder of `packages`, with its path in the repository. */
+const manifests = new Map(
+  execFileSync("git", ["ls-files", "packages/*/package.json"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((path) => path !== "")
+    .map((path) => [path, readFileSync(`${root}${path}`, "utf8")] as const),
+);
+
+/** This function gives the ids of the arms that a change of `changed` reaches, with the manifests of the packages. */
+const reachedOutside = (changed: readonly string[]): string[] => [...armReach({ arms: ARMS, baseArms: ARMS, changed, texts, manifests }).keys()];
+
+describe("a change outside the rig", () => {
+  it("of the files of the change of the pins of the targets is no arm", () => {
+    // That change edited `renovate.json` and added a test file that no arm imports. The old rule started each arm.
+    expect(reachedOutside(["renovate.json", src("target-pins.test.ts")])).toEqual([]);
+  });
+
+  it("of an input of the install, of the workflow or of a package of the rig is each arm", () => {
+    const paths = [
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      ".npmrc",
+      ".gitattributes",
+      RIG_WORKFLOW,
+      "packages/site/package.json",
+      "packages/catalog/src/index.ts",
+      "packages/suite-sockjs/src/index.ts",
+      "packages/suite-graphql-http/package.json",
+      ".github/actions/setup/action.yml",
+      "a-new-file.json",
+    ];
+    for (const path of paths) expect(reachedOutside([path]), path).toEqual(all);
+  });
+
+  it("of a package that the rig does not use, of another workflow or of a path of the inert list is no arm", () => {
+    const paths = [
+      "packages/site/src/main.ts",
+      "packages/suite-mqtt/src/index.ts",
+      ".github/workflows/ci.yml",
+      "renovate.json",
+      "LICENSE",
+      "docs/probe-map.json",
+      "scripts/measures.ts",
+      "repros/one/index.ts",
+    ];
+    for (const path of paths) expect(reachedOutside([path]), path).toEqual([]);
+  });
+
+  it("reaches each arm with no manifests", () => {
+    expect(reached(["renovate.json"])).toEqual(all);
+  });
+
+  it("knows the packages that the rig uses", () => {
+    expect([...workspaceFolders(manifests)].sort()).toEqual([
+      "packages/catalog",
+      RIG,
+      "packages/suite-graphql-http",
+      "packages/suite-sockjs",
+    ]);
+  });
+
+  it("counts a path of the inert list when the code or a string of a file names it", () => {
+    const named = new Map([
+      ["a.ts", 'const map = new URL("../../../docs/probe-map.json", import.meta.url);'],
+      ["b.ts", "// The design is in docs/W26-RIG.md.\nexport const one = 1;"],
+    ]);
+    expect(namesPath(named, ["a.ts"], "docs/probe-baseline.json")).toBe(true);
+    expect(namesPath(named, ["b.ts"], "docs/W26-RIG.md")).toBe(false);
+    expect(reachesFromOutside("docs/probe-map.json", new Set([RIG]), true)).toBe(true);
+    expect(reachesFromOutside(".github/workflows/ci.yml", new Set([RIG]), true)).toBe(true);
+  });
+
+  it("has a reason for each path of the inert list", () => {
+    for (const [path, reason] of Object.entries(INERT_ROOT)) expect(reason.length, path).toBeGreaterThan(10);
+  });
+});
+
+describe("the files that an arm job reads", () => {
+  const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+  // The arm job starts the test files of `src/probes`, each container test file and the fault proxy. It loads their imports.
+  const starts = [...texts.keys()].filter(
+    (path) => (path.startsWith(src("probes/")) && path.endsWith(".test.ts")) || path.endsWith(".container.test.ts") || path === src("container/start-proxy.ts"),
+  );
+  const loaded = new Set(starts);
+  for (const path of loaded) for (const used of importsOf(path, texts.get(path) ?? "")) if (texts.has(used)) loaded.add(used);
+  const packages = [...workspaceFolders(manifests)].filter((folder) => folder !== RIG);
+  const code = new Map([
+    ...[...texts].filter(([path]) => loaded.has(path)),
+    ...execFileSync("git", ["ls-files", ...packages], { cwd: root, encoding: "utf8" })
+      .split("\n")
+      .filter((path) => path.endsWith(".ts"))
+      .map((path) => [path, readFileSync(`${root}${path}`, "utf8")] as const),
+    ...["package.json", "vitest.config.ts", "tsconfig.json", "tsconfig.test.json"].map(
+      (name) => [`${RIG}/${name}`, readFileSync(`${root}${RIG}/${name}`, "utf8")] as const,
+    ),
+  ]);
+
+  it("are the test files of the probes and the container test files", () => {
+    const tests = [...workflow.matchAll(/vitest run (\S+)/g)].map((match) => match[1]);
+    expect(tests).toEqual(["src/probes", ".container.test.ts"]);
+  });
+
+  it("name no path of the inert list", () => {
+    // A file of this list that names a path of the inert list needs the path out of the list.
+    for (const entry of Object.keys(INERT_ROOT)) {
+      const names = [...code.keys()].filter((path) => namesPath(code, [path], entry.endsWith("/") ? `${entry}x` : entry));
+      expect(names, entry).toEqual([]);
+    }
+  });
+
+  it("come from the workflow, with no local action and no root script", () => {
+    expect(workflow).not.toMatch(/uses:\s*\.\//);
+    const lines = workflow.split("\n").filter((line) => !line.trim().startsWith("#"));
+    for (const entry of Object.keys(INERT_ROOT)) expect(lines.filter((line) => line.includes(entry)), entry).toEqual([]);
   });
 });
 
