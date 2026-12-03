@@ -174,6 +174,12 @@ describe("a change to the data of the catalog", () => {
     expect(code("use(catalog);")).toBeUndefined();
     expect(code("const copy = { ...catalog };")).toBeUndefined();
     expect(code("const count = (one: Catalog): number => one.packages.length;")).toBeUndefined();
+    // A read by path, a subpath of the package and a JSON import into the data can read any table.
+    expect(code('readFileSync("packages/catalog/src/data/findings.json", "utf8");')).toBeUndefined();
+    expect(code('import { findings } from "@wirelab/catalog/findings";')).toBeUndefined();
+    const at = (path: string, text: string): Set<string> | undefined => catalogTables(new Map([[path, text]]), [path]);
+    expect(at(src("probes/c999.ts"), 'import data from "../../../catalog/src/data/findings.json" with { type: "json" };')).toBeUndefined();
+    expect(at(src("arms.ts"), 'import data from "./arms.json" with { type: "json" };')).toEqual(new Set());
     // Comments and the text of strings and templates are not code.
     const text = ["// the catalog", '"the catalog"', "`${String(catalog.classes.length)} of the catalog`", "catalog?.probes"].join("\n");
     expect(code(text)).toEqual(new Set(["classes", "probes"]));

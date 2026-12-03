@@ -244,6 +244,12 @@ export function catalogTables(texts: ReadonlyMap<string, string>, paths: Iterabl
   const tables = new Set<string>();
   for (const path of paths) {
     const text = texts.get(path) ?? "";
+    // A read by path or an import of a subpath of the package can read any data file with no `catalog`.
+    if (/catalog\/src\/data|@wirelab\/catalog\//.test(text)) return undefined;
+    // A relative JSON import can resolve into the data of the catalog.
+    for (const match of text.matchAll(/\bfrom\s*["'](\.{1,2}\/[^"']*\.json)["']/g)) {
+      if (posix.join(posix.dirname(path), match[1] ?? "").startsWith(CATALOG_DATA)) return undefined;
+    }
     if (/\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
     for (const match of text.matchAll(/\bimport\s*(type\s+)?\{([^}]*)\}\s*from\s*"@wirelab\/catalog"/g)) {
       if (match[1] !== undefined) continue;
