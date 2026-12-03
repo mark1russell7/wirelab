@@ -15,6 +15,7 @@ import { keyTargets } from "./targets/key-targets.ts";
 import { lifecycleTargets } from "./targets/lifecycle-targets.ts";
 import { rangeTargets } from "./targets/range-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
+import { bsonEjsonTarget } from "./targets/scalar-bson.ts";
 import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
@@ -44,6 +45,7 @@ const ids = [
   websocketNodeTarget,
   ...rangeTargets,
   dnsPacketCodecTarget,
+  bsonEjsonTarget,
 ].map((one) => one.id);
 
 describe("the arms", () => {

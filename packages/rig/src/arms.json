@@ -870,5 +870,19 @@
     "folder": "packages/grpc-js",
     "copy": ["build"],
     "sparse": ["packages/grpc-js"]
+  },
+  {
+    "id": "js-bson-968",
+    "class": "C026",
+    "targets": ["bson/ejson"],
+    "package": "bson",
+    "repository": "mark1russell7/js-bson",
+    "base": "7348ff59c70c4cbe39d39ba6dc3f2291569e6848",
+    "fix": "30f613ed4c70b682d093023887e946793c9c1bc2",
+    "fixLink": "https://github.com/mongodb/js-bson/pull/968",
+    "build": "npm ci --ignore-scripts && npm run build",
+    "folder": ".",
+    "copy": ["lib"],
+    "covers": ["bson/ejson | $binary subType"]
   }
 ]
