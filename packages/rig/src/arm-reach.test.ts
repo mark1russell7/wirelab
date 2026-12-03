@@ -2,7 +2,23 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ARMS_FILE, RIG, armReach, armRows, cutsTargets, importsOf, smokeRows, targetHomes, typesOnly } from "./arm-reach.ts";
+import {
+  ARMS_FILE,
+  CATALOG_DATA,
+  FINDING_CLASSES,
+  RIG,
+  armReach,
+  armRows,
+  catalogTables,
+  changedClasses,
+  codeOf,
+  cutsTargets,
+  importsOf,
+  smokeRows,
+  tableOf,
+  targetHomes,
+  typesOnly,
+} from "./arm-reach.ts";
 import { ARMS, type Arm } from "./arms.ts";
 
 /** The folder of the repository. */
@@ -71,6 +87,113 @@ describe("a change to shared code of the rig", () => {
     const shared = [src("outcome.ts"), src("arms.ts"), src("cuts.ts"), src("matrix.ts"), src("targets/target.ts"), src("probes/report.ts")];
     const config = [`${RIG}/package.json`, `${RIG}/vitest.config.ts`, "pnpm-lock.yaml", ".github/workflows/rig-arms.yml"];
     for (const path of [...shared, ...config]) expect(reached([path]), path).toEqual(all);
+  });
+});
+
+/** This function gives the text of the data file `name` of the catalog, with its path in the repository. */
+const dataFile = (name: string): [string, string] => [`${CATALOG_DATA}${name}`, readFileSync(`${root}${CATALOG_DATA}${name}`, "utf8")];
+
+/** This function gives the ids of the arms that an edit of the entries of the data file `name` reaches. */
+const reachedByEdit = (name: string, edit: (entries: Record<string, unknown>[]) => unknown[]): string[] => {
+  const [path, text] = dataFile(name);
+  const links = dataFile("finding-classes.json");
+  const after = JSON.stringify(edit(JSON.parse(text) as Record<string, unknown>[]), undefined, 2);
+  const catalog = { before: new Map([links, [path, text]]), after: new Map([links, [path, after]]) };
+  return [...armReach({ arms: ARMS, baseArms: ARMS, changed: [path], texts, catalog }).keys()];
+};
+
+/** This function gives an edit that adds a note to the first entry that `pick` selects. */
+const noteOn =
+  (pick: (entry: Record<string, unknown>) => boolean) =>
+  (entries: Record<string, unknown>[]): unknown[] => {
+    const at = entries.findIndex(pick);
+    return entries.map((entry, index) => (index === at ? { ...entry, note: "changed" } : entry));
+  };
+
+describe("a change to the data of the catalog", () => {
+  it("of the entry of one class is the arms of that class", () => {
+    expect(reachedByEdit("class-dimensions.json", noteOn((entry) => entry["class"] === "C017"))).toEqual(ofClass("C017"));
+    expect(reachedByEdit("class-dimensions.json", noteOn((entry) => entry["class"] === "C001"))).toEqual(ofClass("C001"));
+  });
+
+  it("of the link of a finding is the arms of the classes of the link", () => {
+    expect(reachedByEdit("finding-classes.json", noteOn((entry) => entry["class"] === "C001"))).toEqual(ofClass("C001"));
+  });
+
+  it("of a table that the code of no arm reads is no arm", () => {
+    // Only the check of the probe map reads this table. It is the root of no arm.
+    expect(reachedByEdit("class-formats.json", noteOn(() => true))).toEqual([]);
+    // The code of the C017 arms reads only the dimensions, so a change of a finding of C017 reaches no arm.
+    const links = JSON.parse(dataFile("finding-classes.json")[1]) as { finding: string; class: string }[];
+    const ofC017 = links.find((link) => link.class === "C017")?.finding;
+    expect(reachedByEdit("findings.json", noteOn((entry) => entry["id"] === ofC017))).toEqual([]);
+  });
+
+  it("of a table that a call with `catalog` can read is each arm of that call", () => {
+    // The test files of C020 give `catalog` to the security gate, and the gate reads the findings and the packages.
+    const links = JSON.parse(dataFile("finding-classes.json")[1]) as { finding: string; class: string }[];
+    const ofC020 = links.find((link) => link.class === "C020")?.finding;
+    expect(reachedByEdit("findings.json", noteOn((entry) => entry["id"] === ofC020))).toEqual(ofClass("C020"));
+    const packages = reachedByEdit("packages.json", noteOn(() => true));
+    expect(packages).toEqual(expect.arrayContaining([...ofClass("C020"), ...ofClass("C053")]));
+    expect(packages).not.toEqual(expect.arrayContaining(ofClass("C001")));
+  });
+
+  it("of an entry with no class is each arm that reads the table", () => {
+    // The code of each arm reads the dimensions of its class.
+    expect(reachedByEdit("class-dimensions.json", (entries) => [...entries, { note: "no class" }])).toEqual(all);
+  });
+
+  it("of an entry of a finding is the arms of the classes of the finding", () => {
+    const links = JSON.parse(dataFile("finding-classes.json")[1]) as { finding: string; class: string }[];
+    const finding = links.find((link) => link.class === "C001")?.finding;
+    const classes = new Set(links.filter((link) => link.finding === finding).map((link) => link.class));
+    const [path, text] = dataFile("class-dimensions.json");
+    const entries = JSON.parse(text) as Record<string, unknown>[];
+    const after = JSON.stringify([...entries, { finding }]);
+    const catalog = { before: new Map([dataFile("finding-classes.json"), [path, text]]), after: new Map([dataFile("finding-classes.json"), [path, after]]) };
+    expect(changedClasses(path, catalog)).toEqual(classes);
+  });
+
+  it("of a new file, or of an order of the entries, is each arm or no arm", () => {
+    const [path, text] = dataFile("class-dimensions.json");
+    const links = dataFile("finding-classes.json");
+    expect(changedClasses(path, { before: new Map([links]), after: new Map([links, [path, text]]) })).toBeUndefined();
+    expect(reachedByEdit("class-dimensions.json", (entries) => [...entries].reverse())).toEqual([]);
+  });
+
+  it("names the table of a file and the tables that the code reads", () => {
+    expect(tableOf(`${CATALOG_DATA}class-dimensions.json`)).toBe("classDimensions");
+    expect(tableOf(FINDING_CLASSES)).toBe("findingClasses");
+    const code = (text: string): Set<string> | undefined => catalogTables(new Map([["a.ts", text]]), ["a.ts"]);
+    expect(code("const rows = catalog.probes.filter(Boolean);")).toEqual(new Set(["probes"]));
+    expect(code("const { probes } = catalog;")).toBeUndefined();
+    expect(code('import * as all from "@wirelab/catalog";')).toBeUndefined();
+    expect(code('import { type Catalog, catalog } from "@wirelab/catalog";')).toEqual(new Set());
+    // A use of `catalog` as a value, or a value of the type `Catalog`, can read any table.
+    expect(code("use(catalog);")).toBeUndefined();
+    expect(code("const copy = { ...catalog };")).toBeUndefined();
+    expect(code("const count = (one: Catalog): number => one.packages.length;")).toBeUndefined();
+    // A read by path, a subpath of the package and a JSON import into the data can read any table.
+    expect(code('readFileSync("packages/catalog/src/data/findings.json", "utf8");')).toBeUndefined();
+    expect(code('import { findings } from "@wirelab/catalog/findings";')).toBeUndefined();
+    const at = (path: string, text: string): Set<string> | undefined => catalogTables(new Map([[path, text]]), [path]);
+    expect(at(src("probes/c999.ts"), 'import data from "../../../catalog/src/data/findings.json" with { type: "json" };')).toBeUndefined();
+    expect(at(src("arms.ts"), 'import data from "./arms.json" with { type: "json" };')).toEqual(new Set());
+    // Comments and the text of strings and templates are not code.
+    const text = ["// the catalog", '"the catalog"', "`${String(catalog.classes.length)} of the catalog`", "catalog?.probes"].join("\n");
+    expect(code(text)).toEqual(new Set(["classes", "probes"]));
+  });
+
+  it("keeps only the code of a source file", () => {
+    expect(codeOf('import { catalog } from "@wirelab/catalog";\nconst a = "x";')).toBe(' \nconst a = "";');
+    expect(codeOf("const b = `a ${c ? { d: 1 }.d : 2} e`; // f")).toBe("const b = `` c ? { d: 1 }.d : 2``; ");
+    expect(codeOf("/* g */ h('i\\'j');")).toBe('  h("");');
+  });
+
+  it("starts the plan for a change of the data", () => {
+    const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
+    expect(workflow).toMatch(/\n {12}packages\/catalog\/src\/data\/\*\*\n/);
   });
 });
 

@@ -7,7 +7,8 @@
 # pull request and a dispatch on another branch start it. The job plan refuses a dispatch on the default branch.
 # The workflow starts on each pull request, so its summary check "Rig arms OK" is always there (CI.md, "A gate with
 # paths"). The job "changes" decides if the plan starts. The plan starts only the arms that the change can reach
-# (packages/rig/src/arm-reach.ts). A change to shared code of the rig reaches each arm.
+# (packages/rig/src/arm-reach.ts). A change to shared code of the rig reaches each arm. A change of the data of the
+# catalog reaches the arms whose class entries change, when the code of the arm reads the table of the file.
 #
 # A pull request that changes only the lockfile or this file starts the smoke run: the two jobs of one arm with the rung
 # container. Each renovate pull request changes the lockfile, and each template sync changes this file. Before this
@@ -49,6 +50,7 @@ jobs:
         with:
           paths: |
             packages/rig/**
+            packages/catalog/src/data/**
       # The files of the smoke run. The smoke run starts only when the step changes gives no match. A dispatch gives a
       # match of the step changes.
       - id: smoke
