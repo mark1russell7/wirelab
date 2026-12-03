@@ -167,7 +167,7 @@
     "class=C024&env=fabric": "gap",
     "class=C024&env=hardware": "gap",
     "class=C024&env=kind": "gap",
-    "class=C024&env=process": "planned",
+    "class=C024&env=process": "gated",
     "class=C024&env=vendor": "gap",
     "class=C024&env=vm": "gap",
     "class=C025&env=container": "gap",
