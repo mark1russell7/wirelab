@@ -11,6 +11,7 @@ import {
   armRows,
   catalogTables,
   changedClasses,
+  codeOf,
   cutsTargets,
   importsOf,
   smokeRows,
@@ -120,10 +121,22 @@ describe("a change to the data of the catalog", () => {
   });
 
   it("of a table that the code of no arm reads is no arm", () => {
-    // Only the security gate and the check of the probe map read these tables. They are the root of no arm.
-    expect(reachedByEdit("findings.json", noteOn(() => true))).toEqual([]);
+    // Only the check of the probe map reads this table. It is the root of no arm.
     expect(reachedByEdit("class-formats.json", noteOn(() => true))).toEqual([]);
-    expect(reachedByEdit("packages.json", noteOn(() => true))).toEqual([]);
+    // The code of the C017 arms reads only the dimensions, so a change of a finding of C017 reaches no arm.
+    const links = JSON.parse(dataFile("finding-classes.json")[1]) as { finding: string; class: string }[];
+    const ofC017 = links.find((link) => link.class === "C017")?.finding;
+    expect(reachedByEdit("findings.json", noteOn((entry) => entry["id"] === ofC017))).toEqual([]);
+  });
+
+  it("of a table that a call with `catalog` can read is each arm of that call", () => {
+    // The test files of C020 give `catalog` to the security gate, and the gate reads the findings and the packages.
+    const links = JSON.parse(dataFile("finding-classes.json")[1]) as { finding: string; class: string }[];
+    const ofC020 = links.find((link) => link.class === "C020")?.finding;
+    expect(reachedByEdit("findings.json", noteOn((entry) => entry["id"] === ofC020))).toEqual(ofClass("C020"));
+    const packages = reachedByEdit("packages.json", noteOn(() => true));
+    expect(packages).toEqual(expect.arrayContaining([...ofClass("C020"), ...ofClass("C053")]));
+    expect(packages).not.toEqual(expect.arrayContaining(ofClass("C001")));
   });
 
   it("of an entry with no class is each arm that reads the table", () => {
@@ -157,6 +170,19 @@ describe("a change to the data of the catalog", () => {
     expect(code("const { probes } = catalog;")).toBeUndefined();
     expect(code('import * as all from "@wirelab/catalog";')).toBeUndefined();
     expect(code('import { type Catalog, catalog } from "@wirelab/catalog";')).toEqual(new Set());
+    // A use of `catalog` as a value, or a value of the type `Catalog`, can read any table.
+    expect(code("use(catalog);")).toBeUndefined();
+    expect(code("const copy = { ...catalog };")).toBeUndefined();
+    expect(code("const count = (one: Catalog): number => one.packages.length;")).toBeUndefined();
+    // Comments and the text of strings and templates are not code.
+    const text = ["// the catalog", '"the catalog"', "`${String(catalog.classes.length)} of the catalog`", "catalog?.probes"].join("\n");
+    expect(code(text)).toEqual(new Set(["classes", "probes"]));
+  });
+
+  it("keeps only the code of a source file", () => {
+    expect(codeOf('import { catalog } from "@wirelab/catalog";\nconst a = "x";')).toBe(' \nconst a = "";');
+    expect(codeOf("const b = `a ${c ? { d: 1 }.d : 2} e`; // f")).toBe("const b = `` c ? { d: 1 }.d : 2``; ");
+    expect(codeOf("/* g */ h('i\\'j');")).toBe('  h("");');
   });
 
   it("starts the plan for a change of the data", () => {

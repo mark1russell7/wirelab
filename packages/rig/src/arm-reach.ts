@@ -235,22 +235,82 @@ export const FINDING_CLASSES: string = `${CATALOG_DATA}finding-classes.json`;
 
 /**
  * This function gives the tables of the catalog that the source files `paths` read: each name after `catalog.`. It gives
- * undefined when a file can read any table: it takes the object `catalog` apart, or it imports a value of
- * `@wirelab/catalog` other than `catalog`. A function of the catalog can read any table.
+ * undefined when a file can read any table: it imports a value of `@wirelab/catalog` other than `catalog`, or it uses
+ * `catalog` or the type `Catalog` in a different way. A destructure, a call with `catalog` and a parameter of the
+ * type `Catalog` can read a table with no text `catalog.` in the file. The tables come from the code, so a new read
+ * of an arm changes them.
  */
 export function catalogTables(texts: ReadonlyMap<string, string>, paths: Iterable<string>): Set<string> | undefined {
   const tables = new Set<string>();
   for (const path of paths) {
     const text = texts.get(path) ?? "";
-    if (/[}\]]\s*=\s*catalog\b/.test(text) || /\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
+    if (/\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
     for (const match of text.matchAll(/\bimport\s*(type\s+)?\{([^}]*)\}\s*from\s*"@wirelab\/catalog"/g)) {
       if (match[1] !== undefined) continue;
       const names = (match[2] ?? "").split(",").map((name) => name.trim());
       if (names.some((name) => name !== "" && name !== "catalog" && !name.startsWith("type "))) return undefined;
     }
-    for (const match of text.matchAll(/\bcatalog\.([A-Za-z_$][\w$]*)/g)) if (match[1] !== undefined) tables.add(match[1]);
+    const code = codeOf(text);
+    // A name after one dot is a member of another value. A name after the three dots of a spread is the value itself.
+    if (/(?<![\w$])(?<![^.]\.)catalog\b(?!\s*\??\.\s*[A-Za-z_$])/.test(code) || /(?<![\w$])(?<![^.]\.)Catalog\b/.test(code)) return undefined;
+    for (const match of code.matchAll(/(?<![\w$])(?<![^.]\.)catalog\s*\??\.\s*([A-Za-z_$][\w$]*)/g)) if (match[1] !== undefined) tables.add(match[1]);
   }
   return tables;
+}
+
+/**
+ * This function gives the code of `text` with no comments, no text of strings and no import statements, so only code
+ * names stay. The code in `${}` of a template stays. A regular expression literal stays as code.
+ */
+export function codeOf(text: string): string {
+  let code = "";
+  // The open templates: each entry is the depth of braces of the code in its `${}`.
+  const templates: number[] = [];
+  let at = 0;
+  /** This function skips a string or the text of a template from `at` to its end. It gives true at `${`. */
+  const skipText = (quote: string): boolean => {
+    while (at < text.length) {
+      const char = text[at] ?? "";
+      if (char === "\\") at += 2;
+      else if (char === quote) {
+        at += 1;
+        return false;
+      } else if (quote === "`" && char === "$" && text[at + 1] === "{") {
+        at += 2;
+        return true;
+      } else if (quote !== "`" && char === "\n") return false;
+      else at += 1;
+    }
+    return false;
+  };
+  while (at < text.length) {
+    const char = text[at] ?? "";
+    const next = text[at + 1];
+    if (char === "/" && next === "/") {
+      while (at < text.length && text[at] !== "\n") at += 1;
+    } else if (char === "/" && next === "*") {
+      const end = text.indexOf("*/", at + 2);
+      at = end < 0 ? text.length : end + 2;
+      code += " ";
+    } else if (char === '"' || char === "'") {
+      at += 1;
+      skipText(char);
+      code += '""';
+    } else if (char === "`" || (char === "}" && templates.at(-1) === 0)) {
+      if (char === "}") templates.pop();
+      at += 1;
+      code += "``";
+      if (skipText("`")) {
+        templates.push(0);
+        code += " ";
+      }
+    } else {
+      if (templates.length > 0 && (char === "{" || char === "}")) templates[templates.length - 1] = (templates.at(-1) ?? 0) + (char === "{" ? 1 : -1);
+      code += char;
+      at += 1;
+    }
+  }
+  return code.replace(/\bimport\s[^;]*?\bfrom\s*""\s*;?/g, " ");
 }
 
 /** This function gives the table of the catalog of a data file: `class-dimensions.json` gives `classDimensions`. */
