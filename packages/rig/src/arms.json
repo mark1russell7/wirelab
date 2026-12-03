@@ -842,5 +842,33 @@
     "folder": ".",
     "copy": ["index.js"],
     "covers": ["dns-packet/codec | compression pointer base"]
+  },
+  {
+    "id": "grpc-js-c034",
+    "class": "C034",
+    "targets": ["grpc-js/unary"],
+    "package": "@grpc/grpc-js",
+    "repository": "grpc/grpc-node",
+    "base": "5e0c170d4c3ccb7c027344663c009fde8db8bee9",
+    "patch": "arms/grpc-js-c034.patch",
+    "fixLink": "https://github.com/grpc/grpc-node/issues/2767",
+    "build": "mkdir -p .armtools && npm install --prefix .armtools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.15 @grpc/proto-loader@0.8.1 @js-sdsl/ordered-map@4.4.2 && ln -s ../../.armtools/node_modules packages/grpc-js/node_modules && cd packages/grpc-js && printf '%s' '{\"extends\":\"./tsconfig.json\",\"compilerOptions\":{\"types\":[\"node\"],\"rootDir\":\".\",\"incremental\":false},\"include\":[\"src/**/*.ts\"]}' > tsconfig.arm.json && node_modules/.bin/tsc -p tsconfig.arm.json",
+    "folder": "packages/grpc-js",
+    "copy": ["build"],
+    "sparse": ["packages/grpc-js"]
+  },
+  {
+    "id": "grpc-js-c017",
+    "class": "C017",
+    "targets": ["grpc-js/unary", "grpc-js/stream"],
+    "package": "@grpc/grpc-js",
+    "repository": "grpc/grpc-node",
+    "base": "5e0c170d4c3ccb7c027344663c009fde8db8bee9",
+    "patch": "arms/grpc-js-c017.patch",
+    "fixLink": "https://github.com/grpc/grpc-node/issues/3142",
+    "build": "mkdir -p .armtools && npm install --prefix .armtools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.15 @grpc/proto-loader@0.8.1 @js-sdsl/ordered-map@4.4.2 && ln -s ../../.armtools/node_modules packages/grpc-js/node_modules && cd packages/grpc-js && printf '%s' '{\"extends\":\"./tsconfig.json\",\"compilerOptions\":{\"types\":[\"node\"],\"rootDir\":\".\",\"incremental\":false},\"include\":[\"src/**/*.ts\"]}' > tsconfig.arm.json && node_modules/.bin/tsc -p tsconfig.arm.json",
+    "folder": "packages/grpc-js",
+    "copy": ["build"],
+    "sparse": ["packages/grpc-js"]
   }
 ]

@@ -81,7 +81,7 @@
     "class": "C017",
     "state": "proven",
     "file": "packages/rig/src/probes/c017.ts",
-    "note": "It finds F0140, F0145 and F0227 again on the base build of each fix, and it passes on each fixed build (the arms of rig-arms.yml). The grpc-js targets find F0249 (W36)."
+    "note": "It finds F0140, F0145 and F0227 again on the base build of each fix, and it passes on each fixed build (the arms of rig-arms.yml). The grpc-js targets find F0249 (W36). The patch arm grpc-js-c017 finds F0249 on the build of 1.14.7 and passes with the patch (W36-R2)."
   },
   {
     "class": "C018",
@@ -161,7 +161,7 @@
     "class": "C034",
     "state": "proven",
     "file": "packages/rig/src/probes/c034.ts",
-    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there. The gRPC targets of @grpc/grpc-js over HTTP/2 find F0247 and F0248 (W36)."
+    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there. The gRPC targets of @grpc/grpc-js over HTTP/2 find F0247 and F0248 (W36). The patch arm grpc-js-c034 finds the two on the build of 1.14.7 and passes with the patch (W36-R2)."
   },
   {
     "class": "C035",

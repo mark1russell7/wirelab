@@ -1,0 +1,63 @@
+diff --git a/packages/grpc-js/src/compression-filter.ts b/packages/grpc-js/src/compression-filter.ts
+index 5277d8c..f058a36 100644
+--- a/packages/grpc-js/src/compression-filter.ts
++++ b/packages/grpc-js/src/compression-filter.ts
+@@ -89,11 +89,11 @@ class IdentityHandler extends CompressionHandler {
+   }
+ 
+   decompressMessage(message: Buffer): Promise<Buffer> {
+-    return Promise.reject<Buffer>(
+-      new Error(
+-        'Received compressed message but "grpc-encoding" header was identity'
+-      )
+-    );
++    return Promise.reject<Buffer>({
++      code: Status.INTERNAL,
++      details:
++        'Received compressed message but "grpc-encoding" header was identity',
++    });
+   }
+ }
+ 
+@@ -206,10 +206,11 @@ class UnknownHandler extends CompressionHandler {
+   }
+ 
+   decompressMessage(message: Buffer): Promise<Buffer> {
+-    // This should be unreachable
+-    return Promise.reject<Buffer>(
+-      new Error(`Compression method not supported: ${this.compressionName}`)
+-    );
++    // A compressed message with an unknown "grpc-encoding" reaches this.
++    return Promise.reject<Buffer>({
++      code: Status.INTERNAL,
++      details: `Compression method not supported: ${this.compressionName}`,
++    });
+   }
+ }
+ 
+diff --git a/packages/grpc-js/src/subchannel-call.ts b/packages/grpc-js/src/subchannel-call.ts
+index 4b19568..a51f08b 100644
+--- a/packages/grpc-js/src/subchannel-call.ts
++++ b/packages/grpc-js/src/subchannel-call.ts
+@@ -166,6 +166,21 @@ export class Http2SubchannelCall implements SubchannelCall {
+       if (flags & http2.constants.NGHTTP2_FLAG_END_STREAM) {
+         this.handleTrailers(headers);
+       } else {
++        /* A response with HTTP status 200 and a content type that is not
++         * gRPC is not a gRPC response. Its status is UNKNOWN. */
++        const contentType = headers['content-type'];
++        if (
++          this.httpStatusCode === 200 &&
++          typeof contentType === 'string' &&
++          !/^application\/grpc(?:$|[+;])/i.test(contentType)
++        ) {
++          this.endCall({
++            code: Status.UNKNOWN,
++            details: `Received unexpected content-type "${contentType}"`,
++            metadata: new Metadata(),
++          });
++          return;
++        }
+         let metadata: Metadata;
+         try {
+           metadata = Metadata.fromHttp2Headers(headers);
