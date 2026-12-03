@@ -2513,5 +2513,15 @@
     "kind": "conformance",
     "title": "decode(buf, offset) reads a compression pointer as an offset from the start of the buffer, not from the start of the message",
     "note": "The C053 probe finds it. RFC 1035, section 4.1.4, gives a pointer as an offset from the start of the message. name.decode jumps to the offset in the whole buffer. A message at offset 1 or 2 with the pointer C0 0C gives the name \".\". A message after another message gets the name from the first message. The README documents decode(buf, [offset]). No error occurs."
+  },
+  {
+    "id": "F0252",
+    "package": "apache-arrow",
+    "version": "21.2.0",
+    "method": "probe",
+    "found": "2026-12-03",
+    "kind": "conformance",
+    "title": "The stream reader accepts a second Schema message in a stream, and the next RecordBatch reads with the new schema, with no error",
+    "note": "The C023 probe finds it. An Arrow IPC stream has one Schema message at its start. RecordBatchStreamReaderImpl.next() calls reset() for each Schema message, so it drops the dictionaries and takes the new schema. A dictionary column [\"a\", \"b\", \"a\"] after a second Schema with an Int32 column d reads as [0, 1, 0]."
   }
 ]

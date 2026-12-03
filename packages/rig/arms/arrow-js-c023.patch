@@ -1,0 +1,56 @@
+diff --git a/src/ipc/reader.ts b/src/ipc/reader.ts
+index d0edafd..383c781 100644
+--- a/src/ipc/reader.ts
++++ b/src/ipc/reader.ts
+@@ -507,6 +507,8 @@ class RecordBatchStreamReaderImpl<T extends TypeMap = any> extends RecordBatchRe
+         const { _reader: reader } = this;
+         while (message = this._readNextMessageAndValidate()) {
+             if (message.isSchema()) {
++                // A stream has one Schema message, before its first batch. A second one is not valid.
++                if (this.schema) { throw new Error('Invalid Arrow IPC stream: a second Schema message in one stream.'); }
+                 this.reset(message.header());
+             } else if (message.isRecordBatch()) {
+                 this._recordBatchIndex++;
+@@ -582,6 +584,8 @@ class AsyncRecordBatchStreamReaderImpl<T extends TypeMap = any> extends RecordBa
+         const { _reader: reader } = this;
+         while (message = await this._readNextMessageAndValidate()) {
+             if (message.isSchema()) {
++                // A stream has one Schema message, before its first batch. A second one is not valid.
++                if (this.schema) { throw new Error('Invalid Arrow IPC stream: a second Schema message in one stream.'); }
+                 await this.reset(message.header());
+             } else if (message.isRecordBatch()) {
+                 this._recordBatchIndex++;
+@@ -653,6 +657,8 @@ class RecordBatchFileReaderImpl<T extends TypeMap = any> extends RecordBatchStre
+             if (message?.isDictionaryBatch()) {
+                 const header = message.header();
+                 const buffer = this._reader.readMessageBody(message.bodyLength);
++                // A file has one non-delta DictionaryBatch for each id. Only a delta can follow it.
++                if (!header.isDelta && this.dictionaries.has(header.id)) { throw new Error(`Invalid Arrow IPC file: a second non-delta DictionaryBatch for the id ${header.id}.`); }
+                 const vector = this._loadDictionaryBatch(header, buffer);
+                 this.dictionaries.set(header.id, vector);
+             }
+@@ -727,6 +733,8 @@ class AsyncRecordBatchFileReaderImpl<T extends TypeMap = any> extends AsyncRecor
+             if (message?.isDictionaryBatch()) {
+                 const header = message.header();
+                 const buffer = await this._reader.readMessageBody(message.bodyLength);
++                // A file has one non-delta DictionaryBatch for each id. Only a delta can follow it.
++                if (!header.isDelta && this.dictionaries.has(header.id)) { throw new Error(`Invalid Arrow IPC file: a second non-delta DictionaryBatch for the id ${header.id}.`); }
+                 const vector = this._loadDictionaryBatch(header, buffer);
+                 this.dictionaries.set(header.id, vector);
+             }
+diff --git a/src/visitor/vectorloader.ts b/src/visitor/vectorloader.ts
+index 4329cf1..55df6a9 100644
+--- a/src/visitor/vectorloader.ts
++++ b/src/visitor/vectorloader.ts
+@@ -181,7 +181,10 @@ export class VectorLoader extends Visitor {
+         return this.variadicBufferCounts[++this.variadicBufferIndex] ?? 0;
+     }
+     protected readDictionary<T extends type.Dictionary>(type: T): Vector<T['dictionary']> {
+-        return this.dictionaries.get(type.id)!;
++        const dictionary = this.dictionaries.get(type.id);
++        // The DictionaryBatch of each dictionary field comes before the first RecordBatch that uses it.
++        if (dictionary === undefined) { throw new Error(`Invalid Arrow IPC: no DictionaryBatch for the id ${type.id} before the RecordBatch.`); }
++        return dictionary;
+     }
+ }
+ 

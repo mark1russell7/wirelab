@@ -2291,5 +2291,12 @@
     "state": "issue-open",
     "url": "https://github.com/grpc/grpc-node/issues/3140",
     "note": "The issue has a standalone repro and its output. It names the closed issue #2768. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
+  },
+  {
+    "finding": "F0252",
+    "at": "2026-12-03T12:28:38Z",
+    "state": "issue-open",
+    "url": "https://github.com/apache/arrow-js/issues/563",
+    "note": "The issue has the repro, and repro.yml ran it in CI (run 47105504378: BUG PRESENT). For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
   }
 ]

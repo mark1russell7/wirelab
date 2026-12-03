@@ -111,7 +111,9 @@
   },
   {
     "class": "C023",
-    "state": "planned"
+    "state": "proven",
+    "file": "packages/rig/src/probes/c023.ts",
+    "note": "It gives Arrow IPC streams and files to tableFromIPC of apache-arrow 21.2.0, with a dictionary or a schema that is missing, sent twice or sent after its use. It finds F0146 and F0148 again, and the new finding F0252: a second Schema message replaces the schema of the stream (W26-R60). The patch arm `arrow-js-c023` closes each fail of the class."
   },
   {
     "class": "C024",

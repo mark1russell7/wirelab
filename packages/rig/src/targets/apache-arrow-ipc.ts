@@ -12,19 +12,19 @@ import type { CraftedInput, Decoders, DecodeSource, DecodeTarget } from "./targe
 const CONTINUATION = 0xffff_ffff;
 
 /** The magic text at the start and at the end of an Arrow IPC file. */
-const MAGIC = new TextEncoder().encode("ARROW1");
+export const MAGIC: Uint8Array = new TextEncoder().encode("ARROW1");
 
 /** The most rows that the decoder `rows` lists. A crafted input of C020 declares at most a few rows. */
 const MAX_LISTED_ROWS = 64;
 
 /** One message of a stream: its decoded metadata, the bytes of the metadata, and its body. */
-interface IpcMessage {
+export interface IpcMessage {
   readonly message: Message;
   readonly body: Uint8Array;
 }
 
 /** This function gives the messages of an Arrow IPC stream, up to its end-of-stream marker. */
-function messagesOf(stream: Uint8Array): IpcMessage[] {
+export function messagesOf(stream: Uint8Array): IpcMessage[] {
   const view = new DataView(stream.buffer, stream.byteOffset, stream.byteLength);
   const messages: IpcMessage[] = [];
   let at = 0;
@@ -41,7 +41,7 @@ function messagesOf(stream: Uint8Array): IpcMessage[] {
 }
 
 /** This function joins byte arrays. */
-function concat(parts: readonly Uint8Array[]): Uint8Array {
+export function concat(parts: readonly Uint8Array[]): Uint8Array {
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;
   for (const part of parts) {
@@ -52,7 +52,7 @@ function concat(parts: readonly Uint8Array[]): Uint8Array {
 }
 
 /** This function gives the frame of one message: the prefix, the metadata with padding to 8 bytes, and the body. */
-function frameOf(message: Message, body: Uint8Array): Uint8Array {
+export function frameOf(message: Message, body: Uint8Array): Uint8Array {
   const metadata = Message.encode(message);
   const padded = Math.ceil((8 + metadata.length) / 8) * 8 - 8;
   const head = new Uint8Array(8 + padded);
@@ -64,7 +64,7 @@ function frameOf(message: Message, body: Uint8Array): Uint8Array {
 }
 
 /** This function gives a stream of the messages and an end-of-stream marker. */
-function streamOf(messages: readonly IpcMessage[]): Uint8Array {
+export function streamOf(messages: readonly IpcMessage[]): Uint8Array {
   const end = new Uint8Array(8);
   new DataView(end.buffer).setUint32(0, CONTINUATION, true);
   return concat([...messages.map((one) => frameOf(one.message, one.body)), end]);
@@ -90,13 +90,13 @@ function withBatches(stream: Uint8Array, change: (batch: RecordBatch, body: Uint
 }
 
 /** The parts of an Arrow IPC file: the bytes before the footer, and the decoded footer. */
-interface FileParts {
+export interface FileParts {
   readonly head: Uint8Array;
   readonly footer: Footer;
 }
 
 /** This function gives the parts of an Arrow IPC file. The file ends with the footer, its 4-byte length and the magic. */
-function fileParts(file: Uint8Array): FileParts {
+export function fileParts(file: Uint8Array): FileParts {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
   const footerLength = view.getInt32(file.length - MAGIC.length - 4, true);
   const footerStart = file.length - MAGIC.length - 4 - footerLength;
@@ -104,7 +104,7 @@ function fileParts(file: Uint8Array): FileParts {
 }
 
 /** This function gives a file of the bytes `head` and the blocks of the footer, with the schema of `footer`. */
-function fileOf(head: Uint8Array, footer: Footer, recordBatches: readonly FileBlock[], dictionaryBatches: readonly FileBlock[]): Uint8Array {
+export function fileOf(head: Uint8Array, footer: Footer, recordBatches: readonly FileBlock[], dictionaryBatches: readonly FileBlock[]): Uint8Array {
   const encoded = Footer.encode(new Footer(footer.schema, footer.version, [...recordBatches], [...dictionaryBatches]));
   const length = new Uint8Array(4);
   new DataView(length.buffer).setInt32(0, encoded.length, true);

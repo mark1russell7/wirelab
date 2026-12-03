@@ -679,6 +679,19 @@
     "rungs": ["container"]
   },
   {
+    "id": "arrow-js-c023",
+    "class": "C023",
+    "targets": ["apache-arrow/ipc-state"],
+    "package": "apache-arrow",
+    "repository": "apache/arrow-js",
+    "base": "04ced72ce03d619836bb8a5445601114a67cbbc3",
+    "patch": "arms/arrow-js-c023.patch",
+    "fixLink": "https://github.com/apache/arrow-js/issues/563",
+    "build": "npm ci && npx gulp build -t apache-arrow",
+    "folder": "targets/apache-arrow",
+    "copy": ["."]
+  },
+  {
     "id": "birpc-39",
     "class": "C007",
     "targets": ["birpc/on-request"],
