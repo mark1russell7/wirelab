@@ -1,7 +1,7 @@
 /**
  * The value probes: the probes of the classes whose oracle compares the outcome of one call with the values of a
  * correct call. A target gives the cases of one class. The probe module of the class gives the judge. Each class has a
- * file with its judge: `c025.ts` and `c053.ts`.
+ * file with its judge: `c022.ts`, `c025.ts`, `c026.ts` and `c053.ts`.
  */
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "../targets/target.ts";
@@ -17,6 +17,19 @@ export type ValueJudge = (outcome: Outcome, expected: readonly string[]) => Verd
 export function sameValues(outcome: Outcome, expected: readonly string[]): boolean {
   return outcome.kind === "value" && JSON.stringify(outcome.values) === JSON.stringify(expected);
 }
+
+/**
+ * This function is the judge of the classes whose call refuses a bad input or gives its exact value. An error is a
+ * pass. A value is a pass only when it is the exact value. An empty `expected` tells that the input has no exact value,
+ * so only an error is a pass. A timeout is inconclusive.
+ */
+export function refusedOrExact(outcome: Outcome, expected: readonly string[]): Verdict {
+  if (outcome.kind === "timeout") return "inconclusive";
+  return outcome.kind === "error" || sameValues(outcome, expected) ? "pass" : "fail";
+}
+
+/** This function gives the text of the values of a correct call, for a report. An empty list is the text "an error". */
+const expectedText = (expected: readonly string[]): string => (expected.length === 0 ? "an error" : `value ${JSON.stringify(expected)}`);
 
 /** This function gives each problem of the cases of `targets` for the class `classId`: a value outside the catalog. */
 export function valueCaseProblems(classId: string, targets: readonly ValueTarget[]): string[] {
@@ -45,7 +58,7 @@ export async function runValueCases(classId: string, targets: readonly ValueTarg
         version: target.version,
         detail: one.detail,
         control: one.control === true,
-        expected: `value ${JSON.stringify(one.expected)}`,
+        expected: expectedText(one.expected),
         verdict: judge(outcome, one.expected),
         outcome: outcomeText(outcome),
       });

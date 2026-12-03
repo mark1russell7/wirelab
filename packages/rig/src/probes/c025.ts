@@ -3,21 +3,17 @@
  * gives a value at the edge of its field. Examples are an int64 past 2^63, a float32 with no decimal digits and a short
  * IV. The call refuses the value, or it gives the value back exactly.
  */
-import type { Outcome, Verdict } from "../outcome.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, sameValues, type ValueResult } from "./values.ts";
+import { refusedOrExact, runValueCases, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C025";
 
 /**
- * This function is the oracle of C025: an error is a pass, because the call refuses the value. A value is a pass only
- * when it is the exact value. A timeout is inconclusive.
+ * The oracle of C025 is `refusedOrExact` of `values.ts`: an error is a pass, because the call refuses the value. A
+ * value is a pass only when it is the exact value. A timeout is inconclusive.
  */
-export function refusedOrExact(outcome: Outcome, expected: readonly string[]): Verdict {
-  if (outcome.kind === "timeout") return "inconclusive";
-  return outcome.kind === "error" || sameValues(outcome, expected) ? "pass" : "fail";
-}
+export { refusedOrExact };
 
 /** This function starts the probe on `targets` and gives each result. */
 export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]> {
