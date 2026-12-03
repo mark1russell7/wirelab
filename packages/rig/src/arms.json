@@ -910,5 +910,33 @@
     "build": "pnpm install --frozen-lockfile --ignore-scripts && pnpm exec tsc --project ./tsconfig.build.json --outDir ./src/_esm && printf '{\"type\": \"module\",\"sideEffects\":false}' > ./src/_esm/package.json",
     "folder": "src",
     "copy": ["_esm"]
+  },
+  {
+    "id": "aws4fetch-90",
+    "class": "C042",
+    "targets": ["aws4fetch/sign"],
+    "package": "aws4fetch",
+    "repository": "mark1russell7/aws4fetch",
+    "base": "f279a7ea80611b6f601617d7b3234054990165ae",
+    "fix": "508d74f04dda25914276d697bd202e287ca6e671",
+    "fixLink": "https://github.com/mhart/aws4fetch/pull/90",
+    "build": "true",
+    "folder": ".",
+    "copy": ["dist"],
+    "covers": ["aws4fetch/sign | method | a Request, GET with Content-Type", "aws4fetch/sign | method | a Request, HEAD with Content-Type"]
+  },
+  {
+    "id": "aws4fetch-91",
+    "class": "C042",
+    "targets": ["aws4fetch/sign"],
+    "package": "aws4fetch",
+    "repository": "mark1russell7/aws4fetch",
+    "base": "f279a7ea80611b6f601617d7b3234054990165ae",
+    "fix": "3447f354bf8507af8894cbaf3f81cb68256ec2d0",
+    "fixLink": "https://github.com/mhart/aws4fetch/pull/91",
+    "build": "true",
+    "folder": ".",
+    "copy": ["dist"],
+    "covers": ["aws4fetch/sign | redirect | a Request, redirect manual", "aws4fetch/sign | signal | a Request, abort after sign"]
   }
 ]
