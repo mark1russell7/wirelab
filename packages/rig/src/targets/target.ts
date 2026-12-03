@@ -465,3 +465,32 @@ export interface DecodeTarget {
   /** This function gives the crafted inputs of a cell. An empty list tells that the format has no such field. */
   crafted(cell: Readonly<Record<string, string>>): readonly CraftedInput[];
 }
+
+/**
+ * One case of a value probe (C025 and C053): one call of the package in the process, and the values that a correct
+ * call gives. The probe of the class judges the outcome of the call against these values.
+ */
+export interface ValueCase {
+  /** The values of the dimensions of the class. Each value is a value of the catalog. */
+  readonly dims: Readonly<Record<string, string>>;
+  /** The text of the case, for a report. Its first part is the cell, so an arm can cover the cell. */
+  readonly detail: string;
+  /** A control case gives a valid input. A fail of a control shows a fault of the rig, not of the target. */
+  readonly control?: boolean;
+  /** The values that a correct call gives, as text. */
+  readonly expected: readonly string[];
+  /** This function makes the call and gives its outcome. */
+  run(): Promise<Outcome>;
+}
+
+/** A target of a value probe: a package and the cases of one class. */
+export interface ValueTarget {
+  /** The id of the target: the package and the area of the calls, for example `dns-packet/codec`. */
+  readonly id: string;
+  /** The npm name of the package. */
+  readonly package: string;
+  /** The version of the package that the workspace installs. */
+  readonly version: string;
+  /** The cases of the target, in order. */
+  readonly cases: readonly ValueCase[];
+}

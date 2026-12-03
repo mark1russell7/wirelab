@@ -6,12 +6,14 @@ import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
+import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
 import { connectWebTargets } from "./targets/connect-web.ts";
 import { drainTargets } from "./targets/drain-targets.ts";
 import { escapeTargets } from "./targets/escape-targets.ts";
 import { graphqlWsTargets } from "./targets/graphql-ws.ts";
 import { keyTargets } from "./targets/key-targets.ts";
 import { lifecycleTargets } from "./targets/lifecycle-targets.ts";
+import { rangeTargets } from "./targets/range-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
 import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
@@ -40,6 +42,8 @@ const ids = [
   ...drainTargets,
   ...settleTargets,
   websocketNodeTarget,
+  ...rangeTargets,
+  dnsPacketCodecTarget,
 ].map((one) => one.id);
 
 describe("the arms", () => {

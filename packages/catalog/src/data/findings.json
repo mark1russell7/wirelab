@@ -2503,5 +2503,15 @@
     "kind": "correctness",
     "title": "A unary call that gets 2 response messages and the status OK never ends",
     "note": "The C007 probe finds it on the target grpc-js/unary-messages. The call has no deadline, and its callback does not run. The same call with 1 message resolves. The closed issue grpc-node#2768 told the same fault, and 1.10.10 had its fix. The Connect conformance cases unary/multiple-responses of gRPC Unexpected Responses wait until their deadline for the same cause."
+  },
+  {
+    "id": "F0251",
+    "package": "dns-packet",
+    "version": "5.6.1",
+    "method": "probe",
+    "found": "2026-12-02",
+    "kind": "conformance",
+    "title": "decode(buf, offset) reads a compression pointer as an offset from the start of the buffer, not from the start of the message",
+    "note": "The C053 probe finds it. RFC 1035, section 4.1.4, gives a pointer as an offset from the start of the message. name.decode jumps to the offset in the whole buffer. A message at offset 1 or 2 with the pointer C0 0C gives the name \".\". A message after another message gets the name from the first message. The README documents decode(buf, [offset]). No error occurs."
   }
 ]
