@@ -1,0 +1,37 @@
+diff --git a/packages/grpc-js/src/stream-decoder.ts b/packages/grpc-js/src/stream-decoder.ts
+index ea669d1..2d77ead 100644
+--- a/packages/grpc-js/src/stream-decoder.ts
++++ b/packages/grpc-js/src/stream-decoder.ts
+@@ -107,4 +107,11 @@ export class StreamDecoder {
+ 
+     return result;
+   }
++
++  /**
++   * True if the decoder holds the start of a message that has not ended.
++   */
++  hasPartialMessage(): boolean {
++    return this.readState !== ReadState.NO_DATA;
++  }
+ }
+diff --git a/packages/grpc-js/src/subchannel-call.ts b/packages/grpc-js/src/subchannel-call.ts
+index 4b19568..9094e01 100644
+--- a/packages/grpc-js/src/subchannel-call.ts
++++ b/packages/grpc-js/src/subchannel-call.ts
+@@ -225,6 +225,16 @@ export class Http2SubchannelCall implements SubchannelCall {
+     });
+     http2Stream.on('end', () => {
+       this.readsClosed = true;
++      /* The stream ended inside a message, so the message is incomplete.
++       * This takes priority over an OK status from the trailers. */
++      if (!this.statusOutput && this.decoder.hasPartialMessage()) {
++        this.endCall({
++          code: Status.INTERNAL,
++          details: 'Received an incomplete message at the end of the stream',
++          metadata: new Metadata(),
++        });
++        return;
++      }
+       this.maybeOutputStatus();
+     });
+     http2Stream.on('close', () => {
