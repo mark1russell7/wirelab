@@ -5,8 +5,8 @@
  * The second argument `--smoke` keeps only the arm of the smoke run (`smokeRows`).
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { ARMS_FILE, RIG, armReach, armRows, smokeRows } from "./arm-reach.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { ARMS_FILE, CATALOG_DATA, FINDING_CLASSES, RIG, armReach, armRows, smokeRows } from "./arm-reach.ts";
 import type { Arm } from "./arms.ts";
 
 const base = process.argv[2];
@@ -36,7 +36,21 @@ const baseFiles = new Set(lines(git("ls-tree", "-r", "--name-only", base, "--", 
 const baseTexts = new Map(
   changed.filter((path) => path.endsWith(".ts") && baseFiles.has(path)).map((path) => [path, git("show", `${base}:${path}`)] as const),
 );
-const reach = armReach({ arms, baseArms, changed, texts, baseTexts });
+// Each changed data file of the catalog and the links of the findings, before and after the change.
+const catalogPaths = [...new Set([...changed.filter((path) => path.startsWith(CATALOG_DATA) && path.endsWith(".json")), FINDING_CLASSES])];
+const shown = (path: string): string | undefined => {
+  try {
+    return git("show", `${base}:${path}`);
+  } catch {
+    return undefined;
+  }
+};
+const known = (pairs: [string, string | undefined][]): Map<string, string> => new Map(pairs.filter((pair): pair is [string, string] => pair[1] !== undefined));
+const catalog = {
+  before: known(catalogPaths.map((path) => [path, shown(path)])),
+  after: known(catalogPaths.map((path) => [path, existsSync(path) ? readFileSync(path, "utf8") : undefined])),
+};
+const reach = armReach({ arms, baseArms, changed, texts, baseTexts, catalog });
 for (const [id, paths] of reach) process.stderr.write(`${id}: ${paths.join(", ")}\n`);
 process.stderr.write(`The change reaches ${String(reach.size)} of ${String(arms.length)} arms.\n`);
 const rows = armRows(arms.filter((arm) => reach.has(arm.id)));

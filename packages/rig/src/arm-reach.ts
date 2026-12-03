@@ -227,6 +227,108 @@ function closureOf(arm: Arm, graph: Graph): Set<string> {
   return seen;
 }
 
+/** The folder of the data of the catalog. The rig reads it through the object `catalog` of `@wirelab/catalog`. */
+export const CATALOG_DATA = "packages/catalog/src/data/";
+
+/** The data file that links each finding of the catalog to its classes. */
+export const FINDING_CLASSES: string = `${CATALOG_DATA}finding-classes.json`;
+
+/**
+ * This function gives the tables of the catalog that the source files `paths` read: each name after `catalog.`. It gives
+ * undefined when a file can read any table: it takes the object `catalog` apart, or it imports a value of
+ * `@wirelab/catalog` other than `catalog`. A function of the catalog can read any table.
+ */
+export function catalogTables(texts: ReadonlyMap<string, string>, paths: Iterable<string>): Set<string> | undefined {
+  const tables = new Set<string>();
+  for (const path of paths) {
+    const text = texts.get(path) ?? "";
+    if (/[}\]]\s*=\s*catalog\b/.test(text) || /\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
+    for (const match of text.matchAll(/\bimport\s*(type\s+)?\{([^}]*)\}\s*from\s*"@wirelab\/catalog"/g)) {
+      if (match[1] !== undefined) continue;
+      const names = (match[2] ?? "").split(",").map((name) => name.trim());
+      if (names.some((name) => name !== "" && name !== "catalog" && !name.startsWith("type "))) return undefined;
+    }
+    for (const match of text.matchAll(/\bcatalog\.([A-Za-z_$][\w$]*)/g)) if (match[1] !== undefined) tables.add(match[1]);
+  }
+  return tables;
+}
+
+/** This function gives the table of the catalog of a data file: `class-dimensions.json` gives `classDimensions`. */
+export function tableOf(path: string): string {
+  return posix.basename(path, ".json").replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+/** This function gives the entries of the text of a data file of the catalog, or undefined for a file that is not a list. */
+function entriesOf(text: string | undefined): unknown[] | undefined {
+  if (text === undefined) return undefined;
+  try {
+    const value: unknown = JSON.parse(text);
+    return Array.isArray(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** This function gives the classes of each finding in the entries of `finding-classes.json`. */
+function findingLinks(entries: readonly unknown[]): Map<string, string[]> {
+  const links = new Map<string, string[]>();
+  for (const entry of entries) {
+    const { finding, class: id } = (entry ?? {}) as { finding?: unknown; class?: unknown };
+    if (typeof finding === "string" && typeof id === "string") links.set(finding, [...(links.get(finding) ?? []), id]);
+  }
+  return links;
+}
+
+/**
+ * This function gives the classes of an entry of the catalog: each class id (`C017`) in the entry, and the classes of
+ * each finding id (`F0001`) in the entry. An entry with no class gives an empty set.
+ */
+function classesOf(entry: unknown, links: ReadonlyMap<string, readonly string[]>): Set<string> {
+  const classes = new Set<string>();
+  const next: unknown[] = [entry];
+  while (next.length > 0) {
+    const value = next.pop();
+    if (typeof value === "string") {
+      if (/^C\d{3}$/.test(value)) classes.add(value);
+      if (/^F\d{4}$/.test(value)) for (const id of links.get(value) ?? []) classes.add(id);
+    } else if (value !== null && typeof value === "object") next.push(...Object.values(value));
+  }
+  return classes;
+}
+
+/** The data files of the catalog before and after a change. */
+export interface CatalogData {
+  /** Each changed data file and `finding-classes.json` before the change. A file that is not in it is new. */
+  readonly before: ReadonlyMap<string, string>;
+  /** Each changed data file and `finding-classes.json` after the change. A file that is not in it is removed. */
+  readonly after: ReadonlyMap<string, string>;
+}
+
+/**
+ * This function gives the classes whose entries a change of the data file `path` adds, changes or removes. It gives
+ * undefined when the change can alter each class: a new or removed file, a file that is not a list, or a changed entry
+ * with no class. An entry counts as changed when its text is in one version and not in the other.
+ */
+export function changedClasses(path: string, data: CatalogData): Set<string> | undefined {
+  const before = entriesOf(data.before.get(path));
+  const after = entriesOf(data.after.get(path));
+  const linksBefore = entriesOf(data.before.get(FINDING_CLASSES));
+  const linksAfter = entriesOf(data.after.get(FINDING_CLASSES));
+  if (before === undefined || after === undefined || linksBefore === undefined || linksAfter === undefined) return undefined;
+  const links = findingLinks([...linksBefore, ...linksAfter]);
+  const count = new Map<string, number>();
+  for (const entry of before) count.set(JSON.stringify(entry), (count.get(JSON.stringify(entry)) ?? 0) + 1);
+  for (const entry of after) count.set(JSON.stringify(entry), (count.get(JSON.stringify(entry)) ?? 0) - 1);
+  const classes = new Set<string>();
+  for (const [text, times] of count) {
+    if (times === 0) continue;
+    const own = classesOf(JSON.parse(text) as unknown, links);
+    if (own.size === 0) return undefined;
+    for (const id of own) classes.add(id);
+  }
+  return classes;
+}
+
 /** The input of `armReach`. */
 export interface ReachInput {
   /** The arms after the change. */
@@ -242,14 +344,18 @@ export interface ReachInput {
    * Without this map, no file counts as a file with only types.
    */
   readonly baseTexts?: ReadonlyMap<string, string>;
+  /** The changed data files of the catalog before and after the change. Without it, a change of the data reaches each arm. */
+  readonly catalog?: CatalogData;
 }
 
 /**
  * This function gives each arm that the change reaches, with the changed paths that reach it, in the order of the arms.
- * Each other path reaches each arm. Examples are a path outside the rig, the lockfile and a configuration file of the rig.
+ * A change of a data file of the catalog reaches an arm when its closure reads the table of the file, and the change
+ * alters an entry of the class of the arm (`changedClasses`). Each other path reaches each arm. Examples are a path
+ * outside the rig, the lockfile and a configuration file of the rig.
  */
 export function armReach(input: ReachInput): Map<string, string[]> {
-  const { arms, baseArms, changed, texts, baseTexts } = input;
+  const { arms, baseArms, changed, texts, baseTexts, catalog } = input;
   const onlyTypes = (path: string): boolean => {
     const after = texts.get(path);
     const before = baseTexts?.get(path);
@@ -277,6 +383,13 @@ export function armReach(input: ReachInput): Map<string, string[]> {
       // A file with only types before and after the change emits no JavaScript, so it alters no arm.
       if (onlyTypes(path)) continue;
       for (const arm of arms) if (closures.get(arm.id)?.has(path) === true) add(arm, path);
+    } else if (catalog !== undefined && path.startsWith(CATALOG_DATA) && path.endsWith(".json")) {
+      const classes = changedClasses(path, catalog);
+      for (const arm of arms) {
+        const tables = catalogTables(texts, closures.get(arm.id) ?? []);
+        if (tables !== undefined && !tables.has(tableOf(path))) continue;
+        if (classes === undefined || classes.has(arm.class)) add(arm, path);
+      }
     } else {
       for (const arm of arms) add(arm, path);
     }
