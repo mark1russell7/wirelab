@@ -4,7 +4,7 @@
  * dictionary id. A stream can replace a dictionary with a second non-delta DictionaryBatch. Each case changes the order
  * or the count of the messages of a valid stream or file with the encoders of the package.
  */
-import { Dictionary, Int32, Table, Utf8, makeData, makeVector, tableFromIPC, tableToIPC, vectorFromArray } from "apache-arrow";
+import { Dictionary, Int32, Table, Utf8, makeData, makeVector, tableFromArrays, tableFromIPC, tableToIPC, vectorFromArray } from "apache-arrow";
 import { FileBlock } from "apache-arrow/ipc/metadata/file";
 import { DictionaryBatch, Message } from "apache-arrow/ipc/metadata/message";
 import { outcomeOf } from "../outcome.ts";
@@ -46,12 +46,15 @@ function streamMessages(values: readonly string[]): Record<Kind, IpcMessage> {
 }
 
 /**
- * This function gives the streams of the cases. A stream with a second non-delta DictionaryBatch of the id 0 is valid:
- * the second dictionary `["x", "y"]` replaces the first, so the column reads as `["x", "y", "x"]`.
+ * This function gives the streams of the cases. A stream can have a second non-delta DictionaryBatch of the id 0. The
+ * second dictionary `["x", "y"]` replaces the first, so the column reads as `["x", "y", "x"]`. A stream has one
+ * Schema. The second Schema of the case `schema sent twice` has an `Int32` column `d`, so a reader that takes it reads the
+ * indices `[0, 1, 0]`.
  */
 function streams(): Record<string, Uint8Array> {
   const { schema, dictionary, batch } = streamMessages(STREAM_VALUES);
   const replacement = streamMessages(["x", "y", "x"]).dictionary;
+  const int32Schema = only(messagesOf(tableToIPC(tableFromArrays({ d: Int32Array.of(0) }), "stream")), "schema");
   return {
     valid: streamOf([schema, dictionary, batch]),
     "dictionary never sent": streamOf([schema, batch]),
@@ -59,7 +62,7 @@ function streams(): Record<string, Uint8Array> {
     "dictionary sent twice": streamOf([schema, dictionary, replacement, batch]),
     "schema never sent": streamOf([dictionary, batch]),
     "schema sent after use": streamOf([dictionary, batch, schema]),
-    "schema sent twice": streamOf([schema, schema, dictionary, batch]),
+    "schema sent twice": streamOf([schema, dictionary, int32Schema, batch]),
   };
 }
 
@@ -101,20 +104,21 @@ function withDelta(one: IpcMessage, isDelta: boolean): IpcMessage {
 
 /**
  * This function gives the files of the cases. Each file has the messages of the valid file in a new frame, and a footer
- * with the blocks of these frames. The case `dictionary sent twice` has `isDelta` false in the second DictionaryBatch.
+ * with the blocks of these frames. The file writer of the package writes the schema only in the footer, so the file has no
+ * Schema message. The case `dictionary sent twice` has `isDelta` false in the second DictionaryBatch.
  */
 function files(): Record<string, Uint8Array> {
   const file = validFile();
   const messages = messagesOf(fileParts(file).head.subarray(FILE_START));
-  const schema = only(messages, "schema");
   const batch = only(messages, "batch");
+  if (messages.some((one) => kindOf(one) === "schema")) throw new Error("The file of the rig has a Schema message.");
   const dictionaries = messages.filter((one) => kindOf(one) === "dictionary");
   const [first, delta] = dictionaries;
   if (dictionaries.length !== 2 || first === undefined || delta === undefined) throw new Error("The file of the rig has no two DictionaryBatches.");
   return {
-    valid: fileOfMessages(file, [schema, first, delta, batch]),
-    "dictionary never sent": fileOfMessages(file, [schema, batch]),
-    "dictionary sent twice": fileOfMessages(file, [schema, first, withDelta(delta, false), batch]),
+    valid: fileOfMessages(file, [first, delta, batch]),
+    "dictionary never sent": fileOfMessages(file, [batch]),
+    "dictionary sent twice": fileOfMessages(file, [first, withDelta(delta, false), batch]),
   };
 }
 

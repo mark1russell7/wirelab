@@ -918,7 +918,8 @@
       "security": false,
       "instances": [
         "F0146",
-        "F0148"
+        "F0148",
+        "F0252"
       ],
       "secondaryInstances": []
     },

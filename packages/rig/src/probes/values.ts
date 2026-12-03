@@ -1,7 +1,7 @@
 /**
  * The value probes: the probes of the classes whose oracle compares the outcome of one call with the values of a
  * correct call. A target gives the cases of one class. The probe module of the class gives the judge. Each class has a
- * file with its judge: `c022.ts`, `c025.ts`, `c026.ts`, `c035.ts` and `c053.ts`.
+ * file with its judge: `c022.ts`, `c023.ts`, `c025.ts`, `c026.ts`, `c035.ts` and `c053.ts`.
  */
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "../targets/target.ts";
