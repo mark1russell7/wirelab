@@ -19,7 +19,7 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 /**
  * The finding of each case that fails on the versions of the rig. The constructor of `Manager` of `socket.io-client`
  * 4.8.4 reads each reconnection option with `||`, so 0 becomes the default (F0059). `@supabase/postgrest-js` 2.119.2
- * gives a JSON scalar body of a failed reply as the error, so `null` gives success and the other values give a falsy
+ * gives a JSON scalar body of a failed reply as the error. Thus `null` gives success, and the other values give a falsy
  * error (F0169). `rxjs` 7.8.2 keeps an explicit `undefined` serializer in its config (F0007).
  */
 export const KNOWN: Readonly<Record<string, string>> = {

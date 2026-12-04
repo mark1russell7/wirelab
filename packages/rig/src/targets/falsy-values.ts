@@ -37,8 +37,8 @@ type ReconnectionOption = "reconnectionAttempts" | "reconnectionDelay" | "reconn
 const SOCKET_IO_URL = "http://127.0.0.1:9";
 
 /**
- * This function makes a `Manager` that does not connect and sets the option `option` to 0: in the options of the
- * constructor, or by its setter when `setter` is true. It gives the value that the getter reads.
+ * This function makes a `Manager` that does not connect, and sets the option `option` to 0. When `setter` is true, the
+ * setter sets it. Otherwise the options of the constructor set it. It gives the value that the getter reads.
  */
 function managerValue(option: ReconnectionOption, setter: boolean): Promise<readonly string[]> {
   const manager = new Manager(SOCKET_IO_URL, { autoConnect: false, ...(setter ? {} : { [option]: 0 }) });
@@ -130,14 +130,17 @@ class MemorySocket {
   }
 }
 
+/** A config of a subject in which each key can have the value `undefined`, as a JavaScript caller gives it. */
+type LooseConfig = { readonly [K in keyof WebSocketSubjectConfig<unknown>]?: WebSocketSubjectConfig<unknown>[K] | undefined };
+
 /**
  * This function makes a subject of `rxjs/webSocket` on a `MemorySocket` with `config`, and sends the value `{ b: 2 }`.
  * It gives the first value that the subject receives and the frames that the socket got, or the error of the subject.
  */
-function subjectValues(config: Partial<WebSocketSubjectConfig<unknown>>): Promise<readonly string[]> {
+function subjectValues(config: LooseConfig): Promise<readonly string[]> {
   sent = [];
   return new Promise((resolve) => {
-    const subject = webSocket<unknown>({ url: "ws://peer.invalid/", WebSocketCtor: MemorySocket as unknown as typeof WebSocket, ...config });
+    const subject = webSocket<unknown>({ url: "ws://peer.invalid/", ...(config as Partial<WebSocketSubjectConfig<unknown>>), WebSocketCtor: MemorySocket as unknown as typeof WebSocket });
     const end = (values: readonly string[]): void => {
       subscription.unsubscribe();
       resolve(values);
