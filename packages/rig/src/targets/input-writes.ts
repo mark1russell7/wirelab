@@ -15,14 +15,12 @@ const LIMIT_MS = 5_000;
 /** The kinds of input of the class. Each one is a value of the dimension `input` of the catalog. */
 export type InputKind = "state object" | "options array of objects";
 
-/** This function gives the text form of `value`, with its keys in the order of the object. */
-function textOf(value: unknown): string {
-  return JSON.stringify(value);
-}
-
-/** This function gives "input unchanged" when the text form of the input is the same before and after, or "input changed". */
+/**
+ * This function gives "input unchanged" when the JSON text of the input is the same before and after, or "input changed".
+ * The JSON text keeps the keys in the order of the object.
+ */
 export function inputState(before: string, input: unknown): string {
-  return textOf(input) === before ? "input unchanged" : "input changed";
+  return JSON.stringify(input) === before ? "input unchanged" : "input changed";
 }
 
 /** This function gives the case of `call`. The run gives the values of the call, or the outcome of an error or a timeout. */
@@ -111,7 +109,7 @@ async function parallelUpload(release: "base" | "next", resume: boolean): Promis
     { start: 0, end: 10 },
     { start: 10, end: BODY.length },
   ];
-  const before = textOf(boundaries);
+  const before = JSON.stringify(boundaries);
   const end = await new Promise<string>((resolve) => {
     const options: base.UploadOptions = {
       endpoint: "http://peer.invalid/files/",
@@ -183,7 +181,7 @@ const DIFF = {
 
 /** This function starts `update` with `state`, and gives the state of the input and the identity of the result. */
 function presenceValues(state: PresenceState, update: (state: PresenceState) => PresenceState): Promise<readonly string[]> {
-  const before = textOf(state);
+  const before = JSON.stringify(state);
   const result = update(state);
   return Promise.resolve([inputState(before, state), result === state ? "result the input object" : "result a new object"]);
 }
