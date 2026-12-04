@@ -283,6 +283,8 @@
   },
   {
     "class": "C056",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c056.ts",
+    "note": "It copies @microsoft/signalr 11.0.0 into the temp folder, links its dependencies in a strict layout and in a flat layout, loads it and builds a hub connection. It finds F0109. No arm proves it yet (W26-R72)."
   }
 ]

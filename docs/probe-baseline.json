@@ -369,6 +369,6 @@
     "class=C053&env=vm": "gap",
     "class=C054&env=process": "gated",
     "class=C055&env=process": "planned",
-    "class=C056&env=process": "planned"
+    "class=C056&env=process": "gated"
   }
 }
