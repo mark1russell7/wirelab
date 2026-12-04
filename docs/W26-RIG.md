@@ -89,6 +89,7 @@ W26-R76 gives C005 a probe at the rung `process`: 51 gated pairs, 296 gaps and 2
 W26-R77 gives C006 a probe at the rung `process`: 52 gated pairs, 296 gaps and 20 planned pairs. Each case starts 20 cycles of an operation, and gives the growth of a registration count. The probe opens no port.
 W26-R78 gives C009 a probe at the rung `process`: 53 gated pairs, 296 gaps and 19 planned pairs. Each case makes one call that fails with a value that is not an `Error`, and gives how the call settles. The probe opens no port.
 W26-R79 gives C010 a probe at the rung `process`: 54 gated pairs, 296 gaps and 18 planned pairs. Each case lets one callback of an event throw, and gives each callback that started. The probe opens no port.
+W26-R80 gives C011 a probe at the rung `process`: 55 gated pairs, 296 gaps and 17 planned pairs. Each case ends the first connection of a client, opens a second one, and gives the state of the second connection after the late event or timer of the first. The probe opens no port.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 

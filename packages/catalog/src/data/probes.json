@@ -59,7 +59,9 @@
   },
   {
     "class": "C011",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c011.ts",
+    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. It finds F0001, F0079 and F0110. No arm proves it yet (W26-R80)."
   },
   {
     "class": "C012",

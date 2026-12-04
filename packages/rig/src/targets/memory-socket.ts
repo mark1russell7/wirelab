@@ -1,7 +1,8 @@
 /**
  * A `WebSocket` in memory for the value probes. A socket opens after one timer, and gives each frame of the client to
  * its peer after one timer. No frame leaves the process. As a DOM `EventTarget` does, a socket catches the exception of
- * each handler and listener, keeps it in `reported`, and starts the next listener.
+ * each handler and listener, keeps it in `reported`, and starts the next listener. A close before the open fails the
+ * socket, as in the WHATWG `WebSocket`. An `error` event and then a `close` event with the code 1006 come later.
  */
 
 /** A listener of a `MemorySocket`. */
@@ -34,6 +35,7 @@ export class MemorySocket {
     this.peer = peer;
     this.protocol = Array.isArray(protocols) ? (protocols[0] ?? "") : (protocols ?? "");
     setTimeout(() => {
+      if (this.readyState !== MemorySocket.CONNECTING) return;
       this.readyState = MemorySocket.OPEN;
       this.fire("open", { type: "open" });
     }, 1);
@@ -50,10 +52,22 @@ export class MemorySocket {
     }, 1);
   }
 
+  /**
+   * This method closes the socket. The client and the test, as the peer, both close with it. A close before the open
+   * fails the socket, as the WHATWG `WebSocket` does.
+   */
   close(code = 1000, reason = ""): void {
     if (this.readyState >= MemorySocket.CLOSING) return;
+    const opened = this.readyState === MemorySocket.OPEN;
     this.readyState = MemorySocket.CLOSED;
-    setTimeout(() => this.fire("close", { type: "close", code, reason, wasClean: true }), 1);
+    setTimeout(() => {
+      if (opened) {
+        this.fire("close", { type: "close", code, reason, wasClean: true });
+        return;
+      }
+      this.fire("error", { type: "error" });
+      this.fire("close", { type: "close", code: 1006, reason: "", wasClean: false });
+    }, 1);
   }
 
   addEventListener(type: string, listener: Listener): void {
@@ -69,8 +83,8 @@ export class MemorySocket {
   }
 
   /** This method starts the handler `on<type>` and then each listener of `type`. */
-  private fire(type: "open" | "message" | "close", event: unknown): void {
-    const handler = { open: this.onopen, message: this.onmessage, close: this.onclose }[type] as Listener | null;
+  private fire(type: "open" | "message" | "error" | "close", event: unknown): void {
+    const handler = { open: this.onopen, message: this.onmessage, error: this.onerror, close: this.onclose }[type] as Listener | null;
     for (const one of [...(handler === null ? [] : [handler]), ...(this.listeners.get(type) ?? [])]) {
       try {
         one(event);
