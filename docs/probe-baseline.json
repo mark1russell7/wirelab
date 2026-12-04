@@ -356,7 +356,7 @@
     "class=C051&env=fabric": "gap",
     "class=C051&env=hardware": "gap",
     "class=C051&env=kind": "gap",
-    "class=C051&env=process": "planned",
+    "class=C051&env=process": "gated",
     "class=C051&env=vendor": "gap",
     "class=C051&env=vm": "gap",
     "class=C052&env=process": "planned",
