@@ -47,7 +47,9 @@
   },
   {
     "class": "C009",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c009.ts",
+    "note": "A remote function of birpc 4.2.0 throws each falsy value, and a hub connection of @microsoft/signalr 11.0.0 calls invoke() and send() while its socket in memory closes. It finds F0186 and F0106. No arm proves it yet (W26-R78)."
   },
   {
     "class": "C010",

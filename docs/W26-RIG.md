@@ -87,6 +87,7 @@ W26-R74 gives C039 a probe at the rung `process`: 50 gated pairs, 296 gaps and 2
 W26-R75 adds the cases of `pusher-js` (F0075) and `@microsoft/signalr` (F0111) to the probe of C043. The counts do not change. A connection in memory gives each event and each invocation, so the probe opens no port.
 W26-R76 gives C005 a probe at the rung `process`: 51 gated pairs, 296 gaps and 21 planned pairs. Each case closes a client on a peer in memory, or lets its try fail, and gives each resource that is still open. The probe opens no port.
 W26-R77 gives C006 a probe at the rung `process`: 52 gated pairs, 296 gaps and 20 planned pairs. Each case starts 20 cycles of an operation, and gives the growth of a registration count. The probe opens no port.
+W26-R78 gives C009 a probe at the rung `process`: 53 gated pairs, 296 gaps and 19 planned pairs. Each case makes one call that fails with a value that is not an `Error`, and gives how the call settles. The probe opens no port.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 

@@ -5,6 +5,7 @@
 import { RealtimeClient, type WebSocketLikeConstructor } from "@supabase/realtime-js";
 import { createClient } from "graphql-ws";
 import { outcomeOf } from "../outcome.ts";
+import { memorySockets, type MemoryPeer } from "./memory-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The time limit of each case, in milliseconds. */
@@ -38,60 +39,6 @@ async function until(done: () => boolean): Promise<void> {
   for (let waited = 0; waited < 50 && !done(); waited += 1) await tick();
 }
 
-/** The peer of a `MemorySocket`: it gets each frame that the client sends. */
-type Peer = (socket: MemorySocket, data: string) => void;
-
-/** The peer of the next `MemorySocket`. Each case sets it before its client opens a socket. */
-let nextPeer: Peer = () => undefined;
-
-/**
- * A `WebSocket` in memory. It opens after one timer, and gives each frame of the client to its peer after one timer.
- * No frame leaves the process.
- */
-class MemorySocket {
-  static readonly CONNECTING = 0;
-  static readonly OPEN = 1;
-  static readonly CLOSING = 2;
-  static readonly CLOSED = 3;
-  readyState = 0;
-  binaryType = "arraybuffer";
-  readonly protocol: string;
-  readonly url: string;
-  onopen: ((event: unknown) => void) | null = null;
-  onclose: ((event: unknown) => void) | null = null;
-  onerror: ((event: unknown) => void) | null = null;
-  onmessage: ((event: { readonly data: string }) => void) | null = null;
-  private readonly peer = nextPeer;
-
-  constructor(url: string, protocols?: string | string[]) {
-    this.url = url;
-    this.protocol = Array.isArray(protocols) ? (protocols[0] ?? "") : (protocols ?? "");
-    setTimeout(() => {
-      this.readyState = 1;
-      this.onopen?.({});
-    }, 1);
-  }
-
-  send(data: string): void {
-    setTimeout(() => this.peer(this, data), 1);
-  }
-
-  /** This method gives `data` to the client, if the socket is open. */
-  deliver(data: string): void {
-    if (this.readyState === 1) this.onmessage?.({ data });
-  }
-
-  close(code = 1000, reason = ""): void {
-    if (this.readyState >= 2) return;
-    this.readyState = 3;
-    setTimeout(() => this.onclose?.({ code, reason, wasClean: true }), 1);
-  }
-
-  addEventListener(): void {}
-
-  removeEventListener(): void {}
-}
-
 /** This function gives the growth of `counts` from the first count to the last count. */
 const growth = (counts: readonly number[]): string[] => [`growth ${String((counts.at(-1) ?? 0) - (counts[0] ?? 0))}`];
 
@@ -102,7 +49,7 @@ const growth = (counts: readonly number[]): string[] => [`growth ${String((count
 async function iterateCycles(end: "return" | "throw"): Promise<readonly string[]> {
   const open = new Set<string>();
   const counts: number[] = [];
-  nextPeer = (socket, raw) => {
+  const { Socket } = memorySockets((socket, raw) => {
     const message = JSON.parse(raw) as { readonly id?: string; readonly type: string };
     if (message.type === "connection_init") socket.deliver(JSON.stringify({ type: "connection_ack" }));
     if (message.type === "subscribe" && message.id !== undefined) {
@@ -110,8 +57,8 @@ async function iterateCycles(end: "return" | "throw"): Promise<readonly string[]
       socket.deliver(JSON.stringify({ id: message.id, type: "next", payload: { data: { a: 1 } } }));
     }
     if (message.type === "complete" && message.id !== undefined) open.delete(message.id);
-  };
-  const client = createClient({ url: "ws://peer.invalid/graphql", webSocketImpl: MemorySocket, lazy: false });
+  });
+  const client = createClient({ url: "ws://peer.invalid/graphql", webSocketImpl: Socket, lazy: false });
   try {
     for (let cycle = 0; cycle < CYCLES; cycle += 1) {
       const iterator = client.iterate({ query: "subscription { a }" });
@@ -150,7 +97,7 @@ function phoenixFrame(raw: string): { readonly joinRef: unknown; readonly ref: u
 }
 
 /** The peer of a Realtime client: it gives an `ok` reply to each join, leave, heartbeat and token frame. */
-const realtimePeer: Peer = (socket, raw) => {
+const realtimePeer: MemoryPeer = (socket, raw) => {
   const frame = phoenixFrame(raw);
   if (["phx_join", "phx_leave", "heartbeat", "access_token"].includes(String(frame.event))) {
     socket.deliver(JSON.stringify([frame.joinRef ?? null, frame.ref, frame.topic, "phx_reply", { status: "ok", response: {} }]));
@@ -174,10 +121,9 @@ function messageCallbacks(client: RealtimeClient): number {
  * removes it, and counts the channels of the client.
  */
 async function realtimeCycles(cycle: "reconnect" | "subscribe/complete"): Promise<readonly string[]> {
-  nextPeer = realtimePeer;
   const client = new RealtimeClient("ws://peer.invalid/realtime/v1", {
     params: { apikey: "anon" },
-    transport: MemorySocket as unknown as WebSocketLikeConstructor,
+    transport: memorySockets(realtimePeer).Socket as unknown as WebSocketLikeConstructor,
     logger: () => undefined,
   });
   const counts: number[] = [];
