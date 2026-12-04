@@ -19,6 +19,7 @@ import {
   namesPath,
   reachesFromOutside,
   smokeRows,
+  stampPaths,
   tableOf,
   targetHomes,
   typesOnly,
@@ -483,5 +484,81 @@ describe("the rows of the matrix", () => {
     expect(smokeRows([])).toEqual([]);
     const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
     expect(workflow).toContain('node packages/rig/src/arm-plan.ts "$base" --smoke >> "$GITHUB_OUTPUT"');
+  });
+});
+
+/**
+ * This function tells if the patterns keep `path`, with the meaning of `patterns.jq` of the action `changes` of the
+ * template: the last pattern that matches the path decides.
+ */
+const keeps = (patterns: readonly string[], path: string): boolean => {
+  const regex = (glob: string): RegExp =>
+    new RegExp(
+      `^${glob
+        .replace(/[.+^$(){}|[\]\\]/g, "\\$&")
+        .replace(/\*\*\//g, "\u0001")
+        .replace(/\*\*/g, "\u0002")
+        .replace(/\*/g, "[^/]*")
+        .replace(/\?/g, "[^/]")
+        .replace(/\u0001/g, "(.*/)?")
+        .replace(/\u0002/g, ".*")}$`,
+    );
+  let kept = false;
+  for (const pattern of patterns) {
+    const out = pattern.startsWith("!");
+    if (regex(out ? pattern.slice(1) : pattern).test(path)) kept = !out;
+  }
+  return kept;
+};
+
+describe("the stamp of a pass", () => {
+  const files = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((path) => path !== "");
+  const patterns = stampPaths({ arms: ARMS, texts, manifests, files });
+  const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+
+  it("keeps each path that reaches an arm", () => {
+    const outside = ["a-new-file.json", ".npmrc", ".github/actions/setup/action.yml", "packages/new/src/index.ts", "patches/ws.patch"];
+    const changed = [...files, ...outside];
+    const reaching = new Set([...armReach({ arms: ARMS, baseArms: undefined, changed, texts, manifests }).values()].flat());
+    expect(reaching.size).toBeGreaterThan(100);
+    for (const path of reaching) expect(keeps(patterns, path), path).toBe(true);
+    // The stamp keeps each path of the rig other than Markdown, also a file that no arm imports.
+    for (const path of files.filter((one) => one.startsWith(`${RIG}/`) && !one.endsWith(".md"))) expect(keeps(patterns, path), path).toBe(true);
+  });
+
+  it("leaves out Markdown, the inert list, other workflows and the packages that the rig does not use", () => {
+    const paths = ["docs/ROADMAP.md", `${RIG}/README.md`, "docs/probe-map.json", "renovate.json", ".github/workflows/ci.yml", "packages/site/src/main.ts"];
+    for (const path of paths) expect(keeps(patterns, path), path).toBe(false);
+    expect(keeps(patterns, "packages/site/package.json")).toBe(true);
+    expect(keeps(patterns, RIG_WORKFLOW)).toBe(true);
+  });
+
+  it("keeps a path of the inert list that the code of an arm names", () => {
+    const probe = src(`probes/${String(ARMS[0]?.class.toLowerCase())}.ts`);
+    const line = 'export const map = new URL("../../../../docs/probe-map.json", import.meta.url);';
+    const more = stampPaths({ arms: ARMS, texts: new Map(texts).set(probe, `${texts.get(probe) ?? ""}\n${line}\n`), manifests, files });
+    expect(patterns).toContain("!docs/**");
+    expect(more).not.toContain("!docs/**");
+    expect(keeps(more, "docs/probe-map.json")).toBe(true);
+  });
+
+  it("keeps a whole folder when a named path is not an exact pattern", () => {
+    expect(stampPaths({ arms: [], texts: new Map(), manifests, files: [".github/workflows/a*.yml"] })).toContain("!.github/workflows/**");
+    const odd = new Map([[src("probes/c999.ts"), 'export const one = "x*.yml";']]);
+    const arm = { ...ARMS[0], class: "C999", targets: [] } as Arm;
+    expect(stampPaths({ arms: [arm], texts: odd, manifests, files: [".github/workflows/x*.yml"] })).not.toContain("!.github/workflows/**");
+  });
+
+  it("skips the plan on a pass, and keeps the stamp only after a pass of the plan", () => {
+    expect(workflow).toContain('run: node packages/rig/src/arm-stamp.ts HEAD HEAD^1 >> "$GITHUB_OUTPUT"');
+    for (const step of ["changes", "smoke"]) {
+      const output = `${step === "changes" ? "match" : step}: \${{ steps.${step}.outputs.match == 'true' && steps.pass.outputs.hit != 'true' && 'true' || 'false' }}`;
+      expect(workflow).toContain(`\n      ${output}\n`);
+    }
+    const gate = workflow.slice(workflow.indexOf("\n  rig-arms-ok:\n"));
+    expect(gate.indexOf("mode: save")).toBeGreaterThan(gate.indexOf("/.github/actions/gate-summary@"));
+    expect(gate).toContain("- if: needs.changes.outputs.match == 'true' && needs.changes.outputs.stamp != ''\n");
   });
 });
