@@ -70,6 +70,16 @@ export class MemorySocket {
     }, 1);
   }
 
+  /**
+   * This method ends an open socket as a lost connection. The peer gives no close frame, so the close event has the
+   * code 1006 and `wasClean` false.
+   */
+  drop(): void {
+    if (this.readyState !== MemorySocket.OPEN) return;
+    this.readyState = MemorySocket.CLOSED;
+    setTimeout(() => this.fire("close", { type: "close", code: 1006, reason: "", wasClean: false }), 1);
+  }
+
   addEventListener(type: string, listener: Listener): void {
     const list = this.listeners.get(type) ?? [];
     if (!list.includes(listener)) this.listeners.set(type, [...list, listener]);

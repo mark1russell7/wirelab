@@ -3,12 +3,14 @@
  * sockets in memory, ends its first connection and opens a second one. The case gives the state of the second connection
  * after the late event or timer of the first.
  */
-import { HttpClient, HttpResponse, HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
-import pusherModule from "pusher-js";
+import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { webSocket } from "rxjs/webSocket";
 import { outcomeOf } from "../outcome.ts";
+import { NegotiateClient } from "./memory-hub.ts";
+import { withMemoryPusher } from "./memory-pusher.ts";
 import { MemorySocket, memorySockets } from "./memory-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
+import { tick, until } from "./until.ts";
 
 /** The time limit of each case, in milliseconds. */
 const LIMIT_MS = 5_000;
@@ -18,22 +20,6 @@ type Late = "error event" | "close event" | "ack timer" | "retry timer";
 
 /** The action of the app that starts the second connection in a bad case. */
 type Trigger = "unsubscribe and subscribe while connecting" | "stop() then start()" | "connect() during the retry wait";
-
-/** This function gives a promise that settles after `ms` milliseconds. */
-const tick = (ms = 20): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * This function waits until `done()` is true. A chain of timers can come before the state, and a stall of the process
- * can end a fixed wait first. When `limitMs` passes first, the function throws with `what`. Then the case gives an
- * error, not a value of a wrong state.
- */
-async function until(what: string, done: () => boolean, limitMs = 1_000): Promise<void> {
-  const end = Date.now() + limitMs;
-  while (!done()) {
-    if (Date.now() >= end) throw new Error(`The wait for ${what} passed its limit of ${String(limitMs)} ms.`);
-    await tick(5);
-  }
-}
 
 /**
  * This function gives the case of `call`. A control has only the dimension `late`, because the catalog names only the
@@ -93,14 +79,6 @@ export const rxjsResubscribeTarget: ValueTarget = {
   ],
 };
 
-/** The class `Pusher`. The CommonJS build gives it as the default export. */
-const Pusher = pusherModule as unknown as typeof pusherModule.default;
-
-/** The part of `Pusher.Runtime` that gives the `WebSocket` class of the transport `ws`. */
-interface PusherRuntime {
-  getWebSocketAPI(): unknown;
-}
-
 /**
  * The part of the connection manager of `pusher-js` that holds the retry timer. A close sets the timer, and the timer
  * fires after one second. The case waits on the timer, not on a fixed time.
@@ -109,30 +87,14 @@ interface PusherManager {
   readonly retryTimer: { isRunning(): boolean } | null;
 }
 
-/** The handshake of the Pusher protocol 7 for the connection `n`. */
-const pusherHandshake = (n: number): string =>
-  JSON.stringify({ event: "pusher:connection_established", data: JSON.stringify({ socket_id: `${String(n)}.1`, activity_timeout: 120 }) });
-
 /**
  * This function connects a `pusher-js` client on sockets in memory, and then the peer closes the first socket with the
  * code 1006. The client waits one second and connects again. With `connectDuringWait`, the app starts `connect()` in
  * that wait. The function gives the number of sockets and the state of the second socket.
  */
-async function pusherRetry(connectDuringWait: boolean): Promise<readonly string[]> {
-  const { Socket, sockets } = memorySockets(() => undefined);
-  class Greeting extends Socket {
-    constructor(url: string, protocols?: string | string[]) {
-      super(url, protocols);
-      this.deliver(pusherHandshake(sockets.length));
-    }
-  }
-  // `Pusher.Runtime` is a public static of the class. The case sets its socket class, and puts the old one back at the end.
-  const runtime = Pusher.Runtime as unknown as PusherRuntime;
-  const original = runtime.getWebSocketAPI;
-  runtime.getWebSocketAPI = () => Greeting;
-  const client = new Pusher("rig-key", { cluster: "mt1", wsHost: "peer.invalid", forceTLS: false, enabledTransports: ["ws"], enableStats: false });
-  const manager = client.connection as unknown as PusherManager;
-  try {
+function pusherRetry(connectDuringWait: boolean): Promise<readonly string[]> {
+  return withMemoryPusher(() => undefined, async (client, sockets) => {
+    const manager = client.connection as unknown as PusherManager;
     await until("the first connection", () => client.connection.state === "connected");
     sockets[0]?.close(1006, "");
     await until("the retry timer", () => manager.retryTimer?.isRunning() === true);
@@ -143,10 +105,7 @@ async function pusherRetry(connectDuringWait: boolean): Promise<readonly string[
     await tick(50);
     const second = sockets[1];
     return [`sockets ${String(sockets.length)}`, `socket 2 ${second?.readyState === MemorySocket.OPEN ? "open" : "closed"}`];
-  } finally {
-    client.disconnect();
-    runtime.getWebSocketAPI = original;
-  }
+  });
 }
 
 /**
@@ -162,20 +121,6 @@ export const pusherRetryTarget: ValueTarget = {
     lateCase("retry timer", "connect() during the retry wait", "connect() during the retry wait", ["sockets 2", "socket 2 open"], () => pusherRetry(true)),
   ],
 };
-
-/** An HTTP client for the hub connection that answers each negotiate with the WebSocket transport and stateful reconnect. */
-class NegotiateClient extends HttpClient {
-  override send(): Promise<HttpResponse> {
-    const body = {
-      negotiateVersion: 1,
-      connectionId: "rig",
-      connectionToken: "rig-token",
-      availableTransports: [{ transport: "WebSockets", transferFormats: ["Text", "Binary"] }],
-      useStatefulReconnect: true,
-    };
-    return Promise.resolve(new HttpResponse(200, "OK", JSON.stringify(body)));
-  }
-}
 
 /** This function gives the number of Ack messages (type 8) in the frames of a socket. */
 const ackCount = (frames: readonly string[] | undefined): number =>
