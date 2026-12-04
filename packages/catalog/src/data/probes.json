@@ -7,7 +7,9 @@
   },
   {
     "class": "C002",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c002.ts",
+    "note": "It gives presence states from the wire in memory to @supabase/realtime-js 2.119.2, and compares the prototype and the own keys of each result with the reference. It finds F0013. No arm proves it yet (W26-R68)."
   },
   {
     "class": "C003",
