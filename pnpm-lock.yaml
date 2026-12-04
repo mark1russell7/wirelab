@@ -380,6 +380,9 @@ importers:
       partysocket:
         specifier: 1.3.0
         version: 1.3.0
+      phoenix:
+        specifier: 1.8.17
+        version: 1.8.17
       protobufjs:
         specifier: 8.8.1
         version: 8.8.1
@@ -423,6 +426,9 @@ importers:
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
+      '@types/phoenix':
+        specifier: 1.6.8
+        version: 1.6.8
       '@types/sockjs-client':
         specifier: ^1.5.4
         version: 1.5.4
@@ -2000,6 +2006,9 @@ packages:
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
+  '@types/phoenix@1.6.8':
+    resolution: {integrity: sha512-8uBiGk2kDk+e0/9eq8CWuDG5VLrS50roV4doR3xn21/EL8olbWSi2TBNa/CFJS00VLOuawH/UGQQsn+2W8tNrA==}
+
   '@types/readable-stream@4.0.25':
     resolution: {integrity: sha512-7GsxL8Wd5X3jh73/qgW7WCnbBvGSdD8U3E4Jiuus3/8I+PN20DtlkJtwFhr/sImXfDDQ2Z03i/9wNiIF3TVSsw==}
 
@@ -2898,6 +2907,9 @@ packages:
 
   path-parse@1.0.7:
     resolution: {integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==}
+
+  phoenix@1.8.17:
+    resolution: {integrity: sha512-lu+Cnz+o6QGG3rmTg4rAJbnBLSEjKDTtkD3PeTC3DLBP0zjBfEmQ7yOZniMTRpmMowlrUVRfoC693xxv+Yqa4Q==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -4643,6 +4655,8 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
+  '@types/phoenix@1.6.8': {}
+
   '@types/readable-stream@4.0.25':
     dependencies:
       '@types/node': 26.6.11
@@ -5474,6 +5488,8 @@ snapshots:
       event-target-polyfill: 0.0.4
 
   path-parse@1.0.7: {}
+
+  phoenix@1.8.17: {}
 
   picocolors@1.1.1: {}
 
