@@ -179,7 +179,9 @@
   },
   {
     "class": "C036",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c036.ts",
+    "note": "It gives bytes in memory to the UTF-8 decoders of ethers 6.17.0 and of the handshake of @microsoft/signalr 11.0.0, and compares each text with a WHATWG TextDecoder. It finds F0134 and F0107. No arm proves it yet (W26-R67)."
   },
   {
     "class": "C037",
