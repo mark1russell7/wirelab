@@ -5,6 +5,7 @@
 import { RealtimeClient } from "@supabase/realtime-js";
 import { openWsPeer } from "./escape-peer.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
+import { until } from "./until.ts";
 
 /** The timeout of the client in ms. A timer that stays after the trigger keeps the worker alive this long. */
 const TIMEOUT_MS = 5_000;
@@ -14,8 +15,13 @@ async function connectThenDisconnect(): Promise<EscapeOutcome> {
   const peer = await openWsPeer(() => undefined);
   const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, timeout: TIMEOUT_MS, logger: () => undefined });
   client.connect();
-  const deadline = performance.now() + 3_000;
-  while (!client.isConnected() && performance.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
+  try {
+    await until("the connection of the RealtimeClient", () => client.isConnected(), 3_000, 20);
+  } catch (error) {
+    await client.disconnect();
+    await peer.close();
+    throw error;
+  }
   const result = await client.disconnect();
   await peer.close();
   return { settled: result === "ok", outcome: `disconnect() resolved with ${String(result)}` };

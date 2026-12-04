@@ -10,6 +10,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "../targets/target.ts";
+import { until } from "../targets/until.ts";
 
 /**
  * The document of the page. It is not loaded until `loadPage` runs. A page with no domain has a null origin, and
@@ -94,10 +95,6 @@ async function startPeer(open: boolean): Promise<Peer> {
   };
 }
 
-/** This function waits until `done` gives true, for `ms` milliseconds at most. */
-async function until(done: () => boolean, ms: number): Promise<void> {
-  for (let waited = 0; waited < ms && !done(); waited += 10) await delay(10);
-}
 
 /** This function starts a client on the transport `xhr-streaming` of `peer`. */
 const clientOf = (peer: Peer): Client => new SockJS(peer.url, null, { transports: ["xhr-streaming"] });
@@ -111,8 +108,8 @@ async function closeCell(loaded: boolean): Promise<LifecycleObservation> {
   if (loaded) loadPage();
   const client = clientOf(peer);
   try {
-    if (loaded) await until(() => peer.live.size > 0, 3_000);
-    else await until(() => loadListeners > 0, 3_000);
+    if (loaded) await until("the first stream of the SockJS client", () => peer.live.size > 0, 3_000, 10);
+    else await until("the load listener of the SockJS client", () => loadListeners > 0, 3_000, 10);
     client.close();
     if (!loaded) loadPage();
     await delay(500);
@@ -134,10 +131,11 @@ export const sequences: Readonly<Record<string, () => Promise<LifecycleDriver>>>
     const peer = await startPeer(true);
     loadPage();
     const client = clientOf(peer);
-    await until(() => client.readyState === 1, 3_000);
-    if (client.readyState !== 1) {
+    try {
+      await until("the open of the SockJS client", () => client.readyState === 1, 3_000, 10);
+    } catch (error) {
       await peer.close();
-      throw new Error("The SockJS client did not open in 3000 ms.");
+      throw error;
     }
     return {
       call: () => client.close(),

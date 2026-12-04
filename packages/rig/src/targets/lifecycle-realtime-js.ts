@@ -8,14 +8,11 @@ import type { WebSocket } from "ws";
 import { openWsPeer } from "./escape-peer.ts";
 import { openOrClean, untilOpen } from "./held-peer.ts";
 import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarget } from "./target.ts";
+import { until } from "./until.ts";
 
 /** The state of a client: open, connecting while it connects, and closed after that. */
 const stateOf = (client: RealtimeClient): LifecycleState => (client.isConnected() ? "open" : client.isConnecting() ? "connecting" : "closed");
 
-/** This function waits until `client` is connected, or for `ms` milliseconds. */
-async function connected(client: RealtimeClient, ms: number): Promise<void> {
-  for (let waited = 0; waited < ms && !client.isConnected(); waited += 20) await delay(20);
-}
 
 /** The cells of the target. */
 const CELLS: readonly LifecycleCell[] = [
@@ -38,7 +35,7 @@ export const realtimeLifecycleTarget: LifecycleTarget = {
     const client = new RealtimeClient(`ws://${peer.authority}/realtime/v1`, { params: { apikey: "anon" }, logger: () => undefined });
     try {
       client.connect();
-      await connected(client, 2_000);
+      await until("the connection of the RealtimeClient", () => client.isConnected(), 2_000, 20);
       if (cell.phase === "closing") {
         // The close of the WebSocket starts at once, so the socket is in the state closing at the call.
         void client.disconnect();

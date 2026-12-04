@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ContainerRoute } from "../peer-route.ts";
+import { until } from "../targets/until.ts";
 
 /** The counts of the records of the proxy at one time. */
 export interface ProxyCounts {
@@ -34,19 +35,13 @@ export function proxyCounts(route: ContainerRoute | undefined): ProxyCounts {
   return { connections: recordLines(route, "connections.jsonl").length, faults: recordLines(route, "faults.jsonl").length };
 }
 
-/** This function waits until `test` is true or `limitMs` goes by. */
-export async function waitFor(test: () => boolean, limitMs: number): Promise<void> {
-  const end = Date.now() + limitMs;
-  while (!test() && Date.now() < end) await new Promise((resolve) => setTimeout(resolve, 100));
-}
-
 /**
  * This function gives the counts of the records that the proxy on `route` added after `before`. Each call of a probe
  * closes one connection at least. The proxy writes a record only when a connection closes. Thus the function waits for
- * `calls` new connections, for `RECORD_WAIT_MS` at most.
+ * `calls` new connections. After `RECORD_WAIT_MS` it throws.
  */
 export async function proxyCountsAfter(route: ContainerRoute | undefined, before: ProxyCounts, calls: number): Promise<ProxyCounts> {
-  await waitFor(() => proxyCounts(route).connections - before.connections >= calls, RECORD_WAIT_MS);
+  await until(`the records of ${String(calls)} connections`, () => proxyCounts(route).connections - before.connections >= calls, RECORD_WAIT_MS, 100);
   const now = proxyCounts(route);
   return { connections: now.connections - before.connections, faults: now.faults - before.faults };
 }

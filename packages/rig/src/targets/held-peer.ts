@@ -2,7 +2,7 @@
  * The helpers of the drivers of C013. A driver keeps its peer open from its start to its dispose, so it holds the scoped
  * peer of a target open with `heldPeer`.
  */
-import { setTimeout as delay } from "node:timers/promises";
+import { waitAtMost } from "./until.ts";
 
 /** A peer that `heldPeer` keeps open, and the function that ends its use. */
 export interface HeldPeer<P> {
@@ -41,10 +41,7 @@ export async function heldPeer<P>(withPeer: (use: (peer: P) => Promise<void>) =>
 
 /** This function waits until `isOpen` gives true. After `ms` milliseconds it throws an error that names `what`. */
 export async function untilOpen(isOpen: () => boolean, ms: number, what: string): Promise<void> {
-  for (let waited = 0; !isOpen(); waited += 10) {
-    if (waited >= ms) throw new Error(`${what} did not open in ${String(ms)} ms.`);
-    await delay(10);
-  }
+  if (!(await waitAtMost(isOpen, ms, 10))) throw new Error(`${what} did not open in ${String(ms)} ms.`);
 }
 
 /** This function starts `open` and gives its result. When `open` throws, it starts `cleanup` and throws the error again. */

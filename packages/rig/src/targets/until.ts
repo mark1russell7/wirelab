@@ -11,10 +11,19 @@ export const tick = (ms = 20): Promise<void> => new Promise((resolve) => setTime
  * can end a fixed wait first. When `limitMs` passes first, the function throws with `what`. Then the case gives an
  * error, not a value of a wrong state.
  */
-export async function until(what: string, done: () => boolean, limitMs = 1_000): Promise<void> {
+export async function until(what: string, done: () => boolean, limitMs = 1_000, everyMs = 5): Promise<void> {
+  if (!(await waitAtMost(done, limitMs, everyMs))) throw new Error(`The wait for ${what} passed its limit of ${String(limitMs)} ms.`);
+}
+
+/**
+ * This function waits until `done()` is true or `limitMs` passes. It gives true when `done()` is true. Use it only for a
+ * wait that can end at its limit by design. Each other wait uses `until`.
+ */
+export async function waitAtMost(done: () => boolean, limitMs: number, everyMs = 5): Promise<boolean> {
   const end = Date.now() + limitMs;
   while (!done()) {
-    if (Date.now() >= end) throw new Error(`The wait for ${what} passed its limit of ${String(limitMs)} ms.`);
-    await tick(5);
+    if (Date.now() >= end) return false;
+    await tick(everyMs);
   }
+  return true;
 }

@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { Duplex } from "node:stream";
 import type { SessionCase, SessionRun } from "./target.ts";
+import { waitAtMost } from "./until.ts";
 
 /** The variants of the delivery of the close frame and the late frame. */
 export const DELIVERIES = ["same tick", "next tick"] as const;
@@ -210,7 +211,8 @@ export async function runLateFrameCase(open: OpenLateFrameClient, one: SessionCa
     }
     await sleep(stepMs);
     socket.push(null);
-    for (let waited = 0; !closed && waited < closeLimitMs; waited += stepMs) await sleep(stepMs);
+    // A client that does not close is a read of its own, so this wait can end at its limit.
+    await waitAtMost(() => closed, closeLimitMs, stepMs);
     await sleep(settleMs);
   } finally {
     stop();
