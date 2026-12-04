@@ -314,6 +314,9 @@ importers:
       '@supabase/realtime-js':
         specifier: 2.119.2
         version: 2.119.2
+      '@urql/core':
+        specifier: 6.0.3
+        version: 6.0.3(graphql@16.15.0)
       '@wirelab/catalog':
         specifier: workspace:*
         version: link:../catalog
@@ -359,6 +362,9 @@ importers:
       graphql:
         specifier: 16.15.0
         version: 16.15.0
+      graphql-http:
+        specifier: 1.23.1
+        version: 1.23.1(graphql@16.15.0)
       graphql-request:
         specifier: 7.4.0
         version: 7.4.0(graphql@16.15.0)

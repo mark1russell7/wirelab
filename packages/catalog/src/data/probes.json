@@ -199,7 +199,9 @@
   },
   {
     "class": "C040",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c040.ts",
+    "note": "It starts one query of graphql-http 1.23.1, graphql-request 7.4.0 and @urql/core 6.0.3 against a fetch in memory, and compares the Accept field with the value of GraphQL over HTTP. It finds F0208, F0211 and F0212. No arm proves it yet (W26-R71)."
   },
   {
     "class": "C041",
