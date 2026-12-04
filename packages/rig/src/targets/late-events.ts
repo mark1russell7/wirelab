@@ -23,12 +23,16 @@ type Trigger = "unsubscribe and subscribe while connecting" | "stop() then start
 const tick = (ms = 20): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * This function waits until `done()` is true, or until `limitMs` passes. A chain of timers can come before the state.
- * Then a stall of the process can end a fixed wait first.
+ * This function waits until `done()` is true. A chain of timers can come before the state, and a stall of the process
+ * can end a fixed wait first. When `limitMs` passes first, the function throws with `what`. Then the case gives an
+ * error, not a value of a wrong state.
  */
-async function until(done: () => boolean, limitMs = 1_000): Promise<void> {
+async function until(what: string, done: () => boolean, limitMs = 1_000): Promise<void> {
   const end = Date.now() + limitMs;
-  while (!done() && Date.now() < end) await tick(5);
+  while (!done()) {
+    if (Date.now() >= end) throw new Error(`The wait for ${what} passed its limit of ${String(limitMs)} ms.`);
+    await tick(5);
+  }
 }
 
 /**
@@ -57,7 +61,7 @@ async function rxjsResubscribe(whileConnecting: boolean): Promise<readonly strin
   const { Socket, sockets } = memorySockets((socket, data) => socket.deliver(data));
   const subject = webSocket<string>({ url: "ws://peer.invalid/rx", WebSocketCtor: Socket as unknown as typeof WebSocket });
   const first = subject.subscribe({ error: () => undefined });
-  if (!whileConnecting) await until(() => sockets[0]?.readyState === MemorySocket.OPEN);
+  if (!whileConnecting) await until("the open of the first socket", () => sockets[0]?.readyState === MemorySocket.OPEN);
   first.unsubscribe();
   const values: string[] = [];
   let end = "no end";
@@ -68,7 +72,7 @@ async function rxjsResubscribe(whileConnecting: boolean): Promise<readonly strin
   });
   try {
     subject.next("rig");
-    await until(() => values.length > 0 || end !== "no end");
+    await until("a value or an end", () => values.length > 0 || end !== "no end");
     return [`values ${values.join(" ") || "none"}`, end];
   } finally {
     second.unsubscribe();
@@ -97,6 +101,14 @@ interface PusherRuntime {
   getWebSocketAPI(): unknown;
 }
 
+/**
+ * The part of the connection manager of `pusher-js` that holds the retry timer. A close sets the timer, and the timer
+ * fires after one second. The case waits on the timer, not on a fixed time.
+ */
+interface PusherManager {
+  readonly retryTimer: { isRunning(): boolean } | null;
+}
+
 /** The handshake of the Pusher protocol 7 for the connection `n`. */
 const pusherHandshake = (n: number): string =>
   JSON.stringify({ event: "pusher:connection_established", data: JSON.stringify({ socket_id: `${String(n)}.1`, activity_timeout: 120 }) });
@@ -119,12 +131,16 @@ async function pusherRetry(connectDuringWait: boolean): Promise<readonly string[
   const original = runtime.getWebSocketAPI;
   runtime.getWebSocketAPI = () => Greeting;
   const client = new Pusher("rig-key", { cluster: "mt1", wsHost: "peer.invalid", forceTLS: false, enabledTransports: ["ws"], enableStats: false });
+  const manager = client.connection as unknown as PusherManager;
   try {
-    await until(() => client.connection.state === "connected");
+    await until("the first connection", () => client.connection.state === "connected");
     sockets[0]?.close(1006, "");
-    await until(() => client.connection.state !== "connected");
+    await until("the retry timer", () => manager.retryTimer?.isRunning() === true);
     if (connectDuringWait) client.connect();
-    await tick(1_500);
+    // A fixed wait loses to a stall of the process: then the timer fires after the read, and the fault does not show.
+    await until("the end of the retry timer", () => manager.retryTimer?.isRunning() !== true, 3_000);
+    await until("the connection after the retry", () => client.connection.state === "connected");
+    await tick(50);
     const second = sockets[1];
     return [`sockets ${String(sockets.length)}`, `socket 2 ${second?.readyState === MemorySocket.OPEN ? "open" : "closed"}`];
   } finally {
@@ -189,7 +205,7 @@ async function hubRestart(waitMs: number): Promise<readonly string[]> {
   connection.on("rig", () => (received = true));
   try {
     await connection.start();
-    await until(() => received);
+    await until("the invocation", () => received);
     await connection.stop();
     if (waitMs > 0) await tick(waitMs);
     await connection.start();
