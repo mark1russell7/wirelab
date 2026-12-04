@@ -197,7 +197,9 @@
   },
   {
     "class": "C039",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c039.ts",
+    "note": "It parses a .proto field number and a default with the hex prefixes 0x and 0X in protobufjs 8.8.1, and gives graphql-http 1.23.1 a reply media type in a different letter case. It finds F0129 and F0210. No arm proves it yet (W26-R74)."
   },
   {
     "class": "C040",
