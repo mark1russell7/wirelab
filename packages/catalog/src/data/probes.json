@@ -235,7 +235,9 @@
   },
   {
     "class": "C048",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c048.ts",
+    "note": "It gives URLs in memory to aws4fetch 1.0.20, sockjs-client 1.6.1 and socket.io-client 4.8.4, and compares each derived value with the WHATWG parse. It finds F0195, F0196, F0099 and F0061. F0116 needs a TLS connection, so it waits for a later rung. No arm proves it yet (W26-R66)."
   },
   {
     "class": "C049",
