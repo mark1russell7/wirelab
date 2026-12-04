@@ -191,7 +191,9 @@
   },
   {
     "class": "C038",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c038.ts",
+    "note": "It writes the uploads of photo-1 and photo-12 to the FileUrlStorage of tus-js-client 4.3.1 and 5.0.0-pre3, and finds the uploads of one fingerprint. It finds F0188. No arm proves it yet (W26-R73)."
   },
   {
     "class": "C039",
