@@ -8,6 +8,7 @@ import { RealtimeClient } from "@supabase/realtime-js";
 import { WebSocketServer } from "ws";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import type { CauseTarget, TypeTarget } from "./target.ts";
+import { until } from "./until.ts";
 
 /** The package and the version of the target. The version is the version that the workspace installs. */
 export const REALTIME_JS = { package: "@supabase/realtime-js", version: "2.119.2" } as const;
@@ -80,7 +81,7 @@ const heartbeatGot = (status: string, connected: boolean) => (): Promise<unknown
     try {
       if (connected) {
         client.connect();
-        for (let waited = 0; waited < 2_000 && !client.isConnected(); waited += 20) await delay(20);
+        await until("the connection of the RealtimeClient", () => client.isConnected(), 2_000, 20);
       }
       await client.sendHeartbeat();
       await delay(100);

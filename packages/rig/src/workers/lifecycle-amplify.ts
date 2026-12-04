@@ -13,6 +13,7 @@ import * as nextCore from "amplify-core-next";
 import { generateClient as nextClient } from "amplify-api-graphql-next/internals";
 import { WebSocket as WsClient, type WebSocket } from "ws";
 import { openWsPeer, type ClosablePeer } from "../targets/escape-peer.ts";
+import { until, waitAtMost } from "../targets/until.ts";
 import type { LifecycleDriver, LifecycleObservation, LifecycleState } from "../targets/target.ts";
 
 /** The WebSocket class of the worker: a `ws` client that opens a `wss://` URL as `ws://`. */
@@ -112,10 +113,6 @@ function clientOf(release: Release, authority: string): Client {
   };
 }
 
-/** This function waits until `done` gives true, for `ms` milliseconds at most. */
-async function until(done: () => boolean, ms: number): Promise<void> {
-  for (let waited = 0; waited < ms && !done(); waited += 20) await delay(20);
-}
 
 /**
  * This function starts one cell: a subscription of `release`. When `ackFirst` is false, the first WebSocket gets no
@@ -126,7 +123,7 @@ async function subscribeCell(release: Release, ackFirst: boolean): Promise<Lifec
   const client = clientOf(release, peer.peer.authority);
   const subscription = client.subscribe();
   try {
-    await until(() => peer.started() > 0, 25_000);
+    await until("the first start message of the provider", () => peer.started() > 0, 25_000, 20);
     await delay(300);
     return { state: stateOf(client.state()), peerSessions: peer.live.size };
   } finally {
@@ -141,8 +138,8 @@ async function openDriver(release: Release): Promise<LifecycleDriver> {
   const peer = await startPeer(true);
   const client = clientOf(release, peer.peer.authority);
   const subscriptions = [client.subscribe()];
-  await until(() => client.state() === "Connected" && peer.live.size === 1, 5_000);
-  if (client.state() !== "Connected") {
+  const open = await waitAtMost(() => client.state() === "Connected" && peer.live.size === 1, 5_000, 20);
+  if (!open && client.state() !== "Connected") {
     for (const one of subscriptions) one.unsubscribe();
     await peer.peer.close();
     throw new Error(`The provider did not connect in 5000 ms: ${client.state()}.`);

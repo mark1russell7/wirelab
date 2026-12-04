@@ -7,6 +7,7 @@ import { createClient } from "graphql-ws";
 import { outcomeOf } from "../outcome.ts";
 import { memorySockets, type MemoryPeer } from "./memory-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
+import { until } from "./until.ts";
 
 /** The time limit of each case, in milliseconds. */
 const LIMIT_MS = 10_000;
@@ -34,10 +35,6 @@ function cycleCase(cycle: Cycle, registration: Registration, what: string, call:
 /** This function gives a promise that settles after `ms` milliseconds. */
 const tick = (ms = 10): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** This function waits until `done` gives true, for at most 50 ticks. */
-async function until(done: () => boolean): Promise<void> {
-  for (let waited = 0; waited < 50 && !done(); waited += 1) await tick();
-}
 
 /** This function gives the growth of `counts` from the first count to the last count. */
 const growth = (counts: readonly number[]): string[] => [`growth ${String((counts.at(-1) ?? 0) - (counts[0] ?? 0))}`];
@@ -131,9 +128,9 @@ async function realtimeCycles(cycle: "reconnect" | "subscribe/complete"): Promis
     for (let one = 0; one < CYCLES; one += 1) {
       if (cycle === "reconnect") {
         client.connect();
-        await until(() => client.isConnected());
+        await until("the connection of the RealtimeClient", () => client.isConnected(), 2_000);
         await client.disconnect();
-        await until(() => !client.isConnected());
+        await until("the disconnection of the RealtimeClient", () => !client.isConnected(), 2_000);
         counts.push(messageCallbacks(client));
       } else {
         const channel = client.channel(`room-${String(one)}`);
