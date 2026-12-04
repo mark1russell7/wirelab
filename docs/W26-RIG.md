@@ -82,6 +82,7 @@ W26-R69 gives C052 a probe at the rung `process`: 45 gated pairs, 296 gaps and 2
 W26-R70 gives C043 a probe at the rung `process`: 46 gated pairs, 296 gaps and 26 planned pairs. Each case starts a client in memory with one falsy value: an option, the body of a failed reply or a serializer. The peers are in memory, so the probe opens no port. The cases of `pusher-js` (F0075) and `@microsoft/signalr` (F0111) come in a later step.
 W26-R71 gives C040 a probe at the rung `process`: 47 gated pairs, 296 gaps and 25 planned pairs. Each case starts one query against a `fetch` in memory, and reads the Accept field of the first request. The client of `graphql-http` has no control, because it writes its Accept field after the headers of the caller.
 W26-R72 gives C056 a probe at the rung `process`: 48 gated pairs, 296 gaps and 24 planned pairs. Each case copies the package into the temp folder and links its dependencies in the layout of one package manager. The probe installs nothing and opens no port.
+W26-R73 gives C038 a probe at the rung `process`: 49 gated pairs, 296 gaps and 23 planned pairs. Each case writes two uploads to a storage file in the temp folder. The probe opens no port.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
