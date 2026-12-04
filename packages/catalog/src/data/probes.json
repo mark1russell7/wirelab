@@ -77,7 +77,9 @@
   },
   {
     "class": "C014",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c014.ts",
+    "note": "A close of a webSocket subject of rxjs 7.8.2, partysocket 1.3.0 in the runtimes node, browser and react-native, and a close() of sockjs-client 1.6.1 while it connects, each against the events of the native WebSocket of Node.js for the same peer script. It finds F0005, F0037, F0044, F0045 and F0094. No arm proves it yet (W26-R82)."
   },
   {
     "class": "C015",

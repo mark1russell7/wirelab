@@ -1,0 +1,236 @@
+/**
+ * The peer, the scripts and the records of the targets of C014. A peer of `ws` listens on the loopback address. A script
+ * tells the steps of the client and of the peer. A record gives each `open`, `error` and `close` event as one line of
+ * text. The worker of `partysocket` also loads this module, so the module imports only `ws` and the waits of the rig.
+ */
+import type { AddressInfo } from "node:net";
+import type ReconnectingWebSocket from "partysocket/ws";
+import { WebSocketServer } from "ws";
+import { tick, until } from "./until.ts";
+
+/** The limit in ms of each wait for an event of a script. */
+const WAIT_MS = 4_000;
+
+/**
+ * The scripts of the native `WebSocket`. Each one is a peer script of a case, and the native events of the script are
+ * the reference of the case.
+ */
+export type Script = "close-bye" | "close-empty" | "peer-close" | "peer-drop" | "close-connecting" | "close-closing";
+
+/**
+ * The events of the native `WebSocket` of Node.js for each script. The test of the probe starts each script on the
+ * native `WebSocket` and compares its events with this table. The steps are the steps of the WHATWG WebSockets Standard.
+ */
+export const NATIVE_EVENTS: Readonly<Record<Script, readonly string[]>> = {
+  // close(code, reason) starts the closing handshake. The close event has the code and the reason of the close frame.
+  "close-bye": ["open", 'close 1000 "bye" clean=true'],
+  // A close frame with no reason gives the reason "" to the close event.
+  "close-empty": ["open", 'close 1000 "" clean=true'],
+  // The close frame of the peer gives its code and its reason to the close event.
+  "peer-close": ["open", 'close 4000 "bye" clean=true'],
+  // A connection that ends with no close frame is not clean: an error event, then close 1006 (RFC 6455, section 7.1.5).
+  "peer-drop": ["open", "error", 'close 1006 "" clean=false'],
+  // close() before the connection opens fails the connection: an error event, then close 1006 with wasClean false.
+  "close-connecting": ["error", 'close 1006 "" clean=false'],
+  // close() with no code sets readyState to CLOSING at once. A close frame with no code gives the code 1005.
+  "close-closing": ["open", "closing", 'close 1005 "" clean=true'],
+};
+
+/** The fields of an event that a record reads. */
+interface EventFields {
+  readonly code?: unknown;
+  readonly reason?: unknown;
+  readonly wasClean?: unknown;
+}
+
+/** The part of a socket that a record uses: the listeners of the WebSocket API. */
+interface Listened {
+  addEventListener(type: string, listener: (event: EventFields) => void): void;
+}
+
+/** The part of a socket that a script uses. */
+interface Scripted {
+  readonly readyState: number;
+  close(code?: number, reason?: string): void;
+  send(data: string): void;
+}
+
+/** This function gives the text of one field of an event: a string in quotes, a number, or the type of another value. */
+function fieldText(value: unknown): string {
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "number") return String(value);
+  return value !== null && typeof value === "object" ? "an object" : String(value);
+}
+
+/** This function gives the line of a close event: its code, its reason and its `wasClean`. */
+export const closeText = (event: EventFields): string => `close ${fieldText(event.code)} ${fieldText(event.reason)} clean=${String(event.wasClean)}`;
+
+/** This function tells if `line` is the line of a close event. */
+export const isClose = (line: string): boolean => line.startsWith("close ");
+
+/** This function adds a listener for each terminal event of `socket`. Each listener adds the line of its event to `events`. */
+export function record(socket: unknown, events: string[]): void {
+  const listened = socket as Listened;
+  listened.addEventListener("open", () => events.push("open"));
+  listened.addEventListener("error", () => events.push("error"));
+  listened.addEventListener("close", (event) => events.push(closeText(event)));
+}
+
+/** The step of a peer when it gets the first message of the client. */
+type PeerStep = "none" | "close" | "drop";
+
+/** A peer of `ws` on the loopback address. */
+interface Peer {
+  readonly url: string;
+  /** This function gives the number of connections of the peer. */
+  connections(): number;
+  /** This function tells if each connection of the peer ended. */
+  ended(): boolean;
+}
+
+/**
+ * This function starts a peer and gives it to `use`. In the step `close`, the peer closes with 4000 "bye" when it gets a
+ * message. In the step `drop`, it ends the TCP connection with no close frame. Thus the client is open before the step.
+ */
+async function withPeer<T>(step: PeerStep, use: (peer: Peer) => Promise<T>): Promise<T> {
+  const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+  let connections = 0;
+  let ends = 0;
+  server.on("connection", (socket) => {
+    connections += 1;
+    socket.on("close", () => (ends += 1));
+    socket.on("message", () => {
+      if (step === "close") socket.close(4000, "bye");
+      if (step === "drop") socket.terminate();
+    });
+  });
+  await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+  try {
+    return await use({
+      url: `ws://127.0.0.1:${String((server.address() as AddressInfo).port)}/`,
+      connections: () => connections,
+      ended: () => connections > 0 && ends === connections,
+    });
+  } finally {
+    for (const socket of server.clients) socket.terminate();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+/** This function gives the step of the peer in `script`. */
+const peerStepOf = (script: Script): PeerStep => (script === "peer-close" ? "close" : script === "peer-drop" ? "drop" : "none");
+
+/** This function makes the step of the client in `script` after the open event. */
+function openStep(script: Script, socket: Scripted, events: string[]): void {
+  if (script === "close-bye") socket.close(1000, "bye");
+  else if (script === "close-empty") socket.close(1000);
+  else if (script === "close-closing") {
+    socket.close();
+    if (socket.readyState === 2) events.push("closing");
+  } else socket.send("ping");
+}
+
+/**
+ * This function starts `script` on the native `WebSocket` of Node.js and gives its events. The close event is the last
+ * event of a WHATWG `WebSocket`, so the function reads the events at the close event.
+ */
+export function nativeEvents(script: Script): Promise<readonly string[]> {
+  return withPeer(peerStepOf(script), async (peer) => {
+    const events: string[] = [];
+    const socket = new WebSocket(peer.url);
+    record(socket, events);
+    try {
+      if (script === "close-connecting") socket.close();
+      else socket.addEventListener("open", () => openStep(script, socket, events));
+      await until("the close event of the native WebSocket", () => events.some(isClose), WAIT_MS);
+      return [...events];
+    } finally {
+      socket.close();
+    }
+  });
+}
+
+/**
+ * The scripts of a `partysocket` case. The script `close-first-tick` calls close() after the constructor, and the
+ * script `close-url-pending` calls close() while the URL provider is pending. Both scripts compare with `close-connecting`.
+ */
+export type PartyScript = Exclude<Script, "close-connecting" | "close-closing"> | "close-first-tick" | "close-url-pending";
+
+/** This function gives the native script of a `partysocket` script. */
+export const nativeScriptOf = (script: PartyScript): Script => (script === "close-first-tick" || script === "close-url-pending" ? "close-connecting" : script);
+
+/** The class `ReconnectingWebSocket` of `partysocket/ws`. A worker gives the class that it loaded with its own globals. */
+export type PartyClass = typeof ReconnectingWebSocket;
+
+/** The runtimes of the worker of `partysocket`: `src/workers/terminal-events-partysocket.ts`. */
+export type WorkerRuntime = "browser" | "react-native";
+
+/** The input of the worker of `partysocket`. */
+export interface TerminalWorkerInput {
+  readonly runtime: WorkerRuntime;
+  readonly script: PartyScript;
+}
+
+/** A message from the worker of `partysocket`. */
+export type TerminalWorkerMessage = { readonly kind: "events"; readonly events: readonly string[] } | { readonly kind: "failed"; readonly message: string };
+
+/**
+ * This function calls close() before `partysocket` makes its inner socket, and gives the events. The URL provider tells
+ * when the client asks for the URL. After the URL, the connect chain of the client has only promise steps. Thus they
+ * all end before the next timer, and the close() cleared each timer of the client. So no event comes after that timer.
+ */
+async function closeBeforeSocket(Client: PartyClass, script: "close-first-tick" | "close-url-pending", peer: Peer): Promise<readonly string[]> {
+  const events: string[] = [];
+  let asked = false;
+  let give: (url: string) => void = () => undefined;
+  const pending = new Promise<string>((resolve) => (give = resolve));
+  const provider =
+    script === "close-first-tick"
+      ? (): string => {
+          asked = true;
+          return peer.url;
+        }
+      : (): Promise<string> => {
+          asked = true;
+          return pending;
+        };
+  const socket = new Client(provider, [], { maxRetries: 0 });
+  record(socket, events);
+  if (script === "close-first-tick") socket.close();
+  await until("the URL request of the client", () => asked, WAIT_MS);
+  if (script === "close-url-pending") {
+    socket.close();
+    give(peer.url);
+  }
+  await tick(0);
+  if (peer.connections() !== 0) throw new Error("The client connected to the peer after its close().");
+  return events.length === 0 ? ["none"] : [...events];
+}
+
+/**
+ * This function starts `script` on a `ReconnectingWebSocket` of `Client` with `maxRetries` 0, and gives the events of
+ * its listeners. The function reads the events after the close event and after the end of the connection at the peer.
+ * With `maxRetries` 0, the client then makes no new connection.
+ */
+export function partysocketEvents(Client: PartyClass, script: PartyScript): Promise<readonly string[]> {
+  return withPeer(peerStepOf(nativeScriptOf(script)), async (peer) => {
+    if (script === "close-first-tick" || script === "close-url-pending") return closeBeforeSocket(Client, script, peer);
+    const events: string[] = [];
+    const socket = new Client(peer.url, [], { maxRetries: 0 });
+    record(socket, events);
+    socket.addEventListener("open", () => openStep(script, socket, events));
+    try {
+      await until("the close event of the client", () => events.some(isClose), WAIT_MS);
+      await until("the end of the connection at the peer", () => peer.ended(), WAIT_MS);
+      return [...events];
+    } finally {
+      socket.close();
+    }
+  });
+}
+
+/**
+ * This function starts a peer with no step and gives its URL to `use`. The `rxjs` cases use it with the native
+ * `WebSocket` as the socket of the subject.
+ */
+export const withQuietPeer = <T>(use: (url: string) => Promise<T>): Promise<T> => withPeer("none", (peer) => use(peer.url));
