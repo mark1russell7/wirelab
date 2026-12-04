@@ -33,8 +33,9 @@ function guessLines(url: string): readonly string[] {
 
 /**
  * The target `aws4fetch/guess`. With no service and no region, `AwsV4Signer` guesses them from the host. The reference
- * is the signing name and the region of the S3 host forms of the AWS documents: a bucket in a dot host or a dash host,
- * in the virtual-hosted style or in the path style, and an access point host. The signing name of each form is `s3`.
+ * is the signing name and the region of each S3 host form of the AWS documents. A bucket is in a dot host or a dash
+ * host, in the virtual-hosted style or in the path style. An access point has its own host. The signing name of each
+ * form is `s3`.
  */
 export const awsGuessTarget: ValueTarget = {
   id: "aws4fetch/guess",
@@ -82,10 +83,14 @@ export const sockjsAddPathTarget: ValueTarget = {
   ],
 };
 
-/** This function gives the URI of the manager of `io(uri)`. The manager does not connect, so no case opens a socket. */
+/**
+ * This function gives the URI of the manager of `io(uri)`. The manager does not connect, so no case opens a socket.
+ * The types make the field `uri` private, and no public method gives it. The engine of the manager connects to this URI.
+ */
 function managerUri(uri: string): readonly string[] {
   const socket = io(uri, { autoConnect: false, forceNew: true });
-  return [`uri ${socket.io.uri}`];
+  const manager: unknown = socket.io;
+  return [`uri ${String((manager as { readonly uri?: unknown }).uri)}`];
 }
 
 /**
