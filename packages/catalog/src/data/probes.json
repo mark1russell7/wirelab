@@ -257,7 +257,9 @@
   },
   {
     "class": "C052",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c052.ts",
+    "note": "It starts tus-js-client 4.3.1 and 5.0.0-pre3 and phoenix 1.8.17 in memory, and compares the input of the app before and after the call. It finds F0192 and F0206. No arm proves it yet (W26-R69)."
   },
   {
     "class": "C053",
