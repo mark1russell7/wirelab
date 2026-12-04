@@ -1,7 +1,7 @@
 /**
- * The targets of C014: the terminal events of a WebSocket-like API. Each case starts one peer script on a client and
- * gives its `open`, `error` and `close` events, with the code, the reason and `wasClean` of each close event. The
- * expected value of a case is the event sequence of the native `WebSocket` of Node.js for the same script
+ * The targets of C014: the terminal events of a WebSocket-like API. Each case starts one peer script on a client. It
+ * gives the `open`, `error` and `close` events of the client, with the code, the reason and `wasClean` of each close.
+ * The expected value of a case is the event sequence of the native `WebSocket` of Node.js for the same script
  * (`NATIVE_EVENTS` of `terminal-peer.ts`). Each peer listens on the loopback address with the port 0.
  */
 import { Worker } from "node:worker_threads";
@@ -79,7 +79,7 @@ function rxjsEvents(step: "complete" | "unsubscribe"): Promise<readonly string[]
 
 /**
  * The target `rxjs/websocket-close`. The docs of `webSocket` tell that the `closingObserver` watches a close that an
- * unsubscription causes. The close of `complete()` calls it. The close of the last unsubscribe does not call it (F0005).
+ * unsubscription causes. The close of `complete()` starts it. The close of the last unsubscribe does not start it (F0005).
  */
 export const rxjsCloseTarget: ValueTarget = {
   id: "rxjs/websocket-close",
@@ -191,7 +191,7 @@ type SockStep = "open" | "info" | "transport";
 /**
  * This function starts a client of `sockjs-client` on the scripted SockJS server of `@wirelab/suite-sockjs`, and gives
  * its events. In the step `info`, the server holds the reply of `/info`. In the step `transport`, the server sends the
- * prelude of `xhr-streaming` and no open frame. The client then calls close(). The function reads at the close event,
+ * prelude of `xhr-streaming` and no open frame. The client then starts close(). The function reads at the close event,
  * because the client is then in the state CLOSED.
  */
 async function sockjsEvents(step: SockStep): Promise<readonly string[]> {
