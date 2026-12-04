@@ -467,11 +467,18 @@ export function reachesFromOutside(path: string, workspace: ReadonlySet<string> 
  * the file name of `path`, or the entry of `INERT_ROOT` of its folder.
  */
 export function namesPath(texts: ReadonlyMap<string, string>, paths: Iterable<string>, path: string): boolean {
-  const entry = Object.keys(INERT_ROOT).find((one) => one.endsWith("/") && path.startsWith(one));
-  const name = entry ?? posix.basename(path);
-  for (const one of paths) if (codeOf(texts.get(one) ?? "", true).includes(name)) return true;
-  return false;
+  return codeOfPaths(texts, paths).includes(nameOf(path));
 }
+
+/** This function gives the name of `path` that a file names (`namesPath`). */
+const nameOf = (path: string): string => Object.keys(INERT_ROOT).find((one) => one.endsWith("/") && path.startsWith(one)) ?? posix.basename(path);
+
+/**
+ * This function gives the code and the strings of the files `paths`, with a line break between two files. A name has
+ * no line break, so a name in this text is a name in one file.
+ */
+const codeOfPaths = (texts: ReadonlyMap<string, string>, paths: Iterable<string>): string =>
+  [...paths].map((one) => codeOf(texts.get(one) ?? "", true)).join("\n");
 
 export interface ReachInput {
   /** The arms after the change. */
@@ -513,6 +520,9 @@ export function armReach(input: ReachInput): Map<string, string[]> {
   const graph = graphOf(texts, arms);
   const closures = new Map(arms.map((arm) => [arm.id, closureOf(arm, graph)]));
   const reach = new Map<string, string[]>(arms.map((arm) => [arm.id, []]));
+  // The code of the closure of each arm, made once: a path outside the rig counts when the code names it (`namesPath`).
+  const codes = new Map<string, string>();
+  const codeOfArm = (arm: Arm): string => codes.get(arm.id) ?? codes.set(arm.id, codeOfPaths(texts, closures.get(arm.id) ?? [])).get(arm.id) ?? "";
   const add = (arm: Arm, path: string): void => {
     reach.get(arm.id)?.push(path);
   };
@@ -542,7 +552,7 @@ export function armReach(input: ReachInput): Map<string, string[]> {
     } else if (path.startsWith(`${RIG}/`) || manifests === undefined) {
       for (const arm of arms) add(arm, path);
     } else {
-      for (const arm of arms) if (reachesFromOutside(path, workspace, namesPath(texts, closures.get(arm.id) ?? [], path))) add(arm, path);
+      for (const arm of arms) if (reachesFromOutside(path, workspace, codeOfArm(arm).includes(nameOf(path)))) add(arm, path);
     }
   }
   return new Map([...reach].filter(([, paths]) => paths.length > 0));
@@ -592,4 +602,50 @@ export function armRows(arms: readonly Arm[]): ArmRow[] {
 export function smokeRows<T extends Pick<ArmRow, "id" | "container">>(rows: readonly T[]): T[] {
   const id = (rows.find((row) => row.container === "true") ?? rows[0])?.id;
   return rows.filter((row) => row.id === id);
+}
+
+/** The input of `stampPaths`. */
+export interface StampInput {
+  /** The arms of the commit of the stamp. */
+  readonly arms: readonly Arm[];
+  /** Each `.ts` file of `packages/rig/src`, with its path in the repository and its text. */
+  readonly texts: ReadonlyMap<string, string>;
+  /** The `package.json` of each folder of `packages`, with its path. */
+  readonly manifests: ReadonlyMap<string, string>;
+  /** The paths of each commit of the stamp. A path of this list that the code of an arm names stays in the stamp. */
+  readonly files: Iterable<string>;
+}
+
+/**
+ * This function gives the patterns of the inputs of an arm job, for the stamp of a pass (the action `pass-stamp` of the
+ * template). Each pattern has the meaning of `on.pull_request.paths`, and the last pattern that matches a path decides.
+ * The patterns keep each path that `armReach` can count. So two runs with the same kept files give the same arm jobs.
+ */
+export function stampPaths(input: StampInput): string[] {
+  const { arms, texts, manifests } = input;
+  const files = [...new Set(input.files)].sort();
+  const workspace = workspaceFolders(manifests);
+  const graph = graphOf(texts, arms);
+  // The union of the closures of the arms. A file of the rig that is in no closure can name a path, for example the list
+  // INERT_ROOT of this file, and that alters no arm.
+  const read = [...new Set(arms.flatMap((arm) => [...closureOf(arm, graph)]))];
+  const code = codeOfPaths(texts, read);
+  const named = (path: string): boolean => code.includes(nameOf(path));
+  // The patterns that leave out the folder `folder`, other than the paths `keep` and each path that the code names. A path
+  // with a glob character is not an exact pattern, so then the stamp keeps the whole folder.
+  const outside = (folder: string, keep: readonly string[]): string[] => {
+    const kept = [...new Set([...keep, ...files.filter((path) => path.startsWith(folder) && named(path))])];
+    return kept.some((path) => /[*?]/.test(path) || path.startsWith("!")) ? [] : [`!${folder}**`, ...kept];
+  };
+  const patterns = ["**"];
+  const folders = new Set([...manifests.keys(), ...files].map((path) => /^packages\/[^/]+/.exec(path)?.[0]).filter((one) => one !== undefined));
+  for (const folder of [...folders].sort()) if (!workspace.has(folder)) patterns.push(...outside(`${folder}/`, [`${folder}/package.json`]));
+  patterns.push(...outside(".github/workflows/", [RIG_WORKFLOW]));
+  for (const entry of Object.keys(INERT_ROOT)) {
+    const folder = entry.endsWith("/");
+    if (folder ? !named(`${entry}x`) : !named(entry)) patterns.push(folder ? `!${entry}**` : `!${entry}`);
+  }
+  // No code of the rig or of its workspace packages reads Markdown (`armReach`).
+  patterns.push("!**/*.md");
+  return patterns;
 }

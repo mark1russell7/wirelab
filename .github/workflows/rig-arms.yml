@@ -17,6 +17,11 @@
 # the default branch, and its check fails on the default branch when that run did not pass.
 # A dispatch starts each arm: gh workflow run rig-arms.yml -R mark1russell7/wirelab --ref <branch>
 #
+# The stamp of a pass (the action pass-stamp of the template) is the hash of the inputs of the arm jobs. A pull request
+# with the stamp of an earlier pass starts no plan and no smoke run: the same inputs passed. Thus a rebase that changes
+# no input of an arm starts no arm. The patterns of the inputs come from arm-reach.ts (stampPaths), so they keep each
+# path that can reach an arm. A dispatch always starts its arms.
+#
 # A draft pull request starts no arm. Most pushes after a green run of the arms are new work, not a fix of an arm, so
 # that run gave no new information. Open a pull request as a draft while you push. Mark it ready when its head is
 # the head to merge. The event ready_for_review then starts the arms on that head. On a draft, the check
@@ -48,10 +53,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       pull-requests: read
+    # A stamp of a pass (the step pass) gives no match of the two steps: the same inputs passed in an earlier run.
     outputs:
-      match: ${{ steps.changes.outputs.match }}
-      smoke: ${{ steps.smoke.outputs.match }}
+      match: ${{ steps.changes.outputs.match == 'true' && steps.pass.outputs.hit != 'true' && 'true' || 'false' }}
+      smoke: ${{ steps.smoke.outputs.match == 'true' && steps.pass.outputs.hit != 'true' && 'true' || 'false' }}
+      pass: ${{ steps.pass.outputs.run }}
+      stamp: ${{ steps.pass.outputs.stamp }}
     steps:
       - id: changes
         uses: mark1russell7/template/.github/actions/changes@8a9d8ff3dcf942949dfd77b7303578a7fdc51ba9 # main
@@ -67,6 +76,33 @@ jobs:
           paths: |
             pnpm-lock.yaml
             .github/workflows/rig-arms.yml
+      # The stamp of the inputs of the arm jobs: the merge commit of the pull request and its first parent, with the runner
+      # and the Node.js major. The patterns keep each path that arm-reach.ts can count (stampPaths). The job rig-arms-ok
+      # keeps the stamp of each run that passed its plan. A dispatch gets no stamp: it always starts its arms.
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - if: github.event_name == 'pull_request'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # A fault of the patterns gives no paths, so the step pass gives no stamp, and the arms start.
+      - id: inputs
+        if: github.event_name == 'pull_request'
+        run: node packages/rig/src/arm-stamp.ts HEAD HEAD^1 >> "$GITHUB_OUTPUT" || echo "The patterns of the stamp failed."
+      - id: pass
+        if: github.event_name == 'pull_request'
+        uses: mark1russell7/template/.github/actions/pass-stamp@12ac1962ca7159d30a07d62b7e2a86a636992332 # main
+        with:
+          mode: check
+          name: rig-arms
+          paths: ${{ steps.inputs.outputs.paths }}
+          extra: |
+            ubuntu-latest
+            node 24
 
   plan:
     needs: changes
@@ -226,8 +262,17 @@ jobs:
         run: |
           echo "::error title=Rig arms OK::The pull request is a draft, so no arm ran. Mark it ready to start the arms on its head."
           exit 1
-      - uses: mark1russell7/template/.github/actions/gate-summary@8a9d8ff3dcf942949dfd77b7303578a7fdc51ba9 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@12ac1962ca7159d30a07d62b7e2a86a636992332 # main
         with:
           needs: ${{ toJSON(needs) }}
           # The job arms skips when the plan reaches no arm. A failure of the plan still fails the gate.
           allow-skip: arms
+      # The stamp of a run that started its plan and passed. A later run of the pull request with the same inputs starts no
+      # plan. The smoke run keeps no stamp. This job keeps the stamp, not the job arms: the arms start the code of other
+      # repositories.
+      - if: needs.changes.outputs.match == 'true' && needs.changes.outputs.stamp != ''
+        uses: mark1russell7/template/.github/actions/pass-stamp@12ac1962ca7159d30a07d62b7e2a86a636992332 # main
+        with:
+          mode: save
+          name: rig-arms
+          stamp: ${{ needs.changes.outputs.stamp }}
