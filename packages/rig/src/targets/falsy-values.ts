@@ -3,27 +3,35 @@
  * with one falsy value, and compares the result with the documented meaning of that value. Only a missing key takes the
  * default.
  */
+import { HttpClient, HttpResponse, HubConnectionBuilder, LogLevel, type ITransport } from "@microsoft/signalr";
 import { PostgrestClient } from "@supabase/postgrest-js";
+import pusherModule from "pusher-js";
 import { webSocket, type WebSocketSubjectConfig } from "rxjs/webSocket";
 import { Manager } from "socket.io-client";
 import { errorMessage } from "@mark1russell7/text";
 import { outcomeOf } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
+/** The class `Pusher`. The CommonJS build gives it as the default export. */
+const Pusher = pusherModule as unknown as typeof pusherModule.default;
+
 /** The time limit of each case, in milliseconds. */
 const LIMIT_MS = 5_000;
 
 /** The slots of the class. Each one is a value of the dimension `slot` of the catalog. */
-export type FalsySlot = "option" | "result" | "serializer";
+export type FalsySlot = "option" | "event data" | "result" | "serializer";
 
 /** The falsy values of the cases. Each one is a value of the dimension `value` of the catalog. */
 export type FalsyValue = "undefined" | "null" | "0" | "false" | "''";
 
-/** This function gives the case of `call` for the slot `slot` and the value `value`. */
-function falsyCase(slot: FalsySlot, value: FalsyValue, what: string, expected: readonly string[], call: () => Promise<readonly string[]>, control = false): ValueCase {
+/**
+ * This function gives the case of `call` for the slot `slot` and the value `value`. A control with no falsy value has
+ * only the dimension `slot`.
+ */
+function falsyCase(slot: FalsySlot, value: FalsyValue | undefined, what: string, expected: readonly string[], call: () => Promise<readonly string[]>, control = false): ValueCase {
   return {
-    dims: { slot, value },
-    detail: `${slot} | ${value} | ${what}`,
+    dims: value === undefined ? { slot } : { slot, value },
+    detail: `${slot} | ${value ?? "no falsy value"} | ${what}`,
     ...(control ? { control: true } : {}),
     expected,
     run: () => outcomeOf(call, LIMIT_MS),
@@ -171,5 +179,127 @@ export const subjectSerializersTarget: ValueTarget = {
   ],
 };
 
+/** The event data of each case of `pusher-js`, as the JSON text of the event. */
+const EVENT_DATA: Readonly<Record<Exclude<FalsyValue, "undefined">, unknown>> = { "0": 0, false: false, null: null, "''": "" };
+
+/**
+ * This function makes a `Pusher` client that does not connect. It binds the event `rig` on the client when `global` is
+ * true, or on the channel `rig` otherwise. The connection of the client then gives one message of the event with the data
+ * `data`. The function gives the arguments of each callback.
+ */
+function pusherCallbacks(data: unknown, global: boolean): Promise<readonly string[]> {
+  const ready = Pusher.isReady;
+  Pusher.isReady = false;
+  let pusher: InstanceType<typeof Pusher>;
+  try {
+    pusher = new Pusher("rig-key", { cluster: "mt1" });
+  } finally {
+    Pusher.isReady = ready;
+  }
+  const calls: string[] = [];
+  const record = (...args: unknown[]): void => {
+    calls.push(args.length === 0 || args[0] === undefined ? "data none" : `data ${JSON.stringify(args[0])}`);
+  };
+  if (global) pusher.bind("rig", record);
+  else pusher.subscribe("rig").bind("rig", record);
+  (pusher.connection as unknown as { emit(name: string, message: unknown): void }).emit("message", { event: "rig", channel: "rig", data });
+  pusher.disconnect();
+  return Promise.resolve(calls);
+}
+
+/**
+ * The target `pusher-js/event-data`. A callback of `bind` gets the data of each event. A callback of the channel gets the
+ * falsy data, so its cases are the controls. A callback of the client gets no data (F0075).
+ */
+export const pusherEventDataTarget: ValueTarget = {
+  id: "pusher-js/event-data",
+  package: "pusher-js",
+  version: "8.6.0",
+  cases: (["0", "false", "null", "''"] as const).flatMap((value) => {
+    const expected = [`data ${JSON.stringify(EVENT_DATA[value])}`];
+    return [
+      falsyCase("event data", value, "a callback of the channel", expected, () => pusherCallbacks(EVENT_DATA[value], false), true),
+      falsyCase("event data", value, "a callback of the client", expected, () => pusherCallbacks(EVENT_DATA[value], true)),
+    ];
+  }),
+};
+
+/** The record separator at the end of each message of the JSON hub protocol of SignalR. */
+const SEPARATOR = "\x1e";
+
+/** An HTTP client in memory. It answers the negotiate request, so no request leaves the process. */
+class MemoryHttp extends HttpClient {
+  send(): Promise<HttpResponse> {
+    return Promise.resolve(new HttpResponse(200, "OK", JSON.stringify({ connectionId: "rig", connectionToken: "rig", negotiateVersion: 1, availableTransports: [] })));
+  }
+}
+
+/** A transport in memory. It answers the handshake, and gives the first completion message that the client sends. */
+class MemoryTransport implements ITransport {
+  onreceive: ((data: string | ArrayBuffer) => void) | null = null;
+  onclose: ((error?: Error) => void) | null = null;
+  private done: (message: unknown) => void = () => undefined;
+  /** The first completion message (type 3) that the client sends. */
+  readonly completion = new Promise<unknown>((resolve) => (this.done = resolve));
+
+  connect(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  send(data: unknown): Promise<void> {
+    for (const text of String(data).split(SEPARATOR).filter(Boolean)) {
+      const message = JSON.parse(text) as { readonly type?: number; readonly protocol?: string };
+      if (message.protocol !== undefined) setTimeout(() => this.onreceive?.(`{}${SEPARATOR}`), 0);
+      if (message.type === 3) this.done(message);
+    }
+    return Promise.resolve();
+  }
+
+  stop(): Promise<void> {
+    this.onclose?.();
+    return Promise.resolve();
+  }
+}
+
+/**
+ * This function starts a `HubConnection` of `@microsoft/signalr` on a `MemoryTransport` with one handler of the method
+ * `m` for each value of `results`. The peer then invokes `m` and expects a result. The function gives the result or the
+ * error of the completion message that the client sends.
+ */
+async function hubCompletion(results: readonly unknown[]): Promise<readonly string[]> {
+  const transport = new MemoryTransport();
+  const hub = new HubConnectionBuilder().withUrl("http://peer.invalid/hub", { transport, httpClient: new MemoryHttp() }).configureLogging(LogLevel.None).build();
+  for (const result of results) hub.on("m", () => result);
+  await hub.start();
+  try {
+    transport.onreceive?.(`{"type":1,"invocationId":"1","target":"m","arguments":[]}${SEPARATOR}`);
+    const { error, result } = (await transport.completion) as { readonly error?: string; readonly result?: unknown };
+    return [error === undefined ? `result ${JSON.stringify(result)}` : `error ${error}`];
+  } finally {
+    await hub.stop();
+  }
+}
+
+/** The error that a client sends when two handlers give a result. */
+const MULTIPLE = ["error Client provided multiple results."] as const;
+
+/**
+ * The target `@microsoft/signalr/client-results`. A peer invokes a method that has two handlers, and expects one result.
+ * The client sends an error when each handler gives a result, also a falsy one. One handler that gives 0 and two truthy
+ * results are the controls.
+ */
+export const hubResultsTarget: ValueTarget = {
+  id: "@microsoft/signalr/client-results",
+  package: "@microsoft/signalr",
+  version: "11.0.0",
+  cases: [
+    falsyCase("result", "0", "one handler gives 0", ["result 0"], () => hubCompletion([0]), true),
+    falsyCase("result", undefined, "two handlers give 5 and 7", MULTIPLE, () => hubCompletion([5, 7]), true),
+    falsyCase("result", "0", "two handlers give 0 and 7", MULTIPLE, () => hubCompletion([0, 7])),
+    falsyCase("result", "0", "two handlers give 7 and 0", MULTIPLE, () => hubCompletion([7, 0])),
+    falsyCase("result", "false", "two handlers give true and false", MULTIPLE, () => hubCompletion([true, false])),
+  ],
+};
+
 /** The targets of C043, in the order of the report. */
-export const falsyValueTargets: readonly ValueTarget[] = [managerOptionsTarget, errorBodyTarget, subjectSerializersTarget];
+export const falsyValueTargets: readonly ValueTarget[] = [managerOptionsTarget, errorBodyTarget, subjectSerializersTarget, pusherEventDataTarget, hubResultsTarget];

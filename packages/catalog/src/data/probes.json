@@ -223,7 +223,7 @@
     "class": "C043",
     "state": "written",
     "file": "packages/rig/src/probes/c043.ts",
-    "note": "It starts socket.io-client 4.8.4, @supabase/postgrest-js 2.119.2 and rxjs 7.8.2 in memory with one falsy value, and compares the result with the documented meaning of that value. It finds F0059, F0169 and F0007. No arm proves it yet (W26-R70)."
+    "note": "It starts socket.io-client 4.8.4, @supabase/postgrest-js 2.119.2, rxjs 7.8.2, pusher-js 8.6.0 and @microsoft/signalr 11.0.0 in memory with one falsy value, and compares the result with the documented meaning of that value. It finds F0059, F0169, F0007, F0075 and F0111. No arm proves it yet (W26-R70, W26-R75)."
   },
   {
     "class": "C044",
