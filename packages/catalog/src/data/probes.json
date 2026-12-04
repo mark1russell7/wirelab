@@ -23,7 +23,9 @@
   },
   {
     "class": "C005",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c005.ts",
+    "note": "It closes engine.io-client 6.6.8 with the transport Fetch while a peer in memory holds one request, and lets an EventSource of @microsoft/signalr 11.0.0 fail before its open. It finds F0031 and F0104. No arm proves it yet (W26-R76)."
   },
   {
     "class": "C006",
