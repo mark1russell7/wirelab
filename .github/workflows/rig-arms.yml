@@ -120,7 +120,7 @@ jobs:
       # Node 24 strips the types of arm-plan.ts, so the plan needs no install.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       # A pull request compares with the first parent of its merge commit. A dispatch compares with the empty tree, so
       # it reaches each arm. The smoke run keeps the two jobs of the first arm with the rung container.
@@ -161,7 +161,7 @@ jobs:
       # No cache: this job builds the code of another repository, so it does not write a cache of this repository.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Check out the commit of the arm
