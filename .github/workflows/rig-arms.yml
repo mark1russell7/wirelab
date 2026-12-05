@@ -51,7 +51,7 @@ jobs:
     # A dispatch has no pull request, so the field draft is null.
     if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -108,7 +108,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.match == 'true' || needs.changes.outputs.smoke == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       matrix: ${{ steps.arms.outputs.matrix }}
     steps:
@@ -254,7 +254,7 @@ jobs:
     if: ${{ !cancelled() }}
     needs: [changes, plan, arms]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: Refuse a draft
