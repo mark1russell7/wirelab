@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           # The targets use the global fetch of Node 24.
-          node-version: 24
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run the probes
@@ -81,7 +81,7 @@ jobs:
       - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Start the fault proxy in a container
