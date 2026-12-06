@@ -7,6 +7,7 @@ import {
   CATALOG_DATA,
   FINDING_CLASSES,
   INERT_ROOT,
+  LOCKFILE,
   RIG,
   RIG_WORKFLOW,
   armReach,
@@ -16,7 +17,9 @@ import {
   codeOf,
   cutsTargets,
   importsOf,
+  lockVerdict,
   namesPath,
+  type LockReader,
   reachesFromOutside,
   smokeRows,
   stampPaths,
@@ -330,6 +333,51 @@ describe("a plan that reaches no arm", () => {
     expect(workflow).toMatch(/\n {4}if: needs\.plan\.outputs\.matrix != '\[\]'\n/);
     expect(workflow).toMatch(/\n {4}needs: \[changes, plan, arms\]\n/);
     expect(workflow).toMatch(/\n {10}allow-skip: arms\n/);
+  });
+});
+
+describe("a change of the lockfile", () => {
+  /** This function gives the ids of the arms that a change of `changed` reaches, with the manifests and a lock verdict. */
+  const reachedWith = (changed: readonly string[], lock: { changed: boolean } | undefined): string[] => [
+    ...armReach({ arms: ARMS, baseArms: ARMS, changed, texts, manifests, ...(lock === undefined ? {} : { lock }) }).keys(),
+  ];
+  const all = ARMS.map((arm) => arm.id);
+
+  it("reaches no arm when it does not alter the closure of the rig", () => {
+    expect(reachedWith([LOCKFILE], { changed: false })).toEqual([]);
+    // The workflow file still reaches each arm, so the smoke run of a template sync stays.
+    expect(reachedWith([LOCKFILE, RIG_WORKFLOW], { changed: false })).toEqual(all);
+  });
+
+  it("reaches each arm when it alters the closure, or when the plan has no verdict", () => {
+    expect(reachedWith([LOCKFILE], { changed: true })).toEqual(all);
+    expect(reachedWith([LOCKFILE], undefined)).toEqual(all);
+  });
+
+  it("gets the verdict and the lines of the reader", () => {
+    const calls: unknown[] = [];
+    const change = (packages: number) => ({ settings: [], importers: [], packages: Array.from({ length: packages }, (_, i) => ({ purl: `pkg:npm/p${String(i)}@1.0.0`, kind: "added" })) });
+    const reader = (packages: number): LockReader => ({
+      parsePnpmLock: (text) => text,
+      closureChange: (before, after, roots) => {
+        calls.push([before, after, roots]);
+        return change(packages);
+      },
+      closureChanged: (one) => one.packages.length > 0,
+    });
+    expect(lockVerdict(reader(0), "a", "b")).toEqual({ changed: false, lines: [`The change of ${LOCKFILE} does not alter the closure of ${RIG}.`] });
+    expect(calls).toEqual([["a", "b", [RIG]]]);
+    const many = lockVerdict(reader(23), "a", "b");
+    expect(many.changed).toBe(true);
+    expect(many.lines).toHaveLength(22);
+    expect(many.lines[1]).toBe("  added pkg:npm/p0@1.0.0");
+    expect(many.lines.at(-1)).toBe("  and 3 more packages");
+  });
+
+  it("gets its reader in the plan job of the workflow, with a pinned version", () => {
+    const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+    expect(workflow).toMatch(/--ignore-scripts @mark1russell7\/package-id@\d+\.\d+\.\d+;/);
+    expect(workflow).toMatch(/\n {10}LOCK_READER: \$\{\{ steps\.lock\.outputs\.reader \}\}\n/);
   });
 });
 

@@ -3,10 +3,15 @@
  * is the commit before the change. The file writes the line `matrix=<rows>` of the arms that the change reaches, and it
  * writes each reached arm with its paths to stderr. The job has no install, so the file uses `node:` modules and `git`.
  * The second argument `--smoke` keeps only the arm of the smoke run (`smokeRows`).
+ *
+ * The environment variable `LOCK_READER` names the file of the entry `/lockfile` of `@mark1russell7/package-id`, which
+ * the job installs. Then a change of the lockfile reaches an arm only when it alters the closure of the rig
+ * (`lockVerdict`). Without the file, or when a read fails, the change reaches each arm.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { ARMS_FILE, CATALOG_DATA, FINDING_CLASSES, RIG, armReach, armRows, smokeRows } from "./arm-reach.ts";
+import { pathToFileURL } from "node:url";
+import { ARMS_FILE, CATALOG_DATA, FINDING_CLASSES, LOCKFILE, RIG, armReach, armRows, lockVerdict, smokeRows, type LockReader, type LockVerdict } from "./arm-reach.ts";
 import type { Arm } from "./arms.ts";
 
 const base = process.argv[2];
@@ -56,7 +61,17 @@ const manifests = new Map(
     .filter((path) => existsSync(path))
     .map((path) => [path, readFileSync(path, "utf8")] as const),
 );
-const reach = armReach({ arms, baseArms, changed, texts, baseTexts, catalog, manifests });
+let lock: LockVerdict | undefined;
+const reader = process.env["LOCK_READER"] ?? "";
+if (reader !== "" && changed.includes(LOCKFILE)) {
+  try {
+    lock = lockVerdict((await import(pathToFileURL(reader).href)) as LockReader, git("show", `${base}:${LOCKFILE}`), readFileSync(LOCKFILE, "utf8"));
+    process.stderr.write(`${lock.lines.join("\n")}\n`);
+  } catch (error) {
+    process.stderr.write(`No verdict of ${LOCKFILE}, so its change reaches each arm: ${error instanceof Error ? error.message : String(error)}\n`);
+  }
+}
+const reach = armReach({ arms, baseArms, changed, texts, baseTexts, catalog, manifests, ...(lock === undefined ? {} : { lock }) });
 for (const [id, paths] of reach) process.stderr.write(`${id}: ${paths.join(", ")}\n`);
 process.stderr.write(`The change reaches ${String(reach.size)} of ${String(arms.length)} arms.\n`);
 const rows = armRows(arms.filter((arm) => reach.has(arm.id)));
