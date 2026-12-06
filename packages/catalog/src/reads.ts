@@ -37,12 +37,47 @@ export function stackFiles(stack: string, skip = 1): string[] {
   const files: string[] = [];
   for (const line of stack.split("\n").slice(skip)) {
     if (line.includes("node:")) continue;
-    const match = /(?:file:\/\/)?((?:[A-Za-z]:)?[^\s():]*\.[cm]?[jt]sx?)(?::\d+){1,2}\)?\s*$/.exec(line);
-    const file = match?.[1]?.replaceAll("\\", "/");
+    const file = frameFile(line);
     if (file === undefined || file.includes("/node_modules/")) continue;
     if (!files.includes(file)) files.push(file);
   }
   return files;
+}
+
+/** The end of the name of a source file. The expression has no repeated group, so its time is linear. */
+const SOURCE = /\.[cm]?[jt]sx?$/;
+
+/** This function gives the line number and the column off the end of `text`: `a.ts:3:9` gives `a.ts`. */
+function withoutPosition(text: string): string | undefined {
+  let rest = text;
+  for (let part = 0; part < 2; part++) {
+    const colon = rest.lastIndexOf(":");
+    const digits = rest.slice(colon + 1);
+    if (colon < 0 || digits === "" || [...digits].some((char) => char < "0" || char > "9")) return part === 0 ? undefined : rest;
+    rest = rest.slice(0, colon);
+  }
+  return rest;
+}
+
+/**
+ * This function gives the source file of one frame of a V8 stack, or undefined. The frame is `at name (place)` or
+ * `at place`, and the place is a path or a `file:` URL, then a line number and a column. This function uses no
+ * regular expression with a repeated group, because the text of a stack can be long.
+ */
+function frameFile(line: string): string | undefined {
+  let place = line.trim();
+  if (!place.startsWith("at ")) return undefined;
+  place = place.slice("at ".length);
+  if (place.endsWith(")")) place = place.slice(place.lastIndexOf("(") + 1, -1);
+  let path = withoutPosition(place);
+  if (path === undefined) return undefined;
+  if (path.startsWith("file://")) {
+    path = path.slice("file://".length);
+    // A URL of a Windows file is file:///D:/a, so its path starts with a slash before the drive.
+    if (/^\/[A-Za-z]:/.test(path)) path = path.slice(1);
+  }
+  path = path.replaceAll("\\", "/");
+  return SOURCE.test(path) && !/\s/.test(path) ? path : undefined;
 }
 
 /** The limit of the frames of a stack, in V8. Other engines do not have it. */

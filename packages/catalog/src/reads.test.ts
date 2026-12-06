@@ -29,6 +29,18 @@ describe("stackFiles", () => {
     expect(stackFiles(["Error", "    at get (/r/a.ts:1:1)", "    at f (/r/b.ts:2:2)"].join("\n"), 2)).toEqual(["/r/b.ts"]);
   });
 
+  it("gives no file for a frame with no place, and a file for a place with a line and no column", () => {
+    const stack = ["Error", "    at <anonymous>", "    at async Promise.all (index 0)", "    at f (/r/a.ts:3)", "    at g (C:/r/b.ts:4)"].join("\n");
+    expect(stackFiles(stack)).toEqual(["/r/a.ts", "C:/r/b.ts"]);
+  });
+
+  it("reads a long frame in linear time", () => {
+    const start = performance.now();
+    expect(stackFiles(`Error\n    at ${"!".repeat(200_000)}x`)).toEqual([]);
+    expect(stackFiles(`Error\n    at f (${"a:".repeat(100_000)}1:1)`)).toEqual([]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
   it("gives the source files of a stack, the innermost first, each once", () => {
     const stack = [
       "Error",
