@@ -293,7 +293,9 @@
   },
   {
     "class": "C050",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c050.ts",
+    "note": "The secure or insecure decision of a client for a URL differs from the Secure Contexts rules. Each case makes a client for one URL on a page on https, with a stub of location. C050 is a security class, so each target has a public finding. On a page on https, sockjs-client 1.6.1 throws SecurityError for localhost and the names under .localhost (F0093). No arm proves it yet (W26-R95)."
   },
   {
     "class": "C051",
