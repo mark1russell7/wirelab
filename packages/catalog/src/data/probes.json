@@ -257,7 +257,9 @@
   },
   {
     "class": "C044",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c044.ts",
+    "note": "A number from the peer or the app is used with no range or NaN check. Each case starts a client on a fake clock, and reads the delay of each timer or the order of a rank. C044 is a security class, so each target has a public finding. engine.io-client 6.6.8 starts its heartbeat timer with a delay above 2^31-1 ms (F0028). The reconnect timer of socket.io-client 4.8.4 waits 0 ms after attempt 1015 (F0063). viem 2.58.0 keeps a failing transport first when each ping takes 0 ms (F0158). No arm proves it yet (W26-R94)."
   },
   {
     "class": "C045",
