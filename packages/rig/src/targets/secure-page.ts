@@ -3,7 +3,7 @@
  * spec trusts loopback addresses, `localhost` and the names under `.localhost`. Thus Mixed Content does not block them.
  * Each case has a URL of a public finding of the class.
  *
- * `sockjs-client` is a browser library. It reads `location` of the page one time, when it loads. Each case runs in
+ * `sockjs-client` is a browser library. It reads `location` of the page one time, when it loads. Each case starts in
  * Node with a stub of `location`: a page on `https`. The stub has only the 2 fields that the constructor reads.
  * The constructor starts the request of `/info` on a timer. Each case holds the timers, so no request starts and no
  * verdict depends on the wall time.
@@ -64,7 +64,7 @@ function loadOnSecurePage(): Promise<SockJsConstructor> {
   return loaded;
 }
 
-/** A timer that does not start at any time. It has the methods of a timer of Node that a client can call. */
+/** A timer that does not start at any time. It has the methods of a timer of Node that a client can use. */
 interface HeldTimer {
   ref(): HeldTimer;
   unref(): HeldTimer;
