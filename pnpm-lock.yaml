@@ -215,8 +215,8 @@ importers:
         specifier: ^18.7.0
         version: 18.9.0
       polite-crawler:
-        specifier: ^0.7.6
-        version: 0.7.14(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
+        specifier: ^0.8.0
+        version: 0.8.1(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       publint:
         specifier: ^0.3.25
         version: 0.3.25
@@ -357,8 +357,8 @@ importers:
         specifier: ^4.11.0
         version: 4.11.0
       faye-websocket:
-        specifier: 0.11.4
-        version: 0.11.4
+        specifier: 0.12.0
+        version: 0.12.0
       graphql:
         specifier: 16.15.0
         version: 16.15.0
@@ -494,8 +494,8 @@ importers:
         specifier: ^0.4.11
         version: 0.4.11(zod@4.6.7)
       faye-websocket:
-        specifier: ~0.11.4
-        version: 0.11.4
+        specifier: ~0.12.0
+        version: 0.12.0
       websocket:
         specifier: ^1.0.35
         version: 1.0.35(supports-color@7.2.0)
@@ -2530,6 +2530,10 @@ packages:
     resolution: {integrity: sha512-CzbClwlXAuiRQAlUyfqPgvPoNKTckTPGfwZV4ZdAhVcP2lh9KUxJg2b5GkE7XbjKQ3YJnQ9z6D9ntLAlB+tP8g==}
     engines: {node: '>=0.8.0'}
 
+  faye-websocket@0.12.0:
+    resolution: {integrity: sha512-k4SrrWTHgtilT0hPMzS/kbYx9OHs+ITVv3VGqEI45SOsveVyFSES4DA4Opi2UMrba2MZhQe9yjsVz7uwVKa1qQ==}
+    engines: {node: '>=0.10.0'}
+
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
@@ -2923,8 +2927,8 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  polite-crawler@0.7.14:
-    resolution: {integrity: sha512-OI00DyKt/p1MAE3FCvW7xvB1hmqSLI3U03NHRKlYWKCnqSkgZxBi23ZFiNHnCsUAmY56sag4J7wXTrL75Tv9Kw==}
+  polite-crawler@0.8.1:
+    resolution: {integrity: sha512-W8GlDrwmxwMnr90w9nQh2Wptsu0Xn2UAHt0fq0V0dzckIHo40KvtL4HKz/iuUpD6ES4hMVAElPlYru7FmYg+aA==}
     engines: {node: '>=22.19'}
     hasBin: true
     peerDependencies:
@@ -5161,6 +5165,10 @@ snapshots:
     dependencies:
       websocket-driver: 0.8.2
 
+  faye-websocket@0.12.0:
+    dependencies:
+      websocket-driver: 0.8.2
+
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
@@ -5495,10 +5503,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  polite-crawler@0.7.14(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7):
+  polite-crawler@0.8.1(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7):
     dependencies:
       '@mark1russell7/service': 0.8.20(@grpc/grpc-js@1.14.7)(@opentelemetry/api@1.10.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10))(zod@4.6.7)
       '@mark1russell7/sqlite': 0.3.12
+      '@mark1russell7/text': 0.0.28
       '@mozilla/readability': 0.6.0
       linkedom: 0.18.15
       undici: 8.14.0
