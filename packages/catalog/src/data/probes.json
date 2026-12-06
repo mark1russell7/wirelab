@@ -83,7 +83,9 @@
   },
   {
     "class": "C015",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c015.ts",
+    "note": "A close with a code or a reason outside the limits of RFC 6455: error({ code, reason }) of a webSocket subject of rxjs 7.8.2 against the oracle of the class, and close() of partysocket 1.3.0 and sockjs-client 1.6.1 against the native WebSocket of Node.js. It finds F0003, F0038 and F0092. No arm proves it yet (W26-R83)."
   },
   {
     "class": "C016",
