@@ -179,7 +179,9 @@
   },
   {
     "class": "C031",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c031.ts",
+    "note": "A client or a server matches a reply to the wrong request. The peer holds one PUBACK of mqtt 5.16.1, or gives the id null to one reply of a viem 2.58.0 batch. The client of graphql-ws 6.4.3 reuses an id. The peer of @microsoft/signalr 11.0.0 puts a message in the handshake frame. It finds F0087, F0150, F0204 and F0103. viem 2.58.1 passes each case. No arm proves it yet (W26-R90)."
   },
   {
     "class": "C032",
