@@ -97,6 +97,7 @@ W26-R84 gives C018 a probe at the rung `process`: 59 gated pairs, 296 gaps and 1
 W26-R85 gives C019 a probe at the rung `process`: 60 gated pairs, 296 gaps and 12 planned pairs. Each case gives a bad frame to a transport of `viem`, and then valid replies. The IPC peer listens on a local socket, and the WebSocket peer listens on the loopback address.
 W26-R86 gives C027 a probe at the rung `process`: 61 gated pairs, 296 gaps and 11 planned pairs. Each case gives one value to a client, and a peer parses the request into its fields. Each peer listens on the loopback address.
 W26-R87 gives C028 a probe at the rung `process`: 62 gated pairs, 296 gaps and 10 planned pairs. Each case gives a structured value to a client call. A peer reads the value from the request. The HTTP peer listens on the loopback address. The hub peer is a scripted transport in the process.
+W26-R88 gives C029 a probe at the rung `process`: 63 gated pairs, 296 gaps and 9 planned pairs. Each case gives one value from the app to a client. A peer checks the packet that the client sends. The MQTT peer listens on TCP, and the Socket.IO peer listens on WebSocket. Each peer uses the loopback address.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 

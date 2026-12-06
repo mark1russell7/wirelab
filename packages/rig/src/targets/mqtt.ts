@@ -21,7 +21,7 @@ const limitMs = 5_000;
 const settleMs = 300;
 
 /** One connection of the scripted peer, with the functions that answer the client on it. */
-interface PeerConnection {
+export interface PeerConnection {
   /** The index of the connection, from 0. */
   readonly index: number;
   /** This function sends `packet` to the client, in the protocol version of the connection. */
@@ -31,10 +31,10 @@ interface PeerConnection {
 }
 
 /** The script of a peer: the function that answers each packet of the client. */
-type PeerScript = (connection: PeerConnection, packet: mqttPacket.Packet) => void;
+export type PeerScript = (connection: PeerConnection, packet: mqttPacket.Packet) => void;
 
 /** This function starts a peer with `script`, gives the URL of the peer to `use`, and gives the result of `use`. */
-async function withScriptedPeer<T>(script: PeerScript, use: (url: string) => Promise<T>): Promise<T> {
+export async function withScriptedPeer<T>(script: PeerScript, use: (url: string) => Promise<T>): Promise<T> {
   const sockets = new Set<Socket>();
   let count = 0;
   const server = createServer((socket) => {
