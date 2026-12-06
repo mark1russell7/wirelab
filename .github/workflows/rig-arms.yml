@@ -206,13 +206,16 @@ jobs:
             found=$((found + 1))
           done
           if [ "$found" -eq 0 ]; then echo "The workspace has no installed $PACKAGE."; exit 1; fi
+      # The catalog records each read of a table in WIRELAB_CATALOG_READS, for the check of the reads after the probe.
       - name: Run the probe of the arm
+        id: probe
         working-directory: packages/rig
         env:
           RIG: "1"
           RIG_ARM: ${{ matrix.id }}
           RIG_ARM_KIND: ${{ matrix.kind }}
           RIG_REPORT: ${{ runner.temp }}/rig-arm.json
+          WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads
         run: pnpm exec vitest run src/probes --reporter=default
       # An arm with the rung container (the field rungs of src/arms.json) also runs the container arm of its probe. A
       # fault proxy in a Docker container carries each reply of the scripted peer to the client (src/container/).
@@ -234,7 +237,15 @@ jobs:
           RIG_PROXY_PORTS: "9200-9215"
           RIG_PROXY_RECORDS: ${{ runner.temp }}/rig-proxy
           RIG_REPORT: ${{ runner.temp }}/rig-arm.json
+          WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads
         run: pnpm exec vitest run .container.test.ts --reporter=default
+      # The check fails when the arm read a table that the static scan of src/arm-reach.ts does not give for it. Then a
+      # change of that table does not start the arm. The report rig-arm-reads.json names each read and its stack.
+      - name: Check the catalog reads against the scan
+        if: ${{ !cancelled() && steps.probe.outcome != 'skipped' }}
+        env:
+          ARM: ${{ matrix.id }}
+        run: node packages/rig/src/arm-reads.ts "$ARM" "$RUNNER_TEMP/catalog-reads" "$RUNNER_TEMP/rig-arm-reads.json"
       - name: Save the log of the fault proxy
         if: always() && matrix.container == 'true'
         run: docker logs rig-proxy > "$RUNNER_TEMP/rig-proxy/proxy.log" 2>&1 || echo "The fault proxy has no log."

@@ -27,12 +27,14 @@ import transportGlobals from "./data/transport-globals.json" with { type: "json"
 import transports from "./data/transports.json" with { type: "json" };
 import upstream from "./data/upstream.json" with { type: "json" };
 import usage from "./data/usage.json" with { type: "json" };
+import { withReadRecord } from "./reads.ts";
 import { type Catalog, type RawTables, parseCatalog } from "./schema.ts";
 
 export * from "./schema.ts";
 export * from "./priority.ts";
 export * from "./measures.ts";
 export * from "./transports.ts";
+export * from "./reads.ts";
 
 /** The raw tables of the files, before the check. */
 export const rawTables: RawTables = {
@@ -63,5 +65,8 @@ export const rawTables: RawTables = {
   probes,
 };
 
-/** The catalog, checked. An import of this module throws an error when a table has a problem. */
-export const catalog: Catalog = parseCatalog(rawTables);
+/**
+ * The catalog, checked. An import of this module throws an error when a table has a problem. When the environment variable
+ * `WIRELAB_CATALOG_READS` names a folder, each read of a table adds a line to the record in that folder (`withReadRecord`).
+ */
+export const catalog: Catalog = withReadRecord(parseCatalog(rawTables));

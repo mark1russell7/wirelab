@@ -18,6 +18,7 @@ import {
   importsOf,
   namesPath,
   reachesFromOutside,
+  readsOutsideScan,
   smokeRows,
   stampPaths,
   tableOf,
@@ -318,6 +319,43 @@ describe("a change to the data of the catalog", () => {
   it("starts the plan for a change of the data", () => {
     const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
     expect(workflow).toMatch(/\n {12}packages\/catalog\/src\/data\/\*\*\n/);
+  });
+});
+
+describe("the check of the catalog reads of an arm", () => {
+  // The code of the C017 arms reads only the dimensions. The test files of C020 give `catalog` to a call.
+  const c017 = ARMS.find((arm) => arm.class === "C017") as Arm;
+  const c020 = ARMS.find((arm) => arm.class === "C020") as Arm;
+  const check = (arm: Arm, table: string, files: string[]) => readsOutsideScan(arm, ARMS, texts, [{ table, files }]);
+
+  it("passes a read of a table that the scan gives", () => {
+    const result = check(c017, "classDimensions", [src("probes/c017.ts"), src("probes/c017.test.ts")]);
+    expect(result.scanned).toEqual(new Set(["classDimensions"]));
+    expect(result.read).toEqual(new Set(["classDimensions"]));
+    expect(result.outside).toEqual([]);
+  });
+
+  it("finds a read of the arm that the scan does not give", () => {
+    const read = { table: "findings", files: [src("probes/c017.ts"), src("probes/c017.test.ts")] };
+    expect(readsOutsideScan(c017, ARMS, texts, [read]).outside).toEqual([read]);
+  });
+
+  it("finds a read of a worker entry, because a worker starts it by its URL", () => {
+    expect(check(c017, "findings", [src("workers/a-new-entry.ts")]).outside).toHaveLength(1);
+    expect(check(c017, "findings", []).outside).toHaveLength(1);
+  });
+
+  it("does not count a read of another test file of the run", () => {
+    const result = check(c017, "findings", [src("probes/c005.test.ts")]);
+    expect(result.outside).toEqual([]);
+    expect(result.others).toBe(1);
+    expect(result.read).toEqual(new Set());
+  });
+
+  it("passes each read of an arm whose closure can read any table", () => {
+    const result = check(c020, "findings", [src("probes/c020.test.ts")]);
+    expect(result.scanned).toBeUndefined();
+    expect(result.outside).toEqual([]);
   });
 });
 
