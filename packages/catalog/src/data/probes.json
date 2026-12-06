@@ -101,7 +101,9 @@
   },
   {
     "class": "C018",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c018.ts",
+    "note": "A frame boundary that moves: tableFromIPC of apache-arrow 21.2.0 with a Tensor or SparseTensor message before a RecordBatch, a reader of dns-packet 5.6.1 that moves by streamDecode.bytes, and the IPC transport of viem 2.58.0 after a stray closing brace, each against a reference reader that frames by the declared length. It finds F0197, F0216 and F0152. No arm proves it yet (W26-R84)."
   },
   {
     "class": "C019",
