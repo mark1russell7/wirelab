@@ -206,6 +206,7 @@ jobs:
             found=$((found + 1))
           done
           if [ "$found" -eq 0 ]; then echo "The workspace has no installed $PACKAGE."; exit 1; fi
+      # The catalog records each read of a table in WIRELAB_CATALOG_READS. The job reads checks these records.
       - name: Run the probe of the arm
         working-directory: packages/rig
         env:
@@ -213,6 +214,7 @@ jobs:
           RIG_ARM: ${{ matrix.id }}
           RIG_ARM_KIND: ${{ matrix.kind }}
           RIG_REPORT: ${{ runner.temp }}/rig-arm.json
+          WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads/${{ matrix.id }}
         run: pnpm exec vitest run src/probes --reporter=default
       # An arm with the rung container (the field rungs of src/arms.json) also runs the container arm of its probe. A
       # fault proxy in a Docker container carries each reply of the scripted peer to the client (src/container/).
@@ -234,6 +236,7 @@ jobs:
           RIG_PROXY_PORTS: "9200-9215"
           RIG_PROXY_RECORDS: ${{ runner.temp }}/rig-proxy
           RIG_REPORT: ${{ runner.temp }}/rig-arm.json
+          WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads/${{ matrix.id }}
         run: pnpm exec vitest run .container.test.ts --reporter=default
       - name: Save the log of the fault proxy
         if: always() && matrix.container == 'true'
@@ -246,13 +249,49 @@ jobs:
           path: |
             ${{ runner.temp }}/rig-arm-*.json
             ${{ runner.temp }}/rig-proxy
+            ${{ runner.temp }}/catalog-reads
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The check of the catalog reads of each arm. It fails when an arm read a table that the static scan of
+  # src/arm-reach.ts does not give for it. Then a change of that table does not start the arm. This job is separate
+  # from the job arms: it reads the records of the arms, and it starts no code of another repository.
+  reads:
+    name: Check the catalog reads against the scan
+    needs: [arms]
+    if: ${{ !cancelled() && needs.arms.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download the reports of the arms
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: rig-arm-*
+          path: ${{ runner.temp }}/arms
+      - name: Check the reads of each arm
+        run: node packages/rig/src/arm-reads.ts "$RUNNER_TEMP/arms" "$RUNNER_TEMP/rig-arm-reads.json"
+      - name: Upload the report of the reads
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-arm-reads
+          path: ${{ runner.temp }}/rig-arm-reads.json
           if-no-files-found: warn
           retention-days: 30
 
   rig-arms-ok:
     name: Rig arms OK
     if: ${{ !cancelled() }}
-    needs: [changes, plan, arms]
+    needs: [changes, plan, arms, reads]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
@@ -266,7 +305,7 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
           # The job arms skips when the plan reaches no arm. A failure of the plan still fails the gate.
-          allow-skip: arms
+          allow-skip: arms reads
       # The stamp of a run that started its plan and passed. A later run of the pull request with the same inputs starts no
       # plan. The smoke run keeps no stamp. This job keeps the stamp, not the job arms: the arms start the code of other
       # repositories.

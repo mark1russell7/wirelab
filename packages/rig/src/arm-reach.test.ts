@@ -18,6 +18,7 @@ import {
   importsOf,
   namesPath,
   reachesFromOutside,
+  readsOutsideScan,
   smokeRows,
   stampPaths,
   tableOf,
@@ -321,6 +322,43 @@ describe("a change to the data of the catalog", () => {
   });
 });
 
+describe("the check of the catalog reads of an arm", () => {
+  // The code of the C017 arms reads only the dimensions. The test files of C020 give `catalog` to a call.
+  const c017 = ARMS.find((arm) => arm.class === "C017") as Arm;
+  const c020 = ARMS.find((arm) => arm.class === "C020") as Arm;
+  const check = (arm: Arm, table: string, files: string[]) => readsOutsideScan(arm, ARMS, texts, [{ table, files }]);
+
+  it("passes a read of a table that the scan gives", () => {
+    const result = check(c017, "classDimensions", [src("probes/c017.ts"), src("probes/c017.test.ts")]);
+    expect(result.scanned).toEqual(new Set(["classDimensions"]));
+    expect(result.read).toEqual(new Set(["classDimensions"]));
+    expect(result.outside).toEqual([]);
+  });
+
+  it("finds a read of the arm that the scan does not give", () => {
+    const read = { table: "findings", files: [src("probes/c017.ts"), src("probes/c017.test.ts")] };
+    expect(readsOutsideScan(c017, ARMS, texts, [read]).outside).toEqual([read]);
+  });
+
+  it("finds a read of a worker entry, because a worker starts it by its URL", () => {
+    expect(check(c017, "findings", [src("workers/a-new-entry.ts")]).outside).toHaveLength(1);
+    expect(check(c017, "findings", []).outside).toHaveLength(1);
+  });
+
+  it("does not count a read of another test file of the run", () => {
+    const result = check(c017, "findings", [src("probes/c005.test.ts")]);
+    expect(result.outside).toEqual([]);
+    expect(result.others).toBe(1);
+    expect(result.read).toEqual(new Set());
+  });
+
+  it("passes each read of an arm whose closure can read any table", () => {
+    const result = check(c020, "findings", [src("probes/c020.test.ts")]);
+    expect(result.scanned).toBeUndefined();
+    expect(result.outside).toEqual([]);
+  });
+});
+
 describe("a plan that reaches no arm", () => {
   it("passes the gate with no arm job", () => {
     // A change to Markdown reaches no arm, so the plan can give an empty matrix.
@@ -328,8 +366,33 @@ describe("a plan that reaches no arm", () => {
     const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
     // The job arms then skips. The gate allows that skip, and a failure of the plan job still fails the gate.
     expect(workflow).toMatch(/\n {4}if: needs\.plan\.outputs\.matrix != '\[\]'\n/);
-    expect(workflow).toMatch(/\n {4}needs: \[changes, plan, arms\]\n/);
-    expect(workflow).toMatch(/\n {10}allow-skip: arms\n/);
+    expect(workflow).toMatch(/\n {4}needs: \[changes, plan, arms, reads\]\n/);
+    expect(workflow).toMatch(/\n {10}allow-skip: arms reads\n/);
+  });
+});
+
+describe("the job of the catalog reads", () => {
+  const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
+  /** This function gives the text of the job `id` of the workflow. */
+  const job = (id: string): string => {
+    const start = workflow.indexOf(`\n  ${id}:\n`);
+    const end = workflow.slice(start + 1).search(/\n {2}[\w-]+:\n/);
+    return workflow.slice(start, end < 0 ? undefined : start + 1 + end);
+  };
+
+  it("checks the reads after the arms, and checks out no code of another repository", () => {
+    // A step that starts code of this repository after a checkout of another repository is a poisonable step of CodeQL.
+    const reads = job("reads");
+    expect(reads).toMatch(/\n {4}needs: \[arms\]\n/);
+    expect(reads).toContain("node packages/rig/src/arm-reads.ts");
+    expect(reads).not.toContain("repository:");
+    expect(job("arms")).not.toContain("arm-reads.ts");
+  });
+
+  it("has the record of each arm in the folder of its id, in the report of the arm", () => {
+    const arms = job("arms");
+    expect(arms.split("WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads/${{ matrix.id }}\n")).toHaveLength(3);
+    expect(arms).toContain("            ${{ runner.temp }}/catalog-reads\n");
   });
 });
 

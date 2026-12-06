@@ -558,6 +558,51 @@ export function armReach(input: ReachInput): Map<string, string[]> {
   return new Map([...reach].filter(([, paths]) => paths.length > 0));
 }
 
+/** One read of a table of the catalog in the run of an arm. The files of the stack have the innermost file first. */
+export interface TableRead {
+  readonly table: string;
+  readonly files: readonly string[];
+}
+
+/** The result of `readsOutsideScan`. */
+export interface ReadCheck {
+  /** The tables that the scan gives for the arm, or undefined when the closure of the arm can read any table. */
+  readonly scanned: ReadonlySet<string> | undefined;
+  /** The tables that the arm read. */
+  readonly read: ReadonlySet<string>;
+  /** The reads of the arm whose table is not in `scanned`. */
+  readonly outside: readonly TableRead[];
+  /** The count of the reads of other files of the run. They do not count for the arm. */
+  readonly others: number;
+}
+
+/**
+ * This function compares the reads of the catalog in the run of `arm` with the tables that the static scan gives for it.
+ * The files of a read are paths of the repository. The arm job starts each test file of `src/probes`, so the record also
+ * has the reads of other arms. A read counts for the arm when its stack has no file of the rig. It also counts when the
+ * stack has a file of the closure, or a file that no source of the rig imports. A worker starts such an entry by its URL.
+ */
+export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: ReadonlyMap<string, string>, reads: Iterable<TableRead>): ReadCheck {
+  const graph = graphOf(texts, arms);
+  const closure = closureOf(arm, graph);
+  const scanned = catalogTables(texts, closure);
+  const imported = new Set([...graph.imports.values()].flat());
+  const read = new Set<string>();
+  const outside: TableRead[] = [];
+  let others = 0;
+  for (const one of reads) {
+    const rig = one.files.filter((path) => path.startsWith(`${RIG}/src/`));
+    const entry = (path: string): boolean => !imported.has(path) && !path.endsWith(".test.ts");
+    if (rig.length > 0 && !rig.some((path) => closure.has(path) || entry(path))) {
+      others += 1;
+      continue;
+    }
+    read.add(one.table);
+    if (scanned !== undefined && !scanned.has(one.table)) outside.push(one);
+  }
+  return { scanned, read, outside, others };
+}
+
 /** One row of the matrix of the workflow: one arm and one kind. */
 export interface ArmRow {
   readonly id: string;
