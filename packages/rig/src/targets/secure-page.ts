@@ -64,7 +64,7 @@ function loadOnSecurePage(): Promise<SockJsConstructor> {
   return loaded;
 }
 
-/** A timer that never starts. It has the methods of a timer of Node that a client can call. */
+/** A timer that does not start at any time. It has the methods of a timer of Node that a client can call. */
 interface HeldTimer {
   ref(): HeldTimer;
   unref(): HeldTimer;
@@ -72,8 +72,8 @@ interface HeldTimer {
 }
 
 /**
- * This function replaces `setTimeout` and `clearTimeout` with timers that never start. It gives the function that puts
- * back the real timers. A held timer of the client never starts after that.
+ * This function replaces `setTimeout` and `clearTimeout` with timers that do not start. It gives the function that
+ * puts back the real timers. A held timer of the client does not start after that.
  */
 export function holdTimers(): () => void {
   const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
