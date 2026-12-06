@@ -161,7 +161,9 @@
   },
   {
     "class": "C028",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c028.ts",
+    "note": "A structured or special value is written with the wrong codec: an array or an object filter value and an object rpc() argument with get: true of postgrest-js 2.119.2, and two adjacent stream arguments of signalr 11.0.0. A peer reads each value from the request. It finds F0172, F0173 and F0100. No arm proves it yet (W26-R87)."
   },
   {
     "class": "C029",

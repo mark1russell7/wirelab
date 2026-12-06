@@ -102,6 +102,33 @@ async function connect(server: ServerScript): Promise<{ hub: HubConnection; tran
   return { hub, transport };
 }
 
+/** The calls of a HubConnection that take stream arguments. */
+export type HubCall = "invoke" | "send" | "stream";
+
+/** The arguments and the stream ids of one invocation, as the server gets them. */
+export interface HubInvocation {
+  readonly arguments: readonly unknown[];
+  readonly streamIds: readonly string[];
+}
+
+/**
+ * This function starts a HubConnection on a scripted transport and makes the call `call` of the method `Upload` with
+ * `args`. It gives the first invocation that the server gets, or undefined when no invocation comes.
+ */
+export async function firstInvocation(call: HubCall, args: readonly unknown[]): Promise<HubInvocation | undefined> {
+  const { hub, transport } = await connect(() => undefined);
+  try {
+    if (call === "invoke") void hub.invoke("Upload", ...args).catch(() => undefined);
+    else if (call === "send") await hub.send("Upload", ...args);
+    else hub.stream("Upload", ...args);
+    await settle();
+    const first = transport.sent.find((item) => item.message.type === INVOCATION || item.message.type === STREAM_INVOCATION);
+    return first === undefined ? undefined : { arguments: first.message.arguments ?? [], streamIds: first.message.streamIds ?? [] };
+  } finally {
+    await hub.stop();
+  }
+}
+
 /** This function gives the text of a message of an upload stream: the item, or the Completion. */
 const uploadText = (message: HubMessage): string => (message.type === STREAM_ITEM ? `item ${String(message.item)}` : "completion");
 
