@@ -155,7 +155,9 @@
   },
   {
     "class": "C027",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c027.ts",
+    "note": "A value from the app goes raw into a delimited wire field: the room and the party of partysocket 1.3.0 with ? or #, and a metadata key of tus-js-client 4.3.1 and 5.0.0-pre3 with a space or a comma. A peer parses each request into its fields. It finds F0050 and F0189. No arm proves it yet (W26-R86)."
   },
   {
     "class": "C028",
