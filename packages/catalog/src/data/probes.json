@@ -167,7 +167,9 @@
   },
   {
     "class": "C029",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c029.ts",
+    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.16.1, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. It finds F0084, F0088, F0089 and F0066. No arm proves it yet (W26-R88)."
   },
   {
     "class": "C030",

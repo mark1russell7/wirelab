@@ -14,7 +14,7 @@ import type { LifecycleCell, LifecycleObservation, LifecycleState, LifecycleTarg
 export const SOCKET_IO = { package: "socket.io-client", version: "4.8.4" } as const;
 
 /** The OPEN packet of Engine.IO: the id of the session, no upgrade and long ping times. */
-const OPEN = `0${JSON.stringify({ sid: "rig", upgrades: [], pingInterval: 25_000, pingTimeout: 20_000, maxPayload: 1_000_000 })}`;
+export const OPEN: string = `0${JSON.stringify({ sid: "rig", upgrades: [], pingInterval: 25_000, pingTimeout: 20_000, maxPayload: 1_000_000 })}`;
 
 /** An EVENT packet of Socket.IO with an ack id: the type 2, the id and the arguments. */
 const EVENT = /^2(\d+)(\[.*)$/s;
