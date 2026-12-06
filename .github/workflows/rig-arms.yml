@@ -13,7 +13,8 @@
 # A pull request that changes only the lockfile or this file starts the smoke run: the two jobs of one arm with the rung
 # container. Each renovate pull request changes the lockfile, and each template sync changes this file. Before this
 # rule, such a pull request started each arm, about 138 jobs. The smoke run finds a break of the install, the runner
-# or a step of this file. rig-arms-nightly.yml starts each arm each night on the branch rig-arms/nightly, at the tip of
+# or a step of this file. A change of the lockfile counts only when it alters the closure of packages/rig. So a
+# renovate pull request for a package outside that closure starts no arm. rig-arms-nightly.yml starts each arm each night on the branch rig-arms/nightly, at the tip of
 # the default branch, and its check fails on the default branch when that run did not pass.
 # A dispatch starts each arm: gh workflow run rig-arms.yml -R mark1russell7/wirelab --ref <branch>
 #
@@ -122,6 +123,17 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The entry /lockfile of package-id tells if a change of the lockfile alters the closure of packages/rig
+      # (lockVerdict of arm-reach.ts). A fault of the install gives no reader, and then the change reaches each arm.
+      - id: lock
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- pnpm-lock.yaml; then exit 0; fi
+          if npm install --prefix "$RUNNER_TEMP/lock" --no-save --no-audit --no-fund --ignore-scripts @mark1russell7/package-id@0.1.4; then
+            echo "reader=$RUNNER_TEMP/lock/node_modules/@mark1russell7/package-id/build/lockfile.js" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The install of the lockfile reader failed, so the change of the lockfile reaches each arm."
+          fi
       # A pull request compares with the first parent of its merge commit. A dispatch compares with the empty tree, so
       # it reaches each arm. The smoke run keeps the two jobs of the first arm with the rung container.
       - id: arms
@@ -130,6 +142,7 @@ jobs:
           REF: ${{ github.ref }}
           DEFAULT: refs/heads/${{ github.event.repository.default_branch }}
           SMOKE: ${{ needs.changes.outputs.match != 'true' && needs.changes.outputs.smoke == 'true' }}
+          LOCK_READER: ${{ steps.lock.outputs.reader }}
         run: |
           if [ "$EVENT" = workflow_dispatch ] && [ "$REF" = "$DEFAULT" ]; then
             echo "::error::A dispatch on the default branch could write a cache from the code of another repository. Start it on another branch."

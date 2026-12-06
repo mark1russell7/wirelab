@@ -403,6 +403,44 @@ export function changedClasses(path: string, data: CatalogData): Set<string> | u
 /** The workflow of the arm jobs. */
 export const RIG_WORKFLOW = ".github/workflows/rig-arms.yml";
 
+/** The lockfile of the workspace. */
+export const LOCKFILE = "pnpm-lock.yaml";
+
+/**
+ * The parts of the entry `/lockfile` of `@mark1russell7/package-id` that `lockVerdict` uses. The plan job installs the
+ * entry with `npm install --no-save`, because the job has no install of the workspace.
+ */
+export interface LockReader {
+  parsePnpmLock(text: string): unknown;
+  closureChange(before: unknown, after: unknown, roots: readonly string[]): { settings: readonly string[]; importers: readonly string[]; packages: readonly { purl: string; kind: string }[] };
+  closureChanged(change: { settings: readonly string[]; importers: readonly string[]; packages: readonly unknown[] }): boolean;
+}
+
+/** The verdict of a change of the lockfile for the closure of the rig, with the lines that tell why. */
+export interface LockVerdict {
+  /** True when the change alters a setting, an importer or a package of the closure of the importer of the rig. */
+  readonly changed: boolean;
+  readonly lines: readonly string[];
+}
+
+/**
+ * This function gives the verdict of a change of the lockfile from `before` to `after` for the closure of the rig. The
+ * closure is the importer `packages/rig`, the importers that it links and each package that they reach. The arm job
+ * installs the whole workspace, but the probe of an arm loads only this closure.
+ */
+export function lockVerdict(reader: LockReader, before: string, after: string): LockVerdict {
+  const change = reader.closureChange(reader.parsePnpmLock(before), reader.parsePnpmLock(after), [RIG]);
+  const changed = reader.closureChanged(change);
+  const lines = [
+    `The change of ${LOCKFILE} ${changed ? "alters" : "does not alter"} the closure of ${RIG}.`,
+    ...change.settings.map((one) => `  setting ${one}`),
+    ...change.importers.map((one) => `  importer ${one}`),
+    ...change.packages.slice(0, 20).map((one) => `  ${one.kind} ${one.purl}`),
+    ...(change.packages.length > 20 ? [`  and ${String(change.packages.length - 20)} more packages`] : []),
+  ];
+  return { changed, lines };
+}
+
 /**
  * The files and folders at the root that an arm job does not read, each with its reason. A folder ends with `/`. A path
  * of this list still reaches an arm when a source file of the closure of the arm names it.
@@ -501,6 +539,11 @@ export interface ReachInput {
    * rig reaches each arm.
    */
   readonly manifests?: ReadonlyMap<string, string>;
+  /**
+   * The verdict of a change of the lockfile for the closure of the rig (`lockVerdict`). Without it, a change of the
+   * lockfile reaches each arm.
+   */
+  readonly lock?: Pick<LockVerdict, "changed">;
 }
 
 /**
@@ -510,7 +553,7 @@ export interface ReachInput {
  * `reachesFromOutside` is true. Each other path of the rig reaches each arm.
  */
 export function armReach(input: ReachInput): Map<string, string[]> {
-  const { arms, baseArms, changed, texts, baseTexts, catalog, manifests } = input;
+  const { arms, baseArms, changed, texts, baseTexts, catalog, manifests, lock } = input;
   const workspace = manifests === undefined ? undefined : workspaceFolders(manifests);
   const onlyTypes = (path: string): boolean => {
     const after = texts.get(path);
@@ -533,6 +576,9 @@ export function armReach(input: ReachInput): Map<string, string[]> {
         const before = baseArms?.find((one) => one.id === arm.id);
         if (before === undefined || JSON.stringify(before) !== JSON.stringify(arm)) add(arm, path);
       }
+    } else if (path === LOCKFILE && lock?.changed === false) {
+      // The change alters no package of the closure of the rig, so the install of each arm loads the same code.
+      continue;
     } else if (path.endsWith(".md")) {
       // No code of the rig or of its workspace packages reads Markdown.
       continue;
