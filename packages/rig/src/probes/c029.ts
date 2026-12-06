@@ -26,7 +26,7 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 
 /**
  * The finding of each case that fails on the versions of the rig. `mqtt` 5.16.1 copies the options of the app into a
- * PUBLISH: DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). With a pid,
+ * PUBLISH. It sends DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). With a pid,
  * `socket.io-client` 4.8.4 takes a string as the last argument of an event as the offset (F0066).
  */
 export const KNOWN: Readonly<Record<string, string>> = {

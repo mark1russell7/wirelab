@@ -163,7 +163,7 @@ export function connectLines(payload: string): string[] {
  */
 export async function reconnectLines(last: readonly unknown[], signal?: AbortSignal): Promise<string[]> {
   let connections = 0;
-  let second: string | undefined;
+  const payloads: string[] = [];
   let arrived: () => void = () => undefined;
   const arrival = new Promise<void>((resolve) => {
     arrived = resolve;
@@ -183,7 +183,7 @@ export async function reconnectLines(last: readonly unknown[], signal?: AbortSig
         socket.send(`42${JSON.stringify(last)}`);
         return;
       }
-      second ??= text.slice(2);
+      payloads.push(text.slice(2));
       arrived();
     });
   });
@@ -209,6 +209,7 @@ export async function reconnectLines(last: readonly unknown[], signal?: AbortSig
     await delay(10);
     for (const socket of server.clients) socket.terminate();
     await Promise.race([arrival, delay(WINDOW_MS)]);
+    const [second] = payloads;
     return second === undefined ? [NO_REQUEST] : connectLines(second);
   } finally {
     client.close();
