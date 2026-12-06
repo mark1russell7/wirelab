@@ -283,7 +283,9 @@
   },
   {
     "class": "C049",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c049.ts",
+    "note": "A client does not send its credentials on a path that needs them. With an accessToken callback, the first phx_join of @supabase/realtime-js 2.119.2 has no token (F0017). With withCredentials false, the Fetch transport of engine.io-client 6.6.8 sends no same-origin cookie (F0025). No arm proves it yet (W26-R92)."
   },
   {
     "class": "C050",

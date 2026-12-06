@@ -54,7 +54,7 @@ function pathCase(one: PathCase): ValueCase {
 }
 
 /** This function gives the body of `request` as bytes. */
-const bodyOf = (request: IncomingMessage): Promise<Buffer> =>
+export const bodyOf = (request: IncomingMessage): Promise<Buffer> =>
   new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -63,14 +63,14 @@ const bodyOf = (request: IncomingMessage): Promise<Buffer> =>
   });
 
 /** This function starts `server` on the route of the peer. It gives the authority of its URLs, for example `127.0.0.1:9200`. */
-async function listen(server: Server): Promise<string> {
+export async function listen(server: Server): Promise<string> {
   const { host, port } = peerListen();
   await new Promise<void>((resolve) => server.listen(port, host, () => resolve()));
   return peerAddressOf(server).authority;
 }
 
 /** This function ends each connection of `server` at once, and then closes it. */
-async function closeServer(server: Server): Promise<void> {
+export async function closeServer(server: Server): Promise<void> {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
 }
