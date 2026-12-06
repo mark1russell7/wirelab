@@ -173,7 +173,9 @@
   },
   {
     "class": "C030",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c030.ts",
+    "note": "The client exceeds or miscounts a limit that the peer announced: the Maximum Packet Size, the Receive Maximum, the Maximum QoS and Retain Available of a CONNACK for mqtt 5.16.1, the maxPayload of engine.io-client 6.6.8 with base64, and the attachment count of socket.io-client 4.8.4. A peer measures each packet. It finds F0082, F0083, F0118, F0119, F0024 and F0067. No arm proves it yet (W26-R89)."
   },
   {
     "class": "C031",
