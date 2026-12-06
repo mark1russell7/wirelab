@@ -94,6 +94,7 @@ W26-R81 gives C012 a probe at the rung `process`: 56 gated pairs, 296 gaps and 1
 W26-R82 gives C014 a probe at the rung `process`: 57 gated pairs, 296 gaps and 15 planned pairs. Each case starts one peer script on a client and on the native `WebSocket` of Node.js, and compares their `open`, `error` and `close` events. Each peer listens on the loopback address.
 W26-R83 gives C015 a probe at the rung `process`: 58 gated pairs, 296 gaps and 14 planned pairs. Each case makes one close with a bad code or reason after the open. The case gives the result, the state and the first end. Each peer listens on the loopback address.
 W26-R84 gives C018 a probe at the rung `process`: 59 gated pairs, 296 gaps and 13 planned pairs. Each case gives one stream of frames to a reader of the package and to a reference reader. The reference reader frames by the declared length. The IPC peer of `viem` listens on a local socket.
+W26-R85 gives C019 a probe at the rung `process`: 60 gated pairs, 296 gaps and 12 planned pairs. Each case gives a bad frame to a transport of `viem`, and then valid replies. The IPC peer listens on a local socket, and the WebSocket peer listens on the loopback address.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 

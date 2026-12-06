@@ -107,7 +107,9 @@
   },
   {
     "class": "C019",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c019.ts",
+    "note": "Resynchronization after a framing error: the IPC transport of viem 2.58.0 after a stray closing brace, also with a reply split inside a value, and its WebSocket transport after a frame that is not JSON. After the bad frame, each request gets its reply or a rejection that is not a timeout, and the peer has one open socket. It finds F0152 and F0154. No arm proves it yet (W26-R85)."
   },
   {
     "class": "C020",
