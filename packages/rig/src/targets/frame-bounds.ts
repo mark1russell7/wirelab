@@ -314,13 +314,17 @@ const RESOLVED = "resolved 1";
 /** The count of requests of an IPC case. Each request waits for its reply up to 1 s. */
 const REQUESTS = 3;
 
+/** The time in milliseconds between the two parts of a reply that the IPC peer splits. */
+const SPLIT_GAP_MS = 50;
+
 /**
  * This function starts an IPC peer that answers each JSON-RPC request. Before its first reply, it writes the bytes
  * `before`. Then it sends `REQUESTS` requests with `eth_chainId` over the IPC transport of `release`, one at a time, and
- * gives the result of each request.
+ * gives the result of each request. When `split` has a value, the peer writes its first reply in two parts. The second
+ * part starts at the character `split` of the reply, after `SPLIT_GAP_MS`.
  */
-export async function ipcLines(release: ViemRelease, before: string): Promise<string[]> {
-  const name = `wirelab-c018-${String(process.pid)}-${String(Math.random()).slice(2, 10)}`;
+export async function ipcLines(release: ViemRelease, before: string, split?: number): Promise<string[]> {
+  const name = `wirelab-ipc-${String(process.pid)}-${String(Math.random()).slice(2, 10)}`;
   const path = process.platform === "win32" ? `\\\\.\\pipe\\${name}` : join(tmpdir(), `${name}.sock`);
   let replies = 0;
   const sockets = new Set<Socket>();
@@ -334,9 +338,17 @@ export async function ipcLines(release: ViemRelease, before: string): Promise<st
       text = "";
       for (const part of parts) {
         const request = JSON.parse(part) as { readonly id: number };
-        const prefix = replies === 0 ? before : "";
+        const first = replies === 0;
         replies += 1;
-        socket.write(`${prefix}{"jsonrpc":"2.0","id":${String(request.id)},"result":"0x1"}\n`);
+        const reply = `${first ? before : ""}{"jsonrpc":"2.0","id":${String(request.id)},"result":"0x1"}\n`;
+        if (!first || split === undefined) socket.write(reply);
+        else {
+          const at = before.length + split;
+          socket.write(reply.slice(0, at));
+          setTimeout(() => {
+            if (!socket.destroyed) socket.write(reply.slice(at));
+          }, SPLIT_GAP_MS);
+        }
       }
     });
   });
