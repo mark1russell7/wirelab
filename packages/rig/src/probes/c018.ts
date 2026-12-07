@@ -3,7 +3,7 @@
  * boundary moves. Each case gives one stream of frames to a reader of the package and to a reference reader.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C018";
@@ -36,3 +36,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes": "F0216",
   "viem/ipc-frames | separator of a batch | the peer writes a stray closing brace before its first reply": "F0152",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}
