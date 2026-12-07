@@ -69,7 +69,7 @@ A higher rung adds a real network, a cluster, a kernel or a device. Each of thes
 - Only the rung `process` gives the trait `in-process`, and each in-process class needs it. Thus `rigCoverage` makes its higher pairs infeasible, and they are not gaps.
 - The test of the map compares the classes with the trait to the catalog. It also finds each pair of an in-process or a code class above the rung `process`.
 
-W26-R101 gives the layer `in-process` to 12 classes. Each reason comes from the probe of the class and its findings.
+W26-R101 gives the layer `in-process` to 12 classes. W26-R105 gives it to C045. Each reason comes from the probe of the class and its findings.
 
 | Class | Why it has no wire layer |
 | --- | --- |
@@ -81,6 +81,7 @@ W26-R101 gives the layer `in-process` to 12 classes. Each reason comes from the 
 | C038 | The probe makes storage keys from complete keys in a local file or a cache. |
 | C039 | The probe parses complete values of a header or a schema text. |
 | C040 | The verdict is the Accept value that the client makes before the request. |
+| C045 | The verdict is the delay that the client schedules on a fake clock. A split or a delay of a reply keeps the `Retry-After` value. |
 | C048 | The probe derives values from a URL from the app. A TLS peer at `process` can capture the server name of F0116. |
 | C050 | The client decides the security of a URL before it connects. |
 | C051 | The probe removes a global for one call. |
@@ -92,10 +93,9 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | --- | --- |
 | C005, C006, C011, C012 | Their resources, closes and errors come from a real connection. |
 | C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. |
-| C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. |
+| C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. W26-R104 gives it a container arm. |
 | C042 | The options act on real retries, timeouts, signals and reconnects (F0065, F0194, F0043). |
 | C043 | F0059 acts on a real reconnect. The values of F0075 and F0169 come in frames and replies of the peer. |
-| C045 | F0170 reads the `Retry-After` of a reply. F0063 acts on the backoff after real failures. |
 | C002 | Its keys come from the peer. Its probe is planned. |
 | C018 | The decoder finds frame boundaries in a stream. The proxy splits the frames. |
 
@@ -153,6 +153,7 @@ W26-R99 gives C014, C044 and C049 a container arm: 80 gated pairs, 287 gaps and 
 W26-R100 gives C015 and C019 a container arm: 82 gated pairs, 285 gaps and 1 planned pair. At the rung `container`, 27 pairs are gated and 25 are gaps.
 W26-R101 gives 12 classes the layer `in-process`, so their 72 higher pairs are infeasible: 296 pairs, 82 gated, 213 gaps and 1 planned. At `container`, 27 pairs are gated and 13 are gaps. Each higher rung has 40 gaps.
 W26-R103 gives C022 and C023 a container arm: 84 gated pairs, 211 gaps and 1 planned pair. At `container`, 29 pairs are gated and 11 are gaps.
+W26-R104 gives C036 a container arm: 85 gated pairs and 210 gaps. W26-R105 gives C045 the layer `in-process`, so its 6 higher pairs are infeasible. The map has 290 pairs: 85 gated, 204 gaps and 1 planned. At `container`, 30 pairs are gated and 9 are gaps. Each higher rung has 39 gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 

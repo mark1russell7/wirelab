@@ -1,7 +1,7 @@
 /**
- * The helpers of the scenarios of the probes of C008 and C004. They are a WebSocket peer, an HTTP peer, and a wait
- * for the documented outcome of a client. Each peer listens on the route of `src/peer-route.ts`. Thus at the rung
- * `container`, the client connects to the fault proxy, and the proxy connects to the peer.
+ * The helpers of the scenarios of the probes of C008, C004 and C036. They are a WebSocket peer, an HTTP peer, and a
+ * wait for the documented outcome of a client. Each peer listens on the route of `src/peer-route.ts`. Thus at the
+ * rung `container`, the client connects to the fault proxy, and the proxy connects to the peer.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
