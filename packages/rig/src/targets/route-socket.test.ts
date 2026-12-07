@@ -1,6 +1,7 @@
+import { connect } from "node:net";
 import { describe, expect, it } from "vitest";
 import { peerConnections } from "./escape-peer.ts";
-import { routeSockets, startRoutePeer } from "./route-socket.ts";
+import { routeSockets, startRoutePeer, startRouteTcpPeer } from "./route-socket.ts";
 
 /** The rung `process`: no route in the environment, so each peer listens on the loopback address. */
 const env = {};
@@ -89,5 +90,76 @@ describe("routeSockets", () => {
     }
     expect(sockets.ledger.finished).toBe(true);
     expect(sockets.ledger.openConnections()).toEqual([]);
+  });
+  it("greets each connection, and refuses only the upgrade that the option names, with one request", async () => {
+    const attempts: number[] = [];
+    const sockets = await routeSockets(() => undefined, env, {
+      onOpen: (side) => side.deliver(`hello ${String(side.connection)}`),
+      refuse: (attempt) => {
+        attempts.push(attempt);
+        return attempt === 1;
+      },
+    });
+    try {
+      const first = new sockets.Socket("ws://service.invalid/");
+      const hello = once<MessageEvent>(first, "message");
+      await once(first, "open");
+      expect((await hello).data).toBe("hello 0");
+      // A refused upgrade gets the status 403. The `WebSocket` of Node.js sends a request again after a 401.
+      const refused = new sockets.Socket("ws://service.invalid/");
+      let opened = false;
+      refused.addEventListener("open", () => (opened = true));
+      expect((await once<CloseEvent>(refused, "close")).code).toBe(1006);
+      expect(opened).toBe(false);
+      const third = new sockets.Socket("ws://service.invalid/");
+      await once(third, "open");
+      expect(attempts).toEqual([0, 1, 2]);
+      expect(sockets.peers).toHaveLength(2);
+    } finally {
+      await sockets.close();
+    }
+  });
+
+  it("makes clients of the package ws, which fire the events of close() in a later task", async () => {
+    const sockets = await routeSockets((side, data) => side.deliver(data), env, { client: "ws" });
+    try {
+      const early = new sockets.Socket("ws://service.invalid/");
+      const events: string[] = [];
+      early.addEventListener("error", () => events.push("error"));
+      const closed = once(early, "close");
+      early.close();
+      events.push("after close()");
+      await closed;
+      expect(events).toEqual(["after close()", "error"]);
+      const client = new sockets.Socket("ws://service.invalid/echo");
+      await once(client, "open");
+      const message = once<MessageEvent>(client, "message");
+      client.send("rig");
+      expect((await message).data).toBe("rig");
+      expect(new URL(client.url).pathname).toBe("/echo");
+    } finally {
+      await sockets.close();
+    }
+  });
+});
+
+describe("startRouteTcpPeer", () => {
+  it("gives each connection to its function, resets one by the ledger, and counts the connections on close", async () => {
+    const before = peerConnections();
+    const got: number[] = [];
+    const peer = await startRouteTcpPeer((socket, connection) => {
+      got.push(connection);
+      socket.write("hello");
+    }, env);
+    const client = connect(peer.port, peer.host);
+    const hello = await new Promise<string>((resolve) => client.once("data", (chunk: Buffer) => resolve(String(chunk))));
+    expect(hello).toBe("hello");
+    const ended = new Promise<string>((resolve) => client.once("error", (error: NodeJS.ErrnoException) => resolve(error.code ?? "")).once("close", () => resolve("close")));
+    expect(peer.ledger.end(0, "reset")).toBe(true);
+    expect(["ECONNRESET", "close"]).toContain(await ended);
+    await peer.close();
+    expect(got).toEqual([0]);
+    expect(peer.ledger.records()).toMatchObject([{ connection: 0, by: "peer", how: "reset" }]);
+    expect(peerConnections() - before).toBe(1);
   });
 });

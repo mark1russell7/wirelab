@@ -66,6 +66,8 @@ The probe C005 also has an arm at the rung `container`. `engine.io-client` with 
 
 The probe C006 also has an arm at the rung `container`. `graphql-ws` and `@supabase/realtime-js` start 20 cycles on a WebSocket peer of `routeSockets`. After each cycle, the case reads the registration count and the open connections of the ledger.
 
+The probes C011 and C012 also have arms at the rung `container`. The ledger ends the first connection of each client, and the case reads the second connection. `startRouteTcpPeer` gives the TCP peer of the `mqtt` broker. The option `refuse` of `routeSockets` fails an upgrade.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

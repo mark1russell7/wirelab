@@ -93,7 +93,7 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | --- | --- |
 | C005 | Its resources and closes come from a real connection. W26-R113 gives it a container arm with a connection ledger. |
 | C006 | Its registrations come from a real connection. W26-R114 gives it a container arm with a connection ledger. |
-| C011, C012 | Their closes and errors come from a real connection. |
+| C011, C012 | Their closes and errors come from a real connection. W26-R115 gives each a container arm with a connection ledger. |
 | C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. W26-R112 gives it a container arm. |
 | C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. W26-R104 gives it a container arm. |
 | C042 | The method, the redirect mode and the signal act on real requests (F0176, F0194). W26-R106 gives it a container arm. |
@@ -165,6 +165,8 @@ W26-R112 gives C010 a container arm: 89 gated pairs, 200 gaps and 1 planned pair
 W26-R113 gives C005 a container arm: 90 gated pairs, 199 gaps and 1 planned pair. At `container`, 35 pairs are gated and 4 are gaps.
 
 W26-R114 gives C006 a container arm: 91 gated pairs, 198 gaps and 1 planned pair. At `container`, 36 pairs are gated and 3 are gaps.
+
+W26-R115 gives C011 and C012 container arms: 93 gated pairs, 196 gaps and 1 planned pair. At `container`, 38 pairs are gated and 1 is a gap.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -298,6 +300,18 @@ The container arm of C006 (W26-R114) starts the cycles of each target on a WebSo
 - Each known fail keeps the outcome of the rung `process`: a growth of 19 registrations and no growth of the connections.
 - The test pins the text of each outcome, not only the line of the case.
 - No arm of C006 exists.
+
+The container arms of C011 and C012 (W26-R115) start each target on a peer on the route. Each target has a switch `via`.
+
+- The `rxjs`, `pusher-js` and `signalr` cases use a WebSocket peer of `routeSockets`. The `mqtt` cases use a broker on a TCP peer of `startRouteTcpPeer`.
+- For a loss, the ledger resets the first connection. For a refused connection, the peer refuses an upgrade with the status 403.
+- The `WebSocket` of Node.js sends an upgrade request again after a 401. Thus the peer does not use 401.
+- Each case keeps the frames of each connection of the peer. It compares the frames of the new connection with the model.
+- The `rxjs` cases use the `WebSocket` of the package `ws`. The `WebSocket` of Node.js 24 fires `error` and `close` in `close()` before the open.
+- That order hides F0001, because the second subscriber does not exist at the time of the error. The standard puts the events in a later task.
+- The `@microsoft/signalr/ack-timer` peer sends its invocation after the first ping. An invocation in the read of the handshake reply gets no sequence id (F0103).
+- Each known fail keeps the outcome of the rung `process`. The tests pin the text of each outcome.
+- No arm of C011 or C012 exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
