@@ -13,7 +13,7 @@ import PartySocket from "partysocket";
 import { WebSocket } from "ws";
 import { outcomeOf } from "../outcome.ts";
 import { startPeer } from "../peer-route.ts";
-import { openWsPeer } from "./escape-peer.ts";
+import { closeScriptedPeer, countPeerConnections, openWsPeer } from "./escape-peer.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The time limit of each call, in milliseconds. */
@@ -21,20 +21,6 @@ const LIMIT_MS = 5_000;
 
 /** The form of a target: in memory, or with a peer on the route. */
 export type OptionVia = "memory" | "wire";
-
-/** The count of the connections that the peers of the wire cases accepted. */
-let accepted = 0;
-
-/** This function gives the count of the connections that the peers of the wire cases accepted since the start of the process. */
-export function optionPeerConnections(): number {
-  return accepted;
-}
-
-/** This function closes the scripted peer `peer`, and adds the count of its connections to `accepted`. */
-async function closePeer(peer: ScriptedServer): Promise<void> {
-  accepted += new Set(peer.requests.map((one) => one.connection)).size;
-  await peer.close();
-}
 
 /** This function gives a case whose call gives its values, or throws. */
 function caseOf(
@@ -97,7 +83,7 @@ async function graphqlEndpoint(via: OptionVia, batch: boolean): Promise<GraphqlE
   }
   const reply = { status: 200, fields: { "content-type": "application/json" }, body: JSON.stringify(batch ? [RESULT] : RESULT) };
   const peer = await startPeer({ routes: [{ method: "GET", path: GRAPHQL_PATH, replies: [reply] }, { method: "POST", path: GRAPHQL_PATH, replies: [reply] }] });
-  return { url: `${peer.url}${GRAPHQL_PATH}`, fetch: undefined, methods: () => peer.requests.map((one) => one.method), close: () => closePeer(peer) };
+  return { url: `${peer.url}${GRAPHQL_PATH}`, fetch: undefined, methods: () => peer.requests.map((one) => one.method), close: () => closeScriptedPeer(peer) };
 }
 
 /** This function gives the values of the methods of the requests of a call: one line for each request. */
@@ -211,7 +197,7 @@ async function withObjectPeer(redirect: boolean, use: (peer: ScriptedServer) => 
   try {
     return await use(peer);
   } finally {
-    await closePeer(peer);
+    await closeScriptedPeer(peer);
   }
 }
 
@@ -340,7 +326,7 @@ async function connectParty(options: PartyOptions, change: (socket: PartySocket)
     got = resolve;
   });
   const peer = await openWsPeer((_socket, request) => {
-    accepted += 1;
+    countPeerConnections();
     got(request.url ?? "");
   });
   const socket = new PartySocket({ host: peer.authority, protocol: "ws", startClosed: true, maxRetries: 0, WebSocket, ...options });

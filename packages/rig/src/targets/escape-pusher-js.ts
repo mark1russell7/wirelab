@@ -10,16 +10,16 @@ import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
 /** The class `Pusher`. The CommonJS build gives it as the default export. */
 const Pusher = pusherModule as unknown as typeof pusherModule.default;
 
-/** The frame `pusher:connection_established` of a connection. */
-const ESTABLISHED = JSON.stringify({ event: "pusher:connection_established", data: JSON.stringify({ socket_id: "1.1", activity_timeout: 120 }) });
+/** The frame `pusher:connection_established` of a connection. The peer of C043 sends it too. */
+export const ESTABLISHED: string = JSON.stringify({ event: "pusher:connection_established", data: JSON.stringify({ socket_id: "1.1", activity_timeout: 120 }) });
 
-/** This function gives the options of a client for `peer`, with no retry of other transports. */
-const options = (peer: PeerAddress): ConstructorParameters<typeof Pusher>[1] => ({ cluster: "mt1", wsHost: peer.host, wsPort: peer.port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
+/** This function gives the options of a client for `peer`, with no retry of other transports. The peer of C043 uses them too. */
+export const pusherOptions = (peer: PeerAddress): ConstructorParameters<typeof Pusher>[1] => ({ cluster: "mt1", wsHost: peer.host, wsPort: peer.port, forceTLS: false, enabledTransports: ["ws"], enableStats: false });
 
 /** This function starts a peer that sends `frame` as its first frame, and gives the first `error` event or the state `connected`. */
 async function handshakeError(frame: string): Promise<EscapeOutcome> {
   const peer = await startWsPeer((socket) => socket.send(frame));
-  const client = new Pusher("app-key", options(peer));
+  const client = new Pusher("app-key", pusherOptions(peer));
   return settleWithin(3_000, (settle) => {
     client.connection.bind("error", (event: { readonly type: string }) => settle(`error event: ${event.type}`));
     client.connection.bind("connected", () => settle("connected"));
@@ -41,7 +41,7 @@ async function presence(channelData: string): Promise<EscapeOutcome> {
     socket.send(ESTABLISHED);
   });
   const client = new Pusher("app-key", {
-    ...options(peer),
+    ...pusherOptions(peer),
     channelAuthorization: {
       customHandler: (_params: unknown, callback: (error: Error | null, data: { auth: string; channel_data: string }) => void) =>
         callback(null, { auth: "app-key:signature", channel_data: channelData }),

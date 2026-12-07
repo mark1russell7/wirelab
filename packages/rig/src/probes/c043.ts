@@ -1,9 +1,9 @@
 /**
- * The probe of the class C043. An explicit falsy value is treated as absent. Each case starts a client in memory with one
- * falsy value, and compares the result with the documented meaning of that value.
+ * The probe of the class C043. An explicit falsy value is treated as absent. Each case starts a client with one falsy
+ * value, and compares the result with the documented meaning of that value.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C043";
@@ -43,3 +43,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "@microsoft/signalr/client-results | result | 0 | two handlers give 7 and 0": "F0111",
   "@microsoft/signalr/client-results | result | false | two handlers give true and false": "F0111",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

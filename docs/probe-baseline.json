@@ -248,7 +248,7 @@
     "class=C042&env=process": "gated",
     "class=C042&env=vendor": "gap",
     "class=C042&env=vm": "gap",
-    "class=C043&env=container": "gap",
+    "class=C043&env=container": "gated",
     "class=C043&env=fabric": "gap",
     "class=C043&env=hardware": "gap",
     "class=C043&env=kind": "gap",
