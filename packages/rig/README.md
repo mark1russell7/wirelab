@@ -40,6 +40,8 @@ The probes C020, C021 and C041 also have an arm at the rung `container`. The C02
 
 The probes C037 and C046 also have an arm at the rung `container`. The C037 arm sends status messages with percent escapes to `connect-web` and `protobuf-ts`. The C046 arm sends responses that stall on a connection that stays open.
 
+The probes C028, C029 and C030 also have an arm at the rung `container`. The C028 arm sends the PostgREST requests of `postgrest-js` through the proxy. The C029 and C030 arms send the packets of the `mqtt` and Socket.IO clients through the proxy. The C030 arm also sends the posts of `engine.io-client`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

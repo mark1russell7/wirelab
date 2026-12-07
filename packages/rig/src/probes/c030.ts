@@ -4,7 +4,7 @@
  */
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, sameValues, type ValueResult } from "./values.ts";
+import { runValueCases, sameValues, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C030";
@@ -38,3 +38,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802": "F0024",
   "socket.io-client/attachments | attachment count | limit + 1 | an event with 11 binary attachments": "F0067",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

@@ -4,7 +4,7 @@
  */
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, sameValues, type ValueResult } from "./values.ts";
+import { runValueCases, sameValues, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C029";
@@ -38,3 +38,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ticker","hello"]': "F0066",
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ping"]': "F0066",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

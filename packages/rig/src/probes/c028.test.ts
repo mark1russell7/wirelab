@@ -5,7 +5,7 @@ import { publicRunProblems } from "../security-gate.ts";
 import { NO_REQUEST } from "../targets/raw-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { arrayLiteral, filterLines, filterReference, hubReference, pgValue, rpcLines, rpcReference, searchLines, valueCodecTargets } from "../targets/value-codecs.ts";
-import { CLASS_ID, KNOWN, runProbe, sameEncodedValue } from "./c028.ts";
+import { CLASS_ID, KNOWN, knownFailLines, runProbe, sameEncodedValue } from "./c028.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -17,7 +17,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = valueCodecTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = valueCodecTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
