@@ -6,7 +6,7 @@ Each bug that wirelab finds becomes a bug class. A bug class is data. A probe us
 
 ## Why the rig is necessary
 
-Before W26, each review wrote its own fake server and its own candidate scripts for one package. A repro proved one bug in one package. It did not find the bug anywhere else. The same classes came back in each review: a stream cut inside a length prefix that reads as a clean end, a frame boundary that moves on a bad field, a lookup that matches the keys of `Object.prototype`, a decode that throws and replaces the real error, a timer that runs after `close()`. Each time, a person wrote the check again by hand.
+Before W26, each review wrote its own fake server and its own candidate scripts for one package. A repro proved one bug in one package. It did not find the bug anywhere else. The same classes came back in each review. A stream cut inside a length prefix reads as a clean end. A frame boundary moves on a bad field. A lookup matches the keys of `Object.prototype`. A decode throws and replaces the real error. A timer runs after `close()`. Each time, a person wrote the check again by hand.
 
 ## The parts
 
@@ -37,7 +37,7 @@ The first adapter is format 1.
 1. Classify the 225 public findings and the private findings into classes. The private findings map only in `wirelab-held`.
 2. Add the table `classes`, the field `class` of each finding, and the gate.
 3. Write the first adapter (format 1), the peer and the oracles, with the first classes.
-4. Prove each class: it finds its known instances again on the bad versions, and it passes on the fixed versions. connect-web 2.3.0 is the first package to find again before its issues go out.
+4. Prove each class. The probe finds its known instances again on the bad versions, and it passes on the fixed versions. The first package to find again before its issues go out is `connect-web` 2.3.0.
 5. Write the adapters of formats 2, 3 and 4.
 6. Run each class across each package of its formats, in public CI. A gate holds the hit rate of each class.
 
@@ -133,7 +133,7 @@ W26-R76 gives C005 a probe at the rung `process`: 51 gated pairs, 296 gaps and 2
 W26-R77 gives C006 a probe at the rung `process`: 52 gated pairs, 296 gaps and 20 planned pairs. Each case starts 20 cycles of an operation, and gives the growth of a registration count. The probe opens no port.
 W26-R78 gives C009 a probe at the rung `process`: 53 gated pairs, 296 gaps and 19 planned pairs. Each case makes one call that fails with a value that is not an `Error`, and gives how the call settles. The probe opens no port.
 W26-R79 gives C010 a probe at the rung `process`: 54 gated pairs, 296 gaps and 18 planned pairs. Each case lets one callback of an event throw, and gives each callback that started. The probe opens no port.
-W26-R80 gives C011 a probe at the rung `process`: 55 gated pairs, 296 gaps and 17 planned pairs. Each case ends the first connection of a client, opens a second one, and gives the state of the second connection after the late event or timer of the first. The probe opens no port.
+W26-R80 gives C011 a probe at the rung `process`: 55 gated pairs, 296 gaps and 17 planned pairs. Each case ends the first connection of a client and opens a second one. The case gives the state of the second connection after the late event or timer of the first. The probe opens no port.
 W26-R81 gives C012 a probe at the rung `process`: 56 gated pairs, 296 gaps and 16 planned pairs. Each case makes one operation, ends the connection, and gives the operations that the client sends again on the new connection. The probe opens no port.
 W26-R82 gives C014 a probe at the rung `process`: 57 gated pairs, 296 gaps and 15 planned pairs. Each case starts one peer script on a client and on the native `WebSocket` of Node.js, and compares their `open`, `error` and `close` events. Each peer listens on the loopback address.
 W26-R83 gives C015 a probe at the rung `process`: 58 gated pairs, 296 gaps and 14 planned pairs. Each case makes one close with a bad code or reason after the open. The case gives the result, the state and the first end. Each peer listens on the loopback address.
@@ -352,7 +352,7 @@ The rung `container` gives a real socket and a proxy that splits and delays the 
 - The lifecycle of a pod. A deletion stops the process, and the ReplicaSet starts a new pod with a new address. The new pod gets connections only after its readiness probe passes.
 - The address translation of kube-proxy and of `kindnet`. The pod reaches the peer through the gateway of the Docker network of the cluster.
 
-Thus a cut at this rung is not a reset from the peer. It is the end of the pod that holds the connection, then refused tries, then a connection to a different pod.
+Thus a cut at this rung is not a reset from the peer. It is the end of the pod that holds the connection, then failed tries, then a connection to a different pod. A try in the gap gets a refusal, or no answer when its packets go to the address of the deleted pod.
 
 #### Which classes gain most
 
@@ -368,19 +368,29 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 - The pod has one more pair of ports than the route. The readiness probe connects to that pair. Thus it does not reach the peer of a case.
 - The pod shares one process namespace. Thus the pause container is process 1, and `node` stops at the signal TERM. A deletion closes each connection of the pod at once.
 - `src/kind/route.ts` reads `RIG_RUNG`, `RIG_KIND_KUBECTL` and `RIG_KIND_KUBECONFIG`. Its cut deletes the pod that serves, and records the name of the pod.
-- A target takes the cut of the rung where it ends a connection. The `mqtt` broker of `src/targets/reconnect-state.ts` calls the cut in place of the reset of the ledger.
-- A new pod starts in each case. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s.
+- A target takes the cut of the rung where it ends a connection. In `src/targets/reconnect-state.ts`, `dropOnRoute` calls the cut in place of the reset of the ledger or the close of the peer.
+- A new pod starts in each case with a cut. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s, and 288 s with each wire target.
 - An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets. The test holds that they are the same.
-- An arm also reads the record of the cuts. Each case deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
+- An arm also reads the record of the cuts. Each case with a loss deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
 - The job `kind` keeps the report and the manifest of the cluster. It also keeps the state of the pods and the Service, the events and the log of the proxy.
 
 #### The arm of C012
 
 W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes.
 
-The WebSocket targets of `rxjs`, `pusher-js` and `@microsoft/signalr` stay at the rung `container`. Their peers end the first connection with the ledger, and the cut of the rung is not in them yet (W26-R118).
-
 The map has 290 pairs: 96 gated, 194 gaps and no planned pair. At `kind`, 1 pair is gated and 38 are gaps.
+
+W26-R118 gives the arm the WebSocket targets of `rxjs`, `pusher-js` and `@microsoft/signalr`. Thus the arm takes each wire target of C012. The 8 known fails come again with the outcomes of the rung `container`, and each control passes.
+
+- A cut ends the first connection of each case with a loss. The switch of the `rxjs` streams and the cases of `rxjs/websocket-buffer` have no loss. A refused upgrade of the peer fails the first try of the buffer case.
+- A client at this rung needs a retry that survives the gap. The `rxjs` streams use `retry()` with no count, in place of `retry(1)`. A retry subscribes again at once, as before, so F0010 comes again.
+- A try of `ws` in the gap can get no answer. Thus the `rxjs` sockets have a handshake limit of 5 s at this rung.
+- A `pusher-js` client gets the code 1006 in place of 4200. It tries again after 1 s. After a failed try, its strategy waits 15 s.
+- The stateful reconnect of `@microsoft/signalr` tries at once in the gap and fails. Thus the peer does not refuse an upgrade at this rung.
+- The automatic reconnect of `@microsoft/signalr` tries each 250 ms until a new pod is ready, in place of one try at once.
+- The new connection of each case is the last socket of the client. The tries in the gap do not get to the peer.
+
+The map counts do not change.
 
 To add a class at the rung `kind`:
 

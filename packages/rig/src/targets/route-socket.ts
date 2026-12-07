@@ -118,6 +118,11 @@ export interface RouteSocketsOptions {
    * class of `ws` fires them in a later task, as the WHATWG standard tells.
    */
   readonly client?: "global" | "ws";
+  /**
+   * The time limit of the opening handshake of the class of `ws`, in milliseconds. With no value, the handshake has no
+   * limit. A connection try that gets no answer then fails after this time, and the client can try again.
+   */
+  readonly handshakeMs?: number;
 }
 
 /** This function gives the peer side of the WebSocket connection `socket`. */
@@ -178,7 +183,7 @@ export async function routeSockets(peer: RouteSocketPeer, env: Readonly<Record<s
   }
   class RouteWsWebSocket extends WsWebSocket {
     constructor(url: string, protocols?: string | string[]) {
-      super(routed(url), protocols);
+      super(routed(url), protocols, options.handshakeMs === undefined ? {} : { handshakeTimeout: options.handshakeMs });
       // The class of `ws` has the members of the standard `WebSocket` that the clients of the rig use.
       sockets.push(this as unknown as WebSocket);
     }

@@ -7,12 +7,13 @@
  * The case reads the frames of each connection of the ledger, and compares the frames of the new connection with the
  * model.
  *
- * At the rung `kind`, the `mqtt` targets cut the first connection with a deletion of the pod of the proxy. The client
- * then connects again through the Service to a new pod. The time limits are longer there, because a new pod starts.
+ * At the rung `kind`, each target cuts the first connection with a deletion of the pod of the proxy (`dropOnRoute`). The
+ * client then connects again through the Service to a new pod. The time limits are longer there, because a new pod
+ * starts. A try in the gap gets no answer or a refusal. Thus a client at this rung needs a retry that survives the gap.
  */
 import { connect as tcpConnect } from "node:net";
 import { Duplex } from "node:stream";
-import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
+import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions, type IRetryPolicy } from "@microsoft/signalr";
 import { MqttClient } from "mqtt";
 import mqttPacket from "mqtt-packet";
 import { retry, type Subscription } from "rxjs";
@@ -35,6 +36,21 @@ const LIMIT_MS = kindRoute === undefined ? 5_000 : 60_000;
 
 /** The limit in ms of the wait for the mark on the new connection. A reconnect starts a chain of timers. */
 const MARK_MS = kindRoute === undefined ? 3_000 : 45_000;
+
+/**
+ * The limit in ms of the opening handshake of a socket of `ws` at the rung `kind`. A try in the gap after a cut can get
+ * no answer, because its packets go to the address of the deleted pod. The limit ends that try, and `retry` tries again.
+ */
+const KIND_HANDSHAKE_MS = 5_000;
+
+/**
+ * This function ends the first connection of a case on the route, as a lost connection. At the rung `kind`, it deletes
+ * the pod of the proxy. At the other rungs, `reset` resets the connection with the ledger of the peer.
+ */
+function dropOnRoute(reset: () => void): void {
+  if (kindRoute === undefined) reset();
+  else cutProxyPod(kindRoute);
+}
 
 /** The cell of a case: the values of the dimensions of C012. */
 interface Cell {
@@ -86,7 +102,7 @@ interface RxjsPeer {
  * socket fails before its open, as a refused connection. On the route, the peer refuses the first upgrade.
  *
  * On the route, the client class extends the `WebSocket` of the package `ws`, a usual class of `rxjs` in Node.js. The
- * ledger resets the first connection for a loss.
+ * ledger resets the first connection for a loss. At the rung `kind`, a deletion of the pod is the loss.
  */
 async function rxjsPeer(failFirst: boolean, via: IpcVia): Promise<RxjsPeer> {
   const frames = new Map<unknown, string[]>();
@@ -99,7 +115,11 @@ async function rxjsPeer(failFirst: boolean, via: IpcVia): Promise<RxjsPeer> {
   };
   const marked = (side: unknown): boolean => (frames.get(side) ?? []).includes(RX_MARK);
   if (via === "wire") {
-    const route = await routeSockets(record, process.env, { client: "ws", ...(failFirst ? { refuse: (attempt: number) => attempt === 0 } : {}) });
+    const route = await routeSockets(record, process.env, {
+      client: "ws",
+      ...(failFirst ? { refuse: (attempt: number) => attempt === 0 } : {}),
+      ...(kindRoute === undefined ? {} : { handshakeMs: KIND_HANDSHAKE_MS }),
+    });
     return {
       Socket: route.Socket as unknown as typeof WebSocket,
       sockets: route.sockets,
@@ -107,10 +127,11 @@ async function rxjsPeer(failFirst: boolean, via: IpcVia): Promise<RxjsPeer> {
       sideOf: (index) => route.peers[failFirst ? index - 1 : index],
       beforeMark,
       marked,
-      dropFirst: () => {
-        const first = route.peers[0];
-        if (first !== undefined) route.ledger.end(first.connection, "reset");
-      },
+      dropFirst: () =>
+        dropOnRoute(() => {
+          const first = route.peers[0];
+          if (first !== undefined) route.ledger.end(first.connection, "reset");
+        }),
       close: () => route.close(),
     };
   }
@@ -135,9 +156,12 @@ async function rxjsPeer(failFirst: boolean, via: IpcVia): Promise<RxjsPeer> {
 /**
  * This function waits for the open of the socket `index` and sends the mark on the subject. The function gives the
  * frames of that socket before the mark. The subject sends its buffered frames in the open event, so they come before the mark.
+ *
+ * At the rung `kind`, the tries in the gap after a cut are sockets too. Thus the socket that opens is the last socket,
+ * not always the socket `index`. At the other rungs, the last socket is the socket `index`.
  */
 async function rxjsFrames(peer: RxjsPeer, subject: { next(value: string): void }, index: number): Promise<readonly string[]> {
-  await until(`the open of the socket ${String(index + 1)}`, () => peer.sockets[index]?.readyState === OPEN);
+  await until(`the open of the socket ${String(index + 1)}`, () => peer.sockets.length > index && peer.sockets.at(-1)?.readyState === OPEN, MARK_MS);
   const side = peer.sideOf(index);
   if (side === undefined) throw new Error(`The socket ${String(index + 1)} has no peer side.`);
   subject.next(RX_MARK);
@@ -153,6 +177,9 @@ type MultiplexStep = "switch" | "lose one" | "lose two";
  * "switch", the app unsubscribes `a` and subscribes to `b`. In a step "lose", the peer drops the first socket with the
  * stream `a`, or the streams `a` and `b`, and `retry` subscribes again. The function gives the frames of the second
  * socket.
+ *
+ * At the rung `kind`, each stream has `retry()` with no count. A retry subscribes again at once, as `retry(1)` does. A try
+ * in the gap after the cut fails, so one retry is not sufficient.
  */
 async function rxjsMultiplex(step: MultiplexStep, via: IpcVia): Promise<readonly string[]> {
   const peer = await rxjsPeer(false, via);
@@ -164,7 +191,8 @@ async function rxjsMultiplex(step: MultiplexStep, via: IpcVia): Promise<readonly
       (message) => message === name,
     );
   const names = step === "lose two" ? ["a", "b"] : ["a"];
-  const subscriptions: Subscription[] = names.map((name) => stream(name).pipe(retry(1)).subscribe({ error: () => undefined }));
+  const retries = kindRoute === undefined ? 1 : Infinity;
+  const subscriptions: Subscription[] = names.map((name) => stream(name).pipe(retry(retries)).subscribe({ error: () => undefined }));
   try {
     await until("the open of the first socket", () => peer.sockets[0]?.readyState === OPEN);
     if (step !== "switch") peer.dropFirst();
@@ -249,6 +277,9 @@ const PUSHER_MARK = "client-rig-end";
  * This function subscribes a `pusher-js` client to the channel `rig` on a peer of `via` and makes the step `step`.
  * Then the peer closes the first connection with the code 4200. The client connects again at once. When the second
  * connection opens, the app sends the mark. The function gives the subscribes and the unsubscribes before the mark.
+ *
+ * At the rung `kind`, a deletion of the pod ends the first connection with no close frame. The client gets the code
+ * 1006 and tries again after 1 s. Its strategy waits 15 s after a failed try, and then tries again.
  */
 function pusherResubscribe(step: PusherStep, via: IpcVia): Promise<readonly string[]> {
   const frames = new Map<unknown, string[]>();
@@ -261,7 +292,7 @@ function pusherResubscribe(step: PusherStep, via: IpcVia): Promise<readonly stri
   };
   // The peer side of each connection: the socket in memory, or the peer side on the route.
   type Side = { close(code?: number, reason?: string): void };
-  const steps = async (client: PusherClient, sockets: readonly Side[]): Promise<readonly string[]> => {
+  const steps = async (client: PusherClient, sockets: readonly Side[], drop: () => void): Promise<readonly string[]> => {
     const got = (index: number, frame: string): boolean => {
       const socket = sockets[index];
       return socket !== undefined && (frames.get(socket) ?? []).includes(frame);
@@ -274,14 +305,17 @@ function pusherResubscribe(step: PusherStep, via: IpcVia): Promise<readonly stri
     if (step === "unsubscribed") await until("the unsubscribe on the first socket", () => got(0, "pusher:unsubscribe rig"));
     // The client binds `subscribeAll()` to the event first, so the mark comes after each subscribe of the reconnect.
     client.connection.bind("connected", () => client.send_event(PUSHER_MARK, {}));
-    sockets[0]?.close(4200, "");
+    drop();
     await until("the mark on the second socket", () => got(1, PUSHER_MARK), MARK_MS);
     const second = sockets[1];
     const all = second === undefined ? [] : (frames.get(second) ?? []);
     const words = all.slice(0, all.indexOf(PUSHER_MARK)).filter((frame) => /^pusher:(un)?subscribe /.test(frame));
     return orNone(words.map((frame) => frame.replace("pusher:", "")));
   };
-  return via === "wire" ? withRoutePusher(peer, (client, route) => steps(client, route.peers)) : withMemoryPusher(peer, steps);
+  const closeFirst = (sockets: readonly Side[]) => (): void => sockets[0]?.close(4200, "");
+  return via === "wire"
+    ? withRoutePusher(peer, (client, route) => steps(client, route.peers, () => dropOnRoute(closeFirst(route.peers))))
+    : withMemoryPusher(peer, (client, sockets) => steps(client, sockets, closeFirst(sockets)));
 }
 
 /**
@@ -377,10 +411,7 @@ async function routeBroker(answer: (connection: BrokerConnection, packet: mqttPa
       send: (packet) => {
         if (!socket.destroyed) socket.write(mqttPacket.generate(packet, { protocolVersion: 5 }));
       },
-      drop: () => {
-        if (kindRoute === undefined) peer.ledger.end(ledgerConnection, "reset");
-        else cutProxyPod(kindRoute);
-      },
+      drop: () => dropOnRoute(() => peer.ledger.end(ledgerConnection, "reset")),
     };
     parser.on("packet", (packet) => {
       packets.push(packet);
@@ -530,6 +561,9 @@ const echoCount = (frames: readonly string[] | undefined): number =>
  * and the app sends one. The function gives the invocations in each direction.
  *
  * On the route, the ledger resets the first connection, and the peer refuses the second upgrade with the status 403.
+ *
+ * At the rung `kind`, a deletion of the pod ends the first connection. The stateful reconnect tries at once, in the gap,
+ * and fails with no 403 of the peer. The automatic reconnect tries again each 250 ms until a new pod is ready.
  */
 async function hubFailedResume(statefulAgain: boolean, via: IpcVia): Promise<readonly string[]> {
   const frames = new Map<unknown, string[]>();
@@ -544,9 +578,10 @@ async function hubFailedResume(statefulAgain: boolean, via: IpcVia): Promise<rea
       socket.deliver(invocation);
     }
   };
-  const route = via === "wire" ? await routeSockets(peer, process.env, { refuse: (attempt) => attempt === 1 }) : undefined;
+  const route = via === "wire" ? await routeSockets(peer, process.env, kindRoute === undefined ? { refuse: (attempt) => attempt === 1 } : {}) : undefined;
   const memory = route === undefined ? memorySockets(peer) : undefined;
-  // The peer side of the third socket. On the route, the refused upgrade has no peer side.
+  // The peer side of the third socket. On the route, the refused upgrade has no peer side. At the rung `kind`, a try in
+  // the gap after the cut does not get to the peer.
   const thirdSide = (): unknown => (route === undefined ? memory?.sockets[2] : route.peers[1]);
   const sockets: readonly unknown[] = route?.sockets ?? memory?.sockets ?? [];
   // Each class makes sockets with `close()` and `addEventListener()`, as the standard `WebSocket` does.
@@ -557,7 +592,8 @@ async function hubFailedResume(statefulAgain: boolean, via: IpcVia): Promise<rea
       // The second socket is the stateful reconnect. It fails before its open.
       if (memory !== undefined && sockets.length === 2) this.close();
       // The socket starts the handler of the client before this listener, so the client has the invocation at this time.
-      if (sockets.length === 3) {
+      // At the rung `kind`, the socket of the automatic reconnect can come after the third socket.
+      if (sockets.length >= 3) {
         this.addEventListener("message", (event) => {
           if ((event as { readonly data: string }).data === invocation) delivered = "got";
         });
@@ -566,10 +602,18 @@ async function hubFailedResume(statefulAgain: boolean, via: IpcVia): Promise<rea
   }
   // `HttpConnection` reads the option `WebSocket`, but the types of 11.0.0 do not declare it.
   const options = { transport: HttpTransportType.WebSockets, WebSocket: Resume, httpClient: new NegotiateClient([true, statefulAgain]) };
+  // The automatic reconnect tries one time at once, as the delays [0] tell. At the rung `kind`, it tries until a new pod
+  // is ready, because one try at once fails in the gap.
+  const retries: IRetryPolicy = {
+    nextRetryDelayInMilliseconds: (context) => {
+      if (context.previousRetryCount === 0) return 0;
+      return kindRoute !== undefined && context.elapsedMilliseconds < MARK_MS ? 250 : null;
+    },
+  };
   const connection = new HubConnectionBuilder()
     .withUrl("http://peer.invalid/hub", options as IHttpConnectionOptions)
     .withStatefulReconnect()
-    .withAutomaticReconnect([0])
+    .withAutomaticReconnect(retries)
     .configureLogging(LogLevel.None)
     .build();
   let received = 0;
@@ -578,11 +622,16 @@ async function hubFailedResume(statefulAgain: boolean, via: IpcVia): Promise<rea
   connection.onreconnected(() => (reconnected = true));
   try {
     await connection.start();
-    const first = route?.peers[0];
-    if (first !== undefined) route?.ledger.end(first.connection, "reset");
+    if (route !== undefined) {
+      dropOnRoute(() => {
+        const first = route.peers[0];
+        if (first !== undefined) route.ledger.end(first.connection, "reset");
+      });
+    }
     memory?.sockets[0]?.drop();
     await until("the automatic reconnect", () => reconnected, MARK_MS);
-    const third = sockets[2] as WebSocket | undefined;
+    // The socket of the automatic reconnect is the last socket: the third socket, or a later one at the rung `kind`.
+    const third = sockets.at(-1) as WebSocket | undefined;
     if (third === undefined) throw new Error("The automatic reconnect opened no third socket.");
     await until("the invocation on the third socket", () => delivered === "got");
     let closed = false;
