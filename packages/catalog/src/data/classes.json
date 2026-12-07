@@ -69,7 +69,9 @@
     "rule": "A thrown value of any kind becomes a rejection with an Error that keeps the value as its cause. A falsy thrown value never gives success.",
     "oracle": "For each value V, the call rejects, the error is instanceof Error, and error.cause or the message carries V.",
     "security": "no",
-    "cwe": "CWE-754"
+    "cwe": "CWE-754",
+    "layer": "in-process",
+    "layerReason": "The verdict comes from a value that a callback throws in the process. A split or a delay of the bytes does not change that value."
   },
   {
     "id": "C010",
@@ -188,7 +190,9 @@
     "rule": "For each value that the codec accepts, decode(encode(v)) equals v, and each pair of equivalent paths (hex and bytes, short and long, client and spec) give the same bytes.",
     "oracle": "Property test on fast-check: round trip equality, and a differential against the reference encoder or the spec type.",
     "security": "no",
-    "cwe": "CWE-704"
+    "cwe": "CWE-704",
+    "layer": "in-process",
+    "layerReason": "The probe encodes and decodes complete values in memory. The network does not change the value or the bytes of an encode."
   },
   {
     "id": "C025",
@@ -196,7 +200,9 @@
     "rule": "A value that does not fit its wire field (int width, date range, float kind, hex width, length byte) gives an error, or is padded as the spec says. It never wraps or becomes 0.",
     "oracle": "Property test: the encode throws, or the decode gives back the value exactly.",
     "security": "yes",
-    "cwe": "CWE-190"
+    "cwe": "CWE-190",
+    "layer": "in-process",
+    "layerReason": "The probe gives a value to an encoder or a decoder in memory. The width of a field does not change on a real network."
   },
   {
     "id": "C026",
@@ -204,7 +210,9 @@
     "rule": "A text wrapper of a number, a subtype or base64 that does not parse, or is out of range, gives an error.",
     "oracle": "The parse throws; it never returns 0, an empty value or a wrapped number.",
     "security": "yes",
-    "cwe": "CWE-20"
+    "cwe": "CWE-20",
+    "layer": "in-process",
+    "layerReason": "The probe parses a complete text form in memory. A split or a delay of the bytes gives the same complete text to the parser."
   },
   {
     "id": "C027",
@@ -276,7 +284,9 @@
     "rule": "The encoder output equals TextEncoder output for every string, short or long.",
     "oracle": "Differential with TextEncoder; the bytes are valid UTF-8 and the decoder of the same library accepts them.",
     "security": "no",
-    "cwe": "CWE-176"
+    "cwe": "CWE-176",
+    "layer": "in-process",
+    "layerReason": "The probe encodes strings that the app gives. The output of the encoder does not change on a real network."
   },
   {
     "id": "C036",
@@ -300,7 +310,9 @@
     "rule": "A storage or cache key keeps every key distinct: a delimiter ends a prefix, and bytes are not decoded lossily into the key.",
     "oracle": "For pairs of keys where one is a prefix of the other, or that differ only in invalid bytes, the lookups stay apart.",
     "security": "yes",
-    "cwe": "CWE-694"
+    "cwe": "CWE-694",
+    "layer": "in-process",
+    "layerReason": "The probe makes storage keys from complete keys in a local file or a cache. No peer and no connection change these keys."
   },
   {
     "id": "C039",
@@ -308,14 +320,18 @@
     "rule": "The parser accepts each form of the spec grammar: case-insensitive media types, both number prefixes, and the alternate syntax.",
     "oracle": "Differential with the spec grammar: each allowed form gives the same result as the canonical form.",
     "security": "no",
-    "cwe": "CWE-20"
+    "cwe": "CWE-20",
+    "layer": "in-process",
+    "layerReason": "The probe parses complete values of a header or a schema text. A split or a delay of the bytes gives the same complete value."
   },
   {
     "id": "C040",
     "title": "The default Accept header gives a legacy media type the same weight as the preferred one.",
     "rule": "The default Accept header equals the spec recommendation, for example application/graphql-response+json, application/json;q=0.9.",
     "oracle": "Fixed rule: the Accept header of the first request equals the spec value.",
-    "security": "no"
+    "security": "no",
+    "layer": "in-process",
+    "layerReason": "The verdict is the Accept value that the client makes before a request. A real network does not change that value."
   },
   {
     "id": "C041",
@@ -374,7 +390,9 @@
     "title": "A value derived from the URL is wrong.",
     "rule": "Scheme defaults, host, SNI, service, region, query and user info come from the URL by its RFC 3986 parse.",
     "oracle": "Differential with WHATWG URL parse plus the documented rule.",
-    "security": "no"
+    "security": "no",
+    "layer": "in-process",
+    "layerReason": "The probe derives values from a URL that the app gives. A TLS peer at the rung process can also capture the server name."
   },
   {
     "id": "C049",
@@ -389,7 +407,9 @@
     "rule": "A scheme or a host that is secure by the rules never connects in cleartext, and a host that the Secure Contexts spec trusts is not refused.",
     "oracle": "Table test: for each scheme and host, the transport used (TLS or not) equals the spec table; the scripted peer with no TLS gets no CONNECT.",
     "security": "yes",
-    "cwe": "CWE-319"
+    "cwe": "CWE-319",
+    "layer": "in-process",
+    "layerReason": "The client decides the security of a URL from its scheme and host before it connects. The network does not change that decision."
   },
   {
     "id": "C051",
@@ -397,7 +417,9 @@
     "rule": "With an optional global absent, the client uses its fallback or throws its own documented error.",
     "oracle": "Run with the global deleted: no ReferenceError; the fallback works or the library error appears.",
     "security": "no",
-    "cwe": "CWE-456"
+    "cwe": "CWE-456",
+    "layer": "in-process",
+    "layerReason": "The probe removes a global of the process for one call. A real network does not add or remove a global."
   },
   {
     "id": "C052",
@@ -413,7 +435,9 @@
     "rule": "Each encode returns what its siblings return, each decode reads from the offset it is given, and the bytes count includes the prefix that it reads.",
     "oracle": "Property test: decode at offset k of a buffer with k junk bytes equals decode at 0; consuming decode.bytes each time reads a stream of messages.",
     "security": "no",
-    "cwe": "CWE-684"
+    "cwe": "CWE-684",
+    "layer": "in-process",
+    "layerReason": "The probe calls codec functions on buffers in memory. Offsets and return values do not change on a real network."
   },
   {
     "id": "C054",

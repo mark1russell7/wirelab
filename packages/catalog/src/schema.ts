@@ -288,6 +288,17 @@ export const SECURITY_FLAGS = ["yes", "no"] as const;
 export type SecurityFlag = (typeof SECURITY_FLAGS)[number];
 
 /**
+ * The values of the field `layer` of a class: the layer where the input of the class comes to the client, and where its
+ * verdict comes from. A class with no `layer` has the layer `wire`.
+ *
+ * - `wire`: a peer, the network or a connection can change the input or the verdict.
+ * - `in-process`: the verdict is a function of complete values in the process: a buffer, a string, an option, a callback,
+ *   a clock, a global or a local file. A real network does not change these values.
+ */
+export const CLASS_LAYERS = ["wire", "in-process"] as const;
+export type ClassLayer = (typeof CLASS_LAYERS)[number];
+
+/**
  * One bug class. `rule` is the rule that each client must obey. `oracle` tells how a run decides that a client breaks
  * the rule. A probe of the class examines each combination of its dimensions in each package of its formats.
  */
@@ -298,6 +309,10 @@ export interface BugClass {
   readonly oracle: string;
   readonly security: SecurityFlag;
   readonly cwe?: string;
+  /** The layer of the class. A class with no `layer` has the layer `wire`. */
+  readonly layer?: ClassLayer;
+  /** The reason for the layer `in-process`, from the probe and the findings of the class. Only such a class has it. */
+  readonly layerReason?: string;
   readonly note?: string;
 }
 
@@ -473,7 +488,7 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
   classes: {
     key: ["id"],
     required: { id: "text", title: "text", rule: "text", oracle: "text", security: SECURITY_FLAGS },
-    optional: { cwe: "text", note: "text" },
+    optional: { cwe: "text", layer: CLASS_LAYERS, layerReason: "text", note: "text" },
   },
   classFormats: { key: ["class", "format"], required: { class: "text", format: "text" } },
   classDimensions: { key: ["class", "dimension", "order"], required: { class: "text", dimension: "text", order: "order", value: "value" } },
@@ -711,6 +726,7 @@ function classProblems(c: Catalog): string[] {
   for (const k of c.classes) {
     if (!CLASS_ID.test(k.id)) problems.push(`classes ${k.id} is not an id of the form C001.`);
     if (k.cwe !== undefined && !CWE_ID.test(k.cwe)) problems.push(`classes ${k.id}: ${k.cwe} is not an id of the form CWE-20.`);
+    if ((k.layer === "in-process") !== (k.layerReason !== undefined)) problems.push(`classes ${k.id}: a class with the layer in-process gives its layerReason, and only such a class.`);
   }
   const withFormat = new Set<string>();
   for (const f of c.classFormats) {

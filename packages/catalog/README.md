@@ -61,7 +61,7 @@ Each finding is an instance of a bug class. A probe of the class finds the same 
 | Table | File | Key | What a row is |
 | --- | --- | --- | --- |
 | `formats` | `formats.json` | `id` | A wire format of the rig. One adapter of the rig writes each format. |
-| `classes` | `classes.json` | `id` | A bug class: the rule that a client must obey, the oracle of a run, and its security flag. |
+| `classes` | `classes.json` | `id` | A bug class: the rule that a client must obey, the oracle of a run, its security flag and its layer. |
 | `classFormats` | `class-formats.json` | `class`, `format` | A class applies to a format. |
 | `classDimensions` | `class-dimensions.json` | `class`, `dimension`, `order` | One value of one dimension of a class. A probe examines the combinations of the values. |
 | `findingClasses` | `finding-classes.json` | `finding`, `class` | A finding is an instance of a class, as its primary class or as a secondary class. |
@@ -69,6 +69,7 @@ Each finding is an instance of a bug class. A probe of the class finds the same 
 
 - Each finding has exactly one primary class.
 - Each class has a format, a dimension and a probe.
+- A class has the layer `wire` or `in-process`. A class with no `layer` has the layer `wire`. A class with the layer `in-process` gives its `layerReason`, and only such a class. The probe map of the rig reads the layer.
 - A written or a proven probe names its file, and the file exists.
 - A proven probe finds each known instance of its class again on the bad version. It passes on the fixed version.
 - From `RIG_GATE_DAY` (2026-11-27), a finding is valid only when the probe of its primary class is proven. Thus each new fault comes with a probe of its class.

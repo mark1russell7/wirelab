@@ -220,6 +220,30 @@ describe("the check of the ledger", () => {
     ]);
   });
 
+  it("gives a layerReason to each class with the layer in-process, and only to such a class", () => {
+    const raw = ledger();
+    raw.classes.push(
+      { id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "no", layer: "in-process", layerReason: "The probe reads bytes in memory." },
+      { id: "C003", title: "T.", rule: "R.", oracle: "O.", security: "no", layer: "in-process" },
+      { id: "C004", title: "T.", rule: "R.", oracle: "O.", security: "no", layer: "wire", layerReason: "A peer sends the input." },
+    );
+    for (const id of ["C002", "C003", "C004"]) {
+      raw.classFormats.push({ class: id, format: "x" });
+      raw.classDimensions.push({ class: id, dimension: "d", order: 1, value: "v" });
+      raw.probes.push({ class: id, state: "planned" });
+    }
+    expect(catalogProblems(raw)).toEqual([
+      "classes C003: a class with the layer in-process gives its layerReason, and only such a class.",
+      "classes C004: a class with the layer in-process gives its layerReason, and only such a class.",
+    ]);
+  });
+
+  it("finds a class layer that is not wire or in-process", () => {
+    const raw = ledger();
+    raw.classes.push({ id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "no", layer: "memory" });
+    expect(catalogProblems(raw)).toEqual(["classes[1].layer is not one of wire, in-process."]);
+  });
+
   it("gives each finding one primary class, and a probe its file only when it is written or proven", () => {
     const raw = ledger();
     raw.classes.push({ id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "no" });
