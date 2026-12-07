@@ -7,21 +7,16 @@
  * The scripted server listens on the route of `src/peer-route.ts`. Thus at the rung `container`, each request and each
  * WebSocket of the client goes through the fault proxy.
  */
-import { openFrame, sockServerOptions, startClient, until, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
-import { startPeer } from "../peer-route.ts";
+import { openFrame, until } from "@wirelab/suite-sockjs";
+import { startRoutedSession } from "./routed-session.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
-
-/** This function starts the scripted server of `script` on the route, and a client with `client` on it. */
-async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
-  return startClient(await startPeer(sockServerOptions(script)), client);
-}
 
 /** The option `timeout` of the client in ms. A transport timer that stays after `close()` keeps the worker alive this long. */
 const TIMEOUT_MS = 6_000;
 
 /** This function opens a session on the WebSocket transport, waits for the open event, and then ends the session. */
 async function closeAfterOpen(): Promise<EscapeOutcome> {
-  const s = await startSession({ frames: [openFrame] }, { transports: ["websocket"], timeout: TIMEOUT_MS });
+  const s = await startRoutedSession({ frames: [openFrame] }, { transports: ["websocket"], timeout: TIMEOUT_MS });
   try {
     await s.opened(3_000);
     return { settled: true, outcome: "open event, then close()" };
@@ -35,7 +30,7 @@ async function closeAfterOpen(): Promise<EscapeOutcome> {
  * frame. When the receiving request arrives, the client closes.
  */
 async function closeWhileTransportConnects(): Promise<EscapeOutcome> {
-  const s = await startSession({ info: { websocket: false }, frames: [] }, { transports: ["xhr-streaming"], timeout: TIMEOUT_MS });
+  const s = await startRoutedSession({ info: { websocket: false }, frames: [] }, { transports: ["xhr-streaming"], timeout: TIMEOUT_MS });
   try {
     await until(() => s.receives().length > 0, 3_000);
     s.socket.close();
@@ -65,7 +60,7 @@ const POLL_OPEN_MS = 1_500;
  * run.
  */
 async function fallbackAfterWebSocketFails(failMs: number): Promise<EscapeOutcome> {
-  const s = await startSession(
+  const s = await startRoutedSession(
     // The delay of the open frame starts at the poll request of xhr-polling.
     { webSocketSteps: [{ destroy: true, delayMs: failMs }], openDelayMs: POLL_OPEN_MS },
     { transports: ["websocket", "xhr-polling"], timeout: FALLBACK_TIMEOUT_MS },
@@ -95,7 +90,7 @@ const INFO_WAIT_MS = 500;
  * request of `/info` that starts after `close()` is a late run of that timer callback (F0068).
  */
 async function closeWithInfo(pending: boolean): Promise<EscapeOutcome> {
-  const s = await startSession({ infoReply: { delayMs: INFO_HOLD_MS } }, { transports: ["xhr-polling"], timeout: TIMEOUT_MS });
+  const s = await startRoutedSession({ infoReply: { delayMs: INFO_HOLD_MS } }, { transports: ["xhr-polling"], timeout: TIMEOUT_MS });
   try {
     if (pending && !(await until(() => s.infos().length > 0, 3_000))) return { settled: false, outcome: "no request of /info in 3000 ms" };
     const before = s.infos().length;
