@@ -28,6 +28,11 @@ allowBuilds:
   cpu-features: false
   ssh2: false
 
+# The shared overrides of the conventions check. Each one moves a parent to a fixed release of a dependency.
+overrides:
+  # @mark1russell7/kind needs archiver-utils through testcontainers. glob 10.5.0 has GHSA-3g3m-2fjr-6pw4 and GHSA-g3hv-75wg-m249.
+  "archiver-utils>glob": "^14.0.3"
+
 # Our own packages: the release train updates them, so the release age check of pnpm does not apply to them.
 minimumReleaseAgeExclude:
   - "@mark1russell7/*"

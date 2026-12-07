@@ -12,8 +12,6 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
-    "@mark1russell7/harness": "^0.16.35",
-    "@mark1russell7/kind": "^0.15.1",
     "@types/node": "^26.6.5",
     "@types/phoenix": "1.6.8",
     "@types/sockjs-client": "^1.5.4",
@@ -31,6 +29,8 @@
     "@connectrpc/connect": "2.3.0",
     "@connectrpc/connect-web": "2.3.0",
     "@grpc/grpc-js": "1.14.7",
+    "@mark1russell7/harness": "^0.16.35",
+    "@mark1russell7/kind": "^0.15.1",
     "@mark1russell7/rigor-chaos": "^0.5.0",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/rigor-proxy": "^0.5.3",

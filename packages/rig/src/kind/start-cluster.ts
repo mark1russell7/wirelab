@@ -19,7 +19,7 @@ import { imageOf } from "@mark1russell7/harness";
 import { createCluster, ensureTool, KUBECTL, scenario } from "@mark1russell7/kind";
 import { portPairs } from "../container/ports.ts";
 import { stageContext } from "./context.ts";
-import { PROXY_APP, proxyObjects } from "./objects.ts";
+import { PROXY_APP, PROXY_SELECTOR, proxyObjects } from "./objects.ts";
 
 /** The name of the cluster. Its Docker network is `systems-wirelab-rig`. */
 const CLUSTER = "wirelab-rig";
@@ -49,11 +49,19 @@ const cluster = await createCluster(scenario(CLUSTER, "iptables", 1), join(dir, 
 const image = await imageOf(stageContext(join(dir, "context"), rig, join(rig, "..", "..", "pnpm-lock.yaml")));
 await cluster.load(image);
 const peerHost = gatewayOf(cluster.network);
+// The next steps of the job read the state of the cluster with these values, also after a failed start.
+appendFileSync(githubEnv, `RIG_KIND_KUBECTL=${await ensureTool(KUBECTL)}\nRIG_KIND_KUBECONFIG=${cluster.kubeconfig}\n`);
 await cluster.apply(proxyObjects({ image, peerHost, pairs }));
-await cluster.kubectl(["rollout", "status", `deployment/${PROXY_APP}`, "--timeout=180s"]);
+try {
+  await cluster.kubectl(["rollout", "status", `deployment/${PROXY_APP}`, "--timeout=180s"]);
+} catch (error) {
+  for (const args of [["describe", "pods", "--selector", PROXY_SELECTOR], ["logs", "--selector", PROXY_SELECTOR, "--tail=50"], ["get", "events"]]) {
+    process.stderr.write(`$ kubectl ${args.join(" ")}\n${await cluster.kubectl(args).catch((failed: unknown) => String(failed))}\n`);
+  }
+  throw error;
+}
 const worker = (await cluster.kubectl(["get", "nodes", "--selector", "!node-role.kubernetes.io/control-plane", "--output", "jsonpath={.items[0].status.addresses[?(@.type==\"InternalIP\")].address}"])).trim();
 if (worker === "") throw new Error("The cluster has no worker with an InternalIP.");
-const kubectl = await ensureTool(KUBECTL);
 writeFileSync(join(dir, "manifest.json"), `${JSON.stringify({ image, peerHost, worker, manifest: await cluster.manifest() }, null, 2)}\n`);
-appendFileSync(githubEnv, `RIG_PROXY_HOST=${worker}\nRIG_KIND_KUBECTL=${kubectl}\nRIG_KIND_KUBECONFIG=${cluster.kubeconfig}\n`);
+appendFileSync(githubEnv, `RIG_PROXY_HOST=${worker}\n`);
 process.stdout.write(`The fault proxy serves ${String(pairs.length)} node ports on ${worker}. It reaches the peers at ${peerHost}.\n`);
