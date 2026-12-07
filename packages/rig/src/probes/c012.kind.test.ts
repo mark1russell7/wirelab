@@ -13,17 +13,17 @@ import { valueLines } from "./values.ts";
 
 /**
  * The arm of the probe of C012 at the rung `kind`. The workflow starts a kind cluster with `@mark1russell7/kind`. The
- * fault proxy of the rung `container` runs in a pod of a Deployment behind a Service of type NodePort. The client and
- * the scripted broker stay in the test process. The client connects to a node port of the worker, and the pod connects
- * to the broker through the gateway of the Docker network of the cluster.
+ * fault proxy of the rung `container` operates in a pod of a Deployment behind a Service of type NodePort. The client and
+ * the scripted broker stay in the test process. The client connects to a node port of the worker. The pod connects to
+ * the broker through the gateway of the Docker network of the cluster.
  *
  * The cut of each case is a deletion of the pod of the proxy (`src/kind/route.ts`). Kubernetes stops the process of the
  * pod, so the first connection closes. The ReplicaSet starts a new pod. Until the new pod is ready, the Service has no
  * endpoint, and kube-proxy refuses each try of the client. The client then connects again through a new pod.
  *
  * The targets are the `mqtt` targets of the rung `container`. The WebSocket targets of `rxjs`, `pusher-js` and
- * `@microsoft/signalr` stay at the rung `container`: their peers end the first connection with the ledger, not with the
- * cut of this rung (W26-R118).
+ * `@microsoft/signalr` stay at the rung `container`. Their peers end the first connection with the ledger. The cut of
+ * this rung does not end it (W26-R118).
  */
 const route = containerRouteOf(process.env);
 const kind = kindRouteOf(process.env);
@@ -75,5 +75,6 @@ describe.runIf(route !== undefined && kind !== undefined)("C012 at the rung kind
     const serving = proxyPods(kind).filter((one) => one.ready && !one.deleting);
     expect(serving).toHaveLength(1);
     expect(cuts).not.toContain(serving[0]?.name);
-  }, 600_000);
+  // The first green run (rig.yml run 47819641203) took 213 s. The limit is more than 3 times that, for a slow runner.
+  }, 900_000);
 });
