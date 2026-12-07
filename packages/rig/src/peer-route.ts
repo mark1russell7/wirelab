@@ -5,42 +5,48 @@
  *
  * The workflow sets the route with environment variables. Without `RIG_PROXY_PORTS`, the route is the rung `process`.
  *
+ * At the rung `container`, the route is a list of pairs of ports. A pair is one port of the proxy and one port of a
+ * peer. The proxy on the first port connects only to the second port. Each peer takes a pair of its own from
+ * `src/container/leases.ts`. Thus a request of the client of one peer has no way to a different peer. A request that
+ * comes after the stop of its peer finds no listener, and the proxy ends its connection.
+ *
  * This file is the one home of the route. `startPeer` starts a scripted server on it. A target with its own server takes
  * its listen address from `peerListen` and the address of its URLs from `peerAddress`.
  */
 import type { AddressInfo } from "node:net";
-import { threadId } from "node:worker_threads";
 import { startScriptedServer, type ScriptedServer, type ScriptedServerOptions } from "@mark1russell7/rigor-testkit/http";
-import { portOf, portRange } from "./container/ports.ts";
+import { leasePair } from "./container/leases.ts";
+import { portPairs, type PortPair } from "./container/ports.ts";
 
 /** The route of the rung `container`. */
 export interface ContainerRoute {
-  /** The fixed port of the scripted server. The proxy connects to it. */
-  readonly peerPort: number;
   /** The host of the ports of the proxy, as the test process sees them. */
   readonly proxyHost: string;
-  /** The ports of the proxy. Each port goes to the scripted server. */
-  readonly proxyPorts: readonly number[];
-  /** The folder where the proxy writes its records, or undefined. */
-  readonly records: string | undefined;
+  /** The pairs of the route. The proxy on the port `proxy` of a pair connects only to the port `peer` of that pair. */
+  readonly pairs: readonly PortPair[];
+  /** The folder where the proxy writes its records. The file of the leases of the pairs is in it too. */
+  readonly records: string;
+}
+
+/** This function gives the value of the variable `name` of `env`. It throws when the route needs it and it has no value. */
+function routeValue(env: Readonly<Record<string, string | undefined>>, name: string): string {
+  const value = env[name];
+  if (value === undefined || value === "") throw new Error(`RIG_PROXY_PORTS has a value, so ${name} needs a value too.`);
+  return value;
 }
 
 /**
- * This function reads the route of the rung `container` from `env`. `RIG_PROXY_PORTS` is a range, for example `9200-9215`.
- * `RIG_PEER_PORT` is the port of the scripted server. The function gives undefined when `RIG_PROXY_PORTS` has no value.
+ * This function reads the route of the rung `container` from `env`. `RIG_PROXY_PORTS` is a range, for example `9200-9455`.
+ * `RIG_PEER_PORTS` is the range of the ports of the peers, with the same count of ports. `RIG_PROXY_RECORDS` is the
+ * folder of the records. The function gives undefined when `RIG_PROXY_PORTS` has no value.
  */
 export function containerRouteOf(env: Readonly<Record<string, string | undefined>>): ContainerRoute | undefined {
   const ports = env["RIG_PROXY_PORTS"];
   if (ports === undefined || ports === "") return undefined;
-  const proxyPorts = portRange("RIG_PROXY_PORTS", ports);
-  const peer = env["RIG_PEER_PORT"];
-  if (peer === undefined || peer === "") throw new Error("RIG_PROXY_PORTS has a value, so RIG_PEER_PORT needs a value too.");
-  const peerPort = portOf("RIG_PEER_PORT", peer);
   return {
-    peerPort,
     proxyHost: env["RIG_PROXY_HOST"] ?? "127.0.0.1",
-    proxyPorts,
-    records: env["RIG_PROXY_RECORDS"],
+    pairs: portPairs("RIG_PROXY_PORTS", ports, "RIG_PEER_PORTS", routeValue(env, "RIG_PEER_PORTS")),
+    records: routeValue(env, "RIG_PROXY_RECORDS"),
   };
 }
 
@@ -59,32 +65,33 @@ export interface PeerListen {
 }
 
 /**
- * This function gives the address where a peer listens on the route of `env`. At the rung `process`, it is a free port
- * of the loopback address. At the rung `container`, it is the port `RIG_PEER_PORT` on each address. The proxy in the
- * container connects to the host through the gateway of the Docker network.
+ * This function gives the address where a new peer listens on the route of `env`. At the rung `process`, it is a free
+ * port of the loopback address. At the rung `container`, the function takes the next free pair of the route for the
+ * peer. The address is the port of the peer of that pair, on each address. The proxy in the container connects to the
+ * host through the gateway of the Docker network.
+ *
+ * Each call takes a new pair, so call it one time for each peer. Two peers can listen at the same time.
  */
 export function peerListen(env: Readonly<Record<string, string | undefined>> = process.env): PeerListen {
   const route = containerRouteOf(env);
-  return route === undefined ? { host: "127.0.0.1", port: 0 } : { host: "0.0.0.0", port: route.peerPort };
+  if (route === undefined) return { host: "127.0.0.1", port: 0 };
+  const pair = route.pairs[leasePair(route.records, route.pairs.length)];
+  if (pair === undefined) throw new Error("The lease is not a pair of the route.");
+  return { host: "0.0.0.0", port: pair.peer };
 }
-
-/** The count of the peers of the rung `container`. The next peer takes the next port of the proxy. */
-let peers = 0;
 
 /**
  * This function gives the address that a client connects to, for a peer that listens on `port` at `peerListen(env)`.
- * At the rung `process`, it is the port on the loopback address. At the rung `container`, it is one port of the proxy.
- * Each peer takes the next port. Thus a client does not use a pooled connection of an earlier peer again.
- *
- * A worker of a scenario has its own count, so the first port of a worker comes from its thread id. Thus the workers
- * of a run use each port of the proxy too.
+ * At the rung `process`, it is the port on the loopback address. At the rung `container`, it is the port of the proxy
+ * of the pair of `port`. Only that port of the proxy connects to the peer. The function throws for a port that is the
+ * port of a peer of no pair.
  */
 export function peerAddress(port: number, env: Readonly<Record<string, string | undefined>> = process.env): PeerAddress {
   const route = containerRouteOf(env);
   if (route === undefined) return { host: "127.0.0.1", port, authority: `127.0.0.1:${String(port)}` };
-  const proxyPort = route.proxyPorts[(threadId + peers) % route.proxyPorts.length] ?? port;
-  peers += 1;
-  return { host: route.proxyHost, port: proxyPort, authority: `${route.proxyHost}:${String(proxyPort)}` };
+  const pair = route.pairs.find((one) => one.peer === port);
+  if (pair === undefined) throw new Error(`The port ${String(port)} is the port of a peer of no pair of the route. A peer listens at the address of peerListen.`);
+  return { host: route.proxyHost, port: pair.proxy, authority: `${route.proxyHost}:${String(pair.proxy)}` };
 }
 
 /** A server that listens: a server of `node:net` or `node:http`, or a server of `ws`. */
@@ -100,8 +107,9 @@ export function peerAddressOf(server: ListeningServer, env: Readonly<Record<stri
 }
 
 /**
- * This function starts a scripted server on the route of `env`. At the rung `container`, the URLs of the server are the
- * URLs of one port of the proxy, from `peerAddress`. A new server at the rung `process` has a new port too.
+ * This function starts a scripted server on the route of `env`. At the rung `container`, the server takes a pair of the
+ * route. Its URLs are the URLs of the port of the proxy of that pair, from `peerAddress`. A new server at the rung
+ * `process` has a new port too.
  */
 export async function startPeer(options: ScriptedServerOptions, env: Readonly<Record<string, string | undefined>> = process.env): Promise<ScriptedServer> {
   if (containerRouteOf(env) === undefined) return startScriptedServer(options);

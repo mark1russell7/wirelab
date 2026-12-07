@@ -21,7 +21,7 @@ const RECORD_WAIT_MS = 5_000;
 
 /** This function gives the lines of the JSON lines file `name` of the records of the proxy on `route`. */
 export function recordLines(route: ContainerRoute | undefined, name: string): unknown[] {
-  if (route?.records === undefined) throw new Error("The route has no folder of records: set RIG_PROXY_RECORDS.");
+  if (route === undefined) throw new Error("The route is the rung process, so no proxy has records: set RIG_PROXY_PORTS.");
   const file = join(route.records, name);
   if (!existsSync(file)) return [];
   return readFileSync(file, "utf8")

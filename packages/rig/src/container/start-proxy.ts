@@ -4,13 +4,16 @@
  * workspace with no write access. It reaches the scripted peer of the test process through the gateway of Docker. The
  * client in the test process connects to the published ports of the container.
  *
- * The workflows `rig.yml` and `rig-arms.yml` start this script. It needs `RIG_PEER_PORT`, `RIG_PROXY_PORTS`, `RIG_PROXY_RECORDS` and
+ * The container publishes each port of `RIG_PROXY_PORTS` on the loopback address of the host. The proxy on each port
+ * connects to the port of `RIG_PEER_PORTS` at the same place of the range.
+ *
+ * The workflows `rig.yml` and `rig-arms.yml` start this script. It needs `RIG_PEER_PORTS`, `RIG_PROXY_PORTS`, `RIG_PROXY_RECORDS` and
  * `GITHUB_WORKSPACE`.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { portOf, portRange } from "./ports.ts";
+import { portPairs } from "./ports.ts";
 
 /** The image of the container, at the digest of the Node lab of `@mark1russell7/harness`. */
 const IMAGE = "node:24.21.0-alpine@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1";
@@ -42,9 +45,9 @@ function logOf(): string {
   }
 }
 
-const peerPort = String(portOf("RIG_PEER_PORT", required("RIG_PEER_PORT")));
 const range = required("RIG_PROXY_PORTS");
-portRange("RIG_PROXY_PORTS", range);
+const peerRange = required("RIG_PEER_PORTS");
+const pairs = portPairs("RIG_PROXY_PORTS", range, "RIG_PEER_PORTS", peerRange);
 const records = required("RIG_PROXY_RECORDS");
 const workspace = required("GITHUB_WORKSPACE");
 
@@ -68,7 +71,7 @@ docker([
   "--env",
   "PEER_HOST=host.docker.internal",
   "--env",
-  `PEER_PORT=${peerPort}`,
+  `PEER_PORTS=${peerRange}`,
   "--env",
   `PROXY_PORTS=${range}`,
   "--env",
@@ -80,7 +83,7 @@ docker([
 
 for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
   if (logOf().split("\n").includes("ready")) {
-    process.stdout.write(`The fault proxy listens after ${String(attempt)} attempts.\n`);
+    process.stdout.write(`The fault proxy listens on ${String(pairs.length)} ports after ${String(attempt)} attempts.\n`);
     process.exit(0);
   }
   if (docker(["inspect", "--format", "{{.State.Running}}", NAME]).trim() !== "true") {
