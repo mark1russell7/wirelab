@@ -7,12 +7,48 @@
   "traits": {
     "env": {
       "process": {
-        "gives": ["code"]
+        "gives": ["code", "in-process"]
       }
     },
     "class": {
+      "C009": {
+        "needs": ["in-process"]
+      },
+      "C024": {
+        "needs": ["in-process"]
+      },
+      "C025": {
+        "needs": ["in-process"]
+      },
+      "C026": {
+        "needs": ["in-process"]
+      },
+      "C035": {
+        "needs": ["in-process"]
+      },
+      "C038": {
+        "needs": ["in-process"]
+      },
+      "C039": {
+        "needs": ["in-process"]
+      },
+      "C040": {
+        "needs": ["in-process"]
+      },
+      "C048": {
+        "needs": ["in-process"]
+      },
+      "C050": {
+        "needs": ["in-process"]
+      },
+      "C051": {
+        "needs": ["in-process"]
+      },
       "C052": {
         "needs": ["code"]
+      },
+      "C053": {
+        "needs": ["in-process"]
       },
       "C054": {
         "needs": ["code"]

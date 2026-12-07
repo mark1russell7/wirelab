@@ -23,6 +23,14 @@ function classesOf(id: string, env = "process"): string[] {
   return [...(cells["class"] ?? [])].sort();
 }
 
+/** This function gives the classes of the map that need the trait `trait`. */
+function classesNeeding(trait: string): string[] {
+  return Object.entries(map.traits?.["class"] ?? {})
+    .filter(([, traits]) => traits.needs?.includes(trait) === true)
+    .map(([id]) => id)
+    .sort();
+}
+
 /** The container arm of the probe of a class is the file `src/probes/<class>.container.test.ts`. */
 const CONTAINER_ARM = /^(c\d{3})\.container\.test\.ts$/;
 
@@ -60,12 +68,31 @@ describe("the probe map", () => {
   it("makes each class with no wire format a code class, which exists only at the rung process", () => {
     const wire = new Set(catalog.classFormats.filter((row) => !CODE_FORMATS.has(row.format)).map((row) => row.class));
     const code = catalog.classes.map((row) => row.id).filter((id) => !wire.has(id));
-    const needs = Object.entries(map.traits?.["class"] ?? {})
-      .filter(([, traits]) => traits.needs?.includes("code") === true)
-      .map(([id]) => id)
+    expect(classesNeeding("code")).toEqual(code);
+    expect(map.traits?.["env"]).toEqual({ process: { gives: ["code", "in-process"] } });
+  });
+
+  it("gives the trait in-process to each class with the layer in-process in the catalog, and only to such a class", () => {
+    // The layer is a property of the class in the catalog. The map takes it as a need, and only the rung process gives it.
+    const layer = catalog.classes
+      .filter((row) => row.layer === "in-process")
+      .map((row) => row.id)
       .sort();
-    expect(needs).toEqual(code);
-    expect(map.traits?.["env"]).toEqual({ process: { gives: ["code"] } });
+    expect(layer.length).toBeGreaterThan(0);
+    expect(classesNeeding("in-process")).toEqual(layer);
+  });
+
+  it("gives no gap to a class with no wire layer at the rung container or a higher rung", () => {
+    // The rule: a class that needs code or in-process has cells only at the rung process. Thus its higher pairs are not gaps.
+    const local = new Set([...classesNeeding("code"), ...classesNeeding("in-process")]);
+    const higher = (map.dimensions["env"] ?? []).filter((env) => env !== "process");
+    expect(higher).toContain("container");
+    const cells = rigCoverage(map).cells.filter((cell) => local.has(cell.values["class"] ?? "") && cell.values["env"] !== "process");
+    expect(cells.map((cell) => `${cell.values["class"] ?? ""}@${cell.values["env"] ?? ""}`)).toEqual([]);
+    // Each other built class keeps a gap or a gate at each higher rung.
+    const built = classesOf("wirelab.probes").filter((id) => !local.has(id));
+    const pairs = new Set(rigCoverage(map).cells.map((cell) => `${cell.values["class"] ?? ""}@${cell.values["env"] ?? ""}`));
+    expect(built.flatMap((id) => higher.map((env) => `${id}@${env}`)).filter((pair) => !pairs.has(pair))).toEqual([]);
   });
 
   it("holds the coverage of the baseline", async () => {
