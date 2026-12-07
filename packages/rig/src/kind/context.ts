@@ -5,6 +5,9 @@
  *
  * The context copies each package from the install of the workspace, so the image has the versions of the lockfile. The
  * lockfile of the workspace goes into the context too: the harness refuses a manifest of packages with no lockfile.
+ *
+ * The harness leaves each folder `node_modules` out of a build context. Thus the packages go into the folder `vendor`,
+ * and the Dockerfile copies that folder to `node_modules` in the image.
  */
 import { cpSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -23,8 +26,18 @@ export const PROXY_FILES = ["fault-proxy.ts", "plan.ts", "ports.ts"] as const;
 /** The packages that the files of the proxy import. */
 export const PROXY_IMPORTS = ["@mark1russell7/rigor-proxy", "@mark1russell7/rigor-chaos"] as const;
 
+/** The folder of the packages in the build context. The image holds them in `node_modules`. */
+export const PROXY_VENDOR = "vendor";
+
 /** The Dockerfile of the image. */
-export const PROXY_DOCKERFILE: string = [`FROM ${PROXY_BASE}`, "WORKDIR /proxy", "COPY . .", 'CMD ["node", "fault-proxy.ts"]', ""].join("\n");
+export const PROXY_DOCKERFILE: string = [
+  `FROM ${PROXY_BASE}`,
+  "WORKDIR /proxy",
+  `COPY ${PROXY_VENDOR}/ ./node_modules/`,
+  `COPY package.json ${PROXY_FILES.join(" ")} ./`,
+  'CMD ["node", "fault-proxy.ts"]',
+  "",
+].join("\n");
 
 /** The folder of the files of the rung `container`. */
 const CONTAINER_FOLDER = join(dirname(fileURLToPath(import.meta.url)), "..", "container");
@@ -91,7 +104,7 @@ export function stageContext(context: string, rig: string, lockfile: string): Bu
   mkdirSync(context, { recursive: true });
   for (const file of PROXY_FILES) cpSync(join(CONTAINER_FOLDER, file), join(context, file));
   const closure = closureOf(PROXY_IMPORTS, rig);
-  for (const one of closure) cpSync(one.folder, join(context, "node_modules", one.name), { recursive: true, dereference: true });
+  for (const one of closure) cpSync(one.folder, join(context, PROXY_VENDOR, one.name), { recursive: true, dereference: true });
   const dependencies = Object.fromEntries(closure.map((one) => [one.name, one.version]));
   writeFileSync(join(context, "package.json"), `${JSON.stringify({ name: "wirelab-rig-proxy", private: true, type: "module", dependencies }, null, 2)}\n`);
   cpSync(lockfile, join(context, "pnpm-lock.yaml"));

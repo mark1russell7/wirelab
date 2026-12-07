@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { planOf } from "@mark1russell7/harness";
 import { describe, expect, it } from "vitest";
 import { portPairs } from "../container/ports.ts";
-import { closureOf, PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, stageContext } from "./context.ts";
+import { closureOf, PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, PROXY_VENDOR, stageContext } from "./context.ts";
 import { POD_RECORDS, PROXY_APP, probePair, proxyObjects } from "./objects.ts";
 import { kindRouteOf } from "./route.ts";
 
@@ -88,6 +88,9 @@ describe("the build context of the image of the proxy", () => {
       expect(plan.tag).toMatch(new RegExp(`^${PROXY_IMAGE}:[0-9a-f]{12}$`));
       const files = plan.files.map((one) => one.at);
       for (const file of [...PROXY_FILES, "package.json", "pnpm-lock.yaml"]) expect(files).toContain(file);
+      // The harness leaves each folder node_modules out of a context, so each package of the proxy is in the folder vendor.
+      for (const one of closureOf(PROXY_IMPORTS, rig)) expect(files).toContain(`${PROXY_VENDOR}/${one.name}/package.json`);
+      expect(files.filter((file) => file.split("/").includes("node_modules"))).toEqual([]);
       expect(readFileSync(join(folder, "context", "Dockerfile"), "utf8").split("\n")[0]).toBe(`FROM ${PROXY_BASE}`);
     } finally {
       rmSync(folder, { recursive: true, force: true });
