@@ -21,7 +21,7 @@ import {
 } from "../targets/announced-limits.ts";
 import { NO_REQUEST } from "../targets/raw-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, KNOWN, keepsAnnouncedLimit, runProbe } from "./c030.ts";
+import { CLASS_ID, KNOWN, keepsAnnouncedLimit, knownFailLines, runProbe } from "./c030.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -33,7 +33,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = announcedLimitTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = announcedLimitTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive, and that each control passes with a value and not an error. */
 function expectSound(results: readonly ValueResult[]): void {

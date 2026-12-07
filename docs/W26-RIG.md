@@ -106,6 +106,7 @@ W26-R93 gives C045 a probe at the rung `process`: 68 gated pairs, 296 gaps and 4
 W26-R94 gives C044 a probe at the rung `process`: 69 gated pairs, 296 gaps and 3 planned pairs. C044 is a security class. Thus each target is a package with a public finding of the class, and the test of the probe starts the gate `publicRunProblems`. Each case starts a client on the fake clock of C045. The Engine.IO peer listens on WebSocket on the loopback address. The viem transports are in the process.
 W26-R95 gives C050 a probe at the rung `process`: 70 gated pairs, 296 gaps and 2 planned pairs. C050 is a security class. Thus each target is a package with a public finding of the class, and the test of the probe starts the gate `publicRunProblems`. `sockjs-client` is a browser library. Each case runs in Node with a stub of `location` for a page on `https`. The timers of the client are held, so no request starts.
 W26-R96 gives C055 a probe at the rung `process`: 71 gated pairs, 296 gaps and 1 planned pair. The source cases read the test files of 4 upstream commits. The workflow `rig.yml` fetches each commit by its id, with no history and no install. The commit id is the integrity check. Each control is the commit of the fix. The replay cases run a small test file alone with `node --test`. The oracle reads the exit code and the fail count, not the time.
+W26-R97 gives C028, C029 and C030 a container arm: 74 gated pairs, 293 gaps and 1 planned pair. At the rung `container`, 19 pairs are gated and 33 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -152,6 +153,13 @@ The container arms of C020 and C021 take the Arrow IPC targets. At the rung `pro
 The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
 
 The container arms of C037 and C046 take the same gRPC-web targets. C037 sends status messages with percent escapes in the trailer frame and in the headers of a trailers-only response. C046 stalls each response before the headers, after the headers or after the first message. The peer and the proxy keep the connection open, so only the control of the caller ends the call. The arms `protobuf-ts-c037` and `protobuf-ts-c046` also operate at the rung.
+
+The container arms of C028, C029 and C030 (W26-R97) take the targets whose peers listen on the route since their probes started. Each peer reads the packets or the requests that the client sends. The proxy splits and delays the replies, so the client reads each limit and each answer in pieces.
+
+- C028 takes `postgrest-js/filter` and `postgrest-js/rpc`. The target `signalr/stream-arguments` stays at the rung `process`, because its hub peer is a scripted transport in the process.
+- C029 takes `mqtt/publish-fields` and `socket.io-client/recovery-offset`.
+- C030 takes `mqtt/connack-limits`, `engine.io-client/max-payload` and `socket.io-client/attachments`.
+- No arm of these classes exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 

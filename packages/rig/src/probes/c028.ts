@@ -4,7 +4,7 @@
  */
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, sameValues, type ValueResult } from "./values.ts";
+import { runValueCases, sameValues, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C028";
@@ -40,3 +40,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   'signalr/stream-arguments | invoke argument | two adjacent streams | send("Upload", stream, stream)': "F0100",
   'signalr/stream-arguments | invoke argument | two adjacent streams | stream("Upload", stream, stream)': "F0100",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}
