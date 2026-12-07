@@ -288,12 +288,12 @@ export const SECURITY_FLAGS = ["yes", "no"] as const;
 export type SecurityFlag = (typeof SECURITY_FLAGS)[number];
 
 /**
- * The values of the field `layer` of a class: the layer where the input of the class comes to the client, and where its
- * verdict comes from. A class with no `layer` has the layer `wire`.
+ * The values of the field `layer` of a class. The layer is where the input of the class comes to the client. A class
+ * with no `layer` has the layer `wire`.
  *
  * - `wire`: a peer, the network or a connection can change the input or the verdict.
- * - `in-process`: the verdict is a function of complete values in the process: a buffer, a string, an option, a callback,
- *   a clock, a global or a local file. A real network does not change these values.
+ * - `in-process`: the verdict comes from complete values in the process. Examples are a buffer, a string, an option, a
+ *   callback, a clock, a global and a local file. A real network does not change these values.
  */
 export const CLASS_LAYERS = ["wire", "in-process"] as const;
 export type ClassLayer = (typeof CLASS_LAYERS)[number];
