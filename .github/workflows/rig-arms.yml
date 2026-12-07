@@ -234,8 +234,8 @@ jobs:
       - name: Start the fault proxy in a container
         if: matrix.container == 'true'
         env:
-          RIG_PEER_PORT: "9101"
-          RIG_PROXY_PORTS: "9200-9215"
+          RIG_PEER_PORTS: "9600-9855"
+          RIG_PROXY_PORTS: "9200-9455"
           RIG_PROXY_RECORDS: ${{ runner.temp }}/rig-proxy
         run: node packages/rig/src/container/start-proxy.ts
       - name: Run the container arm of the probe
@@ -245,8 +245,8 @@ jobs:
           RIG: "1"
           RIG_ARM: ${{ matrix.id }}
           RIG_ARM_KIND: ${{ matrix.kind }}
-          RIG_PEER_PORT: "9101"
-          RIG_PROXY_PORTS: "9200-9215"
+          RIG_PEER_PORTS: "9600-9855"
+          RIG_PROXY_PORTS: "9200-9455"
           RIG_PROXY_RECORDS: ${{ runner.temp }}/rig-proxy
           RIG_REPORT: ${{ runner.temp }}/rig-arm.json
           WIRELAB_CATALOG_READS: ${{ runner.temp }}/catalog-reads/${{ matrix.id }}

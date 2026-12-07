@@ -104,17 +104,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start the fault proxy in a container
         env:
-          RIG_PEER_PORT: "9101"
-          RIG_PROXY_PORTS: "9200-9215"
+          RIG_PEER_PORTS: "9600-9855"
+          RIG_PROXY_PORTS: "9200-9455"
         run: node packages/rig/src/container/start-proxy.ts
-      # Each scripted peer listens on the one port RIG_PEER_PORT, the target of the proxy. So the files of the container
-      # arms run one after the other, and not in parallel.
+      # Each scripted peer takes a pair of ports of its own: a port of the proxy and the one port that it connects to.
+      # A probe counts the records of the proxy before and after its calls, and the files of the records hold each
+      # line of the run. So the files of the container arms run one after the other, and not in parallel.
       - name: Run the container arms of the probes
         working-directory: packages/rig
         env:
           RIG: "1"
-          RIG_PEER_PORT: "9101"
-          RIG_PROXY_PORTS: "9200-9215"
+          RIG_PEER_PORTS: "9600-9855"
+          RIG_PROXY_PORTS: "9200-9455"
           RIG_REPORT: ${{ runner.temp }}/rig.json
         run: pnpm exec vitest run .container.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json="$REPORT"
       - name: Save the log of the fault proxy

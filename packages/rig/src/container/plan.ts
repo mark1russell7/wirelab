@@ -21,7 +21,12 @@ export const CONTAINER_SPEC: FaultSpec = {
   ranges: { splitPieces: [2, 6], splitGapMs: [0, 3], delayMs: [1, 10], delayForMs: [5, 50] },
 };
 
+/** This function gives the seed of the plan of the proxy on `port`. */
+export function containerSeed(port: number): string {
+  return `wirelab-container-${String(port)}`;
+}
+
 /** This function gives the plan of the proxy on `port`. The seed comes from the port, so a run applies the same faults again. */
 export function containerPlan(port: number): FaultPlan {
-  return faultPlan(CONTAINER_SPEC, `wirelab-container-${String(port)}`);
+  return faultPlan(CONTAINER_SPEC, containerSeed(port));
 }

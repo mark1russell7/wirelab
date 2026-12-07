@@ -42,8 +42,8 @@ export function runScenario(module: string, scenario: string, options: ScenarioO
       done = true;
       clearTimeout(limit);
       clearTimeout(drainLimit);
-      // The result goes out after the worker stops. Thus the peer of the worker frees its port before the next scenario
-      // starts. At the rung `container`, each peer listens on the one port `RIG_PEER_PORT`.
+      // The result goes out after the worker stops. Thus the peer of the worker stops before the next scenario starts.
+      // At the rung `container`, the peer of each worker has a pair of ports of its own (`src/peer-route.ts`).
       worker.terminate().then(
         () => resolve(run),
         () => resolve(run),

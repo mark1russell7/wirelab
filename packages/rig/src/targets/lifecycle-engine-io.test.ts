@@ -131,10 +131,12 @@ describe.runIf(process.env["RIG"] === "1")("the engine.io peer of C013 and a pro
 });
 
 /**
- * The requests of a client of an earlier peer. At the rung `container`, each peer listens on the same port. In CI, the
- * close packet of the client of one cell came to the peer of the next cell, after the handshake of the next client.
- * Each peer gave the id `rig-1` to its first session. Thus that close packet ended the session of the next client,
- * and the next cell had 0 sessions on the peer. Each test makes one order of the two requests.
+ * The requests of a client of an earlier peer. On the first route of the rung `container`, each peer listened on the
+ * same port. In CI, the close packet of the client of one cell came to the peer of the next cell, after the handshake
+ * of the next client. Each peer gave the id `rig-1` to its first session. Thus that close packet ended the session of
+ * the next client, and the next cell had 0 sessions on the peer. Each test makes one order of the two requests.
+ *
+ * The route of `src/peer-route.ts` gives each peer a pair of ports of its own, and the peer keeps this guard.
  */
 describe.runIf(process.env["RIG"] === "1")("the engine.io peer of C013 and a request of an earlier client", () => {
   const options = { handshakeDelay: 0, upgrades: ["websocket"] } as const;

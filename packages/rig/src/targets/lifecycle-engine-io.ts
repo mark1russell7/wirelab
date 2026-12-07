@@ -64,10 +64,13 @@ export interface EnginePeer {
  * This function starts the peer, gives it to `use`, and stops it. A session ends at a close packet of the client, at
  * a close packet of the peer, and at the close of its WebSocket. The end of a request does not end a session.
  *
- * The id of each session is random, as the ids of a server of engine.io are. At the rung `container`, each peer listens
- * on the same port. A client of an earlier peer can send its close packet after that peer stops. Then the request
- * comes to the next peer. With the same id in each peer, that close packet ended the session of the next client. The
- * peer refuses each request and each WebSocket with an id that it did not give.
+ * The id of each session is random, as the ids of a server of engine.io are. The peer refuses each request and each
+ * WebSocket with an id that it did not give.
+ *
+ * A client of an earlier peer can send its close packet after that peer stops. On the first route of the rung
+ * `container`, each peer listened on the same port. There, that request came to the next peer. With the same id in each
+ * peer, that close packet ended the session of the next client. The route of `src/peer-route.ts` gives each peer a
+ * pair of ports of its own, and the peer keeps this guard.
  */
 export async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) => Promise<T>): Promise<T> {
   const sessions = new Map<string, Session>();

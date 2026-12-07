@@ -1,6 +1,9 @@
+import { mkdtempSync, rmSync } from "node:fs";
 import { get } from "node:http";
 import { createServer } from "node:net";
-import { describe, expect, it } from "vitest";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import { containerRouteOf, peerAddress, peerAddressOf, peerListen, startPeer } from "./peer-route.ts";
 
 /** This function gets the body of `url` on a new connection, with no pool of connections. */
@@ -25,20 +28,47 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
+const folders: string[] = [];
+
+/** This function gives a new folder of records, with no lease. The test removes it at its end. */
+function recordsFolder(): string {
+  const folder = mkdtempSync(join(tmpdir(), "wirelab-route-"));
+  folders.push(folder);
+  return folder;
+}
+
+afterEach(() => {
+  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+});
+
 describe("the route of the scripted peer", () => {
   it("is the rung process when RIG_PROXY_PORTS has no value", () => {
     expect(containerRouteOf({})).toBeUndefined();
     expect(containerRouteOf({ RIG_PROXY_PORTS: "" })).toBeUndefined();
   });
 
-  it("reads the route of the rung container", () => {
-    expect(containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORT: "9101", RIG_PROXY_RECORDS: "/tmp/records" })).toEqual({
-      peerPort: 9101,
+  it("reads the route of the rung container as pairs of ports", () => {
+    expect(containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9600-9601", RIG_PROXY_RECORDS: "/tmp/records" })).toEqual({
       proxyHost: "127.0.0.1",
-      proxyPorts: [9200, 9201],
+      pairs: [
+        { proxy: 9200, peer: 9600 },
+        { proxy: 9201, peer: 9601 },
+      ],
       records: "/tmp/records",
     });
-    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201" })).toThrow(/RIG_PEER_PORT/);
+    expect(containerRouteOf({ RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: "9600-9600", RIG_PROXY_RECORDS: "r", RIG_PROXY_HOST: "proxy.test" })?.proxyHost).toBe(
+      "proxy.test",
+    );
+  });
+
+  it("refuses a route with no ports of the peers, with no folder of records, or with ranges that make no pairs", () => {
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PROXY_RECORDS: "r" })).toThrow(/RIG_PEER_PORTS needs a value/);
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "", RIG_PROXY_RECORDS: "r" })).toThrow(/RIG_PEER_PORTS needs a value/);
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9600-9601" })).toThrow(/RIG_PROXY_RECORDS needs a value/);
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9600-9602", RIG_PROXY_RECORDS: "r" })).toThrow(/same count of ports/);
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9201-9202", RIG_PROXY_RECORDS: "r" })).toThrow(/No port is in the two ranges/);
+    // The one port of the peers of the earlier route is not a range.
+    expect(() => containerRouteOf({ RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9101", RIG_PROXY_RECORDS: "r" })).toThrow(/range of ports/);
   });
 
   it("gives the URL of the scripted server at the rung process", async () => {
@@ -50,47 +80,67 @@ describe("the route of the scripted peer", () => {
     }
   });
 
-  it("gives the URL of the next port of the proxy at the rung container, and listens on the port of the peer", async () => {
+  it("starts a scripted server on the port of the peer of its pair, with the URLs of the port of the proxy of that pair", async () => {
     const peerPort = await freePort();
-    const env = { RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORT: String(peerPort) };
-    const urls: string[] = [];
-    for (let round = 0; round < 3; round += 1) {
-      const server = await startPeer({ routes: [{ path: "/", replies: [{ body: "ok" }] }] }, env);
-      try {
-        expect(server.port).toBe(peerPort);
-        urls.push(server.url);
-        // The test process reaches the server directly on the port of the peer, as the proxy does.
-        expect(await bodyOf(`http://127.0.0.1:${String(peerPort)}/`)).toBe("ok");
-        expect(server.requests).toHaveLength(1);
-      } finally {
-        await server.close();
-      }
+    const env = { RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: `${String(peerPort)}-${String(peerPort)}`, RIG_PROXY_RECORDS: recordsFolder() };
+    const server = await startPeer({ routes: [{ path: "/", replies: [{ body: "ok" }] }] }, env);
+    try {
+      expect(server.port).toBe(peerPort);
+      expect(server.url).toBe("http://127.0.0.1:9200");
+      expect(server.webSocketUrl).toBe("ws://127.0.0.1:9200");
+      // The test process reaches the server directly on the port of the peer, as the proxy does.
+      expect(await bodyOf(`http://127.0.0.1:${String(peerPort)}/`)).toBe("ok");
+      expect(server.requests).toHaveLength(1);
+    } finally {
+      await server.close();
     }
-    // The ports turn, so two peers in a row never have the same URL.
-    expect(urls[0]).not.toBe(urls[1]);
-    expect(urls[0]).toBe(urls[2]);
-    expect(urls.every((url) => /^http:\/\/127\.0\.0\.1:920[01]$/.test(url))).toBe(true);
+    // The process took the one pair of the route, so a second server gets no pair.
+    await expect(startPeer({ routes: [] }, env)).rejects.toThrow(/no pair is free/);
   });
 
-  it("gives the listen address and the URL address of a peer with its own server at the rung process", () => {
+  it("gives the listen address and the URL address of a peer with its own server at the rung process", async () => {
     expect(peerListen({})).toEqual({ host: "127.0.0.1", port: 0 });
     expect(peerAddress(4321, {})).toEqual({ host: "127.0.0.1", port: 4321, authority: "127.0.0.1:4321" });
-  });
-
-  it("gives the port of the peer to listen on, and the turning ports of the proxy to connect to, at the rung container", async () => {
-    const env = { RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORT: "9101", RIG_PROXY_HOST: "proxy.test" };
-    expect(peerListen(env)).toEqual({ host: "0.0.0.0", port: 9101 });
-    const first = peerAddress(9101, env);
-    const second = peerAddress(9101, env);
-    expect(first.host).toBe("proxy.test");
-    expect(first.authority).toBe(`proxy.test:${String(first.port)}`);
-    expect([first.port, second.port].sort()).toEqual([9200, 9201]);
-    // A server with its own listener gives its address through the same route.
     const server = createServer();
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     try {
       const own = peerAddressOf(server, {});
       expect(own.authority).toBe(`127.0.0.1:${String(own.port)}`);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  it("gives each peer a pair of its own at the rung container, so two peers have no port of the proxy and no port of a peer in common", () => {
+    const env = { RIG_PROXY_PORTS: "9200-9202", RIG_PEER_PORTS: "9600-9602", RIG_PROXY_HOST: "proxy.test", RIG_PROXY_RECORDS: recordsFolder() };
+    const listens = [peerListen(env), peerListen(env), peerListen(env)];
+    expect(listens).toEqual([
+      { host: "0.0.0.0", port: 9600 },
+      { host: "0.0.0.0", port: 9601 },
+      { host: "0.0.0.0", port: 9602 },
+    ]);
+    // The address of a peer is a function of its port. It takes no pair, and it gives the same address again.
+    const addresses = listens.map((listen) => peerAddress(listen.port, env));
+    expect(addresses.map((one) => one.authority)).toEqual(["proxy.test:9200", "proxy.test:9201", "proxy.test:9202"]);
+    expect(peerAddress(9601, env)).toEqual({ host: "proxy.test", port: 9201, authority: "proxy.test:9201" });
+    // The pairs do not turn in one process: a client of an earlier peer can be alive.
+    expect(() => peerListen(env)).toThrow(/no pair is free/);
+  });
+
+  it("refuses the address of a port that is the port of a peer of no pair", () => {
+    const env = { RIG_PROXY_PORTS: "9200-9201", RIG_PEER_PORTS: "9600-9601", RIG_PROXY_RECORDS: recordsFolder() };
+    expect(() => peerAddress(9101, env)).toThrow(/9101 is the port of a peer of no pair/);
+    expect(() => peerAddress(9200, env)).toThrow(/9200 is the port of a peer of no pair/);
+  });
+
+  it("gives the address of a listening server on the route of the rung container", async () => {
+    const peerPort = await freePort();
+    const env = { RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: `${String(peerPort)}-${String(peerPort)}`, RIG_PROXY_RECORDS: recordsFolder() };
+    const listen = peerListen(env);
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(listen.port, listen.host, resolve));
+    try {
+      expect(peerAddressOf(server, env).authority).toBe("127.0.0.1:9200");
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
