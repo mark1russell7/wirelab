@@ -3,9 +3,9 @@ import { tableFromArrays, tableToIPC } from "apache-arrow";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { framesOf, frameBoundTargets, HEADER, IPC_BEFORE, IPC_REFERENCE, ipcLines, referenceArrowLines, referenceDnsLines, skippedFrame } from "../targets/frame-bounds.ts";
+import { framesOf, frameBoundTargets, HEADER, IPC_BEFORE, IPC_REFERENCE, ipcLines, referenceArrowLines, referenceDnsLines, skippedFrame, wireFrameTargets } from "../targets/frame-bounds.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c018.ts";
+import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c018.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -17,7 +17,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = frameBoundTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = frameBoundTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -56,6 +56,28 @@ describe("C018: the targets and the gate", () => {
 
   it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
     expect(valueLines(frameBoundTargets, (one) => one.control !== true)).toEqual(knownFails());
+  });
+});
+
+describe("the wire targets of C018", () => {
+  const wire = wireFrameTargets();
+
+  it("are the targets in memory with no viem target, because the IPC transport of viem connects only to a socket path", () => {
+    expect(wire.map((one) => one.id)).toEqual(frameBoundTargets.filter((one) => one.id !== "viem/ipc-frames").map((one) => one.id));
+  });
+
+  it("have the lines, the controls and the expected values of the targets in memory", () => {
+    for (const target of wire) {
+      const memory = frameBoundTargets.find((one) => one.id === target.id);
+      expect(valueLines([target]), target.id).toEqual(valueLines(memory === undefined ? [] : [memory]));
+      expect(target.cases.map((one) => one.control === true), target.id).toEqual(memory?.cases.map((one) => one.control === true));
+      expect(target.cases.map((one) => one.expected), target.id).toEqual(memory?.cases.map((one) => one.expected));
+    }
+  });
+
+  it("know a fail for each bad case, and the gate holds them", () => {
+    expect(valueLines(wire, (one) => one.control !== true)).toEqual(knownFails(wire));
+    expect(publicRunProblems(catalog, CLASS_ID, wire.map((one) => one.package))).toEqual([]);
   });
 });
 
@@ -102,6 +124,17 @@ describe.runIf(rigEnabled)("C018 on the frame bounds", () => {
     writeReport(results, "c018-frame-bounds");
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails());
+  }, 60_000);
+});
+
+describe.runIf(rigEnabled)("C018 on the frame bounds from a peer at the rung process", () => {
+  it("finds the known instances again in the pieces of a socket, and each control passes", async () => {
+    // The peer listens on the loopback address. The arm of `c018.container.test.ts` sends the same cases through the fault proxy.
+    const wire = wireFrameTargets();
+    const results = await runProbe(wire);
+    writeReport(results, "c018-frame-bounds-wire");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(wire));
   }, 60_000);
 });
 

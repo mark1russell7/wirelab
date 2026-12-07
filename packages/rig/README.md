@@ -58,6 +58,8 @@ The probe C042 also has an arm at the rung `container`. Each case starts a peer 
 
 The probe C043 also has an arm at the rung `container`. Each case starts a peer on the route, and the client connects to it through the proxy. A `Manager` of `socket.io-client` loses a real connection, and the test reads if it connects again. The two delay options of the manager stay at the rung `process`, because their verdict reads only a scheduled delay. The other targets read their replies and frames from the peer.
 
+The probe C018 also has an arm at the rung `container`. Each case reads one stream of frames from a peer through the proxy. The Arrow IPC stream comes as the body of an HTTP response. The DNS messages come from a TCP peer. The reader calls `streamDecode` on each piece of the socket. `viem/ipc-frames` stays at the rung `process`, because the IPC transport of `viem` connects only to a socket path.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

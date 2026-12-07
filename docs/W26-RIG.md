@@ -97,7 +97,7 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | C042 | The method, the redirect mode and the signal act on real requests (F0176, F0194). W26-R106 gives it a container arm. |
 | C043 | F0059 acts on a real reconnect. The values of F0075, F0169, F0007 and F0111 come in frames and replies of the peer. W26-R107 gives it a container arm. |
 | C002 | Its keys come from the peer. Its probe is planned. |
-| C018 | The decoder finds frame boundaries in a stream. The proxy splits the frames. |
+| C018 | The decoder finds frame boundaries in a stream. The proxy splits the frames. W26-R111 gives it a container arm. |
 
 The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
 
@@ -156,6 +156,7 @@ W26-R103 gives C022 and C023 a container arm: 84 gated pairs, 211 gaps and 1 pla
 W26-R104 gives C036 a container arm: 85 gated pairs and 210 gaps. W26-R105 gives C045 the layer `in-process`, so its 6 higher pairs are infeasible. The map has 290 pairs: 85 gated, 204 gaps and 1 planned. At `container`, 30 pairs are gated and 9 are gaps. Each higher rung has 39 gaps.
 W26-R106 gives C042 a container arm: 86 gated pairs, 203 gaps and 1 planned pair. At `container`, 31 pairs are gated and 8 are gaps.
 W26-R107 gives C043 a container arm: 87 gated pairs, 202 gaps and 1 planned pair. At `container`, 32 pairs are gated and 7 are gaps.
+W26-R111 gives C018 a container arm: 88 gated pairs, 201 gaps and 1 planned pair. At `container`, 33 pairs are gated and 6 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -246,6 +247,15 @@ The container arms of C022 and C023 (W26-R103) take the Arrow IPC value targets.
 - The async stream reader of `apache-arrow` 21.2.0 has the steps of the sync reader. The file reader reads the full body, and then the sync reader decodes it. Thus each verdict at `container` is the verdict at `process`.
 - C022 takes `apache-arrow/ipc-endianness`. C022 is a security class, so the arm also starts the gate `publicRunProblems`.
 - C023 takes `apache-arrow/ipc-state`. The patch arm `arrow-js-c023` also operates at the rung. Its patch changes the sync and the async readers.
+
+The container arm of C018 (W26-R111) is a security arm, so it also starts the gate `publicRunProblems`. Each case reads one stream of frames from a peer on the route. A cut of a split falls in a frame or between two frames.
+
+- `apache-arrow/stream-frames` reads its stream from `withBytesPeer`, as C022 does. The async stream reader has the branches of the sync reader. Thus it also reads the body of a skipped message as messages.
+- `dns-packet/stream-frames` reads its stream from a TCP peer, as a DNS client over TCP does. The reader calls `streamDecode` on each piece of the socket. A null tells it to wait for the next piece.
+- The reader of a read in memory and the reader of the socket are one function. A read in memory gives all the bytes in one piece.
+- `viem/ipc-frames` stays at the rung `process`. The IPC transport of `viem` calls `connect` of `node:net` with a socket path. No TCP route gets to it.
+- The rig job also starts the wire targets at the rung `process`, with the peers on the loopback address.
+- No arm of C018 exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
