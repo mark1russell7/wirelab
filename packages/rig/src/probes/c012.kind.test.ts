@@ -87,6 +87,6 @@ describe.runIf(route !== undefined && kind !== undefined)("C012 at the rung kind
     const serving = proxyPods(kind).filter((one) => one.ready && !one.deleting);
     expect(serving).toHaveLength(1);
     expect(cuts).not.toContain(serving[0]?.name);
-  // The first green run (rig.yml run 47819641203) took 213 s. The limit is more than 3 times that, for a slow runner.
+  // With each wire target, the first green run (rig.yml run 47837379994) took 288 s. The limit is more than 3 times that.
   }, 900_000);
 });

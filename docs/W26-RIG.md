@@ -369,7 +369,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 - The pod shares one process namespace. Thus the pause container is process 1, and `node` stops at the signal TERM. A deletion closes each connection of the pod at once.
 - `src/kind/route.ts` reads `RIG_RUNG`, `RIG_KIND_KUBECTL` and `RIG_KIND_KUBECONFIG`. Its cut deletes the pod that serves, and records the name of the pod.
 - A target takes the cut of the rung where it ends a connection. In `src/targets/reconnect-state.ts`, `dropOnRoute` calls the cut in place of the reset of the ledger or the close of the peer.
-- A new pod starts in each case with a cut. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s.
+- A new pod starts in each case with a cut. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s, and 288 s with each wire target.
 - An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets. The test holds that they are the same.
 - A known fail can pass at this rung, when a real deletion of a pod removes its cause. Then the arm pins the outcome of the pass, with the reason.
 - An arm also reads the record of the cuts. Each case with a loss deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
