@@ -62,6 +62,8 @@ The probe C018 also has an arm at the rung `container`. Each case reads one stre
 
 The probe C010 also has a target on a peer: `sockjs-client` on `xhr-polling`. A frame has three messages, and one callback throws at the first message. The client does not start the other callbacks, and it does not poll again (F0091). The rig starts each case in a worker that records the uncaught exception. The arm at the rung `container` starts only this target.
 
+The probe C005 also has an arm at the rung `container`. `engine.io-client` with the transport `Fetch` closes on a peer on the route. A connection ledger of `@mark1russell7/rigor-testkit/http` gives the connections that stay open after `close()`, and the connections that open later. `src/targets/route-socket.ts` has the peers on the route with a ledger. `routeSockets` has the shape of `memorySockets`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
