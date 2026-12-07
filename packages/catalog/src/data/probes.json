@@ -323,7 +323,9 @@
   },
   {
     "class": "C055",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c055.ts",
+    "note": "A test suite reports a pass for a failure, or its result depends on another file. The source cases scan the test files of upstream commits that rig.yml fetches by id. In MQTT.js v5.16.1, 5 files of test/node call process.exit(0) in an after hook (F0123). In partysocket@1.3.0, 2 test files bind port 50136 (F0071). Each control is the commit of the fix. The replay cases run a file with the hook and a failing last test alone with node --test: it exits 0 with no fail. No arm proves it yet (W26-R96)."
   },
   {
     "class": "C056",

@@ -47,6 +47,24 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The probe C055 reads the test files of upstream commits. Each folder holds one commit, fetched by its id with no
+      # history and no install. The commit id is the integrity check. The pins are in src/targets/suite-files.ts.
+      - name: Fetch the commits of the C055 probe
+        run: |
+          root="$RUNNER_TEMP/c055-sources"
+          fetch() {
+            dir="$root/$2"
+            git init --quiet "$dir"
+            git -C "$dir" remote add origin "https://github.com/$1.git"
+            git -C "$dir" fetch --quiet --depth 1 --no-tags origin "$2"
+            git -C "$dir" -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+            test "$(git -C "$dir" rev-parse HEAD)" = "$2"
+          }
+          fetch mark1russell7/MQTT.js 64ae5679ebbefa9989afdd0711bf26fca97ebe22
+          fetch mqttjs/MQTT.js 66a97084191c2efea86d050e17c9a95b6491a68c
+          fetch mark1russell7/partykit c2e60cff841ce39b28f2eef71089ba550b2d35ce
+          fetch cloudflare/partykit 886022d51bc788b22ca6599e65797fdd9999b319
+          echo "RIG_C055_SOURCES=$root" >> "$GITHUB_ENV"
       - name: Run the probes
         working-directory: packages/rig
         env:
