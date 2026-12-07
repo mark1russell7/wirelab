@@ -98,7 +98,7 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(peer.disconnects).toHaveLength(0);
     });
 
-    // client bug: MQTT.js 5.16.1 has no send quota. It sends each QoS 1 and QoS 2 PUBLISH at once.
+    // client bug: MQTT.js 5.17.0 has no send quota. It sends each QoS 1 and QoS 2 PUBLISH at once (mqttjs/MQTT.js#2091).
     it.fails("[MQTT-3.3.4-7] [MQTT-4.9.0-2] the client has no more QoS 1 and QoS 2 messages in flight than the Receive Maximum", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       const maximum = peer.connack.properties?.receiveMaximum ?? 65_535;
@@ -122,8 +122,9 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(peer.disconnects).toHaveLength(0);
     });
 
-    // client bug: MQTT.js 5.16.1 does not compare an outgoing PUBLISH with the Maximum Packet Size in the CONNACK.
-    it.fails("[MQTT-3.2.2-15] the client does not send a PUBLISH one byte larger than the Maximum Packet Size", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2119): MQTT.js 5.16.1 did not compare an outgoing PUBLISH with the Maximum
+    // Packet Size in the CONNACK.
+    it("[MQTT-3.2.2-15] the client does not send a PUBLISH one byte larger than the Maximum Packet Size", async () => {
       const topic = uniqueName("t");
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       const maximum = peer.connack.properties?.maximumPacketSize ?? 0;
@@ -131,11 +132,12 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       await peer.client.publishAsync(topic, payload, { qos: 0 }).catch(() => undefined);
       await sleep(500);
       const sizes = ofType(peer.sent, "publish").map((r) => r.size);
-      evidence(`PUBLISH sizes ${JSON.stringify(sizes)}, maximum ${maximum}, DISCONNECT ${JSON.stringify(peer.disconnects.map((d) => d.reasonCode))}`);
       expect(sizes.filter((size) => size > maximum)).toEqual([]);
+      expect(peer.disconnects).toHaveLength(0);
     });
 
-    // client bug: MQTT.js 5.16.1 does not compare an outgoing SUBSCRIBE with the Maximum Packet Size in the CONNACK.
+    // client bug: MQTT.js 5.17.0 compares only an outgoing PUBLISH with the Maximum Packet Size in the CONNACK. A
+    // SUBSCRIBE above the limit goes out (mqttjs/MQTT.js#2125).
     it.fails("[MQTT-3.2.2-15] the client does not send a SUBSCRIBE larger than the Maximum Packet Size", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       const maximum = peer.connack.properties?.maximumPacketSize ?? 0;
@@ -164,9 +166,9 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(peer.client.connected).toBe(true);
     });
 
-    // client bug: MQTT.js 5.16.1 never settles a QoS 1 or 2 publish that `_applyTopicAlias` refuses. For QoS 1 and 2,
-    // `publish()` gives `_sendPacket` no callback, so the error goes to a no-op and the Packet Identifier stays in use.
-    it.fails("[MQTT-3.2.2-17] [MQTT-3.3.2-9] the client rejects a QoS 1 publish with a Topic Alias above the maximum", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2119): MQTT.js 5.16.1 never settled a QoS 1 or 2 publish that
+    // `_applyTopicAlias` refused. The error went to a no-op, and the Packet Identifier stayed in use.
+    it("[MQTT-3.2.2-17] [MQTT-3.3.2-9] the client rejects a QoS 1 publish with a Topic Alias above the maximum", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       const maximum = peer.connack.properties?.topicAliasMaximum ?? 0;
       const outcome = await Promise.race([
@@ -176,7 +178,6 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
         ),
         sleep(2_000).then(() => "pending"),
       ]);
-      evidence(`the QoS 1 publish is ${outcome instanceof Error ? `rejected (${outcome.message})` : String(outcome)} after 2 s`);
       expect(ofType(peer.sent, "publish")).toHaveLength(0);
       expect(outcome).toBeInstanceOf(Error);
       expect((outcome as Error).message).toMatch(/Topic Alias out of range/);
@@ -214,12 +215,11 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(again?.topic).toBe(first?.topic);
     });
 
-    // client bug: MQTT.js 5.16.1 resends the unacknowledged PUBLISH with DUP 0. _onConnect does not set the DUP flag.
-    it.fails("MQTT 5.0, QoS 1: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2120): MQTT.js 5.16.1 sent the unacknowledged PUBLISH again with DUP 0.
+    it("MQTT 5.0, QoS 1: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
       const peer = await open({ ...resumable(5) });
       await resendAfterFailure(peer, silentTopic(), 1, false);
       const again = ofType(peer.sent, "publish").filter((r) => r.connection === 2);
-      evidence(`resent PUBLISH id ${again[0]?.messageId} on connection 2 with DUP ${again[0]?.dup}`);
       expect(again.map((r) => r.dup)).toEqual([true]);
     });
 
@@ -234,14 +234,13 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(again?.messageId).toBe(first?.messageId);
     });
 
-    // client bug: MQTT.js 5.16.1 resends the unacknowledged PUBLISH with DUP 0. The Paho broker log then has the line
-    // "duplicate QoS 2 message id found with DUP 0".
-    it.fails("MQTT 5.0, QoS 2: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2120): MQTT.js 5.16.1 sent the unacknowledged PUBLISH again with DUP 0.
+    // The Paho broker log then had the line "duplicate QoS 2 message id found with DUP 0".
+    it("MQTT 5.0, QoS 2: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
       const topic = uniqueName("t");
       const peer = await open({ ...resumable(5) });
       await resendAfterFailure(peer, topic, 2, true);
       const again = ofType(peer.sent, "publish").filter((r) => r.connection === 2);
-      evidence(`resent QoS 2 PUBLISH id ${again[0]?.messageId} on topic ${topic} with DUP ${again[0]?.dup}`);
       expect(again.map((r) => r.dup)).toEqual([true]);
     });
   });
@@ -255,12 +254,12 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(again?.messageId).toBe(first?.messageId);
     });
 
-    // client bug: MQTT.js 5.16.1 resends the unacknowledged PUBLISH with DUP 0 also for MQTT 3.1.1.
-    it.fails("MQTT 3.1.1, QoS 1: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2120): MQTT.js 5.16.1 sent the unacknowledged PUBLISH again with DUP 0
+    // also for MQTT 3.1.1.
+    it("MQTT 3.1.1, QoS 1: [MQTT-3.3.1-1] the client sets DUP 1 when it sends the PUBLISH again", async () => {
       const peer = await open({ ...resumable(4) });
       await resendAfterFailure(peer, uniqueName("t"), 1, true);
       const again = ofType(peer.sent, "publish").filter((r) => r.connection === 2);
-      evidence(`resent MQTT 3.1.1 PUBLISH id ${again[0]?.messageId} with DUP ${again[0]?.dup}`);
       expect(again.map((r) => r.dup)).toEqual([true]);
     });
   });
@@ -295,8 +294,9 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(ofType(peer.sent, "connect").map((r) => (r.packet as { clean?: boolean }).clean)).toEqual([false, false]);
     });
 
-    // client bug: MQTT.js 5.16.1 sends the old messages again also when the CONNACK has Session Present 0.
-    it.fails("[MQTT-3.2.2-5] [MQTT-4.4.0-1] after Session Present 0, the client does not send the old PUBLISH again", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2120): MQTT.js 5.16.1 sent the old messages again also when the CONNACK
+    // had Session Present 0.
+    it("[MQTT-3.2.2-5] [MQTT-4.4.0-1] after Session Present 0, the client does not send the old PUBLISH again", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c"), clean: false, reconnectPeriod: 300 });
       peer.client.publish(silentTopic(), "0", { qos: 1 }, () => undefined);
       await vi.waitFor(() => expect(ofType(peer.sent, "publish")).toHaveLength(1), wait);
@@ -305,11 +305,12 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       await vi.waitFor(() => expect(peer.connacks).toHaveLength(2), wait);
       await sleep(500);
       const again = ofType(peer.sent, "publish").filter((r) => r.connection === 2);
-      evidence(`Session Present ${peer.connacks[1]?.sessionPresent}, PUBLISH packets sent again ${JSON.stringify(again.map((r) => r.messageId))}`);
+      expect(peer.connacks[1]?.sessionPresent).toBe(false);
       expect(again).toHaveLength(0);
     });
 
-    // client bug: MQTT.js 5.16.1 sends the old messages again also on a connection with Clean Start 1.
+    // client bug: MQTT.js 5.17.0 sends the old messages again on a connection with Clean Start 1. It discards them only
+    // after a CONNECT with Clean Start 0 and a CONNACK with Session Present 0 (mqttjs/MQTT.js#2120).
     it.fails("[MQTT-3.1.2-4] [MQTT-4.4.0-1] after a CONNECT with Clean Start 1, the client does not send the old PUBLISH again", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c"), reconnectPeriod: 300 });
       peer.client.publish(silentTopic(), "0", { qos: 1 }, () => undefined);
@@ -335,9 +336,9 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       expect(Object.keys(peer.client.outgoing)).toEqual([String(held)]);
     });
 
-    // client bug: the default message id provider of MQTT.js 5.16.1 counts up and wraps. It does not skip an
-    // identifier that is in use.
-    it.fails("[MQTT-2.2.1-3] the client does not give a new PUBLISH an identifier that is in use", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2118): the default message id provider of MQTT.js 5.16.1 counted up and
+    // wrapped. The client did not skip an identifier that was in use.
+    it("[MQTT-2.2.1-3] the client does not give a new PUBLISH an identifier that is in use", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       peer.client.publish(silentTopic(), "0", { qos: 1 }, () => undefined);
       await vi.waitFor(() => expect(ofType(peer.sent, "publish")).toHaveLength(1), wait);
@@ -345,8 +346,8 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       // completed QoS 1 exchanges while the first PUBLISH stays unacknowledged.
       for (let index = 0; index < 65_534; index += 1) peer.client.messageIdProvider.allocate();
       await peer.client.publishAsync(uniqueName("t"), "second", { qos: 1 }).catch(() => undefined);
-      const ids = ofType(peer.sent, "publish").map((r) => r.messageId);
-      evidence(`PUBLISH identifiers ${JSON.stringify(ids)}, identifiers used twice ${JSON.stringify(reusedIdentifiers(peer))}`);
+      // The second PUBLISH goes out, so the check does not pass on a publish that the client refused.
+      expect(ofType(peer.sent, "publish")).toHaveLength(2);
       expect(reusedIdentifiers(peer)).toEqual([]);
     });
   });
@@ -438,18 +439,20 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
   });
 
   describe("values_from_the_application", () => {
-    // client bug: MQTT.js 5.16.1 copies the `dup` option of the application into a QoS 0 PUBLISH.
-    it.fails("[MQTT-3.3.1-2] the client does not send a QoS 0 PUBLISH with DUP 1", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2113): MQTT.js 5.16.1 copied the `dup` option of the application into a
+    // QoS 0 PUBLISH.
+    it("[MQTT-3.3.1-2] the client does not send a QoS 0 PUBLISH with DUP 1", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       await peer.client.publishAsync(uniqueName("t"), "dup", { qos: 0, dup: true }).catch(() => undefined);
       await sleep(300);
       const flagged = ofType(peer.sent, "publish").filter((r) => r.qos === 0 && r.dup);
-      evidence(`${flagged.length} QoS 0 PUBLISH with DUP 1, DISCONNECT ${JSON.stringify(peer.disconnects.map((d) => d.reasonCode))}`);
       expect(flagged).toHaveLength(0);
+      expect(peer.disconnects).toHaveLength(0);
     });
 
-    // client bug: MQTT.js 5.16.1 sends a Subscription Identifier that the application puts in a PUBLISH.
-    it.fails("[MQTT-3.3.4-6] the client does not send a PUBLISH with a Subscription Identifier", async () => {
+    // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2119): MQTT.js 5.16.1 sent a Subscription Identifier that the application
+    // put in a PUBLISH.
+    it("[MQTT-3.3.4-6] the client does not send a PUBLISH with a Subscription Identifier", async () => {
       const peer = await open({ ...v5, clientId: uniqueName("c") });
       await peer.client
         .publishAsync(uniqueName("t"), "id", { qos: 0, properties: { subscriptionIdentifier: 5 } })
@@ -458,8 +461,8 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: limits and rules of the client
       const marked = ofType(peer.sent, "publish").filter(
         (r) => (r.packet as IPublishPacket).properties?.subscriptionIdentifier !== undefined,
       );
-      evidence(`${marked.length} PUBLISH with a Subscription Identifier, DISCONNECT ${JSON.stringify(peer.disconnects.map((d) => d.reasonCode))}`);
       expect(marked).toHaveLength(0);
+      expect(peer.disconnects).toHaveLength(0);
     });
   });
 });

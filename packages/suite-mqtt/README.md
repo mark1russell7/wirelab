@@ -18,6 +18,7 @@ The suite tests the client, not the broker. The broker is a fixed reference: the
 - A normative statement has the form `[MQTT-x.x.x-y]`. The title or a comment of the test names it.
 - Some statements of a Paho test apply only to the broker. A comment `// broker:` names them. The test then examines the client side of the same exchange.
 - A test that shows a fault of MQTT.js is `it.fails`, with a comment `// client bug:`. The test passes while the fault stays. When a release of MQTT.js removes the fault, the test fails. Then change it to `it`.
+- A test of a removed fault stays in the suite as `it`, with a comment `// fixed in MQTT.js`. The comment names the release and the upstream change.
 - A fault of the broker gets `it.skip`, with a comment `// broker:`. One test has this mark: the `DISCONNECT` with reason code 135.
 - Each test has a time limit, removes its clients and uses its own client identifiers and topics.
 
@@ -74,6 +75,19 @@ The workflow `.github/workflows/suite-mqtt.yml` runs the suite at these times:
 - when a person starts it: `gh workflow run suite-mqtt.yml`.
 
 Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest.
+
+### A new release of MQTT.js
+
+The suite tests the version of `mqtt` that the lockfile has. An update of the lockfile does not start the workflow. Thus the Monday run is the first test of a new release.
+
+A release that removes a known fault makes the run fail. Vitest then reports `Expect test to fail` for each test of that fault. Do these steps:
+
+1. Find the upstream change that removed the fault.
+2. Change the test from `it.fails` to `it`, and change its comment to `// fixed in MQTT.js`.
+3. Move the fault from the table of the known faults to the table of the removed faults.
+4. Set the range of `mqtt` in `package.json` to start at the new release.
+
+A failure with a different message is a new fault of the release, or a fault of the test. Examine it before you change a mark.
 
 ## The scenarios
 
@@ -145,20 +159,36 @@ The file `client_test.py` also has a function `will_message_test`. Its name does
 | `error_reason_codes` | 4.4.0-2 | none |
 | `values_from_the_application` | 3.3.1-2, 3.3.4-6 | none |
 
-## The known faults of MQTT.js 5.16.1
+## The known faults of MQTT.js 5.17.0
 
 Each fault has one or more `it.fails` tests. A fault with two or more tests has two or more different paths to the same fault.
 
-| Fault | Statements | Tests |
-| --- | --- | --- |
-| The client sends more QoS 1 and QoS 2 messages in flight than the Receive Maximum of the server. | 3.3.4-7, 4.9.0-2 | `flow_control2`, `receive_maximum` |
-| The client sends packets larger than the Maximum Packet Size of the server. | 3.2.2-15 | `maximum_packet_size` (MQTT 5.0 port), `maximum_packet_size` (PUBLISH and SUBSCRIBE) |
-| The client sends a PUBLISH with Topic Alias 0. | 3.3.2-8 | `client_topic_alias` |
-| The client sends an unacknowledged PUBLISH again with DUP 0. | 3.3.1-1 | `resend_with_dup_v5` (QoS 1 and QoS 2), `resend_with_dup_v311` |
-| The client sends old messages again after Session Present 0, or on a new session with Clean Start 1. | 3.2.2-5, 3.1.2-4, 4.4.0-1 | `resend_only_with_session` |
-| The client gives a new PUBLISH a packet identifier that is in use. | 2.2.1-3 | `unique_packet_identifiers` |
-| The client sends a QoS 0 PUBLISH with DUP 1 when the application asks for it. | 3.3.1-2 | `values_from_the_application` |
-| The client sends a Subscription Identifier in a PUBLISH when the application gives one. | 3.3.4-6 | `values_from_the_application` |
-| The client refuses a QoS 1 or QoS 2 PUBLISH for its Topic Alias, but the publish does not resolve or reject at any time. | none: the client sends no bad packet | `topic_alias_maximum`, `client_topic_alias` |
+- The column "Finding" has the identifier of the fault in the catalog (`packages/catalog`).
+- The column "Upstream" has the report in `mqttjs/MQTT.js`.
+
+| Fault | Statements | Tests | Finding | Upstream |
+| --- | --- | --- | --- | --- |
+| The client sends more QoS 1 and QoS 2 messages in flight than the Receive Maximum of the server. | 3.3.4-7, 4.9.0-2 | `flow_control2`, `receive_maximum` | F0082 | [#2091](https://github.com/mqttjs/MQTT.js/issues/2091) |
+| The client sends a SUBSCRIBE larger than the Maximum Packet Size of the server. | 3.2.2-15 | `maximum_packet_size` (SUBSCRIBE) | F0083 | [#2125](https://github.com/mqttjs/MQTT.js/issues/2125) |
+| The client sends old messages again on a new session with Clean Start 1. | 3.1.2-4, 4.4.0-1 | `resend_only_with_session` (Clean Start 1) | F0086 | none |
+| The client refuses a QoS 1 PUBLISH with a Topic Alias that it did not set. The publish does not resolve or reject at any time. | none: the client sends no bad packet | `client_topic_alias` | F0090 | none |
 
 The client also ignores the Assigned Client Identifier of the server. An automatic reconnect sends an empty Client Identifier again, so the session of the first connection is lost. No normative statement of the client covers this, so the suite has no `it.fails` test for it. The test `assigned_client_identifier` shows that the session resumes when the application gives this identifier.
+
+## The faults that MQTT.js 5.17.0 removed
+
+The suite found each of these faults in MQTT.js 5.16.1. Their tests are `it`, not `it.fails`.
+
+- The column "Upstream change" has the pull request in `mqttjs/MQTT.js`.
+- The findings F0083, F0086 and F0090 are in the two tables. MQTT.js 5.17.0 removed one path of each.
+
+| Fault of MQTT.js 5.16.1 | Statements | Tests | Finding | Upstream change |
+| --- | --- | --- | --- | --- |
+| The client sent a PUBLISH larger than the Maximum Packet Size of the server. | 3.2.2-15 | `maximum_packet_size` (MQTT 5.0 port), `maximum_packet_size` (PUBLISH) | F0083 | [#2119](https://github.com/mqttjs/MQTT.js/pull/2119) |
+| The client sent a PUBLISH with Topic Alias 0. | 3.3.2-8 | `client_topic_alias` | F0084 | [#2114](https://github.com/mqttjs/MQTT.js/pull/2114) |
+| The client sent an unacknowledged PUBLISH again with DUP 0. | 3.3.1-1 | `resend_with_dup_v5` (QoS 1 and QoS 2), `resend_with_dup_v311` | F0085 | [#2120](https://github.com/mqttjs/MQTT.js/pull/2120) |
+| The client sent old messages again after Session Present 0. | 3.2.2-5, 4.4.0-1 | `resend_only_with_session` (Session Present 0) | F0086 | [#2120](https://github.com/mqttjs/MQTT.js/pull/2120) |
+| The client gave a new PUBLISH a packet identifier that was in use. | 2.2.1-3 | `unique_packet_identifiers` | F0087 | [#2118](https://github.com/mqttjs/MQTT.js/pull/2118) |
+| The client sent a QoS 0 PUBLISH with DUP 1 when the application asked for it. | 3.3.1-2 | `values_from_the_application` | F0088 | [#2113](https://github.com/mqttjs/MQTT.js/pull/2113) |
+| The client sent a Subscription Identifier in a PUBLISH when the application gave one. | 3.3.4-6 | `values_from_the_application` | F0089 | [#2119](https://github.com/mqttjs/MQTT.js/pull/2119) |
+| The client refused a QoS 1 or QoS 2 PUBLISH for a Topic Alias above the maximum. The publish did not resolve or reject at any time. | none: the client sent no bad packet | `topic_alias_maximum` | F0090 | [#2119](https://github.com/mqttjs/MQTT.js/pull/2119) |
