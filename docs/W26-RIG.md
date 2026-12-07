@@ -405,6 +405,8 @@ W26-R119 gives C011 and C013 a kind arm each. The targets are the targets of the
 - The other cells of C013 have no loss of a connection, so they have no cut. Their known fails come again with the observations of the rung `container`.
 - Each arm waits for one pod that serves before its first case.
 
+The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 min with the 3 arms, so the arms stay in one job.
+
 The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
 
 To add a class at the rung `kind`:

@@ -48,5 +48,6 @@ describe.runIf(route !== undefined && kind !== undefined)("C013 at the rung kind
     const serving = proxyPods(kind).filter((one) => one.ready && !one.deleting);
     expect(serving).toHaveLength(1);
     expect(cuts).not.toContain(serving[0]?.name);
+  // The first green run (rig.yml run 47838887222) took 17 s. The limit is the limit of the arm of C011.
   }, 600_000);
 });

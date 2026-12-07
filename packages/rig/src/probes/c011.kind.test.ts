@@ -80,5 +80,6 @@ describe.runIf(route !== undefined && kind !== undefined)("C011 at the rung kind
     const serving = proxyPods(kind).filter((one) => one.ready && !one.deleting);
     expect(serving).toHaveLength(1);
     expect(cuts).not.toContain(serving[0]?.name);
+  // The first green run (rig.yml run 47838887222) took 36 s. A pusher-js case waits up to 45 s for a new pod.
   }, 600_000);
 });
