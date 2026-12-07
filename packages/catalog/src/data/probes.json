@@ -69,7 +69,7 @@
     "class": "C012",
     "state": "written",
     "file": "packages/rig/src/probes/c012.ts",
-    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.16.1 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. At the rung container, a WebSocket or TCP peer on the route and a connection ledger end the first connection. It finds F0009, F0010, F0074, F0085, F0086 and F0102. At the rung kind, the mqtt cases cut the first connection with a deletion of the pod of the fault proxy, and find F0085 and F0086 again (W26-R117). No arm proves it yet (W26-R81)."
+    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.16.1 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. At the rung container, a WebSocket or TCP peer on the route and a connection ledger end the first connection. It finds F0009, F0010, F0074, F0085, F0086 and F0102. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of each case with a loss. The mqtt cases (W26-R117) and the rxjs, pusher-js and signalr cases (W26-R118) find each known fail again. No arm proves it yet (W26-R81)."
   },
   {
     "class": "C013",
