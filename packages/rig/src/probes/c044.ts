@@ -4,7 +4,7 @@
  * Thus each target is a package with a public finding of the class.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C044";
@@ -28,3 +28,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "socket.io-client/reconnect-delay | backoff attempt | the reconnects 1016 to 1025": "F0063",
   "viem/fallback-rank | latency score | peer | each ping takes 0 ms on a clock that does not move": "F0158",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

@@ -3,7 +3,7 @@
  * Each case starts one peer script and gives the `open`, `error` and `close` events of the client.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C014";
@@ -35,3 +35,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "sockjs-client/close-events | close() while connecting | close() while /info is pending": "F0094",
   "sockjs-client/close-events | close() while connecting | close() while xhr-streaming waits for its open frame": "F0094",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

@@ -4,7 +4,7 @@
  * credential on the first join and on each request of each transport.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C049";
@@ -26,3 +26,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/join-token | access token | first join | an accessToken callback, then subscribe()": "F0017",
   "engine.io-client/fetch-cookie | same-origin cookie | fetch transport | the Fetch transport with withCredentials false, on the origin of the page": "F0025",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

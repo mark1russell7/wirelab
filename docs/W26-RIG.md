@@ -108,6 +108,7 @@ W26-R95 gives C050 a probe at the rung `process`: 70 gated pairs, 296 gaps and 2
 W26-R96 gives C055 a probe at the rung `process`: 71 gated pairs, 296 gaps and 1 planned pair. The source cases read the test files of 4 upstream commits. The workflow `rig.yml` fetches each commit by its id, with no history and no install. The commit id is the integrity check. Each control is the commit of the fix. The replay cases run a small test file alone with `node --test`. The oracle reads the exit code and the fail count, not the time.
 W26-R97 gives C028, C029 and C030 a container arm: 74 gated pairs, 293 gaps and 1 planned pair. At the rung `container`, 19 pairs are gated and 33 are gaps.
 W26-R98 gives C027, C031 and C047 a container arm: 77 gated pairs, 290 gaps and 1 planned pair. At the rung `container`, 22 pairs are gated and 30 are gaps.
+W26-R99 gives C014, C044 and C049 a container arm: 80 gated pairs, 287 gaps and 1 planned pair. At the rung `container`, 25 pairs are gated and 27 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -167,6 +168,13 @@ The container arms of C027, C031 and C047 (W26-R98) also take the targets whose 
 - C027 takes `partysocket/room-url`, `tus-js-client/metadata` and `tus-js-client-next/metadata`. C027 is a security class, so the arm also starts the gate `publicRunProblems`. A room with `#` makes a URL that `ws` refuses. That case opens no connection, so the arm does not count it in the connections of the proxy.
 - C031 takes `mqtt/packet-identifiers`, `viem@2.58.0/http-batch` and `viem@2.58.1/http-batch`. `graphql-ws/reused-id` stays at the rung `process`. Its verdict depends on a race of an operation of 200 ms and an operation of 600 ms. `@microsoft/signalr/handshake-frame` stays there too, because its hub peer uses sockets in memory.
 - C047 takes `realtime-js/broadcast-transports` and `mqtt/topic-alias-qos`. `phoenix/long-poll-serializer` stays at the rung `process`. Its refused path falls back to LongPoll on a timer of 2.5 s.
+- No arm of these classes exists.
+
+The container arms of C014, C044 and C049 (W26-R99) take each target with a socket.
+
+- C014 takes each target. The peer of `terminal-peer.ts` listens on `peerListen()`, also in the worker of the `partysocket` runtimes. The `sockjs-client` cases start the scripted SockJS server with `startPeer`. The proxy writes the queued bytes of a reply before it ends the connection to the client. Thus a close frame comes before the end of the TCP connection. The 2 cases that call close() before the inner socket of `partysocket` exists open no connection. Thus the arm does not count them in the connections of the proxy.
+- C044 takes `engine.io-client/heartbeat-delay`. C044 is a security class, so the arm also starts the gate `publicRunProblems`. The client reads the handshake on its fake clock, so the delay of the proxy does not change a timer. `socket.io-client/reconnect-delay` stays at the rung `process`, because its manager has no connection. `viem/fallback-rank` stays there too, because its two transports of `custom()` are in the process.
+- C049 takes `realtime-js/join-token` and `engine.io-client/fetch-cookie`. `subscribe()` makes the payload of the first join before the socket opens. Thus the delay of the proxy does not change the token. The page `fetch` of the Engine.IO cases sends real requests to a port of the proxy. Each request has the cookie of that origin.
 - No arm of these classes exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
