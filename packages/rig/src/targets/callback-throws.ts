@@ -2,10 +2,13 @@
  * The targets of C010: an exception in one user callback stops the other callbacks. Each case registers callbacks for
  * one event on a socket in memory, and gives each callback that started. The DOM `EventTarget` starts each other listener
  * after an exception.
+ *
+ * The target of `sockjs-client` is in `callback-throws-sockjs.ts`. It reads its frames from a peer on the route.
  */
 import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { WebSocket as PartySocket } from "partysocket";
 import { outcomeOf } from "../outcome.ts";
+import { sockListenerTarget } from "./callback-throws-sockjs.ts";
 import { memorySockets } from "./memory-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
@@ -117,4 +120,11 @@ export const hubCloseTarget: ValueTarget = {
 };
 
 /** The targets of C010, in the order of the report. */
-export const callbackThrowTargets: readonly ValueTarget[] = [partyHandlerTarget, hubCloseTarget];
+export const callbackThrowTargets: readonly ValueTarget[] = [partyHandlerTarget, hubCloseTarget, sockListenerTarget];
+
+/**
+ * The targets of C010 that read their frames from a peer on the route. The rung `container` starts only these targets.
+ * The targets of `partysocket` and `@microsoft/signalr` stay at the rung `process`. Their fault is in the dispatch of one
+ * complete event. Thus a split of the stream does not change it.
+ */
+export const wireCallbackTargets: readonly ValueTarget[] = [sockListenerTarget];

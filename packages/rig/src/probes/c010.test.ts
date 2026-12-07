@@ -2,9 +2,9 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { callbackThrowTargets } from "../targets/callback-throws.ts";
+import { callbackThrowTargets, wireCallbackTargets } from "../targets/callback-throws.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c010.ts";
+import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c010.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -16,10 +16,15 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = callbackThrowTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = callbackThrowTargets): string[] => knownFailLines(of);
 
-/** This function checks that no result is inconclusive and that each control passes. */
+/**
+ * This function checks that no result is inconclusive and that each control passes. A target of `wireCallbackTargets`
+ * runs each case in a worker. A worker that gives no outcome is a fault of the rig, not a fail of the target.
+ */
 function expectSound(results: readonly ValueResult[]): void {
+  const ofWorkers = results.filter((one) => wireCallbackTargets.some((target) => target.id === one.target));
+  expect(ofWorkers.filter((one) => one.outcome.startsWith("error ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
   expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
   expect(results.filter((one) => one.control && one.verdict !== "pass").map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
 }
@@ -58,6 +63,17 @@ describe("C010: the targets and the gate", () => {
   });
 });
 
+describe("the wire targets of C010", () => {
+  it("are the targets of C010 that read their frames from a peer", () => {
+    expect(wireCallbackTargets.map((one) => one.id)).toEqual(["sockjs-client/listener-throws"]);
+    for (const target of wireCallbackTargets) expect(callbackThrowTargets).toContain(target);
+  });
+
+  it("know a fail for each bad case", () => {
+    expect(valueLines(wireCallbackTargets, (one) => one.control !== true)).toEqual(knownFailLines(wireCallbackTargets));
+  });
+});
+
 describe("the oracle of C010", () => {
   it("passes only the exact value of the reference", () => {
     expect(exactValue({ kind: "value", values: ["onclose 1", "onclose 2"] }, ["onclose 1", "onclose 2"])).toBe("pass");
@@ -72,8 +88,7 @@ describe.runIf(rigEnabled)("C010 when one callback throws", () => {
     writeReport(results, "c010-callback-throws");
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails());
-  });
-
+  }, 120_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C010 on an arm", () => {
@@ -90,5 +105,5 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C010 
     const covered = (line: string): boolean => (arm.arm.covers ?? [line]).some((cell) => line === cell || line.startsWith(`${cell} | `));
     if (arm.kind === "fixed") expect(replyFailLines(results)).toEqual(knownFails(armTargets).filter((line) => !covered(line)));
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
-  });
+  }, 120_000);
 });
