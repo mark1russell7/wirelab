@@ -1,14 +1,16 @@
 /**
- * The targets of C015: a close code or a reason outside the limits of RFC 6455. Each case opens a client on a loopback
- * peer. Then it makes one close with the code and the reason of the case, and gives the lines of the result. A target of
- * a WebSocket API compares its lines with the lines of the native `WebSocket` of Node.js (`NATIVE_CLOSE`). In a target
- * where the library closes the socket for the app, the reference is the oracle of the class (`CLOSE_ORACLE`).
+ * The targets of C015: a close code or a reason outside the limits of RFC 6455. Each case opens a client on a peer on
+ * the route of `src/peer-route.ts`. Then it makes one close with the code and the reason of the case, and gives the
+ * lines of the result. A target of a WebSocket API compares its lines with the lines of the native `WebSocket` of
+ * Node.js (`NATIVE_CLOSE`). In a target where the library closes the socket for the app, the reference is the oracle
+ * of the class (`CLOSE_ORACLE`).
  */
-import { openFrame, startSession } from "@wirelab/suite-sockjs";
+import { openFrame, sockServerOptions, startClient, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
 import ReconnectingWebSocket from "partysocket/ws";
 import { config } from "rxjs";
 import { webSocket } from "rxjs/webSocket";
 import { outcomeOf } from "../outcome.ts";
+import { startPeer } from "../peer-route.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import { withPeer, type PeerClose } from "./terminal-peer.ts";
 import { tick, until } from "./until.ts";
@@ -183,6 +185,11 @@ function partysocketClose(call: CloseCall): Promise<readonly string[]> {
       socket.close();
     }
   });
+}
+
+/** This function starts the scripted SockJS server of `script` on the route, and a client with `client` on it. */
+async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
+  return startClient(await startPeer(sockServerOptions(script)), client);
 }
 
 /**

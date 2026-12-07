@@ -3,7 +3,7 @@
  * Each case makes one close with a code or a reason of the class, and gives the result, the state and the end.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C015";
@@ -40,3 +40,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "sockjs-client/close-args | code 0 | close(0) after the open on xhr-streaming": "F0092",
   "sockjs-client/close-args | code NaN | close(NaN) after the open on xhr-streaming": "F0092",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

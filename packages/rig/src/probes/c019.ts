@@ -5,7 +5,7 @@
 import type { Outcome, Verdict } from "../outcome.ts";
 import { RESOLVED, TIMED_OUT } from "../targets/resync.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, type ValueResult } from "./values.ts";
+import { runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C019";
@@ -40,3 +40,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
     "F0152",
   "viem/ws-resync | websocket | frame that is not JSON | valid frames follow | the peer sends a frame that is not JSON before its first reply": "F0154",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

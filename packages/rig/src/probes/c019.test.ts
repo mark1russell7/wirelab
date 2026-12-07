@@ -5,7 +5,7 @@ import { publicRunProblems } from "../security-gate.ts";
 import { IPC_REFERENCE, ipcLines } from "../targets/frame-bounds.ts";
 import { RESOLVED, resyncTargets, SPLIT_AT, TIMED_OUT, WS_REFERENCE, wsLines } from "../targets/resync.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, closedOrResynced, KNOWN, runProbe } from "./c019.ts";
+import { CLASS_ID, closedOrResynced, KNOWN, knownFailLines, runProbe } from "./c019.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -17,7 +17,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = resyncTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = resyncTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
