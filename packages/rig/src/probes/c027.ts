@@ -4,7 +4,7 @@
  */
 import type { Outcome, Verdict } from "../outcome.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runValueCases, sameValues, type ValueResult } from "./values.ts";
+import { runValueCases, sameValues, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C027";
@@ -37,3 +37,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   'tus-js-client-next/metadata | metadata key | " " | the app gives the keys filename and project name': "F0189",
   'tus-js-client-next/metadata | metadata key | "," | the app gives the keys filename and owner,team': "F0189",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}
