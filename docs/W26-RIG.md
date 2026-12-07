@@ -174,12 +174,20 @@ To add a rung to a class:
 At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
 
 - `src/container/start-proxy.ts` starts the proxy. The job `container` of `rig.yml` and the arm jobs of `rig-arms.yml` start it.
-- `src/peer-route.ts` reads the route from `RIG_PEER_PORT`, `RIG_PROXY_PORTS` and `RIG_PROXY_RECORDS`. Each peer takes the next port of the proxy.
+- `src/peer-route.ts` reads the route from `RIG_PEER_PORTS`, `RIG_PROXY_PORTS` and `RIG_PROXY_RECORDS`. The two ranges have the same count of ports.
+- The route is a list of pairs of ports. A pair is one port of the proxy and one port of a peer. The proxy on the first port connects only to the second port.
+- Each peer takes a pair of its own. Thus a request of the client of one peer has no way to a different peer.
+- A cell stops its peer at once. A late request of its client finds no listener on the port of its pair, and the proxy ends that connection with the end `error`.
+- `src/container/leases.ts` gives the pairs. Each lease is one line of `leases.jsonl` in the records folder, and the place of the line gives the pair.
+- Thus the test files and the worker threads of one run take different pairs. A process takes a pair one time only, and it does not take a pair of a live process.
+- A pair comes back only after a full cycle of the pairs, and only when the process of its last lease stopped. The clients of that process stopped with it.
+- `src/container/route.container.test.ts` is the probe of the route. It makes a late request of one cell during the next cell, and it reads the record of the proxy.
 - `src/peer-route.ts` is the one home of the route. `startPeer` starts a scripted server on it. A target with its own server takes its listen address from `peerListen` and the address of its URLs from `peerAddress` or `peerAddressOf`.
-- A worker of a scenario starts with the port of the proxy at its thread id. The runner of the scenarios waits for the end of a worker, so its peer frees `RIG_PEER_PORT`.
-- The proxy writes its plans, its faults and the summary of each connection to the records folder. The workflow keeps the folder as an artifact.
+- The peer of a worker of a scenario takes its pair in the same way. The runner of the scenarios waits for the end of a worker, so its peer stops before the next scenario.
+- The proxy writes the spec and the seeds of its plans, its faults and the summary of each connection to the records folder. The workflow keeps the folder as an artifact.
+- Each line of a fault has the port of the proxy. Each line of a connection has the port of the proxy and the port of the peer of its pair.
 - `src/container/records.ts` reads the records. A probe counts the connections and the faults before and after its run, because the files hold the lines of each probe.
-- Each peer listens on the one port `RIG_PEER_PORT`. Thus the job `container` starts the files of the container arms one after the other.
+- The files of the records hold the lines of each probe of a run. Thus the job `container` starts the files of the container arms one after the other.
 
 The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
 

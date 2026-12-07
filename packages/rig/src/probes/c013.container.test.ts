@@ -18,8 +18,9 @@ import { writeReport } from "./report.ts";
  * A cell of `engine.io-client` with a send has no fixed wait. It makes each step after an event of the client, and it
  * reads the client when the message comes to the peer. A message that does not come ends the cell after 2 s.
  *
- * Each peer listens on the same port, so a late request of the client of one cell can come to the peer of the next
- * cell. The engine.io peer gives a random id to each session, and it refuses each id that it did not give.
+ * Each peer has a pair of ports of its own, so a late request of the client of one cell comes to no peer of a later
+ * cell (`src/peer-route.ts`). The engine.io peer also gives a random id to each session, and it refuses each id that
+ * it did not give. That is a second guard.
  */
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
