@@ -124,8 +124,13 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
   server.on("upgrade", (request: IncomingMessage, socket, head) => {
     const sid = new URL(request.url ?? "/", "http://127.0.0.1").searchParams.get("sid");
     const known = sid === null ? undefined : sessions.get(sid);
-    // A WebSocket with an id that this peer did not give gets the status 400, as a poll with such an id does.
-    if (sid !== null && known === undefined) return void socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+    if (sid !== null && known === undefined) {
+      // A WebSocket with an id that this peer did not give gets the status 400, as a poll with such an id does. The
+      // socket has no listener of the server after the event `upgrade`. Thus a reset of the client needs a listener here.
+      socket.on("error", () => undefined);
+      socket.once("finish", () => socket.destroy());
+      return void socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
+    }
     wss.handleUpgrade(request, socket, head, (ws) => {
       let session = known;
       if (session === undefined) {
