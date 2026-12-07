@@ -14,6 +14,12 @@ import { writeReport } from "./report.ts";
  *
  * Each cell reads the client 700 ms or 1 s after its call. The proxy adds approximately 50 ms of delay and 15 ms of split gaps to
  * a connection (`src/container/plan.ts`), so these waits stay sufficient. This file adds no other bound of time.
+ *
+ * A cell of `engine.io-client` with a send has no fixed wait. It makes each step after an event of the client, and it
+ * reads the client when the message comes to the peer. A message that does not come ends the cell after 2 s.
+ *
+ * Each peer listens on the same port, so a late request of the client of one cell can come to the peer of the next
+ * cell. The engine.io peer gives a random id to each session, and it refuses each id that it did not give.
  */
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
