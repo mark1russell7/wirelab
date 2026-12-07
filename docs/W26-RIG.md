@@ -109,6 +109,7 @@ W26-R96 gives C055 a probe at the rung `process`: 71 gated pairs, 296 gaps and 1
 W26-R97 gives C028, C029 and C030 a container arm: 74 gated pairs, 293 gaps and 1 planned pair. At the rung `container`, 19 pairs are gated and 33 are gaps.
 W26-R98 gives C027, C031 and C047 a container arm: 77 gated pairs, 290 gaps and 1 planned pair. At the rung `container`, 22 pairs are gated and 30 are gaps.
 W26-R99 gives C014, C044 and C049 a container arm: 80 gated pairs, 287 gaps and 1 planned pair. At the rung `container`, 25 pairs are gated and 27 are gaps.
+W26-R100 gives C015 and C019 a container arm: 82 gated pairs, 285 gaps and 1 planned pair. At the rung `container`, 27 pairs are gated and 25 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -175,6 +176,13 @@ The container arms of C014, C044 and C049 (W26-R99) take each target with a sock
 - C014 takes each target. The peer of `terminal-peer.ts` listens on `peerListen()`, also in the worker of the `partysocket` runtimes. The `sockjs-client` cases start the scripted SockJS server with `startPeer`. The proxy writes the queued bytes of a reply before it ends the connection to the client. Thus a close frame comes before the end of the TCP connection. The 2 cases that call close() before the inner socket of `partysocket` exists open no connection. Thus the arm does not count them in the connections of the proxy.
 - C044 takes `engine.io-client/heartbeat-delay`. C044 is a security class, so the arm also starts the gate `publicRunProblems`. The client reads the handshake on its fake clock, so the delay of the proxy does not change a timer. `socket.io-client/reconnect-delay` stays at the rung `process`, because its manager has no connection. `viem/fallback-rank` stays there too, because its two transports of `custom()` are in the process.
 - C049 takes `realtime-js/join-token` and `engine.io-client/fetch-cookie`. `subscribe()` makes the payload of the first join before the socket opens. Thus the delay of the proxy does not change the token. The page `fetch` of the Engine.IO cases sends real requests to a port of the proxy. Each request has the cookie of that origin.
+- No arm of these classes exists.
+
+The container arms of C015 and C019 (W26-R100) are security arms. Each arm also starts the gate `publicRunProblems`.
+
+- C015 takes each target. The cases of `rxjs` and `partysocket` use the peer of `terminal-peer.ts`. The `sockjs-client` cases start the scripted SockJS server with `startPeer`. The close frame and the next message of the client go to the peer with no fault.
+- C019 takes `viem/ws-resync`. Its peer listens on the route (`openWsPeer` of `escape-peer.ts`). Each request has a timeout of 1 s. The proxy sends a reply at most approximately 30 ms late. Thus each request keeps more than 900 ms. The peer counts its open sockets 200 ms after the last request. The delay of a reply does not change that count.
+- `viem/ipc-resync` stays at the rung `process`. Its peer listens on a local IPC socket, not on a TCP port.
 - No arm of these classes exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.

@@ -46,6 +46,8 @@ The probes C027, C031 and C047 also have an arm at the rung `container`. The C02
 
 The probes C014, C044 and C049 also have an arm at the rung `container`. The C014 arm sends the terminal events of `rxjs`, `partysocket` and `sockjs-client` through the proxy. The C044 arm sends the heartbeat handshake of `engine.io-client`. The C049 arm sends the first join of `realtime-js` and the Fetch requests of `engine.io-client`.
 
+The probes C015 and C019 also have an arm at the rung `container`. The C015 arm sends the close calls of `rxjs`, `partysocket` and `sockjs-client` through the proxy. The C019 arm sends the WebSocket transport of `viem`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
