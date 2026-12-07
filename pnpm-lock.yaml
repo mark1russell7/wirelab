@@ -666,7 +666,7 @@ importers:
         specifier: ^0.4.6
         version: 0.4.11(zod@4.6.7)
       mqtt:
-        specifier: ^5.16.1
+        specifier: ^5.17.0
         version: 5.17.0(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
       mqtt-packet:
         specifier: ^9.0.2

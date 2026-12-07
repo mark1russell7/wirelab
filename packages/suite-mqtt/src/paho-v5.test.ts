@@ -426,15 +426,16 @@ describe.runIf(brokerUrl !== undefined)("Paho client_test5.py, ported to MQTT.js
     expect(requester.messages[0]?.packet.properties?.correlationData?.toString()).toBe("334");
   });
 
-  // client bug: MQTT.js 5.16.1 sends a PUBLISH with Topic Alias 0, because _applyTopicAlias tests the alias with `if (alias)`.
-  it.fails("client_topic_alias: [MQTT-3.3.2-8] the client does not send a Topic Alias of 0", async () => {
+  // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2114): MQTT.js 5.16.1 sent a PUBLISH with Topic Alias 0, because
+  // _applyTopicAlias tested the alias with `if (alias)`.
+  it("client_topic_alias: [MQTT-3.3.2-8] the client does not send a Topic Alias of 0", async () => {
     const topic = uniqueName("t");
     const peer = await open({ ...v5, clientId: uniqueName("c") });
     await peer.client.publishAsync(topic, "alias 0", { qos: 0, properties: { topicAlias: 0 } }).catch(() => undefined);
     await sleep(500);
     const zero = ofType(peer.sent, "publish").filter((r) => r.topicAlias === 0);
-    console.info(`evidence: ${zero.length} PUBLISH with Topic Alias 0, server DISCONNECT ${JSON.stringify(peer.disconnects.map((d) => d.reasonCode))}`);
     expect(zero).toHaveLength(0);
+    expect(peer.disconnects).toHaveLength(0);
   });
 
   it("client_topic_alias: [MQTT-3.3.2-9] [MQTT-3.2.2-17] the client sets an alias and then uses it with no topic", async () => {
@@ -453,8 +454,9 @@ describe.runIf(brokerUrl !== undefined)("Paho client_test5.py, ported to MQTT.js
     expect(peer.disconnects).toHaveLength(0);
   });
 
-  // client bug: MQTT.js 5.16.1 never settles a QoS 1 publish with an alias that it did not set. `_storePacket` finds
+  // client bug: MQTT.js 5.17.0 never settles a QoS 1 publish with an alias that it did not set. `_storeAndSend` finds
   // the unregistered alias, but `publish()` gives `_sendPacket` no callback for QoS 1, so the error goes to a no-op.
+  // mqttjs/MQTT.js#2119 settles only the publish that `_sendPacket` refuses.
   it.fails("client_topic_alias: after a new connection, the client rejects a QoS 1 alias that it did not set", async () => {
     // broker: [MQTT-3.3.2-7] (the receiver keeps no alias from an old connection). Paho closes the connection.
     const topic = uniqueName("t");
@@ -491,16 +493,17 @@ describe.runIf(brokerUrl !== undefined)("Paho client_test5.py, ported to MQTT.js
     expect(peer.errors).toHaveLength(0);
   });
 
-  // client bug: MQTT.js 5.16.1 does not compare an outgoing packet with the Maximum Packet Size in the CONNACK.
-  it.fails("maximum_packet_size: [MQTT-3.2.2-15] the client does not send a packet larger than the Maximum Packet Size of the server", async () => {
+  // fixed in MQTT.js 5.17.0 (mqttjs/MQTT.js#2119): MQTT.js 5.16.1 did not compare an outgoing PUBLISH with the Maximum
+  // Packet Size in the CONNACK. The test in client-limits.test.ts shows the SUBSCRIBE, which stays a fault.
+  it("maximum_packet_size: [MQTT-3.2.2-15] the client does not send a packet larger than the Maximum Packet Size of the server", async () => {
     const peer = await open({ ...v5, clientId: uniqueName("c") });
     const maximum = peer.connack.properties?.maximumPacketSize ?? 0;
     expect(maximum).toBeGreaterThan(0);
     await peer.client.publishAsync(uniqueName("t"), Buffer.alloc(maximum, 0x61), { qos: 0 }).catch(() => undefined);
     await sleep(500);
     const large = ofType(peer.sent, "publish").filter((r) => r.size > maximum);
-    console.info(`evidence: PUBLISH sizes ${JSON.stringify(ofType(peer.sent, "publish").map((r) => r.size))}, maximum ${maximum}, server DISCONNECT ${JSON.stringify(peer.disconnects.map((d) => d.reasonCode))}`);
     expect(large).toHaveLength(0);
+    expect(peer.disconnects).toHaveLength(0);
   });
 
   it("maximum_packet_size: the client sends its Maximum Packet Size and gets the small message", async () => {
@@ -555,7 +558,7 @@ describe.runIf(brokerUrl !== undefined)("Paho client_test5.py, ported to MQTT.js
     expect(peer.messages).toHaveLength(3);
   });
 
-  // client bug: MQTT.js 5.16.1 has no send quota. It sends each QoS 1 and QoS 2 PUBLISH at once.
+  // client bug: MQTT.js 5.17.0 has no send quota. It sends each QoS 1 and QoS 2 PUBLISH at once (mqttjs/MQTT.js#2091).
   it.fails("flow_control2: [MQTT-3.3.4-7] [MQTT-4.9.0-2] the client keeps to the Receive Maximum of the server", async () => {
     const peer = await open({ ...v5, clientId: uniqueName("c") });
     const maximum = peer.connack.properties?.receiveMaximum ?? 65_535;
