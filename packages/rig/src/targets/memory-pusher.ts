@@ -1,9 +1,12 @@
 /**
  * A `pusher-js` client on sockets in memory, for the value probes. The class of the sockets greets each socket with the
  * handshake of the Pusher protocol 7. No frame leaves the process.
+ *
+ * `withRoutePusher` starts the same client on a WebSocket peer on the route, with the transport of `pusher-js` for Node.js.
  */
 import pusherModule from "pusher-js";
 import { memorySockets, type MemoryPeer, type MemorySocket } from "./memory-socket.ts";
+import { routeSockets, type RouteSocketPeer, type RouteSockets } from "./route-socket.ts";
 
 /** The class `Pusher`. The CommonJS build gives it as the default export. */
 export const Pusher = pusherModule as unknown as typeof pusherModule.default;
@@ -43,5 +46,28 @@ export async function withMemoryPusher<T>(peer: MemoryPeer, use: (client: Pusher
   } finally {
     client.disconnect();
     runtime.getWebSocketAPI = original;
+  }
+}
+
+/**
+ * This function makes a `pusher-js` client on a WebSocket peer on the route whose frames go to `peer`, and gives the
+ * result of `use`. The client uses its own transport for Node.js. The peer greets each connection with the handshake.
+ * At the end, the client disconnects and the peer stops.
+ */
+export async function withRoutePusher<T>(peer: RouteSocketPeer, use: (client: PusherClient, route: RouteSockets) => Promise<T>): Promise<T> {
+  let opened = 0;
+  const route = await routeSockets(peer, process.env, {
+    onOpen: (side) => {
+      opened += 1;
+      side.deliver(pusherHandshake(opened));
+    },
+  });
+  const url = new URL(route.webSocketUrl);
+  const client = new Pusher("rig-key", { cluster: "mt1", wsHost: url.hostname, wsPort: Number(url.port), forceTLS: false, enabledTransports: ["ws"], enableStats: false });
+  try {
+    return await use(client, route);
+  } finally {
+    client.disconnect();
+    await route.close();
   }
 }

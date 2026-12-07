@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { lateEventTargets } from "../targets/late-events.ts";
+import { lateEventTargets, wireLateEventTargets } from "../targets/late-events.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c011.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -58,6 +58,17 @@ describe("C011: the targets and the gate", () => {
   });
 });
 
+describe("the wire targets of C011", () => {
+  const wire = wireLateEventTargets();
+
+  it("are the targets in memory, with their lines, their controls and their expectations", () => {
+    expect(wire.map((one) => one.id)).toEqual(lateEventTargets.map((one) => one.id));
+    expect(valueLines(wire)).toEqual(valueLines(lateEventTargets));
+    const shape = (targets: readonly ValueTarget[]) => targets.flatMap((target) => target.cases.map((one) => [one.control === true, one.expected]));
+    expect(shape(wire)).toEqual(shape(lateEventTargets));
+  });
+});
+
 describe("the oracle of C011", () => {
   it("passes only the exact value of the reference", () => {
     expect(exactValue({ kind: "value", values: ["acks on the new socket 0"] }, ["acks on the new socket 0"])).toBe("pass");
@@ -74,6 +85,17 @@ describe.runIf(rigEnabled)("C011 after a reconnect", () => {
     expect(replyFailLines(results)).toEqual(knownFails());
   }, 60_000);
 
+});
+
+describe.runIf(rigEnabled)("C011 on a WebSocket peer at the rung process", () => {
+  it("finds the known instances again on a peer with a connection ledger, and each control passes", async () => {
+    // The peer listens on the loopback address. The arm of `c011.container.test.ts` sends the same cases through the fault proxy.
+    const wire = wireLateEventTargets();
+    const results = await runProbe(wire);
+    writeReport(results, "c011-late-events-wire");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(wire));
+  }, 120_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C011 on an arm", () => {

@@ -61,13 +61,13 @@
     "class": "C011",
     "state": "written",
     "file": "packages/rig/src/probes/c011.ts",
-    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. It finds F0001, F0079 and F0110. No arm proves it yet (W26-R80)."
+    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. No arm proves it yet (W26-R80)."
   },
   {
     "class": "C012",
     "state": "written",
     "file": "packages/rig/src/probes/c012.ts",
-    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.16.1 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. It finds F0009, F0010, F0074, F0085, F0086 and F0102. No arm proves it yet (W26-R81)."
+    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.16.1 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. At the rung container, a WebSocket or TCP peer on the route and a connection ledger end the first connection. It finds F0009, F0010, F0074, F0085, F0086 and F0102. No arm proves it yet (W26-R81)."
   },
   {
     "class": "C013",
