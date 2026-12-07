@@ -55,6 +55,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 
 - The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
 - The rig `wirelab.probes-container` holds the classes with a container arm. A fault proxy in a Docker container carries each reply to the client.
+- The rig `wirelab.probes-kind` holds the classes with a kind arm. The same fault proxy runs in a pod of a kind cluster, behind a Service.
 - The rig `wirelab.probes-planned` holds the classes with a planned probe. The map has this rig only while a probe is planned. Since W26-R116, no probe is planned.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 - An in-process class has the layer `in-process` in the table `classes` of the catalog. The trait `in-process` keeps it at the rung `process` only.
@@ -338,3 +339,53 @@ To give a probe a container arm:
 4. Give each arm of the class with a target on the route the field `"rungs": ["container"]` in `src/arms.json`. Then its base build fails at the rung `container` too, and its fix passes.
 
 The test `probe-map.test.ts` holds this rule: the rig `wirelab.probes-container` has exactly the classes with a file `src/probes/<class>.container.test.ts`. Each of these classes has a written or proven probe. Each arm with the rung `container` proves one of these classes.
+
+### The rung `kind`
+
+At the rung `kind`, a Kubernetes cluster is between the client and the peer. The labs home `@mark1russell7/kind` makes the cluster: one control plane, one worker, kube-proxy in the mode `iptables` and the CNI `kindnet`. The rig has no kind config of its own.
+
+#### What the rung adds
+
+The rung `container` gives a real socket and a proxy that splits and delays the bytes. The rung `kind` adds the parts of Kubernetes that a client meets in production:
+
+- The rules of kube-proxy between the client and the proxy. A Service sends each new connection to a ready pod. A Service with no ready pod refuses each connection.
+- The lifecycle of a pod. A deletion stops the process, and the ReplicaSet starts a new pod with a new address. The new pod gets connections only after its readiness probe passes.
+- The address translation of kube-proxy and of `kindnet`. The pod reaches the peer through the gateway of the Docker network of the cluster.
+
+Thus a cut at this rung is not a reset from the peer. It is the end of the pod that holds the connection, then refused tries, then a connection to a different pod.
+
+#### Which classes gain most
+
+The classes about the state of a client across a lost connection gain most: C012, C011, C013 and C005. Their cut at `container` comes from the ledger of the peer. At `kind`, the cut comes from the cluster, and the client goes through refused tries before it connects again. A class whose verdict reads only the bytes of one connection gains little. Its verdict at `kind` is its verdict at `container`.
+
+C046 gains from a different fault: a pod that goes away with no close. That fault needs the network namespace of the pod (`openKindLab` of `@mark1russell7/kind`), and the lab image of the labs home. It is a later step (W26-R120).
+
+#### The shape of an arm
+
+- `src/kind/start-cluster.ts` makes the cluster. It builds the image of the proxy with `imageOf` of `@mark1russell7/harness` and copies it into each node. The job `kind` of `rig.yml` starts it.
+- `src/kind/context.ts` writes the build context of the image. It holds `fault-proxy.ts`, `plan.ts` and `ports.ts` of the rung `container`. It also holds the packages that they import, from the install of the workspace. The base is the Node image of the rung `container`, at its digest. The harness leaves each folder `node_modules` out of a build context. Thus the packages go into the folder `vendor`, and the Dockerfile copies them to `node_modules`.
+- `src/kind/objects.ts` gives the Deployment and the Service of the proxy. The Service is of type NodePort, and each node port is a proxy port of the route. Thus the route of the rung `container` stays the same: `RIG_PROXY_HOST` is the address of the worker.
+- The pod has one more pair of ports than the route. The readiness probe connects to that pair. Thus it does not reach the peer of a case.
+- The pod shares one process namespace. Thus the pause container is process 1, and `node` stops at the signal TERM. A deletion closes each connection of the pod at once.
+- `src/kind/route.ts` reads `RIG_RUNG`, `RIG_KIND_KUBECTL` and `RIG_KIND_KUBECONFIG`. Its cut deletes the pod that serves, and records the name of the pod.
+- A target takes the cut of the rung where it ends a connection. The `mqtt` broker of `src/targets/reconnect-state.ts` calls the cut in place of the reset of the ledger.
+- A new pod starts in each case. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s.
+- An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets. The test holds that they are the same.
+- An arm also reads the record of the cuts. Each case deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
+- The job `kind` keeps the report and the manifest of the cluster. It also keeps the state of the pods and the Service, the events and the log of the proxy.
+
+#### The arm of C012
+
+W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes.
+
+The WebSocket targets of `rxjs`, `pusher-js` and `@microsoft/signalr` stay at the rung `container`. Their peers end the first connection with the ledger, and the cut of the rung is not in them yet (W26-R118).
+
+The map has 290 pairs: 96 gated, 194 gaps and no planned pair. At `kind`, 1 pair is gated and 38 are gaps.
+
+To add a class at the rung `kind`:
+
+1. Give each target of the class the cut of the rung where the target ends a connection.
+2. Write `src/probes/<class>.kind.test.ts`. Import the probe, its known fails and its outcomes from the probe module. Do not copy the oracle.
+3. Add the class to the rig `wirelab.probes-kind` of `docs/probe-map.json`, and update the baseline.
+
+The test `probe-map.test.ts` holds this rule: the rig `wirelab.probes-kind` has exactly the classes with a file `src/probes/<class>.kind.test.ts`. Each of these classes is at the rung `container` too.

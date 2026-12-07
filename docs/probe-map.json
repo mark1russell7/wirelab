@@ -92,6 +92,20 @@
           "env": ["container"]
         }
       ]
+    },
+    {
+      "id": "wirelab.probes-kind",
+      "title": "The kind arms of the probes, with the fault proxy in a pod of a kind cluster behind a NodePort Service",
+      "path": "packages/rig/src/probes",
+      "runs": ["ci:rig.yml"],
+      "state": "built",
+      "gated": true,
+      "cells": [
+        {
+          "class": ["C012"],
+          "env": ["kind"]
+        }
+      ]
     }
   ]
 }

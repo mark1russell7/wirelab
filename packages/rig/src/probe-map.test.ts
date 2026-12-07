@@ -34,6 +34,9 @@ function classesNeeding(trait: string): string[] {
 /** The container arm of the probe of a class is the file `src/probes/<class>.container.test.ts`. */
 const CONTAINER_ARM = /^(c\d{3})\.container\.test\.ts$/;
 
+/** The kind arm of the probe of a class is the file `src/probes/<class>.kind.test.ts`. */
+const KIND_ARM = /^(c\d{3})\.kind\.test\.ts$/;
+
 describe("the probe map", () => {
   it("has no problem", () => {
     expect(rigProblems(map)).toEqual([]);
@@ -66,6 +69,17 @@ describe("the probe map", () => {
     expect(arms.filter((id) => !built.has(id))).toEqual([]);
     // Each arm of rig-arms.yml with the rung container proves a class of that rig.
     expect(ARMS.filter((arm) => arm.rungs?.includes("container") === true && !arms.includes(arm.class)).map((arm) => arm.id)).toEqual([]);
+  });
+
+  it("puts a class at the rung kind only when it has a container arm and a kind arm", async () => {
+    // The rule: the rig wirelab.probes-kind holds exactly the classes with a file src/probes/<class>.kind.test.ts.
+    // Each of them is at the rung container too, and the file runs its probe at the rung kind in CI.
+    const files = await readdir(new URL("./probes/", import.meta.url));
+    const arms = files.flatMap((file) => KIND_ARM.exec(file)?.[1]?.toUpperCase() ?? []).sort();
+    expect(arms.length).toBeGreaterThan(0);
+    expect(classesOf("wirelab.probes-kind", "kind")).toEqual(arms);
+    const container = new Set(classesOf("wirelab.probes-container", "container"));
+    expect(arms.filter((id) => !container.has(id))).toEqual([]);
   });
 
   it("makes each class with no wire format a code class, which exists only at the rung process", () => {
