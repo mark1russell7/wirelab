@@ -3,7 +3,7 @@
  * effect in another call form. Each case compares one call with its reference: the other call form, or the option of the caller.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C042";
@@ -36,3 +36,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "partysocket/update-properties | merge | new party, then new room": "F0042",
   "partysocket/update-properties | id | made with no id, new room": "F0042",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

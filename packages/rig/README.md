@@ -52,6 +52,8 @@ The probes C022 and C023 also have an arm at the rung `container`. Each arm send
 
 The probe C036 also has an arm at the rung `container`. A hub connection of `@microsoft/signalr` reads its handshake response from a WebSocket peer through the proxy. Each cut of a split of the plan is inside a UTF-8 sequence of the response. The `ethers` target stays at the rung `process`, because no transport of `ethers` decodes with `Utf8ErrorFuncs.replace`.
 
+The probe C042 also has an arm at the rung `container`. Each case starts a peer on the route, and the client sends its requests to it through the proxy. The peer records the method and the target of each request, or the target of the upgrade request of `partysocket`. The arms `aws4fetch-90` and `aws4fetch-91` also operate at the rung.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
