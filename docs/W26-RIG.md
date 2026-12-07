@@ -55,7 +55,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 
 - The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
 - The rig `wirelab.probes-container` holds the classes with a container arm. A fault proxy in a Docker container carries each reply to the client.
-- The rig `wirelab.probes-planned` holds the classes with a planned probe.
+- The rig `wirelab.probes-planned` holds the classes with a planned probe. The map has this rig only while a probe is planned. Since W26-R116, no probe is planned.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 - An in-process class has the layer `in-process` in the table `classes` of the catalog. The trait `in-process` keeps it at the rung `process` only.
 
@@ -98,7 +98,7 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. W26-R104 gives it a container arm. |
 | C042 | The method, the redirect mode and the signal act on real requests (F0176, F0194). W26-R106 gives it a container arm. |
 | C043 | F0059 acts on a real reconnect. The values of F0075, F0169, F0007 and F0111 come in frames and replies of the peer. W26-R107 gives it a container arm. |
-| C002 | Its keys come from the peer. Its probe is planned. |
+| C002 | Its keys come from the peer. W26-R116 gives it a probe and a container arm. |
 | C018 | The decoder finds frame boundaries in a stream. The proxy splits the frames. W26-R111 gives it a container arm. |
 
 The first map has 362 pairs of a class and a rung. A gate holds 14 pairs, 42 pairs are planned, and 306 pairs are gaps. The container arm of C017 (W26-R47) moves one gap to the gate: 15 gated pairs and 305 gaps. The container arms of C016 and C034 (W26-R48) move two more gaps to the gate: 17 gated pairs and 303 gaps. The container arms of C001, C003 and C033 (W26-R49) move three more gaps to the gate: 20 gated pairs and 300 gaps.
@@ -167,6 +167,8 @@ W26-R113 gives C005 a container arm: 90 gated pairs, 199 gaps and 1 planned pair
 W26-R114 gives C006 a container arm: 91 gated pairs, 198 gaps and 1 planned pair. At `container`, 36 pairs are gated and 3 are gaps.
 
 W26-R115 gives C011 and C012 container arms: 93 gated pairs, 196 gaps and 1 planned pair. At `container`, 38 pairs are gated and 1 is a gap.
+
+W26-R116 gives C002 a probe at the rung `process` and a container arm: 95 gated pairs, 195 gaps and no planned pair. At `process` and at `container`, each pair is gated.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -312,6 +314,17 @@ The container arms of C011 and C012 (W26-R115) start each target on a peer on th
 - The `@microsoft/signalr/ack-timer` peer sends its invocation after the first ping. An invocation in the read of the handshake reply gets no sequence id (F0103).
 - Each known fail keeps the outcome of the rung `process`. The tests pin the text of each outcome.
 - No arm of C011 or C012 exists.
+
+The probe of C002 (W26-R116) decodes documents of a peer with `bson` 7.3.4. C002 is a security class, so each test also starts the gate `publicRunProblems`.
+
+- Each case gives one document with the key `__proto__` or the control key `alice`. The value of `__proto__` is an object or `null`.
+- The 4 paths are `EJSON.parse` and `deserialize`, each of a document and of a DBRef. Each path has a control.
+- The case gives the own keys and the prototype of the decoded fields. The oracle is `refusedOrExact`: an error is a pass.
+- `EJSON.parse` of a DBRef sets the prototype of `DBRef.fields`, and the field is lost (F0253, js-bson#970). The other paths keep an own key.
+- Each target has a switch `via`. Over the wire, a TCP peer of `startRouteTcpPeer` writes the document and ends the connection.
+- The reader decodes after the end of the stream. Thus a split of the proxy does not change the verdict.
+- The rig job also starts the wire targets at the rung `process`, with the peer on the loopback address.
+- The tests pin the text of each outcome. No arm of C002 exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 

@@ -7,7 +7,9 @@
   },
   {
     "class": "C002",
-    "state": "planned"
+    "state": "written",
+    "file": "packages/rig/src/probes/c002.ts",
+    "note": "It gives a document with the key __proto__ or the control key alice to 4 decode paths of bson 7.3.4: EJSON.parse and deserialize, each of a document and of a DBRef. It finds F0253 on EJSON.parse of a DBRef. The other paths keep the key as an own key. No arm proves it yet (W26-R116)."
   },
   {
     "class": "C003",
