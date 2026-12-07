@@ -363,16 +363,16 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 #### The shape of an arm
 
 - `src/kind/start-cluster.ts` makes the cluster. It builds the image of the proxy with `imageOf` of `@mark1russell7/harness` and copies it into each node. The job `kind` of `rig.yml` starts it.
-- `src/kind/context.ts` writes the build context of the image: `fault-proxy.ts`, `plan.ts` and `ports.ts` of the rung `container`, and the packages that they import, from the install of the workspace. The base is the Node image of the rung `container`, at its digest.
+- `src/kind/context.ts` writes the build context of the image. It holds `fault-proxy.ts`, `plan.ts` and `ports.ts` of the rung `container`. It also holds the packages that they import, from the install of the workspace. The base is the Node image of the rung `container`, at its digest. The harness leaves each folder `node_modules` out of a build context. Thus the packages go into the folder `vendor`, and the Dockerfile copies them to `node_modules`.
 - `src/kind/objects.ts` gives the Deployment and the Service of the proxy. The Service is of type NodePort, and each node port is a proxy port of the route. Thus the route of the rung `container` stays the same: `RIG_PROXY_HOST` is the address of the worker.
-- The pod has one more pair of ports than the route. The readiness probe connects to that pair, so it never reaches the peer of a case.
+- The pod has one more pair of ports than the route. The readiness probe connects to that pair. Thus it does not reach the peer of a case.
 - The pod shares one process namespace. Thus the pause container is process 1, and `node` stops at the signal TERM. A deletion closes each connection of the pod at once.
 - `src/kind/route.ts` reads `RIG_RUNG`, `RIG_KIND_KUBECTL` and `RIG_KIND_KUBECONFIG`. Its cut deletes the pod that serves, and records the name of the pod.
 - A target takes the cut of the rung where it ends a connection. The `mqtt` broker of `src/targets/reconnect-state.ts` calls the cut in place of the reset of the ledger.
-- The time limits of the C012 cases are longer at this rung, because a new pod starts in each case: 60 s for a case and 45 s for the mark.
-- An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets, and the test holds that they are the same.
-- An arm also reads the record of the cuts. Each case deleted one pod, each cut deleted a different pod, and the pod that serves at the end is a new pod.
-- The job `kind` keeps the report, the manifest of the cluster, the state of the pods and the Service, the events and the log of the proxy.
+- A new pod starts in each case. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s.
+- An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets. The test holds that they are the same.
+- An arm also reads the record of the cuts. Each case deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
+- The job `kind` keeps the report and the manifest of the cluster. It also keeps the state of the pods and the Service, the events and the log of the proxy.
 
 #### The arm of C012
 
