@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter, type ProxyCounts } from "../container/records.ts";
 import { containerRouteOf } from "../peer-route.ts";
-import { aws4fetchTarget, graphqlRequestTarget, optionPeerConnections, partysocketTarget } from "../targets/option-forms.ts";
+import { peerConnections } from "../targets/escape-peer.ts";
+import { aws4fetchTarget, graphqlRequestTarget, partysocketTarget } from "../targets/option-forms.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c042.ts";
 import { replyFailLines } from "./replies.ts";
 import { replyRigProblems } from "./reply-container.ts";
@@ -32,7 +33,7 @@ const targets = [graphqlRequestTarget("wire"), aws4fetchTarget("wire"), partysoc
 
 /** This function checks that each connection of a peer came through the proxy, and that the proxy applied faults. */
 async function expectRouted(before: ProxyCounts, peersBefore: number): Promise<void> {
-  const peers = optionPeerConnections() - peersBefore;
+  const peers = peerConnections() - peersBefore;
   expect(peers).toBeGreaterThan(0);
   const added = await proxyCountsAfter(route, before, peers);
   expect(added.connections).toBeGreaterThanOrEqual(peers);
@@ -42,7 +43,7 @@ async function expectRouted(before: ProxyCounts, peersBefore: number): Promise<v
 describe.runIf(route !== undefined && arm === undefined)("C042 at the rung container, on graphql-request, aws4fetch and partysocket", () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
-    const peersBefore = optionPeerConnections();
+    const peersBefore = peerConnections();
     const results = await runProbe(targets);
     writeReport(results, "c042-container");
     expect(replyRigProblems(results)).toEqual([]);
@@ -57,7 +58,7 @@ describe.runIf(route !== undefined && arm?.arm.class === CLASS_ID && arm.arm.tar
     it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
       if (arm === undefined) throw new Error("This run has no arm.");
       const before = proxyCounts(route);
-      const peersBefore = optionPeerConnections();
+      const peersBefore = peerConnections();
       const armTargets = targets.filter((one) => arm.arm.targets.includes(one.id));
       const results = await runProbe(armTargets);
       writeReport(results, `arm-${arm.arm.id}-${arm.kind}-container`);

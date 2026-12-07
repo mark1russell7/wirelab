@@ -54,6 +54,8 @@ The probe C036 also has an arm at the rung `container`. A hub connection of `@mi
 
 The probe C042 also has an arm at the rung `container`. Each case starts a peer on the route, and the client sends its requests to it through the proxy. The peer records the method and the target of each request, or the target of the upgrade request of `partysocket`. The arms `aws4fetch-90` and `aws4fetch-91` also operate at the rung.
 
+The probe C043 also has an arm at the rung `container`. Each case starts a peer on the route, and the client connects to it through the proxy. A `Manager` of `socket.io-client` loses a real connection, and the test reads if it connects again. The two delay options of the manager stay at the rung `process`, because their verdict reads only a scheduled delay. The other targets read their replies and frames from the peer.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
