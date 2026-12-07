@@ -4,7 +4,7 @@ import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { metadataPairs, NO_REQUEST, partyLines, partyReference, rawFieldTargets, requestFields } from "../targets/raw-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, KNOWN, runProbe, sameFields } from "./c027.ts";
+import { CLASS_ID, KNOWN, knownFailLines, runProbe, sameFields } from "./c027.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -16,7 +16,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = rawFieldTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = rawFieldTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -118,7 +118,9 @@ describe.runIf(rigEnabled)("C027 on the raw fields", () => {
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C027 on an arm", () => {
   it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
+    // The gate of a security class also holds each arm: an arm starts only on a package with a public finding.
     const armTargets = rawFieldTargets.filter((one) => arm.arm.targets.includes(one.id));
+    expect(publicRunProblems(catalog, CLASS_ID, armTargets.map((one) => one.package))).toEqual([]);
     expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
     const results = await runProbe(armTargets);
     writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);

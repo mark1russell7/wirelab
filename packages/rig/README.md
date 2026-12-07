@@ -42,6 +42,8 @@ The probes C037 and C046 also have an arm at the rung `container`. The C037 arm 
 
 The probes C028, C029 and C030 also have an arm at the rung `container`. The C028 arm sends the PostgREST requests of `postgrest-js` through the proxy. The C029 and C030 arms send the packets of the `mqtt` and Socket.IO clients through the proxy. The C030 arm also sends the posts of `engine.io-client`.
 
+The probes C027, C031 and C047 also have an arm at the rung `container`. The C027 arm sends the requests of `partysocket` and `tus-js-client` through the proxy. The C031 arm sends the packets of `mqtt` and the batches of `viem`. The C047 arm sends the broadcasts of `realtime-js` and the Topic Alias packets of `mqtt`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
