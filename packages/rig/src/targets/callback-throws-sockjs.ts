@@ -4,11 +4,11 @@
  * callback throws at the first message.
  *
  * The client dispatches each event in the response handler of its HTTP driver. Thus the exception goes up into Node and
- * becomes an uncaught exception. Each case runs in a worker of `src/scenario-run.ts`, and the worker records the
- * exception. The parent gives the value that the scenario gives.
+ * becomes an uncaught exception. The rig starts each case in a worker of `src/scenario-run.ts`, and the worker records
+ * the exception. The parent gives the value that the scenario gives.
  *
  * The scripted server listens on the route of `src/peer-route.ts`. Thus at the rung `container`, each request of the
- * client goes through the fault proxy, and the proxy splits and delays the response of a poll.
+ * client goes through the fault proxy. The proxy splits and delays the response of a poll.
  */
 import { arrayFrame, openFrame, until, type Session } from "@wirelab/suite-sockjs";
 import { outcomeOf } from "../outcome.ts";
