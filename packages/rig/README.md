@@ -64,6 +64,8 @@ The probe C010 also has a target on a peer: `sockjs-client` on `xhr-polling`. A 
 
 The probe C005 also has an arm at the rung `container`. `engine.io-client` with the transport `Fetch` closes on a peer on the route. A connection ledger of `@mark1russell7/rigor-testkit/http` gives the connections that stay open after `close()`, and the connections that open later. `src/targets/route-socket.ts` has the peers on the route with a ledger. `routeSockets` has the shape of `memorySockets`.
 
+The probe C006 also has an arm at the rung `container`. `graphql-ws` and `@supabase/realtime-js` start 20 cycles on a WebSocket peer of `routeSockets`. After each cycle, the case reads the registration count and the open connections of the ledger.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

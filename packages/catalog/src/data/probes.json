@@ -31,7 +31,7 @@
     "class": "C006",
     "state": "written",
     "file": "packages/rig/src/probes/c006.ts",
-    "note": "It starts 20 cycles of iterate() and throw() on graphql-ws 6.4.3, and 20 cycles of connect() and disconnect() on @supabase/realtime-js 2.119.2, each on a peer in memory. It finds F0205 and F0014. No arm proves it yet (W26-R77)."
+    "note": "It starts 20 cycles of iterate() and throw() on graphql-ws 6.4.3, and 20 cycles of connect() and disconnect() on @supabase/realtime-js 2.119.2, each on a peer in memory. At the rung container, a WebSocket peer on the route and a connection ledger also give the open connections after each cycle. It finds F0205 and F0014. No arm proves it yet (W26-R77)."
   },
   {
     "class": "C007",

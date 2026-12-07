@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { keptRegistrationTargets } from "../targets/kept-registrations.ts";
+import { keptRegistrationTargets, wireKeptRegistrationTargets } from "../targets/kept-registrations.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c006.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -58,6 +58,20 @@ describe("C006: the targets and the gate", () => {
   });
 });
 
+describe("the wire targets of C006", () => {
+  const wire = wireKeptRegistrationTargets();
+
+  it("are the targets in memory, with their lines and their controls", () => {
+    expect(wire.map((one) => one.id)).toEqual(keptRegistrationTargets.map((one) => one.id));
+    expect(valueLines(wire)).toEqual(valueLines(keptRegistrationTargets));
+    expect(wire.flatMap((target) => target.cases.map((one) => one.control === true))).toEqual(keptRegistrationTargets.flatMap((target) => target.cases.map((one) => one.control === true)));
+  });
+
+  it("expect no growth of the registrations and of the open connections", () => {
+    for (const one of wire.flatMap((target) => target.cases)) expect(one.expected).toEqual(["growth 0", "connections growth 0"]);
+  });
+});
+
 describe("the oracle of C006", () => {
   it("passes only the exact value of the reference", () => {
     expect(exactValue({ kind: "value", values: ["growth 0"] }, ["growth 0"])).toBe("pass");
@@ -73,7 +87,17 @@ describe.runIf(rigEnabled)("C006 after each cycle of an operation", () => {
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails());
   });
+});
 
+describe.runIf(rigEnabled)("C006 on a peer at the rung process", () => {
+  it("finds the known instances again on a WebSocket peer with a connection ledger, and each control passes", async () => {
+    // The peer listens on the loopback address. The arm of `c006.container.test.ts` sends the same cases through the fault proxy.
+    const wire = wireKeptRegistrationTargets();
+    const results = await runProbe(wire);
+    writeReport(results, "c006-kept-registrations-wire");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(wire));
+  }, 120_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C006 on an arm", () => {
