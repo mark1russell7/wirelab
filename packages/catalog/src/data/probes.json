@@ -63,7 +63,7 @@
     "class": "C011",
     "state": "written",
     "file": "packages/rig/src/probes/c011.ts",
-    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. No arm proves it yet (W26-R80)."
+    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of pusher-js. F0001 and F0110 come again. F0079 does not, because no pod serves during the retry wait (W26-R119). No arm proves it yet (W26-R80)."
   },
   {
     "class": "C012",
@@ -75,7 +75,7 @@
     "class": "C013",
     "state": "proven",
     "file": "packages/rig/src/probes/c013.ts",
-    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R28 adds the random sequences. The targets of sockjs-client, tus-js-client and aws-amplify give F0095, F0190, F0217 and F0218 again. Two of them run their client in a worker with its own globals: a page that loads, and a WebSocket class (W26-R36)."
+    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R28 adds the random sequences. The targets of sockjs-client, tus-js-client and aws-amplify give F0095, F0190, F0217 and F0218 again. Two of them run their client in a worker with its own globals: a page that loads, and a WebSocket class (W26-R36). At the rung kind, the targets of the rung container give their known fails again. The backoff cell of partysocket cuts its connection with a deletion of the pod of the fault proxy, and calls reconnect() when a new pod serves (W26-R119)."
   },
   {
     "class": "C014",

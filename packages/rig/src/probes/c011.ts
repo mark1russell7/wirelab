@@ -3,7 +3,7 @@
  * first connection of a client, opens a second one, and gives the state of the second connection after the late event.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C011";
@@ -25,4 +25,19 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting": "F0001",
   "pusher-js/retry-timer | retry timer | connect() during the retry wait": "F0079",
   "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer": "F0110",
+};
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}
+
+/**
+ * The outcome of each known fail at the rung `container`. A known fail with a different outcome fails the gate. The
+ * arm of the rung `kind` takes the outcomes of its targets from this table, with one exception of its own.
+ */
+export const CONTAINER_OUTCOMES: Readonly<Record<string, string>> = {
+  "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting": 'value ["values none","complete"]',
+  "pusher-js/retry-timer | retry timer | connect() during the retry wait": 'value ["sockets 3","socket 2 closed"]',
+  "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer": 'value ["acks on the new socket 1"]',
 };

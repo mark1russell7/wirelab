@@ -5,6 +5,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
+import { cutProxyPod, kindRouteOf, untilServed } from "../kind/route.ts";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { openWsPeer } from "./escape-peer.ts";
@@ -99,6 +100,12 @@ const socketState = (socket: ReconnectingWebSocket): LifecycleState =>
 const once = (socket: ReconnectingWebSocket, type: "open" | "close"): Promise<void> =>
   new Promise<void>((resolve) => socket.addEventListener(type, () => resolve(), { once: true }));
 
+/** The kind route of this process, or undefined off the rung `kind`. */
+const kindRoute = kindRouteOf(process.env);
+
+/** The longest wait for a new pod after a cut, in milliseconds. It ends before the backoff wait of 10 s. */
+const SERVED_MS = 8_000;
+
 /** The cells of the lifecycle target of `partysocket/ws`. */
 const PARTYSOCKET_CELLS: readonly LifecycleCell[] = [
   { call: "close", phase: "open", control: true, detail: "close() of an open socket" },
@@ -109,20 +116,30 @@ const PARTYSOCKET_CELLS: readonly LifecycleCell[] = [
 /**
  * The lifecycle target of `ReconnectingWebSocket` of `partysocket/ws`. F0039 and F0048 are the known instances. The
  * backoff cell sets a delay of 10 s, and the client settles for 1 s, so only a reconnect at once opens the socket.
+ *
+ * At the rung `kind`, the backoff cell cuts the first connection with a deletion of the pod of the proxy. The cell then
+ * waits until a new pod serves the route, in the backoff wait. Thus `reconnect()` comes in the transition to a new pod.
  */
 export const partysocketLifecycleTarget: LifecycleTarget = {
   id: "partysocket/ws",
   ...PARTYSOCKET,
   cells: PARTYSOCKET_CELLS,
   run: (cell): Promise<LifecycleObservation> =>
-    withCountingPeer(cell.phase === "backoff", async (url, sessions) => {
+    withCountingPeer(cell.phase === "backoff" && kindRoute === undefined, async (url, sessions) => {
       const options =
         cell.phase === "backoff"
           ? { minReconnectionDelay: 10_000, maxReconnectionDelay: 10_000 }
           : { shouldReconnectOnClose: (event: { readonly code: number }) => event.code !== 1000 };
       const socket = new ReconnectingWebSocket(url, [], options);
       try {
-        await once(socket, cell.phase === "backoff" ? "close" : "open");
+        if (cell.phase === "backoff" && kindRoute !== undefined) {
+          await once(socket, "open");
+          const closed = once(socket, "close");
+          cutProxyPod(kindRoute);
+          await closed;
+          const { hostname, port } = new URL(url);
+          await untilServed(hostname, Number(port), SERVED_MS);
+        } else await once(socket, cell.phase === "backoff" ? "close" : "open");
         if (cell.call === "close") socket.close();
         else socket.reconnect();
         await delay(1_000);

@@ -102,7 +102,7 @@
       "gated": true,
       "cells": [
         {
-          "class": ["C012"],
+          "class": ["C011", "C012", "C013"],
           "env": ["kind"]
         }
       ]

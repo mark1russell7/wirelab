@@ -6,11 +6,10 @@ import { containerRouteOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { wireLateEventTargets } from "../targets/late-events.ts";
-import { CLASS_ID, KNOWN, runProbe } from "./c011.ts";
+import { CLASS_ID, CONTAINER_OUTCOMES, knownFailLines, runProbe } from "./c011.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { replyRigProblems } from "./reply-container.ts";
 import { writeReport } from "./report.ts";
-import { valueLines } from "./values.ts";
 
 /**
  * The arm of the probe of C011 at the rung `container`. The workflow starts a fault proxy in a Docker container and
@@ -32,16 +31,9 @@ const arm = currentArm(process.env);
 /** The targets of C011 at this rung. Each one connects to a WebSocket peer on the route. */
 const targets = wireLateEventTargets();
 
-/** The outcome of each known fail at this rung. A known fail with a different outcome fails the gate. */
-const KNOWN_OUTCOMES: Readonly<Record<string, string>> = {
-  "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting": 'value ["values none","complete"]',
-  "pusher-js/retry-timer | retry timer | connect() during the retry wait": 'value ["sockets 3","socket 2 closed"]',
-  "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer": 'value ["acks on the new socket 1"]',
-};
-
 describe("the known fails of C011 at the rung container", () => {
   it("each have an outcome, and each outcome is a known fail", () => {
-    expect(Object.keys(KNOWN_OUTCOMES)).toEqual(valueLines(targets).filter((line) => KNOWN[line] !== undefined));
+    expect(Object.keys(CONTAINER_OUTCOMES)).toEqual(knownFailLines(targets));
   });
 });
 
@@ -56,9 +48,9 @@ describe.runIf(route !== undefined && arm === undefined)("C011 at the rung conta
     const results = await runProbe(targets);
     writeReport(results, "c011-container");
     expect(replyRigProblems(results)).toEqual([]);
-    expect(replyFailLines(results)).toEqual(valueLines(targets).filter((line) => KNOWN[line] !== undefined));
+    expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     const fails = results.filter((one) => one.verdict === "fail").map((one) => `${replyLine(one)}: ${one.outcome}`);
-    expect(fails).toEqual(Object.entries(KNOWN_OUTCOMES).map(([line, outcome]) => `${line}: ${outcome}`));
+    expect(fails).toEqual(Object.entries(CONTAINER_OUTCOMES).map(([line, outcome]) => `${line}: ${outcome}`));
     // Each case opens one connection or more.
     const peers = peerConnections() - peersBefore;
     expect(peers).toBeGreaterThanOrEqual(results.length);
