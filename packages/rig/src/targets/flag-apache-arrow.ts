@@ -3,12 +3,13 @@
  * `endianness = Big` and the values of the body in big-endian byte order. The writer of the package writes these bytes
  * on a big-endian host. The reader swaps the bytes, or it refuses the input. It does not read the values as little endian.
  */
-import { tableFromArrays, tableFromIPC, tableToIPC } from "apache-arrow";
+import { tableFromArrays, tableToIPC } from "apache-arrow";
 import { Endianness } from "apache-arrow/fb/endianness";
 import { Schema as SchemaTable } from "apache-arrow/fb/schema";
 import { Message } from "apache-arrow/ipc/metadata/message";
 import { outcomeOf } from "../outcome.ts";
 import { APACHE_ARROW } from "./apache-arrow.ts";
+import { columnLine, type IpcVia } from "./ipc-read.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The int32 values of the column `x`. */
@@ -69,11 +70,11 @@ export function bigEndianIpc(format: Format): Uint8Array {
   return bytes;
 }
 
-/** This function reads `bytes` with `tableFromIPC` and gives the values of the column `x`. */
-const read = (bytes: Uint8Array): Promise<readonly string[]> => Promise.resolve([`x ${JSON.stringify(Array.from(tableFromIPC(bytes).getChild("x") ?? []))}`]);
-
-/** This function gives the cases of one form: the bytes of the package as a control, then the bytes of a big-endian producer. */
-function formatCases(format: Format): ValueCase[] {
+/**
+ * This function gives the cases of one form: the bytes of the package as a control, then the bytes of a big-endian
+ * producer. The reader reads the bytes from `via`.
+ */
+function formatCases(format: Format, via: IpcVia): ValueCase[] {
   const expected = [`x ${JSON.stringify(VALUES)}`];
   return [
     {
@@ -83,7 +84,7 @@ function formatCases(format: Format): ValueCase[] {
       expected,
       run: () => {
         const bytes = littleEndianIpc(format);
-        return outcomeOf(() => read(bytes), 5_000);
+        return outcomeOf((signal) => columnLine(bytes, "x", via, signal), 5_000);
       },
     },
     {
@@ -93,15 +94,16 @@ function formatCases(format: Format): ValueCase[] {
       // The bytes are made before the call. A fault of this step fails the probe, and it is not a refusal of the reader.
       run: () => {
         const bytes = bigEndianIpc(format);
-        return outcomeOf(() => read(bytes), 5_000);
+        return outcomeOf((signal) => columnLine(bytes, "x", via, signal), 5_000);
       },
     },
   ];
 }
 
-/** The flag target of `apache-arrow`. */
-export const apacheArrowEndiannessTarget: ValueTarget = {
-  id: "apache-arrow/ipc-endianness",
-  ...APACHE_ARROW,
-  cases: FORMATS.flatMap((one) => formatCases(one.format)),
-};
+/** This function gives the flag target of `apache-arrow`, which reads its bytes from `via`. */
+export function endiannessTarget(via: IpcVia): ValueTarget {
+  return { id: "apache-arrow/ipc-endianness", ...APACHE_ARROW, cases: FORMATS.flatMap((one) => formatCases(one.format, via)) };
+}
+
+/** The flag target of `apache-arrow`, which reads its bytes from memory. */
+export const apacheArrowEndiannessTarget: ValueTarget = endiannessTarget("memory");

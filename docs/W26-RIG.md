@@ -92,7 +92,6 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | --- | --- |
 | C005, C006, C011, C012 | Their resources, closes and errors come from a real connection. |
 | C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. |
-| C022, C023 | `apache-arrow` reads an IPC stream from a socket with its async reader, as the C020 and C021 arms do. |
 | C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. |
 | C042 | The options act on real retries, timeouts, signals and reconnects (F0065, F0194, F0043). |
 | C043 | F0059 acts on a real reconnect. The values of F0075 and F0169 come in frames and replies of the peer. |
@@ -108,11 +107,11 @@ C037 gets the format `url-and-headers` (W26-R55). Thus it is not a code class, a
 
 W26-R56 gives C025 and C053 a probe at the rung `process`: 35 gated pairs, 296 gaps and 37 planned pairs. Both probes operate on bytes in memory, so they stay at `process`.
 
-W26-R58 gives C022 and C026 a probe at the rung `process`: 37 gated pairs, 296 gaps and 35 planned pairs. Both probes operate on bytes in memory, so they stay at `process`.
+W26-R58 gives C022 and C026 a probe at the rung `process`: 37 gated pairs, 296 gaps and 35 planned pairs. Both probes operate on bytes in memory, so they stay at `process`. W26-R103 gives the probe of C022 a container arm.
 
 W26-R59 gives C035 a probe at the rung `process`: 38 gated pairs, 296 gaps and 34 planned pairs. The probe operates on strings in memory, so it stays at `process`.
 
-W26-R60 gives C023 a probe at the rung `process`: 39 gated pairs, 296 gaps and 33 planned pairs. The probe changes the order and the count of the messages of Arrow IPC in memory, so it stays at `process`. F0252 is a finding after the first day of the gate, so the probe is proven. The patch arm `arrow-js-c023` builds `apache-arrow` 21.2.0 with three checks. Each fail of the class closes on that build.
+W26-R60 gives C023 a probe at the rung `process`: 39 gated pairs, 296 gaps and 33 planned pairs. The probe changes the order and the count of the messages of Arrow IPC in memory, so it stays at `process`. W26-R103 gives it a container arm. F0252 is a finding after the first day of the gate, so the probe is proven. The patch arm `arrow-js-c023` builds `apache-arrow` 21.2.0 with three checks. Each fail of the class closes on that build.
 
 W26-R62 gives C024 a probe at the rung `process`: 40 gated pairs, 296 gaps and 32 planned pairs. Each call encodes and decodes in memory, or compares two paths of one codec, so the probe stays at `process`. The fetch of the GET case is in memory too. The arm `viem-5571` proves the probe (W26-R63). It builds the ESM files of `viem` at the commit before viem#5571 and at its merge.
 
@@ -153,6 +152,7 @@ W26-R98 gives C027, C031 and C047 a container arm: 77 gated pairs, 290 gaps and 
 W26-R99 gives C014, C044 and C049 a container arm: 80 gated pairs, 287 gaps and 1 planned pair. At the rung `container`, 25 pairs are gated and 27 are gaps.
 W26-R100 gives C015 and C019 a container arm: 82 gated pairs, 285 gaps and 1 planned pair. At the rung `container`, 27 pairs are gated and 25 are gaps.
 W26-R101 gives 12 classes the layer `in-process`, so their 72 higher pairs are infeasible: 296 pairs, 82 gated, 213 gaps and 1 planned. At `container`, 27 pairs are gated and 13 are gaps. Each higher rung has 40 gaps.
+W26-R103 gives C022 and C023 a container arm: 84 gated pairs, 211 gaps and 1 planned pair. At `container`, 29 pairs are gated and 11 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -194,7 +194,7 @@ The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket case
 
 The container arm of C032 takes the connect-web calls and the wire targets. The peers of the `mqtt` and `rxjs` targets listen on the route too. The arm `connect-web-c032` also operates at the rung. `mqtt/offline-subscribe` stays at the rung `process`. Its peer cuts the first connection 50 ms after the CONNACK, and the delay of the proxy can move the CONNACK past the cut. `mqtt/suback-partial` and `mqtt/unsuback-failure` are on the route since W26-R52: `rigor-proxy` 0.5.3 gives the bytes of a stream that is not HTTP at once.
 
-The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `startPeer` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
+The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `withBytesPeer` of `src/peer-route.ts` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
 
 The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
 
@@ -228,13 +228,21 @@ The container arms of C015 and C019 (W26-R100) are security arms. Each arm also 
 - `viem/ipc-resync` stays at the rung `process`. Its peer listens on a local IPC socket, not on a TCP port.
 - No arm of these classes exists.
 
+The container arms of C022 and C023 (W26-R103) take the Arrow IPC value targets. Here "IPC" is the Arrow IPC format, not a local socket.
+
+- `src/targets/ipc-read.ts` reads the bytes of each case from memory or over the wire. Over the wire, `withBytesPeer` sends the bytes as one HTTP response on the route.
+- `tableFromIPC` gets the promise of the `fetch` response. Thus the async reader of `apache-arrow` reads the body in the pieces of the proxy.
+- The async stream reader of `apache-arrow` 21.2.0 has the steps of the sync reader. The file reader reads the full body, and then the sync reader decodes it. Thus each verdict at `container` is the verdict at `process`.
+- C022 takes `apache-arrow/ipc-endianness`. C022 is a security class, so the arm also starts the gate `publicRunProblems`.
+- C023 takes `apache-arrow/ipc-state`. The patch arm `arrow-js-c023` also operates at the rung. Its patch changes the sync and the async readers.
+
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
 C054 examines types, so it is a code class, only at the rung `process`.
 
 To give a probe a container arm:
 
-1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target with its own server listens on `peerListen()` and gives the URL of `peerAddressOf(server)`. A decode target reads its input over the wire when its probe gives `"wire"` to `runDecodeProbe`.
+1. Make the targets of the class start their peer with `startPeer` of `src/peer-route.ts`. A target with its own server listens on `peerListen()` and gives the URL of `peerAddressOf(server)`. A decode target reads its input over the wire when its probe gives `"wire"` to `runDecodeProbe`. A value target of `apache-arrow` reads it over the wire with `columnLine` of `src/targets/ipc-read.ts`.
 2. Write `src/probes/<class>.container.test.ts`. Import the probe and its expectations from the probe module. Do not copy the oracle.
 3. Add the class to the rig `wirelab.probes-container` of `docs/probe-map.json`, and update the baseline.
 4. Give each arm of the class with a target on the route the field `"rungs": ["container"]` in `src/arms.json`. Then its base build fails at the rung `container` too, and its fix passes.

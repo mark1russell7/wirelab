@@ -6,10 +6,9 @@
  * `peer-route.ts`. At the rung `container`, the fault proxy splits and delays that response.
  */
 import { Worker } from "node:worker_threads";
-import type { ScriptedServer } from "@mark1russell7/rigor-testkit/http";
 import type { DecodeInput, DecodeReport } from "./decode-worker.ts";
 import type { Outcome } from "./outcome.ts";
-import { startPeer } from "./peer-route.ts";
+import { withBytesPeer } from "./peer-route.ts";
 
 /** The limits of one decode. */
 export interface DecodeLimits {
@@ -34,23 +33,13 @@ export interface DecoderRef {
  */
 export type DecodeVia = "memory" | "wire";
 
-/** The path of the response of the scripted peer of a decode over the wire. */
-const WIRE_PATH = "/ipc";
-
 /**
  * This function starts the decoder `decoder` on `bytes` in a new worker and gives its outcome. With `via` set to `wire`,
  * the worker reads the bytes from a scripted peer, and the function closes the peer after the outcome.
  */
-export async function runDecode(decoder: DecoderRef, bytes: Uint8Array, limits: DecodeLimits, via: DecodeVia = "memory"): Promise<DecodeOutcome> {
+export function runDecode(decoder: DecoderRef, bytes: Uint8Array, limits: DecodeLimits, via: DecodeVia = "memory"): Promise<DecodeOutcome> {
   if (via === "memory") return decodeInWorker({ module: decoder.module, decoder: decoder.name, bytes }, limits);
-  const peer: ScriptedServer = await startPeer({
-    routes: [{ method: "GET", path: WIRE_PATH, replies: [{ status: 200, fields: { "content-type": "application/octet-stream" }, body: bytes }] }],
-  });
-  try {
-    return await decodeInWorker({ module: decoder.module, decoder: decoder.name, url: `${peer.url}${WIRE_PATH}` }, limits);
-  } finally {
-    await peer.close();
-  }
+  return withBytesPeer(bytes, (url) => decodeInWorker({ module: decoder.module, decoder: decoder.name, url }, limits));
 }
 
 /** This function starts one decode of `input` in a new worker, and ends the worker at the limits `limits`. */
