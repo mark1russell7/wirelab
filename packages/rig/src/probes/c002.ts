@@ -1,7 +1,7 @@
 /**
  * The probe of the class C002: a wire key `__proto__` written by assignment replaces the prototype of the result. Each
- * case decodes one document of the peer, and compares the own keys and the prototype of the decoded fields with the
- * keys of the peer. The decoder keeps each key as an own key, or it refuses the document.
+ * case decodes one document of the peer. It compares the own keys and the prototype of the decoded fields with the
+ * document. The decoder keeps each key as an own key, or it refuses the document.
  */
 import type { ValueTarget } from "../targets/target.ts";
 import { replyLine } from "./replies.ts";
