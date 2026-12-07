@@ -2298,5 +2298,12 @@
     "state": "issue-open",
     "url": "https://github.com/apache/arrow-js/issues/563",
     "note": "The issue has the repro, and repro.yml ran it in CI (run 47105504378: BUG PRESENT). For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
+  },
+  {
+    "finding": "F0253",
+    "at": "2026-11-24T15:13:57Z",
+    "state": "pr-open",
+    "url": "https://github.com/mongodb/js-bson/pull/970",
+    "note": "The PR copies the fields with object rest and spread in fromExtendedJSON, toJSON, toExtendedJSON, the serializer and calculateObjectSize. Its 4 new tests fail before the change."
   }
 ]

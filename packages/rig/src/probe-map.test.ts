@@ -50,7 +50,10 @@ describe("the probe map", () => {
         .map((row) => row.class)
         .sort();
     expect(classesOf("wirelab.probes")).toEqual(of(["written", "proven"]));
-    expect(classesOf("wirelab.probes-planned")).toEqual(of(["planned"]));
+    // The map has the planned rig only while a probe is planned. A rig with no class is not valid.
+    const planned = of(["planned"]);
+    if (planned.length === 0) expect(map.rigs.map((rig) => rig.id)).not.toContain("wirelab.probes-planned");
+    else expect(classesOf("wirelab.probes-planned")).toEqual(planned);
   });
 
   it("puts a class at the rung container only when its probe is written or proven and has a container arm", async () => {

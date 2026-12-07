@@ -2523,5 +2523,15 @@
     "kind": "conformance",
     "title": "The stream reader accepts a second Schema message in a stream, and the next RecordBatch reads with the new schema, with no error",
     "note": "The C023 probe finds it. An Arrow IPC stream has one Schema message at its start. RecordBatchStreamReaderImpl.next() calls reset() for each Schema message, so it drops the dictionaries and takes the new schema. A dictionary column [\"a\", \"b\", \"a\"] after a second Schema with an Int32 column d reads as [0, 1, 0]."
+  },
+  {
+    "id": "F0253",
+    "package": "bson",
+    "version": "7.3.4",
+    "method": "review",
+    "found": "2026-11-18",
+    "kind": "correctness",
+    "title": "EJSON.parse of a DBRef with a field __proto__ sets the prototype of dbref.fields, and the field is lost",
+    "note": "DBRef.fromExtendedJSON copies the fields with Object.assign, which writes __proto__ by assignment. An object value becomes the prototype of fields, and null gives the prototype null. Only the fields object changes, not Object.prototype. EJSON.parse of a plain document and deserialize keep __proto__ as an own key. The C002 probe finds it again."
   }
 ]
