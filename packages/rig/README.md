@@ -60,6 +60,8 @@ The probe C043 also has an arm at the rung `container`. Each case starts a peer 
 
 The probe C018 also has an arm at the rung `container`. Each case reads one stream of frames from a peer through the proxy. The Arrow IPC stream comes as the body of an HTTP response. The DNS messages come from a TCP peer. The reader calls `streamDecode` on each piece of the socket. `viem/ipc-frames` stays at the rung `process`, because the IPC transport of `viem` connects only to a socket path.
 
+The probe C010 also has a target on a peer: `sockjs-client` on `xhr-polling`. A frame has three messages, and one callback throws at the first message. The client does not start the other callbacks, and it does not poll again (F0091). The rig starts each case in a worker that records the uncaught exception. The arm at the rung `container` starts only this target.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:
