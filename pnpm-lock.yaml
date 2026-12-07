@@ -189,7 +189,7 @@ importers:
         version: 2.1.5
       '@mark1russell7/optional':
         specifier: ^1.5.0
-        version: 1.6.0
+        version: 1.7.0
       '@mark1russell7/ste-lint':
         specifier: ^0.11.0
         version: 0.11.0
@@ -621,7 +621,7 @@ importers:
         version: 4.3.8(graphql-ws@6.4.3(graphql@16.15.0)(ws@8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)))(graphql@16.15.0)(rxjs@7.8.2)
       '@mark1russell7/optional':
         specifier: ^1.5.0
-        version: 1.6.0
+        version: 1.7.0
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
         version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
@@ -1291,8 +1291,8 @@ packages:
     peerDependencies:
       zod: ^4.1.0
 
-  '@mark1russell7/optional@1.6.0':
-    resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
+  '@mark1russell7/optional@1.7.0':
+    resolution: {integrity: sha512-HA4K5DP6Tbdgkz5yNl4aYnLSE5HwLwS1W5u9KV9vo6mzNF570pSs5jf/BaVq4uUl9aPcnzCjB4WKXjJgAjPuGQ==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/quantity@0.4.8':
@@ -3977,7 +3977,7 @@ snapshots:
   '@mark1russell7/collections@0.10.2(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
-      '@mark1russell7/optional': 1.6.0
+      '@mark1russell7/optional': 1.7.0
       '@mark1russell7/rigor-statistics': 0.1.29
     transitivePeerDependencies:
       - zod
@@ -3985,7 +3985,7 @@ snapshots:
   '@mark1russell7/collections@0.11.6(zod@4.6.7)':
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
-      '@mark1russell7/optional': 1.6.0
+      '@mark1russell7/optional': 1.7.0
       '@mark1russell7/rigor-statistics': 0.2.43
     transitivePeerDependencies:
       - zod
@@ -4018,7 +4018,7 @@ snapshots:
       '@mark1russell7/quantity': 0.5.4(zod@4.6.7)
       zod: 4.6.7
 
-  '@mark1russell7/optional@1.6.0': {}
+  '@mark1russell7/optional@1.7.0': {}
 
   '@mark1russell7/quantity@0.4.8(zod@4.6.7)':
     dependencies:
@@ -4123,7 +4123,7 @@ snapshots:
   '@mark1russell7/site-pages@0.9.3':
     dependencies:
       '@mark1russell7/files': 0.0.13
-      '@mark1russell7/optional': 1.6.0
+      '@mark1russell7/optional': 1.7.0
       '@mark1russell7/rigor-statistics': 0.2.43
       '@mark1russell7/text': 0.0.35
 
