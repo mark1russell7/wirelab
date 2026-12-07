@@ -57,15 +57,17 @@ export async function startRoutePeer(onRequest: (request: IncomingMessage, respo
     webSocketUrl: `ws://${authority}`,
     ledger,
     server,
-    close: () =>
-      new Promise<void>((resolve) => {
-        server.close(() => {
-          ledger.finish();
-          countPeerConnections(ledger.records().length);
-          resolve();
-        });
-        for (const socket of open) socket.destroy();
-      }),
+    close: async () => {
+      const stopped = new Promise<void>((resolve) => server.close(() => resolve()));
+      for (const socket of open) socket.destroy();
+      await stopped;
+      // The server closes when it destroys its last socket, before the event `close` of that socket. The stream of the
+      // ledger ends only after the end of each connection.
+      ledger.finish();
+      let opened = 0;
+      for await (const event of ledger.events()) if (event.kind === "open") opened += 1;
+      countPeerConnections(opened);
+    },
   };
 }
 
