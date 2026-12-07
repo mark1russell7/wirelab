@@ -1,0 +1,66 @@
+/**
+ * The route of the rung `kind`, as the test process sees it. The route of the rung `container` (`containerRouteOf`)
+ * gives the pairs of ports and the address of the proxy. This module adds the cut of the rung: a deletion of the pod of
+ * the proxy. Kubernetes stops the process of the pod, so each connection through it closes. The ReplicaSet then starts
+ * a new pod, and the Service sends new connections to it when it is ready.
+ *
+ * The module keeps a record of each cut: the name of the pod that each deletion removed.
+ */
+import { execFileSync } from "node:child_process";
+import { PROXY_SELECTOR } from "./objects.ts";
+
+/** The kind route: the kubectl program and the kubeconfig of the cluster. */
+export interface KindRoute {
+  readonly kubectl: string;
+  readonly kubeconfig: string;
+}
+
+/** This function gives the kind route of `env`, or undefined when `RIG_RUNG` is not `kind`. */
+export function kindRouteOf(env: Readonly<Record<string, string | undefined>>): KindRoute | undefined {
+  if (env["RIG_RUNG"] !== "kind") return undefined;
+  const kubectl = env["RIG_KIND_KUBECTL"];
+  const kubeconfig = env["RIG_KIND_KUBECONFIG"];
+  if (kubectl === undefined || kubectl === "" || kubeconfig === undefined || kubeconfig === "") {
+    throw new Error("RIG_RUNG is kind, so RIG_KIND_KUBECTL and RIG_KIND_KUBECONFIG need values too.");
+  }
+  return { kubectl, kubeconfig };
+}
+
+/** The names of the pods that the cuts of this process deleted, in order. */
+const cuts: string[] = [];
+
+/** This function gives the names of the pods that the cuts of this process deleted, in order. */
+export function kindCuts(): readonly string[] {
+  return [...cuts];
+}
+
+/** This function starts kubectl on the route with `args`, and gives its output. */
+function kubectl(route: KindRoute, args: readonly string[]): string {
+  return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 });
+}
+
+/** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */
+export function proxyPods(route: KindRoute): { readonly name: string; readonly ready: boolean; readonly deleting: boolean }[] {
+  const text = kubectl(route, ["get", "pods", "--selector", PROXY_SELECTOR, "--output", "json"]);
+  const list = JSON.parse(text) as {
+    items: { metadata: { name: string; deletionTimestamp?: string }; status: { conditions?: { type: string; status: string }[] } }[];
+  };
+  return list.items.map((one) => ({
+    name: `pod/${one.metadata.name}`,
+    ready: one.status.conditions?.some((condition) => condition.type === "Ready" && condition.status === "True") === true,
+    deleting: one.metadata.deletionTimestamp !== undefined,
+  }));
+}
+
+/**
+ * This function deletes the pod that serves the proxy, and does not wait for the end of the pod. It adds the name of
+ * the pod to the record of the cuts. A pod that Kubernetes deletes already is not a candidate. The Deployment has one
+ * replica, so one pod serves.
+ */
+export function cutProxyPod(route: KindRoute): void {
+  const serving = proxyPods(route).filter((one) => one.ready && !one.deleting);
+  const pod = serving[0];
+  if (serving.length !== 1 || pod === undefined) throw new Error(`A cut needs one pod that serves the proxy. The cluster has ${String(serving.length)}.`);
+  kubectl(route, ["delete", pod.name, "--wait=false"]);
+  cuts.push(pod.name);
+}

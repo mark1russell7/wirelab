@@ -4,6 +4,8 @@
 # here only on a package with a public finding of the class: its test starts the gate publicRunProblems.
 # The job container starts the container arms of the probes (src/probes/*.container.test.ts). A fault proxy in a Docker
 # container carries each reply of the scripted peer to the client, and splits and delays it on a real socket.
+# The job kind starts the kind arms of the probes (src/probes/*.kind.test.ts). The same fault proxy runs in a pod of a kind
+# cluster behind a NodePort Service, and a case cuts a connection with a deletion of the pod.
 name: Rig probes
 
 on:
@@ -131,5 +133,66 @@ jobs:
             ${{ runner.temp }}/rig-container.json
             ${{ runner.temp }}/rig-c0*-container.json
             ${{ runner.temp }}/rig-proxy
+          if-no-files-found: warn
+          retention-days: 30
+
+  kind:
+    name: kind rung
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # The context runner does not exist in the env of a job, so the paths go to GITHUB_ENV in a step.
+      - name: Set the paths of the report, the records and the cluster
+        run: |
+          echo "REPORT=$RUNNER_TEMP/rig-kind-report.json" >> "$GITHUB_ENV"
+          echo "RIG_PROXY_RECORDS=$RUNNER_TEMP/rig-kind-records" >> "$GITHUB_ENV"
+          echo "RIG_KIND_DIR=$RUNNER_TEMP/rig-kind" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/rig-kind-records"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The labs home @mark1russell7/kind makes the cluster, and @mark1russell7/harness builds the image of the proxy.
+      # The node ports of the Service are the proxy ports of the route.
+      - name: Start a kind cluster and the fault proxy in a pod
+        env:
+          RIG_PEER_PORTS: "9600-9631"
+          RIG_PROXY_PORTS: "30200-30231"
+        run: node packages/rig/src/kind/start-cluster.ts
+      # Each case deletes the pod of the proxy, so the files run one after the other.
+      - name: Run the kind arms of the probes
+        working-directory: packages/rig
+        env:
+          RIG: "1"
+          RIG_RUNG: kind
+          RIG_PEER_PORTS: "9600-9631"
+          RIG_PROXY_PORTS: "30200-30231"
+          RIG_REPORT: ${{ runner.temp }}/rig.json
+        run: pnpm exec vitest run .kind.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json="$REPORT"
+      - name: Save the state of the cluster
+        if: always()
+        run: |
+          if [ -z "${RIG_KIND_KUBECTL:-}" ]; then echo "The cluster did not start."; exit 0; fi
+          k() { "$RIG_KIND_KUBECTL" --kubeconfig "$RIG_KIND_KUBECONFIG" "$@"; }
+          k get pods,endpointslices,services --output wide > "$RIG_KIND_DIR/state.txt" 2>&1 || true
+          k get events --sort-by=.lastTimestamp > "$RIG_KIND_DIR/events.txt" 2>&1 || true
+          k logs --selector app=rig-proxy --tail=200 > "$RIG_KIND_DIR/proxy.log" 2>&1 || true
+      - name: Upload the report and the state of the cluster
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-kind
+          path: |
+            ${{ runner.temp }}/rig-kind-report.json
+            ${{ runner.temp }}/rig-c0*-kind.json
+            ${{ runner.temp }}/rig-kind/manifest.json
+            ${{ runner.temp }}/rig-kind/state.txt
+            ${{ runner.temp }}/rig-kind/events.txt
+            ${{ runner.temp }}/rig-kind/proxy.log
           if-no-files-found: warn
           retention-days: 30

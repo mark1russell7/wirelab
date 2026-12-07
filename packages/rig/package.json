@@ -12,6 +12,8 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/harness": "^0.16.35",
+    "@mark1russell7/kind": "^0.15.1",
     "@types/node": "^26.6.5",
     "@types/phoenix": "1.6.8",
     "@types/sockjs-client": "^1.5.4",

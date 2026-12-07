@@ -3,7 +3,7 @@
  * ends the connection, and gives the operations that the client sends on the new connection.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { exactValue, runValueCases, type ValueResult } from "./values.ts";
+import { exactValue, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C012";
@@ -32,4 +32,24 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1": "F0086",
   "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0": "F0086",
   "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect": "F0102",
+};
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}
+
+/**
+ * The outcome of each known fail at the rung `container`. A known fail with a different outcome fails the gate. The
+ * arm of the rung `kind` takes the outcomes of its targets from this table: a deletion of a pod does not change them.
+ */
+export const CONTAINER_OUTCOMES: Readonly<Record<string, string>> = {
+  "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()": 'value ["sub a","unsub b","sub b"]',
+  "rxjs/websocket-buffer | buffered send | the first attempt fails, then retry()": 'value ["none"]',
+  "pusher-js/resubscribe | unsubscribe | unsubscribe() of a pending subscription": 'value ["subscribe rig"]',
+  "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1": 'value ["publish t qos 1 dup 0"]',
+  "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1": 'value ["publish t qos 2 dup 0"]',
+  "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1": 'value ["publish t qos 1 dup 0"]',
+  "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0": 'value ["publish t qos 1 dup 0"]',
+  "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect": 'value ["invocations to the server 0","invocations to the client 0"]',
 };

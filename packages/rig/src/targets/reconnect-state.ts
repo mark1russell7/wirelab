@@ -6,6 +6,9 @@
  * Each target also operates on a peer on the route. There, the connection ledger of the peer ends the first connection.
  * The case reads the frames of each connection of the ledger, and compares the frames of the new connection with the
  * model.
+ *
+ * At the rung `kind`, the `mqtt` targets cut the first connection with a deletion of the pod of the proxy. The client
+ * then connects again through the Service to a new pod. The time limits are longer there, because a new pod starts.
  */
 import { connect as tcpConnect } from "node:net";
 import { Duplex } from "node:stream";
@@ -19,15 +22,19 @@ import type { IpcVia } from "./ipc-read.ts";
 import { NegotiateClient } from "./memory-hub.ts";
 import { withMemoryPusher, withRoutePusher, type PusherClient } from "./memory-pusher.ts";
 import { memorySockets } from "./memory-socket.ts";
+import { cutProxyPod, kindRouteOf } from "../kind/route.ts";
 import { routeSockets, startRouteTcpPeer } from "./route-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import { until } from "./until.ts";
 
-/** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 5_000;
+/** The kind route of this process, or undefined at the other rungs. */
+const kindRoute = kindRouteOf(process.env);
+
+/** The time limit of each case, in milliseconds. At the rung `kind`, a new pod of the proxy starts in each case. */
+const LIMIT_MS = kindRoute === undefined ? 5_000 : 60_000;
 
 /** The limit in ms of the wait for the mark on the new connection. A reconnect starts a chain of timers. */
-const MARK_MS = 3_000;
+const MARK_MS = kindRoute === undefined ? 3_000 : 45_000;
 
 /** The cell of a case: the values of the dimensions of C012. */
 interface Cell {
@@ -356,7 +363,8 @@ function memoryBroker(answer: (connection: BrokerConnection, packet: mqttPacket.
 
 /**
  * This function gives a broker of MQTT 5 on a TCP peer on the route. Each stream of `streamBuilder` connects to the peer,
- * and `answer` answers each packet of the client. The ledger of the peer resets a connection for a loss.
+ * and `answer` answers each packet of the client. The ledger of the peer resets a connection for a loss. At the rung
+ * `kind`, a deletion of the pod of the proxy is the loss.
  */
 async function routeBroker(answer: (connection: BrokerConnection, packet: mqttPacket.Packet) => void) {
   const connections: BrokerConnection[] = [];
@@ -370,7 +378,8 @@ async function routeBroker(answer: (connection: BrokerConnection, packet: mqttPa
         if (!socket.destroyed) socket.write(mqttPacket.generate(packet, { protocolVersion: 5 }));
       },
       drop: () => {
-        peer.ledger.end(ledgerConnection, "reset");
+        if (kindRoute === undefined) peer.ledger.end(ledgerConnection, "reset");
+        else cutProxyPod(kindRoute);
       },
     };
     parser.on("packet", (packet) => {
