@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { openResourceTargets } from "../targets/open-resources.ts";
+import { openResourceTargets, wireOpenResourceTargets } from "../targets/open-resources.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c005.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -58,6 +58,26 @@ describe("C005: the targets and the gate", () => {
   });
 });
 
+describe("the wire targets of C005", () => {
+  const wire = wireOpenResourceTargets();
+
+  it("are the targets in memory with no signalr target, because Node.js has no EventSource", () => {
+    expect(wire.map((one) => one.id)).toEqual(openResourceTargets.filter((one) => one.id !== "@microsoft/signalr/sse-connect").map((one) => one.id));
+  });
+
+  it("have the lines and the controls of the targets in memory", () => {
+    for (const target of wire) {
+      const memory = openResourceTargets.find((one) => one.id === target.id);
+      expect(valueLines([target]), target.id).toEqual(valueLines(memory === undefined ? [] : [memory]));
+      expect(target.cases.map((one) => one.control === true), target.id).toEqual(memory?.cases.map((one) => one.control === true));
+    }
+  });
+
+  it("expect no connection open after the close, and no connection later", () => {
+    for (const one of wire.flatMap((target) => target.cases)) expect(one.expected).toEqual(["connections open 0", "connections later 0"]);
+  });
+});
+
 describe("the oracle of C005", () => {
   it("passes only the exact value of the reference", () => {
     expect(exactValue({ kind: "value", values: ["in flight none"] }, ["in flight none"])).toBe("pass");
@@ -73,7 +93,17 @@ describe.runIf(rigEnabled)("C005 on each close and failed try", () => {
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails());
   });
+});
 
+describe.runIf(rigEnabled)("C005 on a peer at the rung process", () => {
+  it("finds the known instances again in the connection ledger of the peer, and each control passes", async () => {
+    // The peer listens on the loopback address. The arm of `c005.container.test.ts` sends the same cases through the fault proxy.
+    const wire = wireOpenResourceTargets();
+    const results = await runProbe(wire);
+    writeReport(results, "c005-open-resources-wire");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(wire));
+  }, 60_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C005 on an arm", () => {
