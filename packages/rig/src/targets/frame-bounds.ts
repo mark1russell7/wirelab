@@ -2,9 +2,12 @@
  * The targets of C018: a decoder that advances by the bytes that it parsed, not by the declared length. Each case gives
  * one stream of frames to a reader of the package. A reference reader frames the same bytes by the declared length of
  * each frame. The lines of the package reader must equal the lines of the reference reader.
+ *
+ * A reader reads its stream from memory, or from a peer on the route of `src/peer-route.ts`. At the rung `container`,
+ * the fault proxy splits and delays the stream of the peer. Thus a cut of a split can fall in a frame or between frames.
  */
 import { createRequire } from "node:module";
-import { createServer, type Socket } from "node:net";
+import { connect, createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { tableFromArrays, tableFromIPC, tableToIPC, type Table } from "apache-arrow";
@@ -14,9 +17,12 @@ import { createPublicClient as fixedCreatePublicClient } from "viem-2.58.1";
 import { ipc } from "viem/node";
 import { ipc as fixedIpc } from "viem-2.58.1/node";
 import { outcomeOf } from "../outcome.ts";
+import { peerAddressOf, peerListen, withBytesPeer } from "../peer-route.ts";
 import { APACHE_ARROW } from "./apache-arrow.ts";
 import { concat, frameOf } from "./apache-arrow-ipc.ts";
 import { DNS_PACKET, summary } from "./codec-dns-packet.ts";
+import { countPeerConnections } from "./escape-peer.ts";
+import type { IpcVia } from "./ipc-read.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The time limit of each case, in milliseconds. */
@@ -191,24 +197,40 @@ function arrowCases(): ArrowCase[] {
   ];
 }
 
-/** This function makes the value case of the stream `one`: `tableFromIPC` against the reference reader. */
-function arrowValueCase(one: ArrowCase): ValueCase {
+/**
+ * This function reads the Arrow IPC stream `stream` from `via` with `tableFromIPC`. It gives the lines of the table.
+ * Over the wire, `tableFromIPC` gets the promise of the response of a scripted peer. Thus the async reader reads the
+ * body in the pieces of the socket. The signal `signal` stops the fetch at the time limit of the case.
+ */
+async function arrowLines(stream: Uint8Array, via: IpcVia, signal: AbortSignal): Promise<string[]> {
+  if (via === "memory") return tableLines(tableFromIPC(stream));
+  return tableLines(await withBytesPeer(stream, (url) => tableFromIPC(fetch(url, { signal }))));
+}
+
+/** This function makes the value case of the stream `one`. `tableFromIPC` reads the bytes from `via`. */
+function arrowValueCase(one: ArrowCase, via: IpcVia): ValueCase {
   const cell = Object.values(one.dims).join(" | ");
   return {
     dims: one.dims,
     detail: `${cell} | tableFromIPC of ${one.what}`,
     ...(one.control === true ? { control: true } : {}),
     expected: referenceArrowLines(one.stream),
-    run: () => outcomeOf(() => Promise.resolve(tableLines(tableFromIPC(one.stream))), LIMIT_MS),
+    run: () => outcomeOf((signal) => arrowLines(one.stream, via, signal), LIMIT_MS),
   };
 }
 
 /**
- * The target `apache-arrow/stream-frames`. The stream reader of `apache-arrow` 21.2.0 reads only the header types
- * Schema, RecordBatch and DictionaryBatch. It drops the metadata of a message of another type, but not its body. So it
- * reads the body as the next messages (F0197).
+ * This function gives the target `apache-arrow/stream-frames`, which reads its streams from `via`. The stream reader
+ * of `apache-arrow` 21.2.0 reads only the header types Schema, RecordBatch and DictionaryBatch. It drops the metadata
+ * of a message of another type, but not its body. So it reads the body as the next messages (F0197). The async reader
+ * of a response has the same branches.
  */
-export const arrowFrameTarget: ValueTarget = { id: "apache-arrow/stream-frames", ...APACHE_ARROW, cases: arrowCases().map(arrowValueCase) };
+export function arrowFrameTargetOf(via: IpcVia): ValueTarget {
+  return { id: "apache-arrow/stream-frames", ...APACHE_ARROW, cases: arrowCases().map((one) => arrowValueCase(one, via)) };
+}
+
+/** The target `apache-arrow/stream-frames`, which reads its streams from memory. */
+export const arrowFrameTarget: ValueTarget = arrowFrameTargetOf("memory");
 
 /** A DNS message, with the fields that the cases write. */
 interface Packet {
@@ -259,21 +281,92 @@ export function referenceDnsLines(stream: Buffer): string[] {
   return [...lines, END];
 }
 
+/** A reader of a TCP stream of DNS messages that gets the bytes of the stream in pieces. */
+interface FrameReader {
+  /** This function adds the piece `piece` to the buffer, and reads each message that the buffer has. */
+  push(piece: Buffer): void;
+  /** This function gives the lines of the messages and a line of the last state of the buffer. */
+  end(): string[];
+}
+
 /**
- * This function reads a TCP stream with `streamDecode`. After each message, it removes the bytes of `step` from the
- * start of the buffer. A null from `streamDecode` tells that the buffer has less than one frame.
+ * This function gives a reader of a TCP stream that calls `streamDecode`. After each message, it removes the bytes of
+ * `step` from the start of the buffer. A null from `streamDecode` tells that the buffer has less than one frame. Then
+ * the reader waits for the next piece. One piece with all the bytes gives the lines of a read in memory.
  */
-function streamDecodeLines(stream: Buffer, step: (buffer: Buffer) => number): string[] {
+function frameReader(step: (buffer: Buffer) => number): FrameReader {
   const lines: string[] = [];
-  let buffer = stream;
-  while (buffer.length > 0 && lines.length < MAX_FRAMES) {
-    if (buffer.length < 2) return [...lines, `wait for ${String(2 - buffer.length)} more bytes`];
-    const packet = dns.streamDecode(buffer);
-    if (packet === null) return [...lines, `wait for ${String(buffer.readUInt16BE(0) + 2 - buffer.length)} more bytes`];
-    lines.push(...summary(packet));
-    buffer = buffer.subarray(step(buffer));
+  let buffer: Buffer = Buffer.alloc(0);
+  return {
+    push(piece) {
+      buffer = Buffer.concat([buffer, piece]);
+      while (buffer.length >= 2 && lines.length < MAX_FRAMES) {
+        const packet = dns.streamDecode(buffer);
+        if (packet === null) return;
+        lines.push(...summary(packet));
+        buffer = buffer.subarray(step(buffer));
+      }
+    },
+    end() {
+      if (buffer.length === 0 || lines.length >= MAX_FRAMES) return [...lines, END];
+      if (buffer.length < 2) return [...lines, `wait for ${String(2 - buffer.length)} more bytes`];
+      return [...lines, `wait for ${String(buffer.readUInt16BE(0) + 2 - buffer.length)} more bytes`];
+    },
+  };
+}
+
+/** This function reads the TCP stream `stream` from memory, in one piece, with the reader of `step`. */
+function streamDecodeLines(stream: Buffer, step: (buffer: Buffer) => number): string[] {
+  const reader = frameReader(step);
+  reader.push(stream);
+  return reader.end();
+}
+
+/**
+ * This function starts a TCP peer on the route. The peer writes `stream` on each connection, and then ends it. The
+ * function connects to the peer, and the reader of `step` reads each piece of the socket. At the end of the stream,
+ * the function gives the lines. The signal `signal` ends the socket at the time limit of the case.
+ */
+async function streamDecodeWireLines(stream: Buffer, step: (buffer: Buffer) => number, signal: AbortSignal): Promise<string[]> {
+  const sockets = new Set<Socket>();
+  const server = createServer((socket) => {
+    countPeerConnections();
+    sockets.add(socket);
+    socket.on("error", () => socket.destroy());
+    socket.end(stream);
+  });
+  const { host, port } = peerListen();
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => resolve());
+  });
+  try {
+    const address = peerAddressOf(server);
+    return await new Promise<string[]>((resolve, reject) => {
+      const reader = frameReader(step);
+      const socket = connect(address.port, address.host);
+      const stop = (): void => {
+        socket.destroy(new Error("The case passed its time limit."));
+      };
+      signal.addEventListener("abort", stop, { once: true });
+      socket.on("data", (piece: Buffer) => {
+        try {
+          reader.push(piece);
+        } catch (error: unknown) {
+          // A throw of `streamDecode` is the outcome of the case.
+          reject(error);
+          socket.destroy();
+        }
+      });
+      socket.on("end", () => resolve(reader.end()));
+      socket.on("error", reject);
+      socket.on("close", () => signal.removeEventListener("abort", stop));
+    });
+  } finally {
+    // The client read the end of the stream, or it stopped. Thus the peer ends each socket that stays.
+    for (const socket of sockets) socket.destroy();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
-  return [...lines, END];
 }
 
 /** The step of a reader that moves by the declared length of the frame. */
@@ -282,28 +375,38 @@ const byDeclaredLength = (buffer: Buffer): number => 2 + buffer.readUInt16BE(0);
 /** The step of a reader that moves by `streamDecode.bytes`, the bytes that the package tells it read. */
 const byStreamDecodeBytes = (): number => dns.streamDecode.bytes;
 
-/** This function makes one case of the DNS target: `count` messages in one stream, and the step of the reader. */
-function dnsCase(count: number, step: "declared" | "bytes"): ValueCase {
+/**
+ * This function makes one case of the DNS target: `count` messages in one stream, and the step of the reader. The
+ * reader reads the stream from `via`: `memory`, or `wire` for the socket of a TCP peer.
+ */
+function dnsCase(count: number, step: "declared" | "bytes", via: IpcVia): ValueCase {
   const stream = Buffer.concat(MESSAGES.slice(0, count).map((one) => dns.streamEncode(one)));
   const how = step === "declared" ? "the declared length" : "streamDecode.bytes";
+  const move = step === "declared" ? byDeclaredLength : byStreamDecodeBytes;
   return {
     dims: { field: "declared length of a frame" },
     detail: `declared length of a frame | ${String(count)} stream messages, the reader moves by ${how}`,
     ...(step === "declared" ? { control: true } : {}),
     expected: referenceDnsLines(stream),
-    run: () => outcomeOf(() => Promise.resolve(streamDecodeLines(stream, step === "declared" ? byDeclaredLength : byStreamDecodeBytes)), LIMIT_MS),
+    run: () => outcomeOf((signal) => (via === "memory" ? Promise.resolve(streamDecodeLines(stream, move)) : streamDecodeWireLines(stream, move, signal)), LIMIT_MS),
   };
 }
 
 /**
- * The target `dns-packet/stream-frames`. The field `streamDecode.bytes` of `dns-packet` 5.6.1 is `decode.bytes`. It does
- * not count the 2-byte length of the frame. So a reader that moves by it starts the next frame 2 bytes early (F0216).
+ * This function gives the target `dns-packet/stream-frames`, which reads its streams from `via`. The field
+ * `streamDecode.bytes` of `dns-packet` 5.6.1 is `decode.bytes`. It does not count the 2-byte length of the frame. So a
+ * reader that moves by it starts the next frame 2 bytes early (F0216).
  */
-export const dnsFrameTarget: ValueTarget = {
-  id: "dns-packet/stream-frames",
-  ...DNS_PACKET,
-  cases: [dnsCase(2, "declared"), dnsCase(3, "declared"), dnsCase(2, "bytes"), dnsCase(3, "bytes")],
-};
+export function dnsFrameTargetOf(via: IpcVia): ValueTarget {
+  return {
+    id: "dns-packet/stream-frames",
+    ...DNS_PACKET,
+    cases: [dnsCase(2, "declared", via), dnsCase(3, "declared", via), dnsCase(2, "bytes", via), dnsCase(3, "bytes", via)],
+  };
+}
+
+/** The target `dns-packet/stream-frames`, which reads its streams from memory. */
+export const dnsFrameTarget: ValueTarget = dnsFrameTargetOf("memory");
 
 /** The release of `viem` of a case: `base` is 2.58.0, `fixed` is 2.58.1. */
 export type ViemRelease = "base" | "fixed";
@@ -397,5 +500,13 @@ function ipcCase(before: keyof typeof IPC_BEFORE): ValueCase {
  */
 export const viemFrameTarget: ValueTarget = { id: "viem/ipc-frames", package: "viem", version: "2.58.0", cases: [ipcCase("none"), ipcCase("stray closing brace")] };
 
-/** Each target of C018. */
+/** Each target of C018. Each one reads its streams from memory, or from a local socket. */
 export const frameBoundTargets: readonly ValueTarget[] = [arrowFrameTarget, dnsFrameTarget, viemFrameTarget];
+
+/**
+ * This function gives the targets of C018 that read their streams from a peer on the route. `viem/ipc-frames` is not
+ * one of them. The IPC transport of `viem` calls `connect` of `node:net` with a socket path. No TCP route gets to it.
+ */
+export function wireFrameTargets(): ValueTarget[] {
+  return [arrowFrameTargetOf("wire"), dnsFrameTargetOf("wire")];
+}
