@@ -1,12 +1,36 @@
 /**
- * The helpers of the scenarios of the probes of C008, C004 and C036. They are a WebSocket peer, an HTTP peer, and a
- * wait for the documented outcome of a client. Each peer listens on the route of `src/peer-route.ts`. Thus at the
- * rung `container`, the client connects to the fault proxy, and the proxy connects to the peer.
+ * The helpers of the scenarios of the probes of C008, C004, C036, C042 and C043. They are a WebSocket peer and an HTTP
+ * peer. They also count the connections of the peers, and wait for the documented outcome of a client. Each peer listens
+ * on the route of `src/peer-route.ts`. Thus at the rung `container`, the client connects to the fault proxy, and the
+ * proxy connects to the peer.
  */
+import type { ScriptedServer } from "@mark1russell7/rigor-testkit/http";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { peerAddressOf, peerListen, type PeerAddress } from "../peer-route.ts";
 import type { EscapeOutcome } from "./target.ts";
+
+/** The count of the connections that the peers of the wire cases accepted. */
+let accepted = 0;
+
+/** This function adds `count` to the count of the connections that the peers of the wire cases accepted. */
+export function countPeerConnections(count = 1): void {
+  accepted += count;
+}
+
+/**
+ * This function gives the count of the connections that the peers of the wire cases accepted since the start of the
+ * process. A test at the rung `container` compares it with the connections of the proxy.
+ */
+export function peerConnections(): number {
+  return accepted;
+}
+
+/** This function closes the scripted peer `peer`, and counts the connections of its requests. */
+export async function closeScriptedPeer(peer: ScriptedServer): Promise<void> {
+  countPeerConnections(new Set(peer.requests.map((one) => one.connection)).size);
+  await peer.close();
+}
 
 /**
  * This function gives the outcome of a client: the first text that `listen` gives to its argument in `ms`. When no text

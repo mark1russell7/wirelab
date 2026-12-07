@@ -2,9 +2,9 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { optionFormTargets } from "../targets/option-forms.ts";
+import { aws4fetchTarget, graphqlRequestTarget, optionFormTargets, partysocketTarget } from "../targets/option-forms.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c042.ts";
+import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c042.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -16,7 +16,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = optionFormTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = optionFormTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -55,6 +55,29 @@ describe("C042: the targets and the gate", () => {
 
   it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
     expect(valueLines(optionFormTargets, (one) => one.control !== true)).toEqual(knownFails());
+  });
+});
+
+describe("the wire targets of C042", () => {
+  it("have the ids, the lines and the controls of the memory targets", () => {
+    const wire = [graphqlRequestTarget("wire"), aws4fetchTarget("wire"), partysocketTarget("wire")];
+    expect(wire.map((one) => one.id)).toEqual(optionFormTargets.map((one) => one.id));
+    expect(valueLines(wire)).toEqual(valueLines(optionFormTargets));
+    expect(valueLines(wire, (one) => one.control === true)).toEqual(valueLines(optionFormTargets, (one) => one.control === true));
+  });
+
+  it("expect the values of the memory targets, but the paths of the room URLs of partysocket", () => {
+    expect(graphqlRequestTarget("wire").cases.map((one) => one.expected)).toEqual(graphqlRequestTarget("memory").cases.map((one) => one.expected));
+    expect(aws4fetchTarget("wire").cases.map((one) => one.expected)).toEqual(aws4fetchTarget("memory").cases.map((one) => one.expected));
+    expect(partysocketTarget("wire").cases.map((one) => one.expected[0])).toEqual([
+      "path /parties/main/b",
+      "path /parties/main/b/x",
+      "path /parties/main/b/x",
+      "path /parties/p2/a",
+      "path /parties/p2/b",
+      "id kept",
+      "id kept",
+    ]);
   });
 });
 
