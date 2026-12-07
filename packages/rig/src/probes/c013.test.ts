@@ -4,6 +4,7 @@ import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
 import type { LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
 import {
+  CLASS_ID,
   KNOWN_LIFECYCLE_FAILS,
   cellProblems,
   knownLifecycleFails,
@@ -11,6 +12,7 @@ import {
   lifecycleLine,
   modelAfter,
   modelOf,
+  observationText,
   parseSequence,
   runLifecycleProbe,
   runSequenceProbe,
@@ -19,6 +21,7 @@ import {
   settled,
   settleTime,
   traceSequence,
+  type LifecycleResult,
   type SequenceTrace,
 } from "./c013.ts";
 import { writeReport } from "./report.ts";
@@ -31,16 +34,16 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const lifecycleArm =
   arm !== undefined && arm.arm.class === "C013" && arm.arm.targets.every((id) => lifecycleTargets.some((one) => one.id === id));
 
-/** The findings of each cell that fails on the version of the rig, by the line of the cell. */
+/** The known fails, by the line of the cell: the findings of the cell, and what the rig sees at its end. */
 const KNOWN = KNOWN_LIFECYCLE_FAILS;
 
 /** This function gives one line for a cell or a result: the target and the detail. */
 const line = lifecycleLine;
 
-/** This function gives each fail of `results` as one line. */
+/** This function gives each fail of `results` as one line: the target, the detail and the outcome. */
 const failLines = lifecycleFailLines;
 
-/** This function gives the line of each known fail of the targets with an id in `ids`, in the order of the cells. */
+/** This function gives the fail line of each known fail of the targets with an id in `ids`, in the order of the cells. */
 const knownFails = (ids: readonly string[]): string[] => knownLifecycleFails(lifecycleTargets.filter((target) => ids.includes(target.id)));
 
 describe("the cells of C013", () => {
@@ -60,14 +63,74 @@ describe("the cells of C013", () => {
   it("name a finding of C013 for each known fail, and no known fail is a control", () => {
     const ofClass = catalog.findingClasses.filter((one) => one.class === "C013").map((one) => one.finding);
     const cells = lifecycleTargets.flatMap((target) => target.cells.map((cell) => ({ line: line({ target: target.id, detail: cell.detail }), cell })));
-    for (const [key, findings] of Object.entries(KNOWN)) {
-      for (const finding of findings.split(", ")) expect(ofClass).toContain(finding);
-      expect(cells.find((one) => one.line === key)?.cell.control).toBe(undefined);
+    for (const [key, known] of Object.entries(KNOWN)) {
+      expect(known.findings.length).toBeGreaterThan(0);
+      for (const finding of known.findings) expect(ofClass).toContain(finding);
+      expect(cells.filter((one) => one.line === key).map((one) => one.cell.control)).toEqual([undefined]);
     }
     for (const [target, finding] of Object.entries(KNOWN_SEQUENCES)) {
       expect(ofClass).toContain(finding);
       expect(lifecycleTargets.map((one) => one.id)).toContain(target);
     }
+  });
+});
+
+describe("the known fails of C013", () => {
+  /** This function gives the results of a run that sees `sees` at the end of each cell with a known fail, and the model at the end of each other cell. */
+  function resultsOf(sees: (line: string) => LifecycleObservation | undefined): LifecycleResult[] {
+    return lifecycleTargets.flatMap((target) =>
+      target.cells.flatMap((cell): LifecycleResult[] => {
+        const expected = modelOf(cell);
+        if (expected === undefined) return [];
+        const observed = sees(line({ target: target.id, detail: cell.detail })) ?? expected;
+        const base = { class: CLASS_ID, target: target.id, package: target.package, version: target.version, detail: cell.detail, control: cell.control === true };
+        return [{ ...base, expected: observationText(expected), verdict: sameAsModel(observed, expected), outcome: observationText(observed) }];
+      }),
+    );
+  }
+  const all = lifecycleTargets.map((one) => one.id);
+
+  it("pin an observation that is not the observation of the model", () => {
+    const cells = new Map(lifecycleTargets.flatMap((target) => target.cells.map((cell) => [line({ target: target.id, detail: cell.detail }), cell] as const)));
+    for (const [key, known] of Object.entries(KNOWN)) {
+      const cell = cells.get(key);
+      if (cell === undefined) throw new Error(`No cell has the line "${key}".`);
+      const expected = modelOf(cell);
+      if (expected === undefined) throw new Error(`The model has no rule for "${key}".`);
+      expect([key, sameAsModel(known.sees, expected)]).toEqual([key, "fail"]);
+    }
+  });
+
+  it("give a fail line with the outcome for each known fail, in the order of the cells", () => {
+    const lines = knownFails(all);
+    expect(lines.length).toBe(Object.keys(KNOWN).length);
+    expect(knownFails(["partysocket/ws"])).toEqual([
+      "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000: state closed, 0 sessions on the peer",
+      "partysocket/ws | reconnect() during a backoff wait of 10 s: state closed, 0 sessions on the peer",
+    ]);
+    expect(lines).toContain(
+      "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send: state open, 1 session on the peer, the send did not reach the peer",
+    );
+    expect(failLines(resultsOf((key) => KNOWN[key]?.sees))).toEqual(lines);
+  });
+
+  it("refuse a known fail whose outcome changed, also when its verdict stays a fail", () => {
+    for (const [key, known] of Object.entries(KNOWN)) {
+      // Two sessions more are a different observation. For each known fail, it is not the observation of the model.
+      const changed: LifecycleObservation = { ...known.sees, peerSessions: known.sees.peerSessions + 2 };
+      const results = resultsOf((one) => (one === key ? changed : KNOWN[one]?.sees));
+      expect(results.filter((one) => one.verdict === "fail").length).toBe(Object.keys(KNOWN).length);
+      expect(failLines(results)).not.toEqual(knownFails(all));
+    }
+  });
+
+  it("refuse a known fail whose send reached the peer, when the pin says that it did not", () => {
+    const key = "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send";
+    // This is the observation of a client that a server closes after two polls of one session.
+    const closed: LifecycleObservation = { state: "closed", peerSessions: 0, delivered: true };
+    const results = resultsOf((one) => (one === key ? closed : KNOWN[one]?.sees));
+    expect(results.filter((one) => one.verdict === "fail").length).toBe(Object.keys(KNOWN).length);
+    expect(failLines(results)).not.toEqual(knownFails(all));
   });
 });
 
