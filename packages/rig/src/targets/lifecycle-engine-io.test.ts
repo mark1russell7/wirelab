@@ -2,6 +2,7 @@ import { Socket } from "engine.io-client";
 import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { withEnginePeer, type EnginePeer } from "./lifecycle-engine-io.ts";
+import { until } from "./until.ts";
 
 /**
  * This function opens a socket that can upgrade on a peer with `pongDelay`. It gives the name of the transport after the
@@ -184,6 +185,99 @@ describe.runIf(process.env["RIG"] === "1")("the engine.io peer of C013 and a req
       ws.terminate();
       expect(outcome).toBe("Unexpected server response: 400");
       expect(peer.sessions()).toBe(0);
+    });
+  });
+});
+
+/**
+ * Two polls of one session at the same time. A server of engine.io ends such a session (`onPollRequest` of its polling
+ * transport). It ends the held poll with a close packet, and it refuses the second poll with the status 400.
+ *
+ * The first patch of the arm `engine-io-client-c013` started two polls at the end of a pause. The peer held the two
+ * polls, so the fixed arm passed with a client that a server closes. Each test waits for a state of the peer between
+ * two requests. Thus the order of the requests at the peer does not come from a timer.
+ */
+describe.runIf(process.env["RIG"] === "1")("the engine.io peer of C013 and two polls of one session", () => {
+  const options = { handshakeDelay: 0, upgrades: ["websocket"] } as const;
+
+  /** This function gives the poll URL of `peer` for the session `sid`. */
+  const pollUrl = (peer: EnginePeer, sid: string): string => `${peer.url}/engine.io/?EIO=4&transport=polling&sid=${sid}`;
+
+  /** This function makes a session on `peer` and a poll that the peer holds. It gives the id and the reply of the poll. */
+  async function heldPoll(peer: EnginePeer): Promise<{ sid: string; reply: Promise<string> }> {
+    const sid = await handshake(peer);
+    const reply = fetch(pollUrl(peer, sid)).then((response) => response.text());
+    // A test that fails leaves the poll held. Then the stop of the peer ends the poll with an error.
+    reply.catch(() => undefined);
+    await until("the held poll at the peer", () => peer.heldPolls() === 1);
+    return { sid, reply };
+  }
+
+  it("ends the session, ends the held poll with a close packet, and refuses the second poll", async () => {
+    await withEnginePeer(options, async (peer) => {
+      const { sid, reply } = await heldPoll(peer);
+      expect((await fetch(pollUrl(peer, sid))).status).toBe(400);
+      expect(await reply).toBe("1");
+      expect({ sessions: peer.sessions(), overlaps: peer.overlaps(), polls: peer.polls(), held: peer.heldPolls() }).toEqual({ sessions: 0, overlaps: 1, polls: 2, held: 0 });
+    });
+  });
+
+  it("refuses each later request and each WebSocket of that session", async () => {
+    await withEnginePeer(options, async (peer) => {
+      const { sid, reply } = await heldPoll(peer);
+      await fetch(pollUrl(peer, sid));
+      await reply;
+      expect((await fetch(pollUrl(peer, sid), { method: "POST", body: "4late" })).status).toBe(400);
+      expect((await fetch(pollUrl(peer, sid))).status).toBe(400);
+      const ws = new WebSocket(webSocketUrl(peer, sid));
+      const outcome = await new Promise<string>((resolve) => {
+        ws.once("open", () => resolve("open"));
+        ws.once("error", (error) => resolve(error.message));
+      });
+      ws.terminate();
+      expect(outcome).toBe("Unexpected server response: 400");
+      expect({ got: peer.got(), sessions: peer.sessions(), overlaps: peer.overlaps() }).toEqual({ got: [], sessions: 0, overlaps: 1 });
+    });
+  });
+
+  it("holds a poll that comes after the end of the earlier poll", async () => {
+    await withEnginePeer(options, async (peer) => {
+      const { sid, reply } = await heldPoll(peer);
+      peer.endPolls();
+      expect(await reply).toBe("6");
+      const next = fetch(pollUrl(peer, sid)).then((response) => response.text());
+      await until("the next held poll at the peer", () => peer.heldPolls() === 1);
+      expect({ sessions: peer.sessions(), overlaps: peer.overlaps(), polls: peer.polls() }).toEqual({ sessions: 1, overlaps: 0, polls: 2 });
+      peer.endPolls();
+      expect(await next).toBe("6");
+    });
+  });
+
+  it("holds a poll that comes after the client ended the request of the earlier poll", async () => {
+    await withEnginePeer(options, async (peer) => {
+      const sid = await handshake(peer);
+      const abort = new AbortController();
+      const first = fetch(pollUrl(peer, sid), { signal: abort.signal }).then(
+        () => "a reply",
+        () => "no reply",
+      );
+      await until("the held poll at the peer", () => peer.heldPolls() === 1);
+      abort.abort();
+      expect(await first).toBe("no reply");
+      await until("the end of the request at the peer", () => peer.heldPolls() === 0);
+      const next = fetch(pollUrl(peer, sid)).then((response) => response.text());
+      await until("the next held poll at the peer", () => peer.heldPolls() === 1);
+      expect({ sessions: peer.sessions(), overlaps: peer.overlaps(), polls: peer.polls() }).toEqual({ sessions: 1, overlaps: 0, polls: 2 });
+      peer.endPolls();
+      expect(await next).toBe("6");
+    });
+  });
+
+  it("counts the polls of each session, and the handshake request is not a poll", async () => {
+    await withEnginePeer(options, async (peer) => {
+      expect(peer.polls()).toBe(0);
+      await heldPoll(peer);
+      expect({ polls: peer.polls(), held: peer.heldPolls(), overlaps: peer.overlaps() }).toEqual({ polls: 1, held: 1, overlaps: 0 });
     });
   });
 });
