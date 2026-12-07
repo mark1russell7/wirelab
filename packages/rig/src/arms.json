@@ -924,7 +924,8 @@
     "build": "true",
     "folder": ".",
     "copy": ["dist"],
-    "covers": ["aws4fetch/sign | method | a Request, GET with Content-Type", "aws4fetch/sign | method | a Request, HEAD with Content-Type"]
+    "covers": ["aws4fetch/sign | method | a Request, GET with Content-Type", "aws4fetch/sign | method | a Request, HEAD with Content-Type"],
+    "rungs": ["container"]
   },
   {
     "id": "aws4fetch-91",
@@ -938,6 +939,7 @@
     "build": "true",
     "folder": ".",
     "copy": ["dist"],
-    "covers": ["aws4fetch/sign | redirect | a Request, redirect manual", "aws4fetch/sign | signal | a Request, abort after sign"]
+    "covers": ["aws4fetch/sign | redirect | a Request, redirect manual", "aws4fetch/sign | signal | a Request, abort after sign"],
+    "rungs": ["container"]
   }
 ]

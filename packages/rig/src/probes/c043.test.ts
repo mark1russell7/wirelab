@@ -2,9 +2,9 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { falsyValueTargets } from "../targets/falsy-values.ts";
+import { falsyTargets, falsyValueTargets } from "../targets/falsy-values.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c043.ts";
+import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c043.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -16,7 +16,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = falsyValueTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[] = falsyValueTargets): string[] => knownFailLines(of);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -55,6 +55,38 @@ describe("C043: the targets and the gate", () => {
 
   it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
     expect(valueLines(falsyValueTargets, (one) => one.control !== true)).toEqual(knownFails());
+  });
+});
+
+describe("the wire targets of C043", () => {
+  const wire = falsyTargets("wire");
+
+  it("use only values of the catalog, and each target has a control and a bad case", () => {
+    expect(valueCaseProblems(CLASS_ID, wire)).toEqual([]);
+    for (const target of wire) {
+      expect(target.cases.some((one) => one.control === true), target.id).toBe(true);
+      expect(target.cases.some((one) => one.control !== true), target.id).toBe(true);
+    }
+  });
+
+  it("have the ids of the targets in memory, and only lines of the targets in memory", () => {
+    expect(wire.map((one) => one.id)).toEqual(falsyValueTargets.map((one) => one.id));
+    expect(valueLines(falsyValueTargets)).toEqual(expect.arrayContaining(valueLines(wire)));
+  });
+
+  it("have the cases and the values of the targets in memory, except the delay options of socket.io-client", () => {
+    for (const [index, target] of wire.entries()) {
+      const memory = falsyValueTargets[index];
+      if (memory === undefined || target.id === "socket.io-client/manager-options") continue;
+      expect(valueLines([target]), target.id).toEqual(valueLines([memory]));
+      expect(target.cases.map((one) => one.expected), target.id).toEqual(memory.cases.map((one) => one.expected));
+    }
+  });
+
+  it("give socket.io-client only the cases of reconnectionAttempts, and a correct manager makes no reconnect attempt", () => {
+    const [manager] = wire;
+    expect(valueLines(manager === undefined ? [] : [manager])).toEqual(valueLines(falsyValueTargets.slice(0, 1)).filter((line) => line.includes("reconnectionAttempts")));
+    expect(manager?.cases.map((one) => one.expected)).toEqual([["no reconnect attempt"], ["no reconnect attempt"]]);
   });
 });
 

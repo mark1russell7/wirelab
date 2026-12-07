@@ -94,8 +94,8 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | C005, C006, C011, C012 | Their resources, closes and errors come from a real connection. |
 | C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. |
 | C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. W26-R104 gives it a container arm. |
-| C042 | The options act on real retries, timeouts, signals and reconnects (F0065, F0194, F0043). |
-| C043 | F0059 acts on a real reconnect. The values of F0075 and F0169 come in frames and replies of the peer. |
+| C042 | The method, the redirect mode and the signal act on real requests (F0176, F0194). W26-R106 gives it a container arm. |
+| C043 | F0059 acts on a real reconnect. The values of F0075, F0169, F0007 and F0111 come in frames and replies of the peer. W26-R107 gives it a container arm. |
 | C002 | Its keys come from the peer. Its probe is planned. |
 | C018 | The decoder finds frame boundaries in a stream. The proxy splits the frames. |
 
@@ -154,6 +154,8 @@ W26-R100 gives C015 and C019 a container arm: 82 gated pairs, 285 gaps and 1 pla
 W26-R101 gives 12 classes the layer `in-process`, so their 72 higher pairs are infeasible: 296 pairs, 82 gated, 213 gaps and 1 planned. At `container`, 27 pairs are gated and 13 are gaps. Each higher rung has 40 gaps.
 W26-R103 gives C022 and C023 a container arm: 84 gated pairs, 211 gaps and 1 planned pair. At `container`, 29 pairs are gated and 11 are gaps.
 W26-R104 gives C036 a container arm: 85 gated pairs and 210 gaps. W26-R105 gives C045 the layer `in-process`, so its 6 higher pairs are infeasible. The map has 290 pairs: 85 gated, 204 gaps and 1 planned. At `container`, 30 pairs are gated and 9 are gaps. Each higher rung has 39 gaps.
+W26-R106 gives C042 a container arm: 86 gated pairs, 203 gaps and 1 planned pair. At `container`, 31 pairs are gated and 8 are gaps.
+W26-R107 gives C043 a container arm: 87 gated pairs, 202 gaps and 1 planned pair. At `container`, 32 pairs are gated and 7 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
