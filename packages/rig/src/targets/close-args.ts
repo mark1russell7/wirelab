@@ -5,12 +5,12 @@
  * Node.js (`NATIVE_CLOSE`). In a target where the library closes the socket for the app, the reference is the oracle
  * of the class (`CLOSE_ORACLE`).
  */
-import { openFrame, sockServerOptions, startClient, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
+import { openFrame } from "@wirelab/suite-sockjs";
 import ReconnectingWebSocket from "partysocket/ws";
 import { config } from "rxjs";
 import { webSocket } from "rxjs/webSocket";
 import { outcomeOf } from "../outcome.ts";
-import { startPeer } from "../peer-route.ts";
+import { startRoutedSession } from "./routed-session.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import { withPeer, type PeerClose } from "./terminal-peer.ts";
 import { tick, until } from "./until.ts";
@@ -187,17 +187,12 @@ function partysocketClose(call: CloseCall): Promise<readonly string[]> {
   });
 }
 
-/** This function starts the scripted SockJS server of `script` on the route, and a client with `client` on it. */
-async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
-  return startClient(await startPeer(sockServerOptions(script)), client);
-}
-
 /**
  * This function makes the close `call` on a client of `sockjs-client` on the scripted SockJS server, after the open on
  * `xhr-streaming`, and gives its lines. A request of `xhr_send` is a message at the peer.
  */
 async function sockjsClose(call: CloseCall): Promise<readonly string[]> {
-  const s = await startSession({ info: { websocket: false }, frames: [openFrame] }, { transports: ["xhr-streaming"] });
+  const s = await startRoutedSession({ info: { websocket: false }, frames: [openFrame] }, { transports: ["xhr-streaming"] });
   try {
     await until("the open event", () => s.events.some((one) => one.kind === "open"), WAIT_MS);
     return await closeOnApi(s.socket as unknown as Closable, call, () => s.sends().length > 0);

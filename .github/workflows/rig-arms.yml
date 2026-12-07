@@ -258,7 +258,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rig-arm-${{ matrix.id }}-${{ matrix.kind }}
+          name: rig-arm-report-${{ matrix.id }}-${{ matrix.kind }}
           path: |
             ${{ runner.temp }}/rig-arm-*.json
             ${{ runner.temp }}/rig-proxy
@@ -285,19 +285,22 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # The pattern takes only the reports of the job arms. The report of this job has a name outside the pattern. A
+      # rerun of this job also downloads the artifacts of the earlier attempt. An earlier report of this job is not the
+      # report of an arm. The test workflow-artifacts.test.ts holds this rule for each workflow.
       - name: Download the reports of the arms
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: rig-arm-*
+          pattern: rig-arm-report-*
           path: ${{ runner.temp }}/arms
       - name: Check the reads of each arm
-        run: node packages/rig/src/arm-reads.ts "$RUNNER_TEMP/arms" "$RUNNER_TEMP/rig-arm-reads.json"
+        run: node packages/rig/src/arm-reads.ts "$RUNNER_TEMP/arms" "$RUNNER_TEMP/rig-reads-check.json"
       - name: Upload the report of the reads
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rig-arm-reads
-          path: ${{ runner.temp }}/rig-arm-reads.json
+          name: rig-reads-check
+          path: ${{ runner.temp }}/rig-reads-check.json
           if-no-files-found: warn
           retention-days: 30
 

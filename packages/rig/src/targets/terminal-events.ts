@@ -5,11 +5,11 @@
  * (`NATIVE_EVENTS` of `terminal-peer.ts`). Each peer listens on the route of `src/peer-route.ts`.
  */
 import { Worker } from "node:worker_threads";
-import { openFrame, sockServerOptions, startClient, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
+import { openFrame } from "@wirelab/suite-sockjs";
 import ReconnectingWebSocket from "partysocket/ws";
 import { webSocket } from "rxjs/webSocket";
 import { outcomeOf } from "../outcome.ts";
-import { startPeer } from "../peer-route.ts";
+import { startRoutedSession } from "./routed-session.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import {
   closeText,
@@ -186,11 +186,6 @@ export const partysocketReactNativeTarget: ValueTarget = {
   cases: partyCases("react-native", ["close-bye", "close-empty"], PARTY_CONTROLS),
 };
 
-/** This function starts the scripted SockJS server of `script` on the route, and a client with `client` on it. */
-async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
-  return startClient(await startPeer(sockServerOptions(script)), client);
-}
-
 /** The steps of a `sockjs-client` case: a close of an open client, or a close() while the client connects. */
 type SockStep = "open" | "info" | "transport";
 
@@ -203,8 +198,8 @@ type SockStep = "open" | "info" | "transport";
 async function sockjsEvents(step: SockStep): Promise<readonly string[]> {
   const s =
     step === "info"
-      ? await startSession({ infoReply: { delayMs: 3_000 } }, { transports: ["xhr-polling"] })
-      : await startSession({ info: { websocket: false }, frames: step === "open" ? [openFrame] : [] }, { transports: ["xhr-streaming"] });
+      ? await startRoutedSession({ infoReply: { delayMs: 3_000 } }, { transports: ["xhr-polling"] })
+      : await startRoutedSession({ info: { websocket: false }, frames: step === "open" ? [openFrame] : [] }, { transports: ["xhr-streaming"] });
   const events: string[] = [];
   record(s.socket, events);
   try {
