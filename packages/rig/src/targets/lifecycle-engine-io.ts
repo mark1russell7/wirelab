@@ -45,6 +45,10 @@ interface Session {
   held: (() => void) | undefined;
   /** The data of each message packet that the peer got from the client. */
   got: string[];
+  /** The number of the poll requests that the peer got for the session. */
+  polls: number;
+  /** A poll came while the peer held a poll of the session. The peer refuses each later request of the session. */
+  overlap: boolean;
 }
 
 /** The peer of the target: its URL, the number of its live sessions, and a close packet to each live session. */
@@ -54,6 +58,12 @@ export interface EnginePeer {
   closeSessions(): void;
   /** The data of each message packet that the peer got, in each session. */
   got(): readonly string[];
+  /** The number of the poll requests that the peer got, in each session. The handshake request is not a poll. */
+  polls(): number;
+  /** The number of the polls that the peer holds. A poll whose request ended is not a held poll. */
+  heldPolls(): number;
+  /** The number of the sessions that the peer ended because two polls came at the same time. */
+  overlaps(): number;
   /** This function fails the probe WebSocket that got its pong. It throws an error when no probe got its pong. */
   failProbe(): void;
   /** This function ends each held poll with a noop packet. */
@@ -71,13 +81,22 @@ export interface EnginePeer {
  * `container`, each peer listened on the same port. There, that request came to the next peer. With the same id in each
  * peer, that close packet ended the session of the next client. The route of `src/peer-route.ts` gives each peer a
  * pair of ports of its own, and the peer keeps this guard.
+ *
+ * A session has one poll at a time. A poll that comes while the peer holds a poll of its session is an overlap. The peer
+ * does as a server of engine.io does (`onPollRequest` of its polling transport). It ends the session, it ends the held
+ * poll with a close packet, and it refuses the new poll with the status 400. It also refuses each later request of
+ * that session.
  */
 export async function withEnginePeer<T>(options: PeerOptions, use: (peer: EnginePeer) => Promise<T>): Promise<T> {
   const sessions = new Map<string, Session>();
+  /** This function gives a new session. */
+  const newSession = (socket?: WebSocket): Session => ({ live: true, poll: undefined, queue: [], socket, upgrading: false, held: undefined, got: [], polls: 0, overlap: false });
   /** The failure of the probe WebSocket that got its pong, until `failProbe` starts it. */
   let failProbe: (() => void) | undefined;
   const open = (sid: string): string =>
     `0${JSON.stringify({ sid, upgrades: options.upgrades, pingInterval: 25_000, pingTimeout: 20_000, maxPayload: 1_000_000 })}`;
+  /** This function is true when the peer holds a poll of `session`. The client can end the request of a poll. */
+  const holdsPoll = (session: Session): boolean => session.poll !== undefined && !session.poll.destroyed;
   const send = (session: Session, packet: string): void => {
     if (session.socket !== undefined) return session.socket.send(packet);
     if (session.poll === undefined) return void session.queue.push(packet);
@@ -94,14 +113,15 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
     const sid = query.get("sid");
     if (sid === null) {
       const id = randomUUID();
-      sessions.set(id, { live: true, poll: undefined, queue: [], socket: undefined, upgrading: false, held: undefined, got: [] });
+      sessions.set(id, newSession());
       setTimeout(() => {
         if (!response.destroyed) response.end(open(id));
       }, options.handshakeDelay);
       return;
     }
     const session = sessions.get(sid);
-    if (session === undefined) return void response.writeHead(400).end();
+    // A server of engine.io has no session after an overlap. Thus each later request has an id that it does not know.
+    if (session === undefined || session.overlap) return void response.writeHead(400).end();
     if (request.method === "POST") {
       let body = "";
       request.on("data", (chunk: Buffer) => (body += String(chunk)));
@@ -110,6 +130,14 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
         response.end("ok");
       });
       return;
+    }
+    session.polls += 1;
+    if (holdsPoll(session)) {
+      session.overlap = true;
+      session.live = false;
+      session.poll?.end("1");
+      session.poll = undefined;
+      return void response.writeHead(400).end();
     }
     if (session.queue.length > 0) {
       response.end(session.queue.join(SEPARATOR));
@@ -127,7 +155,7 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
   server.on("upgrade", (request: IncomingMessage, socket, head) => {
     const sid = new URL(request.url ?? "/", "http://127.0.0.1").searchParams.get("sid");
     const known = sid === null ? undefined : sessions.get(sid);
-    if (sid !== null && known === undefined) {
+    if (sid !== null && (known === undefined || known.overlap)) {
       // A WebSocket with an id that this peer did not give gets the status 400, as a poll with such an id does. The
       // socket has no listener of the server after the event `upgrade`. Thus a reset of the client needs a listener here.
       socket.on("error", () => undefined);
@@ -139,7 +167,7 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
       if (session === undefined) {
         // A WebSocket with no session id is a handshake on the WebSocket transport.
         const id = randomUUID();
-        session = { live: true, poll: undefined, queue: [], socket: ws, upgrading: false, held: undefined, got: [] };
+        session = newSession(ws);
         sessions.set(id, session);
         ws.send(open(id));
       }
@@ -192,6 +220,9 @@ export async function withEnginePeer<T>(options: PeerOptions, use: (peer: Engine
       url: `http://${peerAddressOf(server).authority}`,
       sessions: () => [...sessions.values()].filter((one) => one.live).length,
       got: () => [...sessions.values()].flatMap((one) => one.got),
+      polls: () => [...sessions.values()].reduce((sum, one) => sum + one.polls, 0),
+      heldPolls: () => [...sessions.values()].filter(holdsPoll).length,
+      overlaps: () => [...sessions.values()].filter((one) => one.overlap).length,
       closeSessions: () => {
         for (const session of sessions.values()) {
           if (!session.live) continue;
@@ -225,6 +256,9 @@ const SENT = "after the probe";
 
 /** The milliseconds that a cell waits for the message at the peer. */
 const SEND_LIMIT = 2_000;
+
+/** The milliseconds that a cell waits for the polls of the client at the peer, and for the close of the client. */
+const POLL_LIMIT = 2_000;
 
 /** The state of a socket: open, connecting while it opens, and closed after that. */
 const stateOf = (socket: Socket): LifecycleState => (socket.readyState === "open" ? "open" : socket.readyState === "opening" ? "connecting" : "closed");
@@ -287,11 +321,20 @@ export const engineIoLifecycleTarget: LifecycleTarget = {
             peer.failProbe();
             if (!(await failed)) throw new Error("The socket did not see the failure of its probe in 2 s.");
           } else if (!(await once(socket, "upgradeError", 2_000))) throw new Error("The socket did not see the failure of its probe in 2 s.");
+          // From here, each event `poll` of the transport is one poll request of the client.
+          let started = 0;
+          socket.transport.on("poll", () => (started += 1));
+          const before = peer.polls();
           socket.send(SENT);
           // The held poll ends only after the failure and the send. Thus the pause of polling ends after the two.
           if (afterPong) peer.endPolls();
           // This wait ends at its limit by design, when the send does not reach the peer.
           await waitAtMost(() => peer.got().includes(SENT), SEND_LIMIT);
+          // A client can start two polls at the end of its pause, and the second poll can come after the send. Thus the
+          // cell waits for each poll that the client started. The peer ends a session with two polls, and its client
+          // closes.
+          await waitAtMost(() => peer.polls() - before >= started, POLL_LIMIT);
+          if (peer.overlaps() > 0) await waitAtMost(() => socket.readyState === "closed", POLL_LIMIT);
           return { state: stateOf(socket), peerSessions: peer.sessions(), delivered: peer.got().includes(SENT) };
         }
         if (cell.call === "peer close packet") {
