@@ -92,7 +92,7 @@ These classes keep the layer `wire`, because a real peer on the route adds signa
 | Class | Why it stays a gap |
 | --- | --- |
 | C005, C006, C011, C012 | Their resources, closes and errors come from a real connection. |
-| C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. |
+| C010 | F0091 stops the rest of a frame and the transport `xhr-polling`. The proxy splits frames. W26-R112 gives it a container arm. |
 | C036 | A transport decoder reads bytes in network pieces. A split in a multi-byte sequence is an input of the class. W26-R104 gives it a container arm. |
 | C042 | The method, the redirect mode and the signal act on real requests (F0176, F0194). W26-R106 gives it a container arm. |
 | C043 | F0059 acts on a real reconnect. The values of F0075, F0169, F0007 and F0111 come in frames and replies of the peer. W26-R107 gives it a container arm. |
@@ -157,6 +157,8 @@ W26-R104 gives C036 a container arm: 85 gated pairs and 210 gaps. W26-R105 gives
 W26-R106 gives C042 a container arm: 86 gated pairs, 203 gaps and 1 planned pair. At `container`, 31 pairs are gated and 8 are gaps.
 W26-R107 gives C043 a container arm: 87 gated pairs, 202 gaps and 1 planned pair. At `container`, 32 pairs are gated and 7 are gaps.
 W26-R111 gives C018 a container arm: 88 gated pairs, 201 gaps and 1 planned pair. At `container`, 33 pairs are gated and 6 are gaps.
+
+W26-R112 gives C010 a container arm: 89 gated pairs, 200 gaps and 1 planned pair. At `container`, 34 pairs are gated and 5 are gaps.
 
 The test `packages/rig/src/probe-map.test.ts` compares the map with the tables `classes`, `class-formats` and `probes` of the catalog. It also compares the coverage with the baseline `docs/probe-baseline.json`. A pair that becomes worse fails the test. A new gap also fails it. When the state of a probe changes, move its class to the other rig in the same change.
 
@@ -248,6 +250,18 @@ The container arm of C018 (W26-R111) is a security arm, so it also starts the ga
 - `viem/ipc-frames` stays at the rung `process`. The IPC transport of `viem` calls `connect` of `node:net` with a socket path. No TCP route gets to it.
 - The rig job also starts the wire targets at the rung `process`, with the peers on the loopback address.
 - No arm of C018 exists.
+
+The container arm of C010 (W26-R112) starts a new target, `sockjs-client/listener-throws`. The probe at the rung `process` starts it too.
+
+- A scripted SockJS server on the route sends a frame with the messages 1, 2 and 3 on `xhr-polling`. The next poll gets the message 4.
+- In a bad case, the `onmessage` handler or the first listener throws at the message 1. The DOM `EventTarget` starts each other callback, and the client polls again.
+- The client starts the callbacks in the response handler of its HTTP driver. Thus the exception becomes an uncaught exception of Node.
+- Each case runs in a worker of `src/scenario-run.ts`. The worker records the exception, so the test runner does not get it.
+- `sockjs-client` 1.6.1 stops the rest of the frame, and it does not poll again. It stays open with no close event (F0091).
+- The value of a bad case depends on the pieces of the response. In one piece, the receiver gives the message 1 again at the end of the response.
+- In several pieces, a local run shows that the response does not end. The verdict is a fail in the two values.
+- `partysocket/handler-throws` and `@microsoft/signalr/onclose-throws` stay at the rung `process`. Their fault is in the dispatch of one complete event.
+- No arm of C010 exists.
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
