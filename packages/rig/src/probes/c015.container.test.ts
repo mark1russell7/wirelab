@@ -14,12 +14,12 @@ import { writeReport } from "./report.ts";
  * The arm of the probe of C015 at the rung `container`. The workflow starts a fault proxy in a Docker container and
  * sets the route. The peer of `terminal-peer.ts` and the scripted SockJS server listen on the route. Thus each
  * connection of the client goes through the proxy, and the proxy splits and delays each reply. The close frame and the
- * next message of the client go to the peer with no fault, so the peer reads them as on a direct connection. The
- * oracle and the expectations are the oracle and the expectations of the rung `process`.
+ * next message of the client go to the peer with no fault. The oracle and the expectations are the oracle and the
+ * expectations of the rung `process`.
  *
- * Each case waits at most 4 s for each event (`WAIT_MS` of `close-args.ts`). The proxy adds approximately 50 ms of
- * delay and 15 ms of split gaps to a connection (`src/container/plan.ts`), so these waits stay sufficient. Each case
- * has a limit of 10 s. This file adds no other bound of time.
+ * Each case waits at most 4 s for each event (`WAIT_MS` of `close-args.ts`). The proxy sends a reply at most
+ * approximately 30 ms late (`src/container/plan.ts`). Thus these waits stay sufficient. Each case has a limit of 10 s.
+ * This file adds no other bound of time.
  */
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);

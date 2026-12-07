@@ -19,17 +19,17 @@ import { writeReport } from "./report.ts";
  * Each request of a case waits at most 1 s for its reply (the option `timeout` of the transport). The requests go to
  * the peer with no fault. The proxy applies 2 faults to the first 2 reads from the peer on each connection
  * (`src/container/plan.ts`). A delay sends each read of a window of at most 50 ms at most 10 ms later. A split sends a
- * read in at most 6 writes, with at most 3 ms between two writes. Thus a reply comes at most approximately 30 ms later
- * than on a direct connection, and each request keeps more than 900 ms of its timeout. After the last request, the
- * peer waits 200 ms and then counts its open sockets. The peer counts a socket when the proxy connects to it, so the
- * delay of a reply does not change that count. Each case has a limit of 10 s. This file adds no other bound of time.
+ * read in at most 6 writes, with at most 3 ms between two writes. Thus a reply comes at most approximately 30 ms late.
+ * Each request keeps more than 900 ms of its timeout. After the last request, the peer waits 200 ms and then counts its
+ * open sockets. The peer counts a socket when the proxy connects to it. Thus the delay of a reply does not change that
+ * count. Each case has a limit of 10 s. This file adds no other bound of time.
  */
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
 
 /**
  * The targets of C019 with a peer on the route: the WebSocket transport of `viem`. The target `viem/ipc-resync` stays at
- * the rung `process`, because its peer listens on a local IPC socket and not on a TCP port.
+ * the rung `process`. Its peer listens on a local IPC socket, not on a TCP port.
  */
 const ROUTED = ["viem/ws-resync"];
 const targets = resyncTargets.filter((one) => ROUTED.includes(one.id));
