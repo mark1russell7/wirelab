@@ -371,6 +371,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 - A target takes the cut of the rung where it ends a connection. In `src/targets/reconnect-state.ts`, `dropOnRoute` calls the cut in place of the reset of the ledger or the close of the peer.
 - A new pod starts in each case with a cut. Thus the time limits of the C012 cases are longer at this rung: 60 s for a case and 45 s for the mark. The first green run of the arm took 213 s, and 288 s with each wire target.
 - An arm is the file `src/probes/<class>.kind.test.ts`. It takes the known fails and the outcomes of the rung `container` for its targets. The test holds that they are the same.
+- A known fail can pass at this rung, when a real deletion of a pod removes its cause. Then the arm pins the outcome of the pass, with the reason.
 - An arm also reads the record of the cuts. Each case with a loss deleted one pod, and each cut deleted a different pod. The pod that serves at the end is a new pod.
 - The job `kind` keeps the report and the manifest of the cluster. It also keeps the state of the pods and the Service, the events and the log of the proxy.
 
@@ -391,6 +392,22 @@ W26-R118 gives the arm the WebSocket targets of `rxjs`, `pusher-js` and `@micros
 - The new connection of each case is the last socket of the client. The tries in the gap do not get to the peer.
 
 The map counts do not change.
+
+#### The arms of C011 and C013
+
+W26-R119 gives C011 and C013 a kind arm each. The targets are the targets of the rung `container`.
+
+- The `pusher-js` cases of C011 cut the first connection. The `rxjs` and `@microsoft/signalr` cases end it with a call of the app, so they have no cut.
+- F0001 and F0110 come again with the outcomes of the rung `container`, and each control passes.
+- F0079 does not come again. It needs a connection that opens during the retry wait of 1 s. At this rung, no pod serves in that wait, so `connect()` fails. The retry timer then stops the try, and has no new connection to close. The arm pins the pass.
+- The backoff cell of `partysocket/ws` in C013 cuts the first connection. It waits until a new pod serves the route, then calls `reconnect()` in the backoff wait of 10 s. F0048 comes again.
+- A route serves again when a TCP connection to its proxy port opens (`untilServed` of `src/kind/route.ts`). The connection sends no byte, so the peer gets no upgrade.
+- The other cells of C013 have no loss of a connection, so they have no cut. Their known fails come again with the observations of the rung `container`.
+- Each arm waits for one pod that serves before its first case.
+
+The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 min with the 3 arms, so the arms stay in one job.
+
+The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
 
 To add a class at the rung `kind`:
 

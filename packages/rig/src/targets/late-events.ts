@@ -4,7 +4,9 @@
  * after the late event or timer of the first.
  *
  * Each target also operates on a WebSocket peer on the route. There, the connection ledger of the peer ends the first
- * connection, and the case reads the second connection after the late event or timer.
+ * connection, and the case reads the second connection after the late event or timer. At the rung `kind`, a deletion of
+ * the pod of the proxy ends the first connection of `pusher-js` in place of the ledger. The other targets end their
+ * first connection with a call of the app, so they have no cut.
  */
 import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { nextEvent, type ConnectionLedger } from "@mark1russell7/rigor-testkit/http";
@@ -13,13 +15,20 @@ import { outcomeOf } from "../outcome.ts";
 import type { IpcVia } from "./ipc-read.ts";
 import { NegotiateClient } from "./memory-hub.ts";
 import { withMemoryPusher, withRoutePusher } from "./memory-pusher.ts";
+import { cutProxyPod, kindRouteOf } from "../kind/route.ts";
 import { MemorySocket, memorySockets } from "./memory-socket.ts";
 import { routeSockets, type RouteSocket } from "./route-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import { tick, until } from "./until.ts";
 
-/** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 5_000;
+/** The kind route of this process, or undefined off the rung `kind`. */
+const kindRoute = kindRouteOf(process.env);
+
+/** The time limit of each case, in milliseconds. At the rung `kind`, a client waits for a new pod after a cut. */
+const LIMIT_MS = kindRoute === undefined ? 5_000 : 60_000;
+
+/** The time limit of a connection after a cut, in milliseconds. */
+const RECONNECT_MS = kindRoute === undefined ? 2_000 : 45_000;
 
 /** The value of `readyState` of an open socket, in memory and on the route. */
 const OPEN = 1;
@@ -141,6 +150,10 @@ function pusherRetry(connectDuringWait: boolean): Promise<readonly string[]> {
  * This function makes the steps of `pusherRetry` on a WebSocket peer on the route. The ledger resets the first
  * connection, so the client gets the code 1006. The function gives the number of connections of the peer. It also tells if
  * the second connection is open after the end of the retry timer.
+ *
+ * At the rung `kind`, a cut ends the first connection, and the client also gets the code 1006. No pod serves during
+ * the retry wait of 1 s, so a try in the wait fails. After a failed try, the strategy of `pusher-js` waits 15 s.
+ * A try that does not get to the peer is not a connection of the peer.
  */
 function routePusherRetry(connectDuringWait: boolean): Promise<readonly string[]> {
   return withRoutePusher(() => undefined, async (client, route) => {
@@ -148,11 +161,12 @@ function routePusherRetry(connectDuringWait: boolean): Promise<readonly string[]
     await until("the first connection", () => client.connection.state === "connected", 2_000);
     const first = route.peers[0];
     if (first === undefined) throw new Error("The peer has no first connection.");
-    route.ledger.end(first.connection, "reset");
+    if (kindRoute === undefined) route.ledger.end(first.connection, "reset");
+    else cutProxyPod(kindRoute);
     await until("the retry timer", () => manager.retryTimer?.isRunning() === true, 2_000);
     if (connectDuringWait) client.connect();
     await until("the end of the retry timer", () => manager.retryTimer?.isRunning() !== true, 3_000);
-    await until("the connection after the retry", () => client.connection.state === "connected", 2_000);
+    await until("the connection after the retry", () => client.connection.state === "connected", RECONNECT_MS);
     const second = route.peers[1];
     const open = second !== undefined && (await stillOpen(route.ledger, second));
     return [`sockets ${String(route.peers.length)}`, `socket 2 ${open ? "open" : "closed"}`];

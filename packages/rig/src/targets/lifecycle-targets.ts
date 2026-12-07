@@ -19,3 +19,10 @@ export const lifecycleTargets: readonly LifecycleTarget[] = [
   amplifyLifecycleTarget,
   amplifyFixedLifecycleTarget,
 ];
+
+/**
+ * The lifecycle targets with a peer in the test process on the route: the targets of the rungs `container` and `kind`.
+ * The targets of `sockjs-client`, `tus-js-client` and `aws-amplify` stay at the rung `process`. Their peers are not on
+ * the route yet.
+ */
+export const routedLifecycleTargets: readonly LifecycleTarget[] = [partysocketLifecycleTarget, socketIoNamespaceTarget, engineIoLifecycleTarget, realtimeLifecycleTarget];

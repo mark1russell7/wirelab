@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
 import { containerRouteOf } from "../peer-route.ts";
-import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
+import { routedLifecycleTargets } from "../targets/lifecycle-targets.ts";
 import { CLASS_ID, knownLifecycleFails, lifecycleFailLines, lifecycleRigProblems, runLifecycleProbe } from "./c013.ts";
 import { writeReport } from "./report.ts";
 
@@ -26,12 +26,10 @@ const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
 
 /**
- * The lifecycle targets with a peer in the test process on the route. The targets of `sockjs-client`, `tus-js-client`
- * and `aws-amplify` stay at the rung `process`. Their peers are not on the route yet. The random sequences stay at the
- * rung `process` too, because their shortest failed sequence depends on the timing of the client.
+ * The lifecycle targets with a peer in the test process on the route (`routedLifecycleTargets`). The random sequences
+ * stay at the rung `process`, because their shortest failed sequence depends on the timing of the client.
  */
-const ROUTED = ["partysocket/ws", "socket.io-client/namespace", "engine.io-client/socket", "realtime-js/client"];
-const targets = lifecycleTargets.filter((one) => ROUTED.includes(one.id));
+const targets = routedLifecycleTargets;
 
 describe.runIf(route !== undefined && arm === undefined)("C013 at the rung container, on the lifecycle targets with a WebSocket or HTTP peer", () => {
   it("finds the known instances again across the container network, and each control passes", async () => {

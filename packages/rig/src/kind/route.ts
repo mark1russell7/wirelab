@@ -7,6 +7,8 @@
  * The module keeps a record of each cut: the name of the pod that each deletion removed.
  */
 import { execFileSync } from "node:child_process";
+import { connect } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { PROXY_SELECTOR } from "./objects.ts";
 
 /** The kind route: the kubectl program and the kubeconfig of the cluster. */
@@ -63,4 +65,42 @@ export function cutProxyPod(route: KindRoute): void {
   if (serving.length !== 1 || pod === undefined) throw new Error(`A cut needs one pod that serves the proxy. The cluster has ${String(serving.length)}.`);
   kubectl(route, ["delete", pod.name, "--wait=false"]);
   cuts.push(pod.name);
+}
+
+/** This function waits until one pod serves the proxy: it is ready, and Kubernetes does not delete it. */
+export async function untilOnePodServes(route: KindRoute, limitMs: number): Promise<void> {
+  const end = Date.now() + limitMs;
+  while (proxyPods(route).filter((one) => one.ready && !one.deleting).length !== 1) {
+    if (Date.now() >= end) throw new Error(`No pod served the proxy in ${String(limitMs)} ms.`);
+    await delay(250);
+  }
+}
+
+/** This function tries one TCP connection to `host:port`, and gives true when it opens in `limitMs`. */
+function tcpOpens(host: string, port: number, limitMs: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = connect({ host, port });
+    const done = (opened: boolean): void => {
+      socket.destroy();
+      resolve(opened);
+    };
+    socket.setTimeout(limitMs, () => done(false));
+    socket.once("connect", () => done(true));
+    socket.once("error", () => done(false));
+  });
+}
+
+/**
+ * This function waits until the route serves `host:port` again after a cut. A try in the gap gets a refusal, or no
+ * answer in 1 s. The function tries again each 200 ms. It throws when `limitMs` passes first.
+ *
+ * A TCP connection that opens comes to the proxy of a new pod, and the proxy connects to the peer. The connection
+ * sends no byte, so a WebSocket peer gets no upgrade from it.
+ */
+export async function untilServed(host: string, port: number, limitMs: number): Promise<void> {
+  const end = Date.now() + limitMs;
+  while (!(await tcpOpens(host, port, Math.min(1_000, Math.max(1, end - Date.now()))))) {
+    if (Date.now() >= end) throw new Error(`The route did not serve ${host}:${String(port)} in ${String(limitMs)} ms.`);
+    await delay(200);
+  }
 }
