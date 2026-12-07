@@ -50,6 +50,8 @@ The probes C015 and C019 also have an arm at the rung `container`. The C015 arm 
 
 The probes C022 and C023 also have an arm at the rung `container`. Each arm sends each Arrow IPC stream or file as the body of an HTTP response through the proxy. The reader reads the response with `tableFromIPC`. The C022 arm sends big-endian inputs. The C023 arm sends inputs with a bad dictionary or schema.
 
+The probe C036 also has an arm at the rung `container`. A hub connection of `@microsoft/signalr` reads its handshake response from a WebSocket peer through the proxy. Each cut of a split of the plan is inside a UTF-8 sequence of the response. The `ethers` target stays at the rung `process`, because no transport of `ethers` decodes with `Utf8ErrorFuncs.replace`.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

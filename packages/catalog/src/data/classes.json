@@ -368,7 +368,9 @@
     "title": "The retry and backoff timing is wrong.",
     "rule": "Reconnect delays have jitter as documented, stop at an abort, and obey Retry-After in both of its forms with an upper bound.",
     "oracle": "With a fake clock: delays of many clients spread; an abort ends the wait at once; Retry-After of both forms gives the right wait.",
-    "security": "no"
+    "security": "no",
+    "layer": "in-process",
+    "layerReason": "The verdict is the delay that the client schedules on a fake clock. A split or a delay of a reply does not change the value of Retry-After."
   },
   {
     "id": "C046",
