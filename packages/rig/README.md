@@ -48,6 +48,8 @@ The probes C014, C044 and C049 also have an arm at the rung `container`. The C01
 
 The probes C015 and C019 also have an arm at the rung `container`. The C015 arm sends the close calls of `rxjs`, `partysocket` and `sockjs-client` through the proxy. The C019 arm sends the WebSocket transport of `viem`.
 
+The probes C022 and C023 also have an arm at the rung `container`. Each arm sends each Arrow IPC stream or file as the body of an HTTP response through the proxy. The reader reads the response with `tableFromIPC`. The C022 arm sends big-endian inputs. The C023 arm sends inputs with a bad dictionary or schema.
+
 ## The probe C003
 
 C003 is the class "the error that the caller gets is not the real cause". A cause target makes one failure of a client in two forms:

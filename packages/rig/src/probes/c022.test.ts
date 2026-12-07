@@ -6,7 +6,7 @@ import { currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowEndiannessTarget, bigEndianIpc } from "../targets/flag-apache-arrow.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { CLASS_ID, KNOWN, runProbe } from "./c022.ts";
+import { CLASS_ID, KNOWN, knownFailLines, runProbe } from "./c022.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -19,9 +19,6 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** Each flag target of C022. */
 const targets: readonly ValueTarget[] = [apacheArrowEndiannessTarget];
-
-/** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[]): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -79,6 +76,6 @@ describe.runIf(rigEnabled)("C022 on each flag target", () => {
     const results = await runProbe(targets);
     writeReport(results, "c022-flags");
     expectSound(results);
-    expect(replyFailLines(results)).toEqual(knownFails(targets));
+    expect(replyFailLines(results)).toEqual(knownFailLines(targets));
   });
 });

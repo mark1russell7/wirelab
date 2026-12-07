@@ -4,12 +4,13 @@
  * dictionary id. A stream can replace a dictionary with a second non-delta DictionaryBatch. Each case changes the order
  * or the count of the messages of a valid stream or file with the encoders of the package.
  */
-import { Dictionary, Int32, Table, Utf8, makeData, makeVector, tableFromArrays, tableFromIPC, tableToIPC, vectorFromArray } from "apache-arrow";
+import { Dictionary, Int32, Table, Utf8, makeData, makeVector, tableFromArrays, tableToIPC, vectorFromArray } from "apache-arrow";
 import { FileBlock } from "apache-arrow/ipc/metadata/file";
 import { DictionaryBatch, Message } from "apache-arrow/ipc/metadata/message";
 import { outcomeOf } from "../outcome.ts";
 import { APACHE_ARROW } from "./apache-arrow.ts";
 import { MAGIC, concat, fileOf, fileParts, frameOf, messagesOf, streamOf, type IpcMessage } from "./apache-arrow-ipc.ts";
+import { columnLine, type IpcVia } from "./ipc-read.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The type of the column `d`: UTF-8 values with `Int32` indices, and the dictionary id 0. */
@@ -131,14 +132,14 @@ function pick(all: () => Record<string, Uint8Array>, name: string): () => Uint8A
   };
 }
 
-/** This function reads `bytes` with `tableFromIPC` and gives the values of the column `d`. */
-const read = (bytes: Uint8Array): Promise<readonly string[]> => Promise.resolve([`d ${JSON.stringify(Array.from(tableFromIPC(bytes).getChild("d") ?? []))}`]);
-
 /** This function gives the text of the values `values` of the column `d`. */
 const valuesText = (values: readonly string[]): string[] => [`d ${JSON.stringify(values)}`];
 
-/** This function gives one case. The bytes come from `bytesOf` before the call, so a fault of the rig is not a refusal. */
-function caseOf(path: string, name: string, expected: readonly string[], bytesOf: () => Uint8Array, control = false): ValueCase {
+/**
+ * This function gives one case. The bytes come from `bytesOf` before the call, so a fault of the rig is not a refusal.
+ * The reader reads the bytes from `via`.
+ */
+function caseOf(via: IpcVia, path: string, name: string, expected: readonly string[], bytesOf: () => Uint8Array, control = false): ValueCase {
   const [state = "", ...words] = name.split(" ");
   return {
     dims: control ? { state: "dictionary" } : { fault: words.join(" "), state },
@@ -147,38 +148,39 @@ function caseOf(path: string, name: string, expected: readonly string[], bytesOf
     expected,
     run: () => {
       const bytes = bytesOf();
-      return outcomeOf(() => read(bytes), 5_000);
+      return outcomeOf((signal) => columnLine(bytes, "d", via, signal), 5_000);
     },
   };
 }
 
 /** This function gives the cases of the stream. The replacement of a dictionary in a stream is valid. */
-function streamCases(): ValueCase[] {
+function streamCases(via: IpcVia): ValueCase[] {
   const of = (name: string) => pick(streams, name);
   return [
-    caseOf("stream", "dictionary, schema and batch in order", valuesText(STREAM_VALUES), of("valid"), true),
-    caseOf("stream", "dictionary never sent", [], of("dictionary never sent")),
-    caseOf("stream", "dictionary sent after use", [], of("dictionary sent after use")),
-    caseOf("stream", "dictionary sent twice", valuesText(["x", "y", "x"]), of("dictionary sent twice")),
-    caseOf("stream", "schema never sent", [], of("schema never sent")),
-    caseOf("stream", "schema sent after use", [], of("schema sent after use")),
-    caseOf("stream", "schema sent twice", [], of("schema sent twice")),
+    caseOf(via, "stream", "dictionary, schema and batch in order", valuesText(STREAM_VALUES), of("valid"), true),
+    caseOf(via, "stream", "dictionary never sent", [], of("dictionary never sent")),
+    caseOf(via, "stream", "dictionary sent after use", [], of("dictionary sent after use")),
+    caseOf(via, "stream", "dictionary sent twice", valuesText(["x", "y", "x"]), of("dictionary sent twice")),
+    caseOf(via, "stream", "schema never sent", [], of("schema never sent")),
+    caseOf(via, "stream", "schema sent after use", [], of("schema sent after use")),
+    caseOf(via, "stream", "schema sent twice", [], of("schema sent twice")),
   ];
 }
 
 /** This function gives the cases of the file. A file has one non-delta DictionaryBatch for each id. */
-function fileCases(): ValueCase[] {
+function fileCases(via: IpcVia): ValueCase[] {
   const of = (name: string) => pick(files, name);
   return [
-    caseOf("file", "dictionary and its delta in order", valuesText(FILE_VALUES), of("valid"), true),
-    caseOf("file", "dictionary never sent", [], of("dictionary never sent")),
-    caseOf("file", "dictionary sent twice", [], of("dictionary sent twice")),
+    caseOf(via, "file", "dictionary and its delta in order", valuesText(FILE_VALUES), of("valid"), true),
+    caseOf(via, "file", "dictionary never sent", [], of("dictionary never sent")),
+    caseOf(via, "file", "dictionary sent twice", [], of("dictionary sent twice")),
   ];
 }
 
-/** The state target of `apache-arrow`. */
-export const apacheArrowStateTarget: ValueTarget = {
-  id: "apache-arrow/ipc-state",
-  ...APACHE_ARROW,
-  cases: [...streamCases(), ...fileCases()],
-};
+/** This function gives the state target of `apache-arrow`, which reads its bytes from `via`. */
+export function stateTarget(via: IpcVia): ValueTarget {
+  return { id: "apache-arrow/ipc-state", ...APACHE_ARROW, cases: [...streamCases(via), ...fileCases(via)] };
+}
+
+/** The state target of `apache-arrow`, which reads its bytes from memory. */
+export const apacheArrowStateTarget: ValueTarget = stateTarget("memory");

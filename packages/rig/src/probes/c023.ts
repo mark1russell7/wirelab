@@ -4,7 +4,7 @@
  * twice or sent after its use. The reader refuses the input, or it reads the exact values.
  */
 import type { ValueTarget } from "../targets/target.ts";
-import { refusedOrExact, runValueCases, type ValueResult } from "./values.ts";
+import { refusedOrExact, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C023";
@@ -27,3 +27,8 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "apache-arrow/ipc-state | file | dictionary never sent | tableFromIPC": "F0146",
   "apache-arrow/ipc-state | file | dictionary sent twice | tableFromIPC": "F0148",
 };
+
+/** This function gives the line of each known fail of `targets`, in the order of the cases. A control is not a known fail. */
+export function knownFailLines(targets: readonly ValueTarget[]): string[] {
+  return valueLines(targets).filter((line) => KNOWN[line] !== undefined);
+}

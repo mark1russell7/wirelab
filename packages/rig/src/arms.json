@@ -689,7 +689,8 @@
     "fixLink": "https://github.com/apache/arrow-js/issues/563",
     "build": "npm ci && npx gulp build -t apache-arrow",
     "folder": "targets/apache-arrow",
-    "copy": ["."]
+    "copy": ["."],
+    "rungs": ["container"]
   },
   {
     "id": "birpc-39",

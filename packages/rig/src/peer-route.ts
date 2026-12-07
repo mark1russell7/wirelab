@@ -121,3 +121,20 @@ export async function startPeer(options: ScriptedServerOptions, env: Readonly<Re
     close: () => server.close(),
   };
 }
+
+/** The path of the one response of a peer of `withBytesPeer`. */
+const BYTES_PATH = "/ipc";
+
+/**
+ * This function starts a scripted peer on the route of `env`. The peer sends `bytes` as the body of one HTTP response.
+ * The function gives the URL of that response to `use`, and it closes the peer after `use` ends. At the rung
+ * `container`, the fault proxy splits and delays the response.
+ */
+export async function withBytesPeer<T>(bytes: Uint8Array, use: (url: string) => Promise<T>, env: Readonly<Record<string, string | undefined>> = process.env): Promise<T> {
+  const peer = await startPeer({ routes: [{ method: "GET", path: BYTES_PATH, replies: [{ status: 200, fields: { "content-type": "application/octet-stream" }, body: bytes }] }] }, env);
+  try {
+    return await use(`${peer.url}${BYTES_PATH}`);
+  } finally {
+    await peer.close();
+  }
+}
