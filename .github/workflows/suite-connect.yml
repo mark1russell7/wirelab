@@ -57,7 +57,7 @@ jobs:
           echo "$RUNNER_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/connectconformance"
           echo "$RUNNER_TEMP/connectconformance" >> "$GITHUB_PATH"
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26

@@ -64,7 +64,7 @@ jobs:
       stamp: ${{ steps.pass.outputs.stamp }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@1c012ca75898046cf806b464c99514d0b2fade3d # main
+        uses: mark1russell7/template/.github/actions/changes@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           paths: |
             packages/rig/**
@@ -72,7 +72,7 @@ jobs:
       # The files of the smoke run. The smoke run starts only when the step changes gives no match. A dispatch gives a
       # match of the step changes.
       - id: smoke
-        uses: mark1russell7/template/.github/actions/changes@1c012ca75898046cf806b464c99514d0b2fade3d # main
+        uses: mark1russell7/template/.github/actions/changes@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           paths: |
             pnpm-lock.yaml
@@ -96,7 +96,7 @@ jobs:
         run: node packages/rig/src/arm-stamp.ts HEAD HEAD^1 >> "$GITHUB_OUTPUT" || echo "The patterns of the stamp failed."
       - id: pass
         if: github.event_name == 'pull_request'
-        uses: mark1russell7/template/.github/actions/pass-stamp@1c012ca75898046cf806b464c99514d0b2fade3d # main
+        uses: mark1russell7/template/.github/actions/pass-stamp@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           mode: check
           name: rig-arms
@@ -170,7 +170,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
       # No cache: this job builds the code of another repository, so it does not write a cache of this repository.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -317,7 +317,7 @@ jobs:
         run: |
           echo "::error title=Rig arms OK::The pull request is a draft, so no arm ran. Mark it ready to start the arms on its head."
           exit 1
-      - uses: mark1russell7/template/.github/actions/gate-summary@1c012ca75898046cf806b464c99514d0b2fade3d # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           needs: ${{ toJSON(needs) }}
           # The job arms skips when the plan reaches no arm. A failure of the plan still fails the gate.
@@ -326,7 +326,7 @@ jobs:
       # plan. The smoke run keeps no stamp. This job keeps the stamp, not the job arms: the arms start the code of other
       # repositories.
       - if: needs.changes.outputs.match == 'true' && needs.changes.outputs.stamp != ''
-        uses: mark1russell7/template/.github/actions/pass-stamp@1c012ca75898046cf806b464c99514d0b2fade3d # main
+        uses: mark1russell7/template/.github/actions/pass-stamp@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           mode: save
           name: rig-arms
