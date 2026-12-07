@@ -2,13 +2,14 @@
  * The targets of C014: the terminal events of a WebSocket-like API. Each case starts one peer script on a client. It
  * gives the `open`, `error` and `close` events of the client, with the code, the reason and `wasClean` of each close.
  * The expected value of a case is the event sequence of the native `WebSocket` of Node.js for the same script
- * (`NATIVE_EVENTS` of `terminal-peer.ts`). Each peer listens on the loopback address with the port 0.
+ * (`NATIVE_EVENTS` of `terminal-peer.ts`). Each peer listens on the route of `src/peer-route.ts`.
  */
 import { Worker } from "node:worker_threads";
-import { openFrame, startSession } from "@wirelab/suite-sockjs";
+import { openFrame, sockServerOptions, startClient, type ClientOptions, type Session, type SessionScript } from "@wirelab/suite-sockjs";
 import ReconnectingWebSocket from "partysocket/ws";
 import { webSocket } from "rxjs/webSocket";
 import { outcomeOf } from "../outcome.ts";
+import { startPeer } from "../peer-route.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 import {
   closeText,
@@ -184,6 +185,11 @@ export const partysocketReactNativeTarget: ValueTarget = {
   ...PARTYSOCKET,
   cases: partyCases("react-native", ["close-bye", "close-empty"], PARTY_CONTROLS),
 };
+
+/** This function starts the scripted SockJS server of `script` on the route, and a client with `client` on it. */
+async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
+  return startClient(await startPeer(sockServerOptions(script)), client);
+}
 
 /** The steps of a `sockjs-client` case: a close of an open client, or a close() while the client connects. */
 type SockStep = "open" | "info" | "transport";

@@ -1,12 +1,13 @@
 /**
- * The peer, the scripts and the records of the targets of C014. A peer of `ws` listens on the loopback address. A script
- * tells the steps of the client and of the peer. A record gives each `open`, `error` and `close` event as one line of
- * text. The worker of `partysocket` also loads this module, so the module imports only `ws` and the waits of the rig.
- * The targets of C015 also use the peer, and read its messages and the end of each connection.
+ * The peer, the scripts and the records of the targets of C014. A peer of `ws` listens on the route of
+ * `src/peer-route.ts`. A script tells the steps of the client and of the peer. A record gives each `open`, `error` and
+ * `close` event as one line of text. The worker of `partysocket` also loads this module. Thus the module imports only
+ * `ws`, the route and the waits of the rig. The targets of C015 also use the peer, and read its messages and the end of
+ * each connection.
  */
-import type { AddressInfo } from "node:net";
 import type ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
+import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { tick, until } from "./until.ts";
 
 /** The limit in ms of each wait for an event of a script. */
@@ -86,7 +87,7 @@ export interface PeerClose {
   readonly reasonBytes: number;
 }
 
-/** A peer of `ws` on the loopback address. */
+/** A peer of `ws` on the route. */
 export interface Peer {
   readonly url: string;
   /** This function gives the number of connections of the peer. */
@@ -102,9 +103,10 @@ export interface Peer {
 /**
  * This function starts a peer and gives it to `use`. In the step `close`, the peer closes with 4000 "bye" when it gets a
  * message. In the step `drop`, it ends the TCP connection with no close frame. Thus the client is open before the step.
+ * At the rung `container`, the URL of the peer is a port of the fault proxy.
  */
 export async function withPeer<T>(step: PeerStep, use: (peer: Peer) => Promise<T>): Promise<T> {
-  const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+  const server = new WebSocketServer(peerListen());
   let connections = 0;
   let messages = 0;
   const closes: PeerClose[] = [];
@@ -120,7 +122,7 @@ export async function withPeer<T>(step: PeerStep, use: (peer: Peer) => Promise<T
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   try {
     return await use({
-      url: `ws://127.0.0.1:${String((server.address() as AddressInfo).port)}/`,
+      url: `ws://${peerAddressOf(server).authority}/`,
       connections: () => connections,
       ended: () => connections > 0 && closes.length === connections,
       messages: () => messages,
