@@ -88,7 +88,7 @@ jobs:
       - if: github.event_name == 'pull_request'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       # A fault of the patterns gives no paths, so the step pass gives no stamp, and the arms start.
       - id: inputs
@@ -121,7 +121,7 @@ jobs:
       # Node 24 strips the types of arm-plan.ts, so the plan needs no install.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       # The entry /lockfile of package-id tells if a change of the lockfile alters the closure of packages/rig
       # (lockVerdict of arm-reach.ts). A fault of the install gives no reader, and then the change reaches each arm.
@@ -174,7 +174,7 @@ jobs:
       # No cache: this job builds the code of another repository, so it does not write a cache of this repository.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Check out the commit of the arm
@@ -283,7 +283,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           package-manager-cache: false
       # The pattern takes only the reports of the job arms. The report of this job has a name outside the pattern. A
       # rerun of this job also downloads the artifacts of the earlier attempt. An earlier report of this job is not the
