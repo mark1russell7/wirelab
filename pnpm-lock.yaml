@@ -688,8 +688,8 @@ importers:
         specifier: ^5.17.0
         version: 5.17.0(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
       mqtt-packet:
-        specifier: ^9.0.2
-        version: 9.0.2(supports-color@7.2.0)
+        specifier: ^10.0.0
+        version: 10.0.0(supports-color@7.2.0)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -1695,6 +1695,10 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@platformatic/dynamic-buffer@0.6.0':
+    resolution: {integrity: sha512-EhSFuWB7UJ5rRu0BWHo7p/fkiNbPAR4WMTtxoLLy24LsjT4Zae3Z6q/rY+TT0sqhr8OKaveTbEwsceJobD2FOQ==}
+    engines: {node: '>= 22.19.0'}
 
   '@procedures/client@0.63.0':
     resolution: {integrity: sha512-8DyVvcfE69z7eLHBdTAWBQStL89FawH4vZa0hctiqcjdUbbKx9zIvJAuFwCqHfV/Q0fTuW202j0NSzhUWOREEQ==}
@@ -3122,6 +3126,10 @@ packages:
     resolution: {integrity: sha512-+NsyUUAZDmo6YVHzL/stxSu3t9YS1iljliy3BSDrXJ/dkn1KYdmtZODGGjLcc9XLgVVpH4KshHB8XmZgMhaBXg==}
     engines: {node: '>=10'}
     hasBin: true
+
+  mqtt-packet@10.0.0:
+    resolution: {integrity: sha512-c7OfoQIt1fYTPk7WUf52DzS9r9Wpcz0djPGmcOfQyvOAszm0vTLOAP7XBu3bg7Rt5BBD74/72TOO7Kl7ppNqSg==}
+    engines: {node: '>=22.19.0'}
 
   mqtt-packet@9.0.2:
     resolution: {integrity: sha512-MvIY0B8/qjq7bKxdN1eD+nrljoeaai+qjLJgfRn3TiMuz0pamsIWY2bFODPZMSNmabsLANXsLl4EMoWvlaTZWA==}
@@ -4715,6 +4723,10 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
+  '@platformatic/dynamic-buffer@0.6.0':
+    dependencies:
+      buffer: 6.0.3
+
   '@procedures/client@0.63.0(@grpc/grpc-js@1.14.7)(bufferutil@4.2.0)(utf-8-validate@5.0.10)':
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
@@ -6110,6 +6122,16 @@ snapshots:
   mkdirp-classic@0.5.3: {}
 
   mkdirp@3.0.1: {}
+
+  mqtt-packet@10.0.0(supports-color@7.2.0):
+    dependencies:
+      '@platformatic/dynamic-buffer': 0.6.0
+      buffer: 6.0.3
+      debug: 4.4.3(supports-color@7.2.0)
+      events: 3.3.0
+      process-nextick-args: 2.0.1
+    transitivePeerDependencies:
+      - supports-color
 
   mqtt-packet@9.0.2(supports-color@7.2.0):
     dependencies:
