@@ -265,7 +265,7 @@ export function pinsFromRuns(runs: readonly RunReports[], skip: readonly PinSkip
   const reports: Record<string, PinRecord[]> = {};
   for (const name of [...names, ...kept].sort()) {
     if (kept.includes(name)) {
-      reports[name] = before.pins.filter((pin) => pin.report === name).map(recordOf);
+      reports[name] = before.pins.filter((pin) => pin.report === name).map(pinRecordOf);
       continue;
     }
     const outcomes = new Map<string, string[]>();
@@ -280,7 +280,7 @@ export function pinsFromRuns(runs: readonly RunReports[], skip: readonly PinSkip
     reports[name] = [...outcomes].map(([line, seen]): PinRecord => {
       const old = before.pins.find((pin) => pin.report === name && pin.line === line);
       const distinct = [...new Set(seen)];
-      if (old !== undefined && old.rule !== "exact" && distinct.every((one) => pinHolds(old, one))) return recordOf(old);
+      if (old !== undefined && old.rule !== "exact" && distinct.every((one) => pinHolds(old, one))) return pinRecordOf(old);
       if (distinct.length === 1) return { line, outcome: distinct[0] ?? "" };
       const template = measuredTemplate(distinct);
       if (template !== undefined) return { line, measured: template, reason: `The outcome holds a measured time. ${String(runs.length)} runs gave ${String(distinct.length)} different times.` };
@@ -294,7 +294,7 @@ export function pinsFromRuns(runs: readonly RunReports[], skip: readonly PinSkip
 }
 
 /** This function gives the record of the file for the pin `pin`. */
-function recordOf(pin: OutcomePin): PinRecord {
+function pinRecordOf(pin: OutcomePin): PinRecord {
   const reason = pin.reason === undefined ? {} : { reason: pin.reason };
   if (pin.rule === "one-of") return { line: pin.line, oneOf: pin.outcomes, ...reason };
   if (pin.rule === "measured") return { line: pin.line, measured: pin.outcomes[0] ?? "", ...reason };
