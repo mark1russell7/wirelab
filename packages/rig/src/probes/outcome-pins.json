@@ -3352,7 +3352,7 @@
       },
       {
         "line": "engine.io-client/fetch-cookie | same-origin cookie | fetch transport | the Fetch transport with withCredentials false, on the origin of the page",
-        "outcome": "value [\"handshake: no cookie\",\"poll: no cookie\",\"post: no cookie\"]"
+        "outcome": "value [\"handshake: no cookie\",\"poll: no cookie\",\"post: cookie lb_route=node-a\"]"
       }
     ],
     "c049-credential-paths": [
