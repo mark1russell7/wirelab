@@ -40,7 +40,7 @@ describe("C017: the adapter and the catalog", () => {
 describe.runIf(rigEnabled)("C017 on @connectrpc/connect-web", () => {
   it("finds the known instance again: a bare prefix after the end marker ends with no error", async () => {
     const results = await runProbe(connectWebTargets);
-    writeReport(results);
+    writeReport(results, "connect-web");
     // The known instance: the candidate c10 of the W16 review of connect-web 2.3.0.
     expect(failLines(results)).toEqual(expect.arrayContaining([...CONNECT_WEB_KNOWN_FAILS]));
     // Each cut inside the stream gives an error. Only the cuts after the end marker are known to fail.

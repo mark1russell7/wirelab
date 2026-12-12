@@ -1,0 +1,3627 @@
+{
+  "sources": [
+    {
+      "run": 47847663249,
+      "date": "2026-12-07"
+    },
+    {
+      "run": 47866803498,
+      "date": "2026-12-07"
+    },
+    {
+      "run": 48009434915,
+      "date": "2026-12-08"
+    },
+    {
+      "run": 48009544278,
+      "date": "2026-12-08"
+    },
+    {
+      "run": 48020134409,
+      "date": "2026-12-08"
+    },
+    {
+      "run": 48024390505,
+      "date": "2026-12-08"
+    },
+    {
+      "run": 48936495504,
+      "date": "2026-12-12"
+    },
+    {
+      "run": 48965677031,
+      "date": "2026-12-12"
+    }
+  ],
+  "skip": [
+    {
+      "prefix": "arm-",
+      "reason": "A report of an arm comes from a run of a probe on the base commit or on the commit of the fix of one package. The test of the arm checks its fails, and CI runs the arms in another workflow."
+    }
+  ],
+  "reports": {
+    "apache-arrow": [
+      {
+        "line": "apache-arrow/table-from-ipc | first | 1 byte into the prefix | 8 | 1",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | after the end marker | 1 byte into the prefix | 8 | 1",
+        "outcome": "value [\"1\",\"2\",\"3\",\"1\",\"2\",\"3\"]"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | middle | 1 byte into the prefix | 8 | 1",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | first | prefix width - 1 | 8 | 7",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | after the end marker | prefix width - 1 | 8 | 7",
+        "outcome": "value [\"1\",\"2\",\"3\",\"1\",\"2\",\"3\"]"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | middle | prefix width - 1 | 8 | 7",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | first | after the full prefix with 0 payload bytes | 8 | 8",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | after the end marker | after the full prefix with 0 payload bytes | 8 | 8",
+        "outcome": "value [\"1\",\"2\",\"3\",\"1\",\"2\",\"3\"]"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | middle | after the full prefix with 0 payload bytes | 8 | 8",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | first | at a field boundary of the prefix | 8 | 4",
+        "outcome": "value []"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | after the end marker | at a field boundary of the prefix | 8 | 4",
+        "outcome": "value [\"1\",\"2\",\"3\",\"1\",\"2\",\"3\"]"
+      },
+      {
+        "line": "apache-arrow/table-from-ipc | middle | at a field boundary of the prefix | 8 | 4",
+        "outcome": "value []"
+      }
+    ],
+    "aws-sdk-s3": [
+      {
+        "line": "aws-sdk/s3-select-object-content | first | 1 byte into the prefix | 4 | 1",
+        "outcome": "value []"
+      },
+      {
+        "line": "aws-sdk/s3-select-object-content | after the end marker | 1 byte into the prefix | 4 | 1",
+        "outcome": "value [\"Records a,b\",\"Records c,d\",\"End\"]"
+      },
+      {
+        "line": "aws-sdk/s3-select-object-content | middle | 1 byte into the prefix | 4 | 1",
+        "outcome": "value [\"Records a,b\"]"
+      },
+      {
+        "line": "aws-sdk/s3-select-object-content | first | prefix width - 1 | 4 | 3",
+        "outcome": "value []"
+      },
+      {
+        "line": "aws-sdk/s3-select-object-content | after the end marker | prefix width - 1 | 4 | 3",
+        "outcome": "value [\"Records a,b\",\"Records c,d\",\"End\"]"
+      },
+      {
+        "line": "aws-sdk/s3-select-object-content | middle | prefix width - 1 | 4 | 3",
+        "outcome": "value [\"Records a,b\"]"
+      }
+    ],
+    "c001": [
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"constructor\"} with HTTP 500",
+        "outcome": "error not a code (function): function Object() { [native code] }: [function Object() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"constructor\"}}",
+        "outcome": "error not a code (function): function Object() { [native code] }: [function Object() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"__proto__\"} with HTTP 500",
+        "outcome": "error not a code (object): [object Object]: [[object Object]] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"__proto__\"}}",
+        "outcome": "error not a code (object): [object Object]: [[object Object]] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"toString\"} with HTTP 500",
+        "outcome": "error not a code (function): function toString() { [native code] }: [function toString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"toString\"}}",
+        "outcome": "error not a code (function): function toString() { [native code] }: [function toString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"valueOf\"} with HTTP 500",
+        "outcome": "error not a code (function): function valueOf() { [native code] }: [function valueOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"valueOf\"}}",
+        "outcome": "error not a code (function): function valueOf() { [native code] }: [function valueOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"hasOwnProperty\"} with HTTP 500",
+        "outcome": "error not a code (function): function hasOwnProperty() { [native code: [function hasOwnProperty() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"hasOwnProperty\"}}",
+        "outcome": "error not a code (function): function hasOwnProperty() { [native code: [function hasOwnProperty() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"isPrototypeOf\"} with HTTP 500",
+        "outcome": "error not a code (function): function isPrototypeOf() { [native code]: [function isPrototypeOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"isPrototypeOf\"}}",
+        "outcome": "error not a code (function): function isPrototypeOf() { [native code]: [function isPrototypeOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"propertyIsEnumerable\"} with HTTP 500",
+        "outcome": "error not a code (function): function propertyIsEnumerable() { [nativ: [function propertyIsEnumerable() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"propertyIsEnumerable\"}}",
+        "outcome": "error not a code (function): function propertyIsEnumerable() { [nativ: [function propertyIsEnumerable() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"__defineGetter__\"} with HTTP 500",
+        "outcome": "error not a code (function): function __defineGetter__() { [native co: [function __defineGetter__() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"__defineGetter__\"}}",
+        "outcome": "error not a code (function): function __defineGetter__() { [native co: [function __defineGetter__() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"toLocaleString\"} with HTTP 500",
+        "outcome": "error not a code (function): function toLocaleString() { [native code: [function toLocaleString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"toLocaleString\"}}",
+        "outcome": "error not a code (function): function toLocaleString() { [native code: [function toLocaleString() { [native code] }] boom"
+      }
+    ],
+    "c001-container": [
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"constructor\"} with HTTP 500",
+        "outcome": "error not a code (function): function Object() { [native code] }: [function Object() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"constructor\"}}",
+        "outcome": "error not a code (function): function Object() { [native code] }: [function Object() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"__proto__\"} with HTTP 500",
+        "outcome": "error not a code (object): [object Object]: [[object Object]] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"__proto__\"}}",
+        "outcome": "error not a code (object): [object Object]: [[object Object]] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"toString\"} with HTTP 500",
+        "outcome": "error not a code (function): function toString() { [native code] }: [function toString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"toString\"}}",
+        "outcome": "error not a code (function): function toString() { [native code] }: [function toString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"valueOf\"} with HTTP 500",
+        "outcome": "error not a code (function): function valueOf() { [native code] }: [function valueOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"valueOf\"}}",
+        "outcome": "error not a code (function): function valueOf() { [native code] }: [function valueOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"hasOwnProperty\"} with HTTP 500",
+        "outcome": "error not a code (function): function hasOwnProperty() { [native code: [function hasOwnProperty() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"hasOwnProperty\"}}",
+        "outcome": "error not a code (function): function hasOwnProperty() { [native code: [function hasOwnProperty() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"isPrototypeOf\"} with HTTP 500",
+        "outcome": "error not a code (function): function isPrototypeOf() { [native code]: [function isPrototypeOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"isPrototypeOf\"}}",
+        "outcome": "error not a code (function): function isPrototypeOf() { [native code]: [function isPrototypeOf() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"propertyIsEnumerable\"} with HTTP 500",
+        "outcome": "error not a code (function): function propertyIsEnumerable() { [nativ: [function propertyIsEnumerable() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"propertyIsEnumerable\"}}",
+        "outcome": "error not a code (function): function propertyIsEnumerable() { [nativ: [function propertyIsEnumerable() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"__defineGetter__\"} with HTTP 500",
+        "outcome": "error not a code (function): function __defineGetter__() { [native co: [function __defineGetter__() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"__defineGetter__\"}}",
+        "outcome": "error not a code (function): function __defineGetter__() { [native co: [function __defineGetter__() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-unary | unary error body {\"code\":\"toLocaleString\"} with HTTP 500",
+        "outcome": "error not a code (function): function toLocaleString() { [native code: [function toLocaleString() { [native code] }] boom"
+      },
+      {
+        "line": "connect-web/connect-stream | EndStreamResponse {\"error\":{\"code\":\"toLocaleString\"}}",
+        "outcome": "error not a code (function): function toLocaleString() { [native code: [function toLocaleString() { [native code] }] boom"
+      }
+    ],
+    "c001-keys": [
+      {
+        "line": "pusher-js/channel | key \"constructor\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"__proto__\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"toString\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"valueOf\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"hasOwnProperty\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"isPrototypeOf\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"__defineGetter__\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "pusher-js/channel | key \"toLocaleString\"",
+        "outcome": "value [\"subscribe channel.subscribe is not a function\",\"subscribed []\",\"events 0\"]"
+      },
+      {
+        "line": "signalr/client-method | key \"constructor\"",
+        "outcome": "value [\"on this._methods[methodName].indexOf is not a function\"]"
+      },
+      {
+        "line": "signalr/client-method | key \"__proto__\"",
+        "outcome": "value [\"on this._methods[methodName].indexOf is not a function\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"constructor\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function Object() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"__proto__\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://[object Object].example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"toString\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"valueOf\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"hasOwnProperty\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"isPrototypeOf\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"__defineGetter__\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/variable | key \"toLocaleString\"",
+        "outcome": "value [\"defined error EXT-X-DEFINE duplicate Variable Name declarations: \\\"<key>\\\"\",\"defined uri https://function <key>() { [native code] }.example/segment.ts\",\"undefined error Missing preceding EXT-X-DEFINE tag for Variable Reference: \\\"<key>\\\"\"]"
+      },
+      {
+        "line": "hls.js/date-range | key \"constructor\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"__proto__\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"toString\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"valueOf\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"hasOwnProperty\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"isPrototypeOf\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"propertyIsEnumerable\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"__defineGetter__\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "hls.js/date-range | key \"toLocaleString\"",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'getTime')"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"constructor\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"__proto__\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"toString\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"valueOf\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"hasOwnProperty\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"isPrototypeOf\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"propertyIsEnumerable\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"__defineGetter__\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-event-type | key \"toLocaleString\"",
+        "outcome": "error TypeError: eventStreamSchema.isStructSchema is not a function"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"constructor\"",
+        "outcome": "value [\"key \\\"afunction Object() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"toString\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"valueOf\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"hasOwnProperty\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"isPrototypeOf\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "aws-sdk/s3-xml-entity | key \"toLocaleString\"",
+        "outcome": "value [\"key \\\"afunction <key>() { [native code] }b\\\"\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"constructor\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"__proto__\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"toString\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"valueOf\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"hasOwnProperty\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"isPrototypeOf\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"__defineGetter__\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "bson/fields-as-raw | key \"toLocaleString\"",
+        "outcome": "value [\"field [{\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[12,0,0,0,16,120,0,1,0,0,0,0]}]\",\"plain [{\\\"z\\\":3}]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"constructor\"",
+        "outcome": "value [\"not an Error: [object String]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"__proto__\"",
+        "outcome": "error TypeError: errors[data[0]] is not a function"
+      },
+      {
+        "line": "msgpackr/error-name | key \"toString\"",
+        "outcome": "value [\"not an Error: [object String]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"valueOf\"",
+        "outcome": "value [\"not an Error: [object Object]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"hasOwnProperty\"",
+        "outcome": "value [\"not an Error: [object Boolean]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"isPrototypeOf\"",
+        "outcome": "value [\"not an Error: [object Boolean]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"not an Error: [object Boolean]\"]"
+      },
+      {
+        "line": "msgpackr/error-name | key \"__defineGetter__\"",
+        "outcome": "error TypeError: Object.prototype.<key>: Expecting function"
+      },
+      {
+        "line": "msgpackr/error-name | key \"toLocaleString\"",
+        "outcome": "value [\"not an Error: [object String]\"]"
+      },
+      {
+        "line": "stompjs/message | key \"constructor\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"__proto__\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"toString\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"valueOf\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"hasOwnProperty\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"isPrototypeOf\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"__defineGetter__\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/message | key \"toLocaleString\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"constructor\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"__proto__\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"toString\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"valueOf\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"hasOwnProperty\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"isPrototypeOf\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"propertyIsEnumerable\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"__defineGetter__\"",
+        "outcome": "value [\"unhandled []\"]"
+      },
+      {
+        "line": "stompjs/receipt | key \"toLocaleString\"",
+        "outcome": "value [\"unhandled []\"]"
+      }
+    ],
+    "c002-container": [
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (object)",
+        "outcome": "value [\"keys\",\"prototype an object with the own keys isAdmin\"]"
+      },
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (null)",
+        "outcome": "value [\"keys\",\"prototype null\"]"
+      }
+    ],
+    "c002-proto-keys": [
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (object)",
+        "outcome": "value [\"keys\",\"prototype an object with the own keys isAdmin\"]"
+      },
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (null)",
+        "outcome": "value [\"keys\",\"prototype null\"]"
+      }
+    ],
+    "c002-proto-keys-wire": [
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (object)",
+        "outcome": "value [\"keys\",\"prototype an object with the own keys isAdmin\"]"
+      },
+      {
+        "line": "bson/proto-keys | record fields | EJSON.parse of a DBRef with the key __proto__ (null)",
+        "outcome": "value [\"keys\",\"prototype null\"]"
+      }
+    ],
+    "c003": [
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | HTTP 503, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | HTTP 503, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | HTTP 503, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | HTTP 503, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      }
+    ],
+    "c003-causes": [
+      {
+        "line": "rxjs/websocket-codec | the serializer throws Error(boom) on next()",
+        "outcome": "error TypeError: WebSocketSubject.error must be called with an object with an error code, and an optional reason: { code: number, reason: string }"
+      },
+      {
+        "line": "mqtt/publish-after-end | publish() with QoS 1 after end(), reconnectPeriod 0",
+        "outcome": "error TypeError: Cannot read properties of null (reading 'set')"
+      },
+      {
+        "line": "mqtt/end-before-connect | end() of a new client with manualConnect",
+        "outcome": "error TypeError: Cannot read properties of undefined (reading 'on')"
+      },
+      {
+        "line": "bson/cut-int64 | deserialize of a cut int64 value with useBigInt64",
+        "outcome": "error RangeError: The number NaN cannot be converted to a BigInt because it is not an integer"
+      },
+      {
+        "line": "graphql-request/bigint-variable | a GraphQL error in the reply, with the variable n: 1n",
+        "outcome": "error TypeError: Do not know how to serialize a BigInt"
+      },
+      {
+        "line": "realtime-js/broadcast-bigint | send() of a broadcast with a BigInt in the payload, on a joined channel",
+        "outcome": "error Error: tried to push 'broadcast' to 'realtime:room' before joining. Use channel.subscribe() before pushing events"
+      },
+      {
+        "line": "partysocket/close-code | close(1001) of an open ReconnectingWebSocket of partysocket/ws",
+        "outcome": "value [\"no error\"]"
+      }
+    ],
+    "c003-container": [
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | HTTP 503, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | HTTP 503, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | HTTP 503, grpc-message \"50% off\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | HTTP 503, grpc-message \"bad %E2 byte\"",
+        "outcome": "error Unknown: [unknown] URI malformed"
+      }
+    ],
+    "c004-container": [
+      {
+        "line": "realtime-js/timers | disconnect() after an open socket",
+        "outcome": "settled (disconnect() resolved with ok), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "partysocket/backoff | close() after the error of a refused upgrade",
+        "outcome": "settled (error event, then close()), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "sockjs-client/timers | close() while xhr-streaming connects",
+        "outcome": "settled (close() while xhr-streaming connects, then a close event), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s",
+        "measured": "settled (close 2000 All transports failed at {ms} ms), 1 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The probe measures the end of the worker after the report, so the time changes from run to run. SockJS also gives the time of its fail in the close reason."
+      },
+      {
+        "line": "sockjs-client/info | close() before the timer that starts the request of /info",
+        "measured": "settled (close event, 1 requests of /info after close()), 1 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The probe measures the end of the worker after the report, so the time changes from run to run."
+      },
+      {
+        "line": "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100",
+        "outcome": "settled (connecting_in event, then disconnect()), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s",
+        "outcome": "settled (deactivate() resolved before CONNECTED), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "stompjs/heartbeat | heartbeat lost, and the peer stops reading",
+        "outcome": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended 2 ms after the report"
+      }
+    ],
+    "c004-drains": [
+      {
+        "line": "realtime-js/timers | httpSend with a fetch that rejects",
+        "outcome": "settled (httpSend rejected: fetch failed), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "realtime-js/timers | disconnect() after an open socket",
+        "outcome": "settled (disconnect() resolved with ok), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "partysocket/backoff | close() after the error of a refused upgrade",
+        "outcome": "settled (error event, then close()), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "sockjs-client/timers | close() while xhr-streaming connects",
+        "outcome": "settled (close() while xhr-streaming connects, then a close event), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "sockjs-client/fallback | websocket fails after 1 s, xhr-polling opens after 1.5 s",
+        "measured": "settled (close 2000 All transports failed at {ms} ms), 1 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The probe measures the end of the worker after the report, so the time changes from run to run. SockJS also gives the time of its fail in the close reason."
+      },
+      {
+        "line": "sockjs-client/info | close() before the timer that starts the request of /info",
+        "measured": "settled (close event, 1 requests of /info after close()), 1 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The probe measures the end of the worker after the report, so the time changes from run to run."
+      },
+      {
+        "line": "pusher-js/reconnect | disconnect() while the client waits to reconnect after the close code 4100",
+        "outcome": "settled (connecting_in event, then disconnect()), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "stompjs/connect | deactivate() before CONNECTED, with a connectionTimeout of 5 s",
+        "outcome": "settled (deactivate() resolved before CONNECTED), the worker was alive 1500 ms after the report, with Timeout"
+      },
+      {
+        "line": "stompjs/heartbeat | heartbeat lost, and the peer stops reading",
+        "measured": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The probe measures the end of the worker after the report, so the time changes from run to run."
+      }
+    ],
+    "c005-container": [
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the long poll",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the close POST",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | connecting | the peer holds the handshake",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      }
+    ],
+    "c005-open-resources": [
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the long poll",
+        "outcome": "value [\"in flight long poll\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the close POST",
+        "outcome": "value [\"in flight close POST\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | connecting | the peer holds the handshake",
+        "outcome": "value [\"in flight handshake\"]"
+      },
+      {
+        "line": "@microsoft/signalr/sse-connect | connecting | an error before the open",
+        "outcome": "value [\"start an error\",\"EventSource 1 open\"]"
+      }
+    ],
+    "c005-open-resources-wire": [
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the long poll",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | open | the peer holds the close POST",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-close | connecting | the peer holds the handshake",
+        "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      }
+    ],
+    "c006-container": [
+      {
+        "line": "graphql-ws/iterate | iterator throw() | iterate() and throw()",
+        "outcome": "value [\"growth 19\",\"connections growth 0\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/connect | reconnect | connect() and disconnect()",
+        "outcome": "value [\"growth 19\",\"connections growth 0\"]"
+      }
+    ],
+    "c006-kept-registrations": [
+      {
+        "line": "graphql-ws/iterate | iterator throw() | iterate() and throw()",
+        "outcome": "value [\"growth 19\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/connect | reconnect | connect() and disconnect()",
+        "outcome": "value [\"growth 19\"]"
+      }
+    ],
+    "c006-kept-registrations-wire": [
+      {
+        "line": "graphql-ws/iterate | iterator throw() | iterate() and throw()",
+        "outcome": "value [\"growth 19\",\"connections growth 0\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/connect | reconnect | connect() and disconnect()",
+        "outcome": "value [\"growth 19\",\"connections growth 0\"]"
+      }
+    ],
+    "c007-container": [
+      {
+        "line": "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops",
+        "outcome": "pending (no outcome in 3000 ms)"
+      },
+      {
+        "line": "viem/subscribe | a WebSocket unsubscribe while the socket is closed",
+        "outcome": "pending (no outcome in 3000 ms)"
+      }
+    ],
+    "c007-settles": [
+      {
+        "line": "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops",
+        "outcome": "pending (no outcome in 3000 ms)"
+      },
+      {
+        "line": "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects",
+        "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum",
+        "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "viem/subscribe | an IPC subscribe that the peer cuts",
+        "outcome": "pending (no outcome in 3000 ms)"
+      },
+      {
+        "line": "viem/subscribe | a WebSocket unsubscribe while the socket is closed",
+        "outcome": "pending (no outcome in 3000 ms)"
+      },
+      {
+        "line": "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()",
+        "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()",
+        "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK",
+        "outcome": "pending (no outcome in 2000 ms)"
+      }
+    ],
+    "c008-container": [
+      {
+        "line": "realtime-js/socket | a binary frame of kind 9, which the client does not know",
+        "outcome": "settled (the channel got the broadcast ok), uncaughtException TypeError: Cannot destructure property 'topic' of 'msg' as it is undefined."
+      },
+      {
+        "line": "realtime-js/socket | a text frame that is not JSON",
+        "outcome": "settled (the channel got the broadcast ok), uncaughtException SyntaxError: Unexpected token 'h', \"this is not JSON\" is not valid JSON"
+      },
+      {
+        "line": "engine.io-client/handshake | an open packet that is not JSON",
+        "outcome": "not settled (no outcome in 3000 ms), uncaughtException SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "line": "engine.io-client/handshake | an open packet with the JSON value null",
+        "outcome": "not settled (no outcome in 3000 ms), uncaughtException TypeError: Cannot read properties of null (reading 'sid')"
+      },
+      {
+        "line": "engine.io-client/handshake | a poll response whose body stops before its length",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection TypeError: terminated"
+      },
+      {
+        "line": "pusher-js/socket | a pusher:error with the code null",
+        "outcome": "not settled (no outcome in 3000 ms), no escape"
+      },
+      {
+        "line": "pusher-js/socket | a presence channel_data that is not JSON",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "line": "ethers/websocket | a frame that is not JSON",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection SyntaxError: Unexpected token 'h', \"this frame \"... is not valid JSON"
+      },
+      {
+        "line": "ethers/websocket | an eth_subscription message with no params",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection TypeError: Cannot read properties of undefined (reading 'subscription')"
+      }
+    ],
+    "c008-escapes": [
+      {
+        "line": "realtime-js/socket | a binary frame of kind 9, which the client does not know",
+        "outcome": "settled (the channel got the broadcast ok), uncaughtException TypeError: Cannot destructure property 'topic' of 'msg' as it is undefined."
+      },
+      {
+        "line": "realtime-js/socket | a text frame that is not JSON",
+        "outcome": "settled (the channel got the broadcast ok), uncaughtException SyntaxError: Unexpected token 'h', \"this is not JSON\" is not valid JSON"
+      },
+      {
+        "line": "engine.io-client/handshake | an open packet that is not JSON",
+        "outcome": "not settled (no outcome in 3000 ms), uncaughtException SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "line": "engine.io-client/handshake | an open packet with the JSON value null",
+        "outcome": "not settled (no outcome in 3000 ms), uncaughtException TypeError: Cannot read properties of null (reading 'sid')"
+      },
+      {
+        "line": "engine.io-client/handshake | a poll response whose body stops before its length",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection TypeError: terminated"
+      },
+      {
+        "line": "pusher-js/socket | a pusher:error with the code null",
+        "outcome": "not settled (no outcome in 3000 ms), no escape"
+      },
+      {
+        "line": "pusher-js/socket | a presence channel_data that is not JSON",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+      },
+      {
+        "line": "partysocket/url-provider | a URL provider that rejects with undefined",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection TypeError: Cannot read properties of undefined (reading 'message')"
+      },
+      {
+        "line": "partysocket/url-provider | a URL provider that rejects with null",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection TypeError: Cannot read properties of null (reading 'message')"
+      },
+      {
+        "line": "viem/ipc | a reply of eth_chainId that is JSON with no value",
+        "outcome": "settled (rejected TimeoutError), uncaughtException SyntaxError: Unexpected token '}', ...\",\"result\":}\" is not valid JSON"
+      },
+      {
+        "line": "ethers/websocket | a frame that is not JSON",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection SyntaxError: Unexpected token 'h', \"this frame \"... is not valid JSON"
+      },
+      {
+        "line": "ethers/websocket | an eth_subscription message with no params",
+        "outcome": "not settled (no outcome in 2000 ms), unhandledRejection TypeError: Cannot read properties of undefined (reading 'subscription')"
+      },
+      {
+        "line": "tus-js-client/url-storage | an upload that starts with a creation request, and a URL storage that rejects",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection Error: the URL storage is full"
+      },
+      {
+        "line": "tus-js-client/url-storage | an upload that starts with a resume of a known URL, and a URL storage that rejects",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection Error: the URL storage is full"
+      },
+      {
+        "line": "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects",
+        "outcome": "settled (onSuccess), unhandledRejection Error: the URL storage is full"
+      }
+    ],
+    "c009-thrown-values": [
+      {
+        "line": "birpc/thrown-value | remote function | throws undefined",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "birpc/thrown-value | remote function | throws null",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "birpc/thrown-value | remote function | throws 0",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "birpc/thrown-value | remote function | throws ''",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "birpc/thrown-value | remote function | throws false",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "birpc/thrown-value | remote function | Promise.reject() with no reason",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@microsoft/signalr/transport-send | transport send | calls while the socket closes",
+        "outcome": "value [\"invoke rejects a string\",\"send rejects a string\"]"
+      }
+    ],
+    "c010-callback-throws": [
+      {
+        "line": "partysocket/handler-throws | message | onmessage throws",
+        "outcome": "value [\"onmessage\"]"
+      },
+      {
+        "line": "@microsoft/signalr/onclose-throws | close | the first onclose throws",
+        "outcome": "value [\"onclose 1\"]"
+      },
+      {
+        "line": "sockjs-client/listener-throws | message | onmessage throws at the first message of a frame, on xhr-polling",
+        "outcome": "value [\"onmessage 1\",\"onmessage 1\",\"readyState 1\"]"
+      },
+      {
+        "line": "sockjs-client/listener-throws | message | the first listener throws at the first message of a frame, on xhr-polling",
+        "outcome": "value [\"onmessage 1\",\"listener 1 1\",\"onmessage 1\",\"listener 1 1\",\"readyState 1\"]"
+      }
+    ],
+    "c010-container": [
+      {
+        "line": "sockjs-client/listener-throws | message | onmessage throws at the first message of a frame, on xhr-polling",
+        "oneOf": [
+          "value [\"onmessage 1\",\"onmessage 1\",\"readyState 1\"]",
+          "value [\"onmessage 1\",\"readyState 1\"]"
+        ],
+        "reason": "The proxy splits the response of a poll into writes. The receiver of sockjs-client moves its buffer position only after the emit of a message. So each later chunk of the split gives the same message to the callback again, and the callback throws again. The count of chunks changes from run to run: 7 of 8 runs gave 2 calls of onmessage, and 1 run gave 1 call."
+      },
+      {
+        "line": "sockjs-client/listener-throws | message | the first listener throws at the first message of a frame, on xhr-polling",
+        "oneOf": [
+          "value [\"onmessage 1\",\"listener 1 1\",\"onmessage 1\",\"listener 1 1\",\"readyState 1\"]",
+          "value [\"onmessage 1\",\"listener 1 1\",\"readyState 1\"]"
+        ],
+        "reason": "The proxy splits the response of a poll into writes. The receiver of sockjs-client moves its buffer position only after the emit of a message. So each later chunk of the split gives the same message to the callback again, and the callback throws again. The count of chunks changes from run to run: 7 of 8 runs gave 2 calls of onmessage, and 1 run gave 1 call."
+      }
+    ],
+    "c011-container": [
+      {
+        "line": "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting",
+        "outcome": "value [\"values none\",\"complete\"]"
+      },
+      {
+        "line": "pusher-js/retry-timer | retry timer | connect() during the retry wait",
+        "outcome": "value [\"sockets 3\",\"socket 2 closed\"]"
+      },
+      {
+        "line": "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer",
+        "outcome": "value [\"acks on the new socket 1\"]"
+      }
+    ],
+    "c011-kind": [
+      {
+        "line": "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting",
+        "outcome": "value [\"values none\",\"complete\"]"
+      },
+      {
+        "line": "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer",
+        "outcome": "value [\"acks on the new socket 1\"]"
+      }
+    ],
+    "c011-late-events": [
+      {
+        "line": "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting",
+        "outcome": "value [\"values none\",\"complete\"]"
+      },
+      {
+        "line": "pusher-js/retry-timer | retry timer | connect() during the retry wait",
+        "outcome": "value [\"sockets 3\",\"socket 2 closed\"]"
+      },
+      {
+        "line": "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer",
+        "outcome": "value [\"acks on the new socket 1\"]"
+      }
+    ],
+    "c011-late-events-wire": [
+      {
+        "line": "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting",
+        "outcome": "value [\"values none\",\"complete\"]"
+      },
+      {
+        "line": "pusher-js/retry-timer | retry timer | connect() during the retry wait",
+        "outcome": "value [\"sockets 3\",\"socket 2 closed\"]"
+      },
+      {
+        "line": "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer",
+        "outcome": "value [\"acks on the new socket 1\"]"
+      }
+    ],
+    "c012-container": [
+      {
+        "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
+        "outcome": "value [\"sub a\",\"unsub b\",\"sub b\"]"
+      },
+      {
+        "line": "rxjs/websocket-buffer | buffered send | the first attempt fails, then retry()",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "pusher-js/resubscribe | unsubscribe | unsubscribe() of a pending subscription",
+        "outcome": "value [\"subscribe rig\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
+        "outcome": "value [\"publish t qos 2 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
+        "outcome": "value [\"invocations to the server 0\",\"invocations to the client 0\"]"
+      }
+    ],
+    "c012-kind": [
+      {
+        "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
+        "outcome": "value [\"sub a\",\"unsub b\",\"sub b\"]"
+      },
+      {
+        "line": "rxjs/websocket-buffer | buffered send | the first attempt fails, then retry()",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "pusher-js/resubscribe | unsubscribe | unsubscribe() of a pending subscription",
+        "outcome": "value [\"subscribe rig\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
+        "outcome": "value [\"publish t qos 2 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
+        "outcome": "value [\"invocations to the server 0\",\"invocations to the client 0\"]"
+      }
+    ],
+    "c012-reconnect-state": [
+      {
+        "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
+        "outcome": "value [\"sub a\",\"unsub b\",\"sub b\"]"
+      },
+      {
+        "line": "rxjs/websocket-buffer | buffered send | the first attempt fails, then retry()",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "pusher-js/resubscribe | unsubscribe | unsubscribe() of a pending subscription",
+        "outcome": "value [\"subscribe rig\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
+        "outcome": "value [\"publish t qos 2 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
+        "outcome": "value [\"invocations to the server 0\",\"invocations to the client 0\"]"
+      }
+    ],
+    "c012-reconnect-state-wire": [
+      {
+        "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
+        "outcome": "value [\"sub a\",\"unsub b\",\"sub b\"]"
+      },
+      {
+        "line": "rxjs/websocket-buffer | buffered send | the first attempt fails, then retry()",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "pusher-js/resubscribe | unsubscribe | unsubscribe() of a pending subscription",
+        "outcome": "value [\"subscribe rig\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
+        "outcome": "value [\"publish t qos 2 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
+        "outcome": "value [\"publish t qos 1 dup 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
+        "outcome": "value [\"invocations to the server 0\",\"invocations to the client 0\"]"
+      }
+    ],
+    "c013-container": [
+      {
+        "line": "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "partysocket/ws | reconnect() during a backoff wait of 10 s",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state open, 2 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() while the handshake request of polling waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close packet of the peer on WebSocket",
+        "outcome": "state open, 0 sessions on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "realtime-js/client | connect() while disconnect() closes the socket",
+        "outcome": "state closed, 0 sessions on the peer"
+      }
+    ],
+    "c013-kind": [
+      {
+        "line": "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "partysocket/ws | reconnect() during a backoff wait of 10 s",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state open, 2 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() while the handshake request of polling waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close packet of the peer on WebSocket",
+        "outcome": "state open, 0 sessions on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "realtime-js/client | connect() while disconnect() closes the socket",
+        "outcome": "state closed, 0 sessions on the peer"
+      }
+    ],
+    "c013-lifecycle": [
+      {
+        "line": "partysocket/ws | reconnect() of an open socket whose shouldReconnectOnClose refuses the code 1000",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "partysocket/ws | reconnect() during a backoff wait of 10 s",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | connect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state open, 2 sessions on the peer"
+      },
+      {
+        "line": "socket.io-client/namespace | disconnect() while the CONNECT of the namespace waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() while the handshake request of polling waits for its reply",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | close() in the upgrade listener of a socket that upgrades to WebSocket",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close packet of the peer on WebSocket",
+        "outcome": "state open, 0 sessions on the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a reset of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "engine.io-client/socket | a close frame of the probe WebSocket after its pong, while polling pauses, then a send",
+        "outcome": "state open, 1 session on the peer, the send did not reach the peer"
+      },
+      {
+        "line": "realtime-js/client | connect() while disconnect() closes the socket",
+        "outcome": "state closed, 0 sessions on the peer"
+      },
+      {
+        "line": "sockjs-client/page | close() while xhr-streaming waits for the load of the page",
+        "outcome": "state closed, 1 session on the peer"
+      },
+      {
+        "line": "tus-js-client/upload | abort(true) after start(), before the first request",
+        "outcome": "state open, 1 session on the peer"
+      },
+      {
+        "line": "tus-js-client-next/upload | abort(true) after start(), before the first request",
+        "outcome": "state open, 1 session on the peer"
+      },
+      {
+        "line": "aws-amplify/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it",
+        "outcome": "state closed, 2 sessions on the peer"
+      },
+      {
+        "line": "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it",
+        "outcome": "state open, 2 sessions on the peer"
+      }
+    ],
+    "c013-sequences": [
+      {
+        "line": "engine.io-client/socket | random sequences: close() and close packets of the peer, on a socket that opens on polling and upgrades to WebSocket",
+        "outcome": "[[peer close packet, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer"
+      },
+      {
+        "line": "realtime-js/client | random sequences: connect() and disconnect() of a RealtimeClient, with no wait for the promise of disconnect()",
+        "outcome": "[[close, connect, settle]]: expected state open, 1 session on the peer, observed state closed, 0 sessions on the peer"
+      }
+    ],
+    "c014-container": [
+      {
+        "line": "rxjs/websocket-close | close by unsubscribe | unsubscribe() of the last subscriber after the open",
+        "outcome": "value [\"open\",\"close 1005 \\\"\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-node | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-node | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the first tick after the constructor",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() while the URL provider is pending",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-browser | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\",\"error\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
+        "outcome": "value [\"error\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | close() while connecting | close() while xhr-streaming waits for its open frame",
+        "outcome": "value [\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      }
+    ],
+    "c014-terminal-events": [
+      {
+        "line": "rxjs/websocket-close | close by unsubscribe | unsubscribe() of the last subscriber after the open",
+        "outcome": "value [\"open\",\"close 1005 \\\"\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-node | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-node | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the first tick after the constructor",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() while the URL provider is pending",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-browser | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\",\"error\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
+        "outcome": "value [\"error\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | close() while connecting | close() while xhr-streaming waits for its open frame",
+        "outcome": "value [\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      }
+    ],
+    "c015-close-args": [
+      {
+        "line": "rxjs/websocket-error-close | code 999 | error({ code, reason }) with 999 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | code 1005 | error({ code, reason }) with 1005 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | code 5000 | error({ code, reason }) with 5000 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | reason 124 ASCII bytes | error({ code, reason }) with 1000, 124 ASCII bytes after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 0 | close(0) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code NaN | close(NaN) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 999 | close(999) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 1005 | close(1005) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 2999 | close(2999) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 5000 | close(5000) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | reason 124 ASCII bytes | close(1000, 124 ASCII bytes) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "sockjs-client/close-args | code 0 | close(0) after the open on xhr-streaming",
+        "outcome": "value [\"returns\",\"closing or closed\",\"close 1000 with 14 bytes\"]"
+      },
+      {
+        "line": "sockjs-client/close-args | code NaN | close(NaN) after the open on xhr-streaming",
+        "outcome": "value [\"returns\",\"closing or closed\",\"close 1000 with 14 bytes\"]"
+      }
+    ],
+    "c015-container": [
+      {
+        "line": "rxjs/websocket-error-close | code 999 | error({ code, reason }) with 999 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | code 1005 | error({ code, reason }) with 1005 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | code 5000 | error({ code, reason }) with 5000 after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "rxjs/websocket-error-close | reason 124 ASCII bytes | error({ code, reason }) with 1000, 124 ASCII bytes after the open",
+        "outcome": "value [\"a throw escapes\",\"the socket stays open\",\"no close frame\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 0 | close(0) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code NaN | close(NaN) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 999 | close(999) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 1005 | close(1005) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 2999 | close(2999) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | code 5000 | close(5000) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "partysocket/close-args | reason 124 ASCII bytes | close(1000, 124 ASCII bytes) after the open",
+        "outcome": "value [\"returns\",\"closing or closed\",\"the peer gets a message\"]"
+      },
+      {
+        "line": "sockjs-client/close-args | code 0 | close(0) after the open on xhr-streaming",
+        "outcome": "value [\"returns\",\"closing or closed\",\"close 1000 with 14 bytes\"]"
+      },
+      {
+        "line": "sockjs-client/close-args | code NaN | close(NaN) after the open on xhr-streaming",
+        "outcome": "value [\"returns\",\"closing or closed\",\"close 1000 with 14 bytes\"]"
+      }
+    ],
+    "c016": [
+      {
+        "line": "connect-web/connect-stream | end-of-stream frame | data",
+        "outcome": "value [\"a\",\"b\",\"a\"] trailers []"
+      },
+      {
+        "line": "connect-web/connect-stream | end-of-stream frame | trailer",
+        "outcome": "value [\"a\",\"b\"] trailers []"
+      },
+      {
+        "line": "connect-web/connect-stream | second end-of-stream | data",
+        "outcome": "value [\"a\",\"b\",\"a\"] trailers []"
+      }
+    ],
+    "c016-container": [
+      {
+        "line": "connect-web/connect-stream | end-of-stream frame | data",
+        "outcome": "value [\"a\",\"b\",\"a\"] trailers []"
+      },
+      {
+        "line": "connect-web/connect-stream | end-of-stream frame | trailer",
+        "outcome": "value [\"a\",\"b\"] trailers []"
+      },
+      {
+        "line": "connect-web/connect-stream | second end-of-stream | data",
+        "outcome": "value [\"a\",\"b\",\"a\"] trailers []"
+      }
+    ],
+    "c016-sessions": [
+      {
+        "line": "sockjs-client/websocket | local close() | message batch | inbound | websocket",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\",\"message late\"]}"
+      },
+      {
+        "line": "sockjs-client/xhr-streaming | local close() | message batch | inbound | xhr-streaming",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\",\"message late\"]}"
+      },
+      {
+        "line": "sockjs-client/xhr-polling | local close() | message batch | inbound | xhr-polling",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\",\"message late\"]}"
+      },
+      {
+        "line": "sockjs-client/eventsource | local close() | message batch | inbound | eventsource",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\",\"message late\"]}"
+      },
+      {
+        "line": "signalr/hub-connection | completion of the peer | data | outbound | invoke with an upload",
+        "outcome": "{\"before\":[\"item 1\"],\"late\":[\"item late\"]}"
+      },
+      {
+        "line": "signalr/hub-connection | completion of the peer | trailer | outbound | invoke with an upload",
+        "outcome": "{\"before\":[\"item 1\"],\"late\":[\"completion\"]}"
+      },
+      {
+        "line": "signalr/hub-connection | local close() | data | outbound | stream with an upload, dispose()",
+        "outcome": "{\"before\":[\"item 1\"],\"late\":[\"item late\"]}"
+      },
+      {
+        "line": "signalr/hub-connection | local close() | trailer | outbound | stream with an upload, dispose()",
+        "outcome": "{\"before\":[\"item 1\"],\"late\":[\"completion\"]}"
+      },
+      {
+        "line": "graphql-ws/server | completion of the peer | data | outbound | query, id re-used",
+        "outcome": "{\"before\":[\"next {\\\"slow\\\":10}\"],\"late\":[\"next {\\\"slow\\\":300}\"]}"
+      },
+      {
+        "line": "graphql-ws/server | completion of the peer | trailer | outbound | query, id re-used",
+        "outcome": "{\"before\":[\"next {\\\"slow\\\":10}\"],\"late\":[\"complete null\"]}"
+      },
+      {
+        "line": "graphql-ws/server | completion of the peer | data | outbound | subscription, id re-used",
+        "outcome": "{\"before\":[\"next {\\\"slow\\\":10}\"],\"late\":[\"next {\\\"ticks\\\":300}\"]}"
+      },
+      {
+        "line": "graphql-ws/server | completion of the peer | data | outbound | subscription, id not re-used",
+        "outcome": "{\"before\":[\"next {\\\"slow\\\":10}\"],\"late\":[\"next {\\\"ticks\\\":300}\"]}"
+      },
+      {
+        "line": "graphql-ws/client | completion of the peer | data | inbound | same read",
+        "outcome": "{\"before\":[\"next 1\"],\"late\":[\"next late\"]}"
+      },
+      {
+        "line": "websocket/client | end-of-stream frame | data | inbound | same tick",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "websocket/client | end-of-stream frame | control frame | inbound | same tick",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"ping\"]}"
+      },
+      {
+        "line": "websocket/client | end-of-stream frame | control frame | outbound | same tick",
+        "outcome": "{\"before\":[\"text\"],\"late\":[\"pong\"]}"
+      },
+      {
+        "line": "websocket/client | end-of-stream frame | trailer | outbound | same tick",
+        "outcome": "{\"before\":[\"text\"],\"late\":[\"close\"]}"
+      }
+    ],
+    "c018-container": [
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a SparseTensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is 16 zero bytes, before the RecordBatch",
+        "outcome": "value [\"rows 0\",\"x []\"]"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17"
+      }
+    ],
+    "c018-frame-bounds": [
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a SparseTensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is 16 zero bytes, before the RecordBatch",
+        "outcome": "value [\"rows 0\",\"x []\"]"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      },
+      {
+        "line": "viem/ipc-frames | separator of a batch | the peer writes a stray closing brace before its first reply",
+        "outcome": "value [\"rejected TimeoutError\",\"rejected TimeoutError\",\"rejected TimeoutError\"]"
+      }
+    ],
+    "c018-frame-bounds-wire": [
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a SparseTensor message whose body is a RecordBatch message, before the RecordBatch",
+        "outcome": "value [\"rows 6\",\"x [666,777,888,1,2,3]\"]"
+      },
+      {
+        "line": "apache-arrow/stream-frames | declared length of a body | message that the reader skips | tableFromIPC of a Tensor message whose body is 16 zero bytes, before the RecordBatch",
+        "outcome": "value [\"rows 0\",\"x []\"]"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      },
+      {
+        "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      }
+    ],
+    "c019-container": [
+      {
+        "line": "viem/ws-resync | websocket | frame that is not JSON | valid frames follow | the peer sends a frame that is not JSON before its first reply",
+        "outcome": "value [\"rejected UnknownRpcError\",\"resolved 1\",\"resolved 1\",\"open sockets 2\"]"
+      }
+    ],
+    "c019-resync": [
+      {
+        "line": "viem/ipc-resync | ipc | stray closing brace | valid frames follow | the peer writes a stray closing brace before its first reply",
+        "outcome": "value [\"rejected TimeoutError\",\"rejected TimeoutError\",\"rejected TimeoutError\"]"
+      },
+      {
+        "line": "viem/ipc-resync | ipc | stray closing brace | chunk starts inside a payload | the peer writes a stray closing brace before its first reply, and splits that reply inside a value",
+        "outcome": "value [\"rejected TimeoutError\",\"rejected TimeoutError\",\"rejected TimeoutError\"]"
+      },
+      {
+        "line": "viem/ws-resync | websocket | frame that is not JSON | valid frames follow | the peer sends a frame that is not JSON before its first reply",
+        "outcome": "value [\"rejected UnknownRpcError\",\"resolved 1\",\"resolved 1\",\"open sockets 2\"]"
+      }
+    ],
+    "c020-apache-arrow": [
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | end past the body | the data of x ends 8 bytes after the body",
+        "outcome": "value [\"rows 4\",\"x: 25700, 0, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | end past the body | the last value offset of s ends 8 bytes after its data",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, ccc, dddd\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | end past the body | the batch and each column declare 6 rows, and the buffers hold 4",
+        "outcome": "value [\"rows 6\",\"x: 10, 20, 30, 40, undefined, undefined\",\"s: a, bb, ccc, dddd, , null\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | start past the data | the data of x starts 8 bytes after the body",
+        "outcome": "value [\"rows 4\",\"x: undefined, undefined, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | start past the data | the value 3 of s starts 8 bytes after its data",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, cccdddd\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000, \"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | size below the minimum | the data of x holds 2 of 4 values",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | size below the minimum | the value 2 of s has size -1",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, , bcccdddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | size below the minimum | the column x declares 2 rows in a batch of 4",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, null, null\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | size 0 | the data of x has length 0",
+        "outcome": "value [\"rows 4\",\"x: undefined, undefined, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | size 0 | the column x declares 0 rows in a batch of 4",
+        "outcome": "value [\"rows 4\",\"x: null, null, null, null\",\"s: a, bb, ccc, dddd\"]"
+      }
+    ],
+    "c020-container": [
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | end past the body | the data of x ends 8 bytes after the body",
+        "outcome": "value [\"rows 4\",\"x: 25700, 0, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | end past the body | the last value offset of s ends 8 bytes after its data",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, ccc, dddd\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | end past the body | the batch and each column declare 6 rows, and the buffers hold 4",
+        "outcome": "value [\"rows 6\",\"x: 10, 20, 30, 40, undefined, undefined\",\"s: a, bb, ccc, dddd, , null\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | start past the data | the data of x starts 8 bytes after the body",
+        "outcome": "value [\"rows 4\",\"x: undefined, undefined, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | start past the data | the value 3 of s starts 8 bytes after its data",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, cccdddd\\u0000\\u0000\\u0000\\u0000\\u0000\\u0000, \"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | size below the minimum | the data of x holds 2 of 4 values",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested field | size below the minimum | the value 2 of s has size -1",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, 30, 40\",\"s: a, bb, , bcccdddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | size below the minimum | the column x declares 2 rows in a batch of 4",
+        "outcome": "value [\"rows 4\",\"x: 10, 20, null, null\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | buffer of a column | size 0 | the data of x has length 0",
+        "outcome": "value [\"rows 4\",\"x: undefined, undefined, undefined, undefined\",\"s: a, bb, ccc, dddd\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-regions | nested container size | size 0 | the column x declares 0 rows in a batch of 4",
+        "outcome": "value [\"rows 4\",\"x: null, null, null, null\",\"s: a, bb, ccc, dddd\"]"
+      }
+    ],
+    "c021-apache-arrow": [
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | small file | the record batch block points at the dictionary batch",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | small file | the record batch block points at the schema",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB | the record batch block points at the dictionary batch",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB | the record batch block points at the schema",
+        "outcome": "timeout after 5000 ms"
+      }
+    ],
+    "c021-container": [
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | small file | the record batch block points at the dictionary batch",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | small file | the record batch block points at the schema",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB | the record batch block points at the dictionary batch",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "apache-arrow/ipc-loop | pointer to a block of another type | 1 MiB | the record batch block points at the schema",
+        "outcome": "timeout after 5000 ms"
+      }
+    ],
+    "c022-container": [
+      {
+        "line": "apache-arrow/ipc-endianness | stream | Schema.endianness Big, big-endian body | tableFromIPC",
+        "outcome": "value [\"x [16777216,33554432,50331648]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-endianness | file | Schema.endianness Big, big-endian body | tableFromIPC",
+        "outcome": "value [\"x [16777216,33554432,50331648]\"]"
+      }
+    ],
+    "c022-flags": [
+      {
+        "line": "apache-arrow/ipc-endianness | stream | Schema.endianness Big, big-endian body | tableFromIPC",
+        "outcome": "value [\"x [16777216,33554432,50331648]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-endianness | file | Schema.endianness Big, big-endian body | tableFromIPC",
+        "outcome": "value [\"x [16777216,33554432,50331648]\"]"
+      }
+    ],
+    "c023-container": [
+      {
+        "line": "apache-arrow/ipc-state | stream | dictionary never sent | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | stream | dictionary sent after use | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | stream | schema sent twice | tableFromIPC",
+        "outcome": "value [\"d [0,1,0]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | file | dictionary never sent | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | file | dictionary sent twice | tableFromIPC",
+        "outcome": "value [\"d [\\\"c\\\",null,null]\"]"
+      }
+    ],
+    "c023-state": [
+      {
+        "line": "apache-arrow/ipc-state | stream | dictionary never sent | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | stream | dictionary sent after use | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | stream | schema sent twice | tableFromIPC",
+        "outcome": "value [\"d [0,1,0]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | file | dictionary never sent | tableFromIPC",
+        "outcome": "value [\"d [null,null,null]\"]"
+      },
+      {
+        "line": "apache-arrow/ipc-state | file | dictionary sent twice | tableFromIPC",
+        "outcome": "value [\"d [\\\"c\\\",null,null]\"]"
+      }
+    ],
+    "c024-round-trips": [
+      {
+        "line": "bson/round-trip | regex flags | /a/s, serialize then deserialize",
+        "outcome": "value [\"flags \"]"
+      },
+      {
+        "line": "bson/round-trip | regex flags | /a/ims, serialize then deserialize",
+        "outcome": "value [\"flags im\"]"
+      },
+      {
+        "line": "bson/round-trip | typed array | Uint16Array, calculateObjectSize and serialize",
+        "outcome": "value [\"size 17\"]"
+      },
+      {
+        "line": "bson/round-trip | typed array | Float64Array, calculateObjectSize and serialize",
+        "outcome": "value [\"size 21\"]"
+      },
+      {
+        "line": "bson/round-trip | DataView | DataView, calculateObjectSize and serialize",
+        "outcome": "value [\"size 16\"]"
+      },
+      {
+        "line": "bson/round-trip | ArrayBuffer | ArrayBuffer, calculateObjectSize and serialize",
+        "outcome": "value [\"size 16\"]"
+      },
+      {
+        "line": "msgpackr/structured-clone | self reference | object, useRecords false",
+        "outcome": "error TypeError: targetProperties.entries is not a function or its return value is not iterable"
+      },
+      {
+        "line": "protobufjs/bytes-default | string default of bytes | \"test\", parse then resolve",
+        "outcome": "value [\"bytes b5 eb 2d\"]"
+      },
+      {
+        "line": "protobufjs/bytes-default | string default of bytes | \"abcd\", parse then resolve",
+        "outcome": "value [\"bytes 69 b7 1d\"]"
+      },
+      {
+        "line": "viem/trim | hex vs bytes | 0x1020 to the right, trim",
+        "outcome": "value [\"hex 0x0102\"]"
+      },
+      {
+        "line": "viem/trim | hex vs bytes | 0x1230 to the right, trim",
+        "outcome": "value [\"hex 0x0123\"]"
+      },
+      {
+        "line": "graphql-request/get | query text with # or , | \"C# tips\", method GET",
+        "outcome": "value [\"query query { x(s: \\\"C\"]"
+      },
+      {
+        "line": "graphql-request/get | query text with # or , | \"a, b\", method GET",
+        "outcome": "value [\"query query { x(s: \\\"a b\\\") }\"]"
+      },
+      {
+        "line": "graphql-request/get | query text with # or , | \"a  b\", method GET",
+        "outcome": "value [\"query query { x(s: \\\"a b\\\") }\"]"
+      }
+    ],
+    "c025-ranges": [
+      {
+        "line": "msgpackr/fixed-width | float32 | Infinity | unpack with useFloat32 DECIMAL_ROUND",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "msgpackr/fixed-width | float32 | -Infinity | unpack with useFloat32 DECIMAL_ROUND",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "msgpackr/fixed-width | float32 | NaN | unpack with useFloat32 DECIMAL_ROUND",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "msgpackr/fixed-width | float32 | Infinity | unpack with useFloat32 DECIMAL_FIT",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "msgpackr/fixed-width | float32 | -Infinity | unpack with useFloat32 DECIMAL_FIT",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "msgpackr/fixed-width | float32 | NaN | unpack with useFloat32 DECIMAL_FIT",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "hls.js/key-iv | 128-bit IV | Media Sequence Number 2^32+1 | no IV attribute",
+        "outcome": "value [\"IV 00000000000000000000000000000001\"]"
+      },
+      {
+        "line": "hls.js/key-iv | 128-bit IV | IV=0x1 | 1 hex digit",
+        "outcome": "value [\"IV 01\"]"
+      }
+    ],
+    "c026-scalars": [
+      {
+        "line": "bson/ejson | $numberInt | 2147483648 | EJSON.parse canonical",
+        "outcome": "value [\"-2147483648\"]"
+      },
+      {
+        "line": "bson/ejson | $numberInt | 12abc | EJSON.parse canonical",
+        "outcome": "value [\"0\"]"
+      },
+      {
+        "line": "bson/ejson | $numberInt | 12abc | EJSON.parse relaxed",
+        "outcome": "value [\"12\"]"
+      },
+      {
+        "line": "bson/ejson | $numberLong | 2^63 | EJSON.parse canonical",
+        "outcome": "value [\"-9223372036854775808\"]"
+      },
+      {
+        "line": "bson/ejson | $numberLong | 2^63 | EJSON.parse relaxed",
+        "outcome": "value [\"-9223372036854776000\"]"
+      },
+      {
+        "line": "bson/ejson | $timestamp | 2^32 | EJSON.parse canonical",
+        "outcome": "value [\"t 0 i 1\"]"
+      },
+      {
+        "line": "bson/ejson | $binary subType | 100 | EJSON.parse canonical",
+        "outcome": "value [\"subType 0 base64 AQID\"]"
+      },
+      {
+        "line": "bson/ejson | $binary subType | zz | EJSON.parse canonical",
+        "outcome": "value [\"subType 0 base64 AQID\"]"
+      },
+      {
+        "line": "bson/ejson | $binary base64 | !!!! | EJSON.parse canonical",
+        "outcome": "value [\"subType 0 base64 \"]"
+      }
+    ],
+    "c027-container": [
+      {
+        "line": "partysocket/room-url | path segment | \"?\" | the app gives the room lobby?role=admin",
+        "outcome": "value [\"segment parties\",\"segment main\",\"segment lobby\",\"query role=admin?_pk=wirelab\"]"
+      },
+      {
+        "line": "partysocket/room-url | path segment | \"#\" | the app gives the room lobby#admin",
+        "outcome": "value [\"no request\"]"
+      },
+      {
+        "line": "partysocket/room-url | path segment | \"?\" | the app gives the party chat?role=admin and the room lobby",
+        "outcome": "value [\"segment parties\",\"segment chat\",\"query role=admin/lobby?_pk=wirelab\"]"
+      },
+      {
+        "line": "tus-js-client/metadata | metadata key | \" \" | the app gives the keys filename and project name",
+        "outcome": "value [\"filename=report.txt\"]"
+      },
+      {
+        "line": "tus-js-client/metadata | metadata key | \",\" | the app gives the keys filename and owner,team",
+        "outcome": "value [\"filename=report.txt\",\"owner=\",\"team=ops\"]"
+      },
+      {
+        "line": "tus-js-client-next/metadata | metadata key | \" \" | the app gives the keys filename and project name",
+        "outcome": "value [\"filename=report.txt\"]"
+      },
+      {
+        "line": "tus-js-client-next/metadata | metadata key | \",\" | the app gives the keys filename and owner,team",
+        "outcome": "value [\"filename=report.txt\",\"owner=\",\"team=ops\"]"
+      }
+    ],
+    "c027-raw-fields": [
+      {
+        "line": "partysocket/room-url | path segment | \"?\" | the app gives the room lobby?role=admin",
+        "outcome": "value [\"segment parties\",\"segment main\",\"segment lobby\",\"query role=admin?_pk=wirelab\"]"
+      },
+      {
+        "line": "partysocket/room-url | path segment | \"#\" | the app gives the room lobby#admin",
+        "outcome": "value [\"no request\"]"
+      },
+      {
+        "line": "partysocket/room-url | path segment | \"?\" | the app gives the party chat?role=admin and the room lobby",
+        "outcome": "value [\"segment parties\",\"segment chat\",\"query role=admin/lobby?_pk=wirelab\"]"
+      },
+      {
+        "line": "tus-js-client/metadata | metadata key | \" \" | the app gives the keys filename and project name",
+        "outcome": "value [\"filename=report.txt\"]"
+      },
+      {
+        "line": "tus-js-client/metadata | metadata key | \",\" | the app gives the keys filename and owner,team",
+        "outcome": "value [\"filename=report.txt\",\"owner=\",\"team=ops\"]"
+      },
+      {
+        "line": "tus-js-client-next/metadata | metadata key | \" \" | the app gives the keys filename and project name",
+        "outcome": "value [\"filename=report.txt\"]"
+      },
+      {
+        "line": "tus-js-client-next/metadata | metadata key | \",\" | the app gives the keys filename and owner,team",
+        "outcome": "value [\"filename=report.txt\",\"owner=\",\"team=ops\"]"
+      }
+    ],
+    "c028-container": [
+      {
+        "line": "postgrest-js/filter | query value | array | eq(\"tags\", [\"a\", \"b\"]) on a text[] column",
+        "outcome": "value [\"tags eq not an array literal a,b\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | object | eq(\"meta\", { plan: \"pro\" }) on a jsonb column",
+        "outcome": "value [\"meta eq not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | object | neq(\"meta\", { plan: \"pro\" }) on a jsonb column",
+        "outcome": "value [\"meta neq not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | array | match({ tags: [\"a\", \"b\"] }) on a text[] column",
+        "outcome": "value [\"tags eq not an array literal a,b\"]"
+      },
+      {
+        "line": "postgrest-js/rpc | rpc GET argument | object | rpc(\"search_items\", {\"filter\":{\"status\":\"open\"}}, { get: true })",
+        "outcome": "value [\"argument filter not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/rpc | rpc GET argument | array | rpc(\"search_items\", {\"rows\":[{\"sku\":\"a\"}]}, { get: true })",
+        "outcome": "value [\"argument rows not json {[object Object]}\"]"
+      }
+    ],
+    "c028-value-codecs": [
+      {
+        "line": "postgrest-js/filter | query value | array | eq(\"tags\", [\"a\", \"b\"]) on a text[] column",
+        "outcome": "value [\"tags eq not an array literal a,b\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | object | eq(\"meta\", { plan: \"pro\" }) on a jsonb column",
+        "outcome": "value [\"meta eq not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | object | neq(\"meta\", { plan: \"pro\" }) on a jsonb column",
+        "outcome": "value [\"meta neq not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/filter | query value | array | match({ tags: [\"a\", \"b\"] }) on a text[] column",
+        "outcome": "value [\"tags eq not an array literal a,b\"]"
+      },
+      {
+        "line": "postgrest-js/rpc | rpc GET argument | object | rpc(\"search_items\", {\"filter\":{\"status\":\"open\"}}, { get: true })",
+        "outcome": "value [\"argument filter not json [object Object]\"]"
+      },
+      {
+        "line": "postgrest-js/rpc | rpc GET argument | array | rpc(\"search_items\", {\"rows\":[{\"sku\":\"a\"}]}, { get: true })",
+        "outcome": "value [\"argument rows not json {[object Object]}\"]"
+      },
+      {
+        "line": "signalr/stream-arguments | invoke argument | two adjacent streams | invoke(\"Upload\", stream, stream)",
+        "outcome": "value [\"arguments [{\\\"observers\\\":[]}]\",\"streams 1\"]"
+      },
+      {
+        "line": "signalr/stream-arguments | invoke argument | two adjacent streams | send(\"Upload\", stream, stream)",
+        "outcome": "value [\"arguments [{\\\"observers\\\":[]}]\",\"streams 1\"]"
+      },
+      {
+        "line": "signalr/stream-arguments | invoke argument | two adjacent streams | stream(\"Upload\", stream, stream)",
+        "outcome": "value [\"arguments [{\\\"observers\\\":[]}]\",\"streams 1\"]"
+      }
+    ],
+    "c029-container": [
+      {
+        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
+        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
+        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
+      },
+      {
+        "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
+        "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
+      },
+      {
+        "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ping\"]",
+        "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"ping\\\"\"]"
+      }
+    ],
+    "c029-reserved-fields": [
+      {
+        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
+        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
+        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
+        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
+      },
+      {
+        "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
+        "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
+      },
+      {
+        "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ping\"]",
+        "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"ping\\\"\"]"
+      }
+    ],
+    "c030-announced-limits": [
+      {
+        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
+        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
+        "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
+        "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
+        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
+        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
+      },
+      {
+        "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
+        "outcome": "value [\"binary 300 bytes\",\"binary 300 bytes\",\"post of 803 bytes breaks maxPayload 802\"]"
+      },
+      {
+        "line": "socket.io-client/attachments | attachment count | limit + 1 | an event with 11 binary attachments",
+        "outcome": "value [\"close parse error\"]"
+      }
+    ],
+    "c030-container": [
+      {
+        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
+        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
+        "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
+        "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
+        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
+      },
+      {
+        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
+        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
+      },
+      {
+        "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
+        "outcome": "value [\"binary 300 bytes\",\"binary 300 bytes\",\"post of 803 bytes breaks maxPayload 802\"]"
+      },
+      {
+        "line": "socket.io-client/attachments | attachment count | limit + 1 | an event with 11 binary attachments",
+        "outcome": "value [\"close parse error\"]"
+      }
+    ],
+    "c031-container": [
+      {
+        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
+        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
+      },
+      {
+        "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
+        "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
+      },
+      {
+        "line": "viem@2.58.0/http-batch | reply with id null | 10 | 10 balances, the reply of address 5 with the id null",
+        "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\",\"address 4: 3\",\"address 5: 4\",\"address 6: 6\",\"address 7: 7\",\"address 8: 8\",\"address 9: 9\",\"address 10: 10\"]"
+      }
+    ],
+    "c031-reply-matching": [
+      {
+        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
+        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
+      },
+      {
+        "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
+        "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
+      },
+      {
+        "line": "viem@2.58.0/http-batch | reply with id null | 10 | 10 balances, the reply of address 5 with the id null",
+        "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\",\"address 4: 3\",\"address 5: 4\",\"address 6: 6\",\"address 7: 7\",\"address 8: 8\",\"address 9: 9\",\"address 10: 10\"]"
+      },
+      {
+        "line": "graphql-ws/reused-id | id reused after completion | the id 1 reused after the complete of the client, while the first operation runs",
+        "outcome": "value [\"next {\\\"slow\\\":200}\",\"complete\"]"
+      },
+      {
+        "line": "@microsoft/signalr/handshake-frame | message in the handshake frame | the first message in the frame of the handshake response, then a stateful reconnect",
+        "outcome": "value [\"app got first\",\"app got second\",\"app got second\"]"
+      }
+    ],
+    "c032": [
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only response: the headers grpc-status 0 and x-trailer-meta, an empty body",
+        "outcome": "value [] trailers []"
+      }
+    ],
+    "c032-container": [
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only response: the headers grpc-status 0 and x-trailer-meta, an empty body",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
+        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
+      },
+      {
+        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
+        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
+      },
+      {
+        "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
+        "outcome": "error Error: boom, wire [\"unsub\"]"
+      },
+      {
+        "line": "socket.io-client/retries-ack | retries 2 and no ackTimeout, and the peer acknowledges with ok",
+        "outcome": "error string: ok, wire [\"emit ev\",\"emit ev\",\"emit ev\"]"
+      }
+    ],
+    "c032-wire": [
+      {
+        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
+        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
+      },
+      {
+        "line": "mqtt/offline-subscribe | subscribe() while offline, the next connection attempt fails, and the attempt after it succeeds",
+        "outcome": "error ErrorWithSubackPacket: Connection closed, wire [\"subscribe a\"]"
+      },
+      {
+        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
+        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
+      },
+      {
+        "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
+        "outcome": "error Error: boom, wire [\"unsub\"]"
+      },
+      {
+        "line": "socket.io-client/retries-ack | retries 2 and no ackTimeout, and the peer acknowledges with ok",
+        "outcome": "error string: ok, wire [\"emit ev\",\"emit ev\",\"emit ev\"]"
+      }
+    ],
+    "c033": [
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [\"a\"] trailers [[\"grpc-message\",\"real failure\"],[\"grpc-status\",\"13\"],[\"grpc-status-details-bin\",\"EgF4\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "error Unimplemented: [unimplemented] missing trailer"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [\"a\"] trailers [[\"grpc-message\",\"real failure\"],[\"grpc-status\",\"13\"],[\"grpc-status-details-bin\",\"EgF4\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "viem@2.58.0/send-raw | HTTP 200 with no body and no content type",
+        "outcome": "value [\"undefined\"]"
+      },
+      {
+        "line": "postgrest-js/select | HTTP 500 with the JSON body \"null\"",
+        "outcome": "value [\"{\\\"status\\\":500,\\\"data\\\":null,\\\"count\\\":null}\"]"
+      },
+      {
+        "line": "postgrest-js/select | HTTP 500 with the JSON body \"false\"",
+        "outcome": "value [\"{\\\"status\\\":500,\\\"data\\\":null,\\\"count\\\":null}\"]"
+      },
+      {
+        "line": "postgrest-js/select | HTTP 500 with the JSON body \"0\"",
+        "outcome": "value [\"{\\\"status\\\":500,\\\"data\\\":null,\\\"count\\\":null}\"]"
+      },
+      {
+        "line": "postgrest-js/select | HTTP 500 with the JSON body \"\\\"\\\"\"",
+        "outcome": "value [\"{\\\"status\\\":500,\\\"data\\\":null,\\\"count\\\":null}\"]"
+      },
+      {
+        "line": "postgrest-js/count-head | HTTP 404 to a HEAD count, with no body",
+        "outcome": "value [\"{\\\"status\\\":204,\\\"data\\\":null,\\\"count\\\":null}\"]"
+      }
+    ],
+    "c033-container": [
+      {
+        "line": "connect-web/grpc-web-unary | trailer frame: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [\"a\"] trailers [[\"grpc-message\",\"real failure\"],[\"grpc-status\",\"13\"],[\"grpc-status-details-bin\",\"EgF4\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | trailers-only headers: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "error Unimplemented: [unimplemented] missing trailer"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailer frame: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [\"a\"] trailers [[\"grpc-message\",\"real failure\"],[\"grpc-status\",\"13\"],[\"grpc-status-details-bin\",\"EgF4\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | trailers-only headers: grpc-status 13, grpc-status-details-bin with the code 0",
+        "outcome": "value [] trailers []"
+      }
+    ],
+    "c034": [
+      {
+        "line": "connect-web/connect-unary | unary HTTP 400, application/json, body \"Too Many Requests\"",
+        "outcome": "error Unknown: [unknown] Unexpected token 'T', \"Too Many Requests\" is not valid JSON"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 503, application/json, body \"Too Many Requests\"",
+        "outcome": "error Unknown: [unknown] Unexpected token 'T', \"Too Many Requests\" is not valid JSON"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 400, application/json, body \"\"",
+        "outcome": "error Unknown: [unknown] Unexpected end of JSON input"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 503, application/json, body \"\"",
+        "outcome": "error Unknown: [unknown] Unexpected end of JSON input"
+      },
+      {
+        "line": "connect-web/connect-stream | 2 data frames and no end marker",
+        "outcome": "error Unknown: [unknown] missing EndStreamResponse"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error Unknown: [unknown] missing trailer"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error DataLoss: missing trailers"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error InvalidArgument: Bad Request"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, text/html, body HTML page",
+        "outcome": "error InvalidArgument: Bad Request"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error NotFound: Not Found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, text/html, body HTML page",
+        "outcome": "error NotFound: Not Found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error Aborted: Conflict"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, text/html, body HTML page",
+        "outcome": "error Aborted: Conflict"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error FailedPrecondition: Precondition Failed"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, text/html, body HTML page",
+        "outcome": "error FailedPrecondition: Precondition Failed"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error ResourceExhausted: Too Many Requests"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, text/html, body HTML page",
+        "outcome": "error ResourceExhausted: Too Many Requests"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error Unknown: Bad Gateway"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, text/html, body HTML page",
+        "outcome": "error Unknown: Bad Gateway"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, application/grpc-web+proto, body empty",
+        "outcome": "error DeadlineExceeded: Gateway Timeout"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, text/html, body HTML page",
+        "outcome": "error DeadlineExceeded: Gateway Timeout"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-status 0 and no message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 0 in the headers and an empty body",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: 2 messages, then a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: unary call received 2nd message"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 8 in the headers, then a trailer frame with grpc-status 9",
+        "outcome": "error ResourceExhausted: RESOURCE_EXHAUSTED"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: HTTP 200 with the content type image/jpeg and an empty body",
+        "outcome": "error Internal: unexpected response content type: image/jpeg"
+      },
+      {
+        "line": "grpc-js/unary | gRPC-web: HTTP 200 with the content type image/jpeg and an empty body",
+        "outcome": "error Internal: 13 INTERNAL: Received RST_STREAM with code 0 (Call ended without gRPC status)"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding foo, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
+      },
+      {
+        "line": "grpc-js/unary | gRPC-web: grpc-encoding foo, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error Error: undefined undefined: undefined"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding identity, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
+      },
+      {
+        "line": "grpc-js/unary | gRPC-web: grpc-encoding identity, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error Error: undefined undefined: undefined"
+      },
+      {
+        "line": "graphql-http/query | HTTP 400 of application/graphql-response+json with one GraphQL error",
+        "outcome": "error HTTP 400: Server responded with 400: Bad Request"
+      },
+      {
+        "line": "graphql-http/query | HTTP 422 of application/graphql-response+json with one GraphQL error",
+        "outcome": "error HTTP 422: Server responded with 422: Unprocessable Entity"
+      },
+      {
+        "line": "graphql-request/batch | HTTP 200 with a batch of 2 results, and one GraphQL error in the second",
+        "outcome": "error failure: GraphQL Error (Code: 200): {\"response\":{\"0\":{\"data\":{\"a\":1}},\"1\":{\"data\":null,\"errors\":[{\"message\":\"real failure\"}]},\"status\":200,\"headers\":{},\"body\":\"[{\\\"data\\\":{\\\"a\\\":1}},{\\\"data\\\":null,\\\"errors\\\":["
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with a null code",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with the code 1006",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with the code 99",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with no activity timeout",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with a frame that is not JSON",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      },
+      {
+        "line": "pusher-js/handshake | a first frame pusher:error or handshake with an event that is not of the handshake",
+        "outcome": "value [\"state=unavailable\",\"connections=1\"]"
+      }
+    ],
+    "c034-container": [
+      {
+        "line": "connect-web/connect-unary | unary HTTP 400, application/json, body \"Too Many Requests\"",
+        "outcome": "error Unknown: [unknown] Unexpected token 'T', \"Too Many Requests\" is not valid JSON"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 503, application/json, body \"Too Many Requests\"",
+        "outcome": "error Unknown: [unknown] Unexpected token 'T', \"Too Many Requests\" is not valid JSON"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 400, application/json, body \"\"",
+        "outcome": "error Unknown: [unknown] Unexpected end of JSON input"
+      },
+      {
+        "line": "connect-web/connect-unary | unary HTTP 503, application/json, body \"\"",
+        "outcome": "error Unknown: [unknown] Unexpected end of JSON input"
+      },
+      {
+        "line": "connect-web/connect-stream | 2 data frames and no end marker",
+        "outcome": "error Unknown: [unknown] missing EndStreamResponse"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error Unknown: [unknown] missing trailer"
+      }
+    ],
+    "c035-strings": [
+      {
+        "line": "protobufjs/string | lone high surrogate | 1 | 1 code unit, Writer.string",
+        "outcome": "value [\"3 bytes\",\"tail ed a0 80\",\"sha256 91a681b998555fb4\"]"
+      },
+      {
+        "line": "protobufjs/string | lone high surrogate | fast-path threshold - 1 | 39 code units, Writer.string",
+        "outcome": "value [\"41 bytes\",\"tail 61 61 61 ed a0 80\",\"sha256 89e6aab3d1aeec1f\"]"
+      },
+      {
+        "line": "protobufjs/string | lone low surrogate | 1 | 1 code unit, Writer.string",
+        "outcome": "value [\"3 bytes\",\"tail ed b0 80\",\"sha256 b2d612a08bec1f41\"]"
+      },
+      {
+        "line": "protobufjs/string | lone low surrogate | fast-path threshold - 1 | 39 code units, Writer.string",
+        "outcome": "value [\"41 bytes\",\"tail 61 61 61 ed b0 80\",\"sha256 22c5aee7f97b9fa9\"]"
+      },
+      {
+        "line": "protobufjs/string | reversed pair | fast-path threshold - 1 | 39 code units, Writer.string",
+        "outcome": "value [\"43 bytes\",\"tail ed b0 80 ed a0 80\",\"sha256 8874e2f03ddc57a4\"]"
+      },
+      {
+        "line": "@msgpack/msgpack/string | lone high surrogate | 1 | 1 code unit, encode",
+        "outcome": "value [\"3 bytes\",\"tail ed a0 80\",\"sha256 91a681b998555fb4\"]"
+      },
+      {
+        "line": "@msgpack/msgpack/string | lone high surrogate | fast-path threshold - 1 | 50 code units, encode",
+        "outcome": "value [\"52 bytes\",\"tail 61 61 61 ed a0 80\",\"sha256 520f3f43262f0212\"]"
+      },
+      {
+        "line": "@msgpack/msgpack/string | lone low surrogate | 1 | 1 code unit, encode",
+        "outcome": "value [\"3 bytes\",\"tail ed b0 80\",\"sha256 b2d612a08bec1f41\"]"
+      },
+      {
+        "line": "@msgpack/msgpack/string | lone low surrogate | fast-path threshold - 1 | 50 code units, encode",
+        "outcome": "value [\"52 bytes\",\"tail 61 61 61 ed b0 80\",\"sha256 d58fe44c7fe49f6a\"]"
+      },
+      {
+        "line": "@msgpack/msgpack/string | reversed pair | fast-path threshold - 1 | 50 code units, encode",
+        "outcome": "value [\"54 bytes\",\"tail ed b0 80 ed a0 80\",\"sha256 9549e8a027a8d5f1\"]"
+      }
+    ],
+    "c036-container": [
+      {
+        "line": "@microsoft/signalr/handshake | non-ASCII in a handshake | binary frame",
+        "outcome": "value [\"error \\\"Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼\\\"\"]"
+      },
+      {
+        "line": "@microsoft/signalr/handshake | leading U+FEFF | binary frame",
+        "outcome": "value [\"error \\\"ï»¿Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼\\\"\"]"
+      }
+    ],
+    "c036-utf8-decoders": [
+      {
+        "line": "ethers/to-utf8-string | truncated then valid bytes | short | E2 41",
+        "outcome": "value [\"1 code point\",\"tail fffd\"]"
+      },
+      {
+        "line": "ethers/to-utf8-string | truncated then valid bytes | long | 200 ASCII bytes, then E2 41",
+        "outcome": "value [\"201 code points\",\"tail 61 61 61 61 61 fffd\"]"
+      },
+      {
+        "line": "@microsoft/signalr/handshake | non-ASCII in a handshake | binary frame",
+        "outcome": "value [\"error \\\"Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼\\\"\"]"
+      },
+      {
+        "line": "@microsoft/signalr/handshake | leading U+FEFF | binary frame",
+        "outcome": "value [\"error \\\"ï»¿Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼Ã¼\\\"\"]"
+      }
+    ],
+    "c037": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"not%20found\"",
+        "outcome": "error NotFound: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"caf%C3%A9\"",
+        "outcome": "error NotFound: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"100%25\"",
+        "outcome": "error NotFound: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"not%20found\"",
+        "outcome": "error Unavailable: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"caf%C3%A9\"",
+        "outcome": "error Unavailable: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"100%25\"",
+        "outcome": "error Unavailable: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"not%20found\"",
+        "outcome": "error NotFound: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"caf%C3%A9\"",
+        "outcome": "error NotFound: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"100%25\"",
+        "outcome": "error NotFound: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"not%20found\"",
+        "outcome": "error Unavailable: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"caf%C3%A9\"",
+        "outcome": "error Unavailable: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"100%25\"",
+        "outcome": "error Unavailable: 100%25"
+      }
+    ],
+    "c037-container": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"not%20found\"",
+        "outcome": "error NotFound: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"caf%C3%A9\"",
+        "outcome": "error NotFound: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailer frame, grpc-status 5, grpc-message \"100%25\"",
+        "outcome": "error NotFound: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"not%20found\"",
+        "outcome": "error Unavailable: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"caf%C3%A9\"",
+        "outcome": "error Unavailable: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | trailers-only headers, grpc-status 14, grpc-message \"100%25\"",
+        "outcome": "error Unavailable: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"not%20found\"",
+        "outcome": "error NotFound: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"caf%C3%A9\"",
+        "outcome": "error NotFound: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailer frame, grpc-status 5, grpc-message \"100%25\"",
+        "outcome": "error NotFound: 100%25"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"not%20found\"",
+        "outcome": "error Unavailable: not%20found"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"caf%C3%A9\"",
+        "outcome": "error Unavailable: caf%C3%A9"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | trailers-only headers, grpc-status 14, grpc-message \"100%25\"",
+        "outcome": "error Unavailable: 100%25"
+      }
+    ],
+    "c038-storage-keys": [
+      {
+        "line": "tus-js-client/url-storage | url storage | a key and a longer key with the same prefix | find the shorter key",
+        "outcome": "value [\"found photo-1\",\"found photo-12\"]"
+      },
+      {
+        "line": "tus-js-client-next/url-storage | url storage | a key and a longer key with the same prefix | find the shorter key",
+        "outcome": "value [\"found photo-1\",\"found photo-12\"]"
+      }
+    ],
+    "c039-value-forms": [
+      {
+        "line": "protobufjs/hex-literal | number literal | field number 0X1F",
+        "outcome": "value [\"error illegal id '0X1F' (line 1)\"]"
+      },
+      {
+        "line": "protobufjs/hex-literal | number literal | default 0X1F",
+        "outcome": "value [\"error illegal integer '0X1F' (line 1)\"]"
+      },
+      {
+        "line": "graphql-http/content-type | content-type | Application/GraphQL-Response+JSON",
+        "outcome": "value [\"error Unsupported response content-type Application/GraphQL-Response+JSON\"]"
+      }
+    ],
+    "c040-accept-headers": [
+      {
+        "line": "graphql-http/accept | default | Accept",
+        "outcome": "value [\"accept application/graphql-response+json, application/json\"]"
+      },
+      {
+        "line": "graphql-http/accept | caller headers given | Accept",
+        "outcome": "value [\"accept application/graphql-response+json, application/json\"]"
+      },
+      {
+        "line": "graphql-request/accept | default | Accept",
+        "outcome": "value [\"accept application/graphql-response+json, application/json\"]"
+      },
+      {
+        "line": "@urql/core/accept | default | Accept",
+        "outcome": "value [\"accept application/graphql-response+json, application/graphql+json, application/json, text/event-stream, multipart/mixed\"]"
+      }
+    ],
+    "c041": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | the trailer frame Grpc-Status, Grpc-Message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | one message and the trailer frame grpc-status, X-Trailer",
+        "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | the trailer frame Grpc-Status, Grpc-Message",
+        "outcome": "value [] trailers [[\"Grpc-Status\",\"5\"],[\"Grpc-Message\",\"gone\"]]"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | one message and the trailer frame grpc-status, X-Trailer",
+        "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      }
+    ],
+    "c041-container": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | the trailer frame Grpc-Status, Grpc-Message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | one message and the trailer frame grpc-status, X-Trailer",
+        "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | the trailer frame Grpc-Status, Grpc-Message",
+        "outcome": "value [] trailers [[\"Grpc-Status\",\"5\"],[\"Grpc-Message\",\"gone\"]]"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | one message and the trailer frame grpc-status, X-Trailer",
+        "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      }
+    ],
+    "c042-container": [
+      {
+        "line": "graphql-request/option-forms | method | request() of a mutation, method GET, excludeOperationName",
+        "outcome": "value [\"method GET\"]"
+      },
+      {
+        "line": "graphql-request/option-forms | method | batchRequests() of a mutation, method GET",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "graphql-request/option-forms | variables | rawRequest() with an options object",
+        "outcome": "value [\"variables undefined\"]"
+      },
+      {
+        "line": "aws4fetch/sign | method | a Request, GET with Content-Type",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "aws4fetch/sign | method | a Request, HEAD with Content-Type",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "aws4fetch/sign | redirect | a Request, redirect manual",
+        "outcome": "value [\"redirect follow\"]"
+      },
+      {
+        "line": "aws4fetch/sign | signal | a Request, abort after sign",
+        "outcome": "value [\"aborted false, error none, requests 1\"]"
+      },
+      {
+        "line": "partysocket/update-properties | path | made with a path, new room",
+        "outcome": "error Error: path must not start with a slash"
+      },
+      {
+        "line": "partysocket/update-properties | merge | new party, then new room",
+        "outcome": "value [\"path /parties/main/b\"]"
+      },
+      {
+        "line": "partysocket/update-properties | id | made with no id, new room",
+        "outcome": "value [\"a new id\"]"
+      }
+    ],
+    "c042-option-forms": [
+      {
+        "line": "graphql-request/option-forms | method | request() of a mutation, method GET, excludeOperationName",
+        "outcome": "value [\"method GET\"]"
+      },
+      {
+        "line": "graphql-request/option-forms | method | batchRequests() of a mutation, method GET",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "graphql-request/option-forms | variables | rawRequest() with an options object",
+        "outcome": "value [\"variables undefined\"]"
+      },
+      {
+        "line": "aws4fetch/sign | method | a Request, GET with Content-Type",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "aws4fetch/sign | method | a Request, HEAD with Content-Type",
+        "outcome": "error TypeError: Request with GET/HEAD method cannot have body."
+      },
+      {
+        "line": "aws4fetch/sign | redirect | a Request, redirect manual",
+        "outcome": "value [\"redirect follow\"]"
+      },
+      {
+        "line": "aws4fetch/sign | signal | a Request, abort after sign",
+        "outcome": "value [\"aborted false\"]"
+      },
+      {
+        "line": "partysocket/update-properties | path | made with a path, new room",
+        "outcome": "error Error: path must not start with a slash"
+      },
+      {
+        "line": "partysocket/update-properties | merge | new party, then new room",
+        "outcome": "value [\"url wss://rig.invalid/parties/main/b\"]"
+      },
+      {
+        "line": "partysocket/update-properties | id | made with no id, new room",
+        "outcome": "value [\"a new id\"]"
+      }
+    ],
+    "c043-container": [
+      {
+        "line": "socket.io-client/manager-options | option | 0 | reconnectionAttempts in the constructor",
+        "outcome": "value [\"reconnect attempt 1\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | null | a reply 500 with the body null",
+        "outcome": "value [\"success true\",\"error the value null\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | false | a reply 500 with the body false",
+        "outcome": "value [\"success false\",\"error the value false\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | 0 | a reply 500 with the body 0",
+        "outcome": "value [\"success false\",\"error the value 0\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | '' | a reply 500 with the body \"\"",
+        "outcome": "value [\"success false\",\"error the value \\\"\\\"\"]"
+      },
+      {
+        "line": "rxjs/web-socket-serializers | serializer | undefined | an explicit deserializer undefined",
+        "outcome": "value [\"error deserializer is not a function\",\"sent {\\\"b\\\":2}\"]"
+      },
+      {
+        "line": "rxjs/web-socket-serializers | serializer | undefined | an explicit serializer undefined",
+        "outcome": "value [\"error WebSocketSubject.error must be called with an object with an error code, and an optional reason: { code: number, reason: string }\",\"sent \"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | 0 | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | false | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | null | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | '' | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | 0 | two handlers give 0 and 7",
+        "outcome": "value [\"result 7\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | 0 | two handlers give 7 and 0",
+        "outcome": "value [\"result 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | false | two handlers give true and false",
+        "outcome": "value [\"result false\"]"
+      }
+    ],
+    "c043-falsy-values": [
+      {
+        "line": "socket.io-client/manager-options | option | 0 | reconnectionAttempts in the constructor",
+        "outcome": "value [\"value Infinity\"]"
+      },
+      {
+        "line": "socket.io-client/manager-options | option | 0 | reconnectionDelay in the constructor",
+        "outcome": "value [\"value 1000\"]"
+      },
+      {
+        "line": "socket.io-client/manager-options | option | 0 | reconnectionDelayMax in the constructor",
+        "outcome": "value [\"value 5000\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | null | a reply 500 with the body null",
+        "outcome": "value [\"success true\",\"error the value null\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | false | a reply 500 with the body false",
+        "outcome": "value [\"success false\",\"error the value false\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | 0 | a reply 500 with the body 0",
+        "outcome": "value [\"success false\",\"error the value 0\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/error-body | result | '' | a reply 500 with the body \"\"",
+        "outcome": "value [\"success false\",\"error the value \\\"\\\"\"]"
+      },
+      {
+        "line": "rxjs/web-socket-serializers | serializer | undefined | an explicit deserializer undefined",
+        "outcome": "value [\"error deserializer is not a function\",\"sent {\\\"b\\\":2}\"]"
+      },
+      {
+        "line": "rxjs/web-socket-serializers | serializer | undefined | an explicit serializer undefined",
+        "outcome": "value [\"error WebSocketSubject.error must be called with an object with an error code, and an optional reason: { code: number, reason: string }\",\"sent \"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | 0 | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | false | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | null | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "pusher-js/event-data | event data | '' | a callback of the client",
+        "outcome": "value [\"data none\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | 0 | two handlers give 0 and 7",
+        "outcome": "value [\"result 7\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | 0 | two handlers give 7 and 0",
+        "outcome": "value [\"result 0\"]"
+      },
+      {
+        "line": "@microsoft/signalr/client-results | result | false | two handlers give true and false",
+        "outcome": "value [\"result false\"]"
+      }
+    ],
+    "c044-container": [
+      {
+        "line": "engine.io-client/heartbeat-delay | ping interval + timeout | peer | pingInterval 25000 and pingTimeout 2147483647 in the handshake",
+        "outcome": "value [\"pingInterval 25000 + pingTimeout 2147483647: a timer of 2147508647 ms\"]"
+      }
+    ],
+    "c044-number-ranges": [
+      {
+        "line": "engine.io-client/heartbeat-delay | ping interval + timeout | peer | pingInterval 25000 and pingTimeout 2147483647 in the handshake",
+        "outcome": "value [\"pingInterval 25000 + pingTimeout 2147483647: a timer of 2147508647 ms\"]"
+      },
+      {
+        "line": "socket.io-client/reconnect-delay | backoff attempt | the reconnects 1016 to 1025",
+        "outcome": "value [\"attempt 1016: a delay of 0 ms\",\"attempt 1017: a delay of 5000 ms\",\"attempt 1018: a delay of 0 ms\",\"attempt 1019: a delay of 5000 ms\",\"attempt 1020: a delay of 0 ms\",\"attempt 1021: a delay of 5000 ms\",\"attempt 1022: a delay of 0 ms\",\"attempt 1023: a delay of 5000 ms\",\"attempt 1024: a delay of 0 ms\",\"attempt 1025: a delay of 5000 ms\"]"
+      },
+      {
+        "line": "viem/fallback-rank | latency score | peer | each ping takes 0 ms on a clock that does not move",
+        "outcome": "value [\"round 1: 1 ping of the failing transport, 1 ping of the working transport\",\"eth_chainId goes first to the failing transport\"]"
+      }
+    ],
+    "c045-retry-timing": [
+      {
+        "line": "partysocket/reconnect-jitter | 100 clients | no jitter option | the default options",
+        "outcome": "value [\"retry 1 of 100 clients: 1 different delay\"]"
+      },
+      {
+        "line": "postgrest-js/retry-after | 1 client | Retry-After HTTP-date | a 503 with an HTTP-date 5 seconds after the clock, then rows",
+        "outcome": "value [\"Retry-After Wed, 02 Dec 2026 12:00:05 GMT: a wait of 0 ms\",\"the retry gets status 200\"]"
+      },
+      {
+        "line": "postgrest-js/retry-after | 1 client | huge Retry-After | a 503 with Retry-After 86400, then rows",
+        "outcome": "value [\"Retry-After 86400: a wait of 86400000 ms\",\"the retry gets status 200\"]"
+      },
+      {
+        "line": "socket.io-client/backoff-overflow | 1 client | the default backoff | the attempts 1016 to 1025",
+        "outcome": "value [\"attempt 1016: a delay of 0 ms\",\"attempt 1017: a delay of 5000 ms\",\"attempt 1018: a delay of 0 ms\",\"attempt 1019: a delay of 5000 ms\",\"attempt 1020: a delay of 0 ms\",\"attempt 1021: a delay of 5000 ms\",\"attempt 1022: a delay of 0 ms\",\"attempt 1023: a delay of 5000 ms\",\"attempt 1024: a delay of 0 ms\",\"attempt 1025: a delay of 5000 ms\"]"
+      }
+    ],
+    "c046": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall before headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall after headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall mid-body",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall before headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall after headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall mid-body",
+        "outcome": "timeout after 5000 ms"
+      }
+    ],
+    "c046-container": [
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall before headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall after headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall mid-body",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall before headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall after headers",
+        "outcome": "timeout after 5000 ms"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall mid-body",
+        "outcome": "timeout after 5000 ms"
+      }
+    ],
+    "c047-container": [
+      {
+        "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Uint8Array with send() on a joined channel",
+        "outcome": "value [\"broadcast blob: json {\\\"0\\\":1,\\\"1\\\":2,\\\"2\\\":3}\"]"
+      },
+      {
+        "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel",
+        "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
+      },
+      {
+        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
+        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
+      }
+    ],
+    "c047-transport-paths": [
+      {
+        "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Uint8Array with send() on a joined channel",
+        "outcome": "value [\"broadcast blob: json {\\\"0\\\":1,\\\"1\\\":2,\\\"2\\\":3}\"]"
+      },
+      {
+        "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel",
+        "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
+      },
+      {
+        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
+        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
+      },
+      {
+        "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder that falls back after the peer refuses the upgrade",
+        "outcome": "value [\"post phx_join room:c047 in the custom form\"]"
+      },
+      {
+        "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder whose session remembers the fallback",
+        "outcome": "value [\"post phx_join room:c047 in the custom form\"]"
+      }
+    ],
+    "c048-url-derived": [
+      {
+        "line": "aws4fetch/guess | region | virtual-hosted style, dash host",
+        "outcome": "value [\"service rig-bucket\",\"region s3-us-west-2\"]"
+      },
+      {
+        "line": "aws4fetch/guess | service | access point host",
+        "outcome": "value [\"service s3-accesspoint\",\"region us-west-2\"]"
+      },
+      {
+        "line": "sockjs-client/add-path | query | a second ? in the query",
+        "outcome": "value [\"url http://rig.invalid/echo/info?next=/home\"]"
+      },
+      {
+        "line": "socket.io-client/lookup | scheme | no scheme",
+        "outcome": "value [\"uri undefined//localhost:3000\"]"
+      }
+    ],
+    "c049-container": [
+      {
+        "line": "realtime-js/join-token | access token | first join | an accessToken callback, then subscribe()",
+        "outcome": "value [\"phx_join realtime:room: no access token\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-cookie | same-origin cookie | fetch transport | the Fetch transport with withCredentials false, on the origin of the page",
+        "outcome": "value [\"handshake: no cookie\",\"poll: no cookie\",\"post: no cookie\"]"
+      }
+    ],
+    "c049-credential-paths": [
+      {
+        "line": "realtime-js/join-token | access token | first join | an accessToken callback, then subscribe()",
+        "outcome": "value [\"phx_join realtime:room: no access token\"]"
+      },
+      {
+        "line": "engine.io-client/fetch-cookie | same-origin cookie | fetch transport | the Fetch transport with withCredentials false, on the origin of the page",
+        "outcome": "value [\"handshake: no cookie\",\"poll: no cookie\",\"post: no cookie\"]"
+      }
+    ],
+    "c050-secure-page": [
+      {
+        "line": "sockjs-client/secure-page | localhost | http://localhost:3008/echo",
+        "outcome": "value [\"http://localhost:3008/echo from a page on https: SecurityError\"]"
+      },
+      {
+        "line": "sockjs-client/secure-page | localhost | http://LOCALHOST",
+        "outcome": "value [\"http://LOCALHOST from a page on https: SecurityError\"]"
+      },
+      {
+        "line": "sockjs-client/secure-page | localhost | http://localhost.",
+        "outcome": "value [\"http://localhost. from a page on https: SecurityError\"]"
+      },
+      {
+        "line": "sockjs-client/secure-page | *.localhost | http://app.localhost:3008/echo",
+        "outcome": "value [\"http://app.localhost:3008/echo from a page on https: SecurityError\"]"
+      },
+      {
+        "line": "sockjs-client/secure-page | *.localhost | http://a.b.localhost:8080",
+        "outcome": "value [\"http://a.b.localhost:8080 from a page on https: SecurityError\"]"
+      }
+    ],
+    "c051-missing-globals": [
+      {
+        "line": "rxjs/web-socket | WebSocket | absent, with no WebSocketCtor",
+        "outcome": "value [\"throws ReferenceError\",\"message WebSocket is not defined\"]"
+      },
+      {
+        "line": "partysocket/id | crypto | absent, no id",
+        "outcome": "value [\"throws ReferenceError\",\"message crypto is not defined\"]"
+      }
+    ],
+    "c052-input-writes": [
+      {
+        "line": "tus-js-client/parallel-boundaries | options array of objects | a resumed parallel upload",
+        "outcome": "value [\"onSuccess\",\"input changed\"]"
+      },
+      {
+        "line": "phoenix/presence | state object | syncDiff of a state from syncState",
+        "outcome": "value [\"input changed\",\"result the input object\"]"
+      },
+      {
+        "line": "phoenix/presence | state object | syncDiff of a plain state",
+        "outcome": "value [\"input changed\",\"result a new object\"]"
+      }
+    ],
+    "c053-codecs": [
+      {
+        "line": "dns-packet/codec | return value | offset 0 | question.encode with no buffer",
+        "outcome": "value [\"a object: {\\\"type\\\":\\\"A\\\",\\\"name\\\":\\\"example.com\\\"}\"]"
+      },
+      {
+        "line": "dns-packet/codec | offset | offset 1 | streamDecode after 1 junk byte",
+        "outcome": "error Error: Cannot decode name (buffer overflow)"
+      },
+      {
+        "line": "dns-packet/codec | offset | offset 2 | streamDecode after 2 junk bytes",
+        "outcome": "error Error: Cannot decode name (bad label)"
+      },
+      {
+        "line": "dns-packet/codec | offset | offset message after another | streamDecode after another message",
+        "outcome": "value [\"id 1\",\"question A first.example\"]"
+      },
+      {
+        "line": "dns-packet/codec | bytes count | offset 0 | streamDecode.bytes of a stream message",
+        "outcome": "value [\"60\"]"
+      },
+      {
+        "line": "dns-packet/codec | compression pointer base | offset 1 | decode of a message with a pointer after 1 junk byte",
+        "outcome": "value [\"id 7\",\"question A a.example.com\",\"answer A . 1.2.3.4\"]"
+      },
+      {
+        "line": "dns-packet/codec | compression pointer base | offset 2 | decode of a message with a pointer after 2 junk bytes",
+        "outcome": "value [\"id 7\",\"question A a.example.com\",\"answer A . 1.2.3.4\"]"
+      },
+      {
+        "line": "dns-packet/codec | compression pointer base | offset message after another | decode of a message with a pointer after another message",
+        "outcome": "value [\"id 7\",\"question A a.example.com\",\"answer A first.example 1.2.3.4\"]"
+      }
+    ],
+    "c054-types": [
+      {
+        "line": "partysocket/types | a client of partysocket/ws on Node.js with no DOM lib",
+        "outcome": "../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(5,53): error TS2304: Cannot find name 'EventTarget'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(9,34): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(10,30): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(11,25): error TS2304: Cannot find name 'AddEventListenerOptions'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(15,15): error TS2304: Cannot find name 'EventListenerOrEventListenerObject'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(16,15): error TS2304: Cannot find name 'EventListenerOptions'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(21,34): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(22,30): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(23,25): error TS2304: Cannot find name 'AddEventListenerOptions'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(27,15): error TS2304: Cannot find name 'EventListenerOrEventListenerObject'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(28,15): error TS2304: Cannot find name 'EventListenerOptions'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(33,34): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(38,34): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(51,12): error TS2304: Cannot find name 'MessageEvent'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(52,9): error TS2304: Cannot find name 'Event'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(75,39): error TS2304: Cannot find name 'Blob'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(105,21): error TS2304: Cannot find name 'BinaryType'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(106,25): error TS2304: Cannot find name 'BinaryType'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(152,23): error TS2304: Cannot find name 'MessageEvent'. | ../../node_modules/.pnpm/partysocket@1.3.0/node_modules/partysocket/ws-DfTZCobx.d.ts(157,20): error TS2304: Cannot find name 'Event'."
+      },
+      {
+        "line": "partysocket/types | PartySocket.fetch with a host and a basePath, which the runtime accepts with no room",
+        "outcome": "case.ts(2,39): error TS2741: Property 'room' is missing in type '{ host: string; basePath: string; }' but required in type 'PartyFetchOptions'."
+      },
+      {
+        "line": "partysocket/types | the message of the same error event in onError of the React hooks of partysocket",
+        "outcome": "the runtime gives \"\": case.ts(3,29): error TS2339: Property 'message' does not exist on type 'Event'."
+      },
+      {
+        "line": "pusher-js/types | the configuration example of the README: a channelAuthorization with only an endpoint",
+        "outcome": "case.ts(2,63): error TS2322: Type '{ endpoint: string; }' is not assignable to type 'ChannelAuthorizationOptions | undefined'."
+      },
+      {
+        "line": "pusher-js/types | a number in channel.subscriptionCount after a count event",
+        "outcome": "case.ts(4,1): error TS2322: Type '3' is not assignable to type 'null'."
+      },
+      {
+        "line": "engine.io-client/types | perMessageDeflate: false, which its JSDoc names as the value that turns it off",
+        "outcome": "case.ts(3,57): error TS2322: Type 'boolean' is not assignable to type '{ threshold: number; }'."
+      },
+      {
+        "line": "engine.io-client/types | send with a callback as its second argument, which the runtime accepts",
+        "outcome": "case.ts(3,22): error TS2559: Type '() => undefined' has no properties in common with type 'WriteOptions'."
+      },
+      {
+        "line": "socket.io-client/types | the value of socket.recovered after a connection with no connection state recovery",
+        "outcome": "the runtime gives undefined: case.ts(2,14): error TS2322: Type 'undefined' is not assignable to type 'boolean'."
+      },
+      {
+        "line": "socket.io-client/types | the reply of timeout(ms).emitWithAck(), which the peer acknowledges with ok",
+        "outcome": "the runtime gives \"ok\": case.ts(7,14): error TS2322: Type '\"ok\"' is not assignable to type 'never'."
+      },
+      {
+        "line": "rxjs/types | the first value with resultSelector, an option of WebSocketSubjectConfig that the subject does not read",
+        "outcome": "the runtime gives \"hello\": case.ts(3,14): error TS2322: Type '\"hello\"' is not assignable to type '\"selected\"'."
+      },
+      {
+        "line": "realtime-js/types | the status disconnected of onHeartbeat after sendHeartbeat() on a client with no connection",
+        "outcome": "the runtime gives false: case.ts(3,14): error TS2322: Type 'false' is not assignable to type 'true'."
+      },
+      {
+        "line": "signalr/types | the value of subscriber.closed after the Completion of a stream, which its doc comment tells that the client sets",
+        "outcome": "the runtime gives undefined: case.ts(2,14): error TS2322: Type 'undefined' is not assignable to type 'NonNullable<boolean | undefined>'."
+      },
+      {
+        "line": "postgrest-js/types | error instanceof PostgrestError for the error of the result of a failed select",
+        "outcome": "the runtime gives false: case.ts(2,14): error TS2322: Type 'false' is not assignable to type 'true'."
+      },
+      {
+        "line": "phoenix/types | a client of realtime-js with no type package, as in a browser project",
+        "outcome": "../../node_modules/.pnpm/@supabase+phoenix@0.4.5/node_modules/@supabase/phoenix/priv/static/types/longpoll.d.ts(10,24): error TS2503: Cannot find namespace 'NodeJS'."
+      }
+    ],
+    "c055-replay": [
+      {
+        "line": "mqtt/exit-hook-replay | last test of a file | one file | after hook calls process.exit(0)",
+        "outcome": "value [\"exit code 0\",\"fail count 0\"]"
+      },
+      {
+        "line": "mqtt/exit-hook-replay | only test of a file | one file | after hook calls process.exit(0)",
+        "outcome": "value [\"exit code 0\",\"fail count 0\"]"
+      }
+    ],
+    "c055-sources": [
+      {
+        "line": "mqtt/exit-hooks | last test of a file | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"after hook calls process.exit: client.ts\",\"after hook calls process.exit: client_mqtt5.ts\",\"after hook calls process.exit: secure_client.ts\",\"after hook calls process.exit: unique_message_id_provider_client.ts\",\"after hook calls process.exit: websocket_client.ts\"]"
+      },
+      {
+        "line": "partysocket/test-ports | files in parallel | src/tests at 886022d (partysocket@1.3.0)",
+        "outcome": "value [\"port 50136: edge-cases.test.ts, integration.test.ts\"]"
+      }
+    ],
+    "c056-strict-layouts": [
+      {
+        "line": "@microsoft/signalr/strict-layout | pnpm strict | main | build of a hub connection",
+        "outcome": "value [\"build error Cannot find module 'tough-cookie'\"]"
+      }
+    ],
+    "connect-web": [
+      {
+        "line": "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers []"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers [[\"grpc-status\",\"0\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\"] trailers [[\"grpc-status\",\"0\"]]"
+      }
+    ],
+    "container": [
+      {
+        "line": "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers []"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers [[\"grpc-status\",\"0\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\"] trailers [[\"grpc-status\",\"0\"]]"
+      }
+    ],
+    "grpc-js": [
+      {
+        "line": "grpc-js/unary | after the end marker | 1 byte into the prefix | 5 | 1",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/unary | after the end marker | prefix width - 1 | 5 | 4",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/unary | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/unary | after the end marker | inside the payload | 5 | 6",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | first | 1 byte into the prefix | 5 | 1",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | after the end marker | 1 byte into the prefix | 5 | 1",
+        "outcome": "value [\"a\",\"b\",\"c\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | middle | 1 byte into the prefix | 5 | 1",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | first | prefix width - 1 | 5 | 4",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | after the end marker | prefix width - 1 | 5 | 4",
+        "outcome": "value [\"a\",\"b\",\"c\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | middle | prefix width - 1 | 5 | 4",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | first | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\",\"c\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | middle | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | first | inside the payload | 5 | 6",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | after the end marker | inside the payload | 5 | 6",
+        "outcome": "value [\"a\",\"b\",\"c\"] trailers []"
+      },
+      {
+        "line": "grpc-js/stream | middle | inside the payload | 5 | 6",
+        "outcome": "value [\"a\"] trailers []"
+      }
+    ]
+  }
+}
