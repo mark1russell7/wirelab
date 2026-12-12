@@ -13,7 +13,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@mark1russell7/text": "^0.0.33",
+    "@mark1russell7/text": "^0.0.37",
     "@wirelab/catalog": "workspace:*"
   },
   "devDependencies": {
