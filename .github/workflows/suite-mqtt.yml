@@ -65,7 +65,7 @@ jobs:
           echo "The broker does not accept connections on port 1883." >&2
           cat "$BROKER_LOG" >&2
           exit 1
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@d3f7a68ce697e9006afbb52027621d746a04d852 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@0c1f2356ccf707de5a200b5548b0719fbd7d5922 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
