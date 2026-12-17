@@ -65,7 +65,7 @@ jobs:
           echo "The fuzzing server does not accept connections on port 9001." >&2
           docker logs fuzzingserver >&2
           exit 1
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@0c1f2356ccf707de5a200b5548b0719fbd7d5922 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@3aad42944e14dd8d786a90d4672c2d9f3bcb61cc # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
