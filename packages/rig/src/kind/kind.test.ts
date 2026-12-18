@@ -1,4 +1,5 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type AddressInfo, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { portPairs } from "../container/ports.ts";
 import { closureOf, PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, PROXY_VENDOR, stageContext } from "./context.ts";
 import { POD_RECORDS, PROXY_APP, probePair, proxyObjects } from "./objects.ts";
-import { kindRouteOf } from "./route.ts";
+import { kindRouteOf, untilServed } from "./route.ts";
 
 /** The folder of the rig package. */
 const rig = fileURLToPath(new URL("../..", import.meta.url));
@@ -68,6 +69,39 @@ describe("the kind route", () => {
   it("needs kubectl and the kubeconfig at the rung kind", () => {
     expect(() => kindRouteOf({ RIG_RUNG: "kind", RIG_KIND_KUBECTL: "/k" })).toThrow(/RIG_KIND_KUBECONFIG/);
     expect(kindRouteOf({ RIG_RUNG: "kind", RIG_KIND_KUBECTL: "/k", RIG_KIND_KUBECONFIG: "/c" })).toEqual({ kubectl: "/k", kubeconfig: "/c" });
+  });
+});
+
+/** This function starts a TCP server on `port` of the loopback address. Port 0 gives a free port. */
+async function listen(port: number): Promise<Server> {
+  const server = createServer((socket) => socket.destroy());
+  await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+  return server;
+}
+
+const stop = (server: Server): Promise<void> => new Promise((resolve) => server.close(() => resolve()));
+
+describe("the wait for a served node port", () => {
+  it("ends when the port starts to accept after some refusals", async () => {
+    const free = await listen(0);
+    const { port } = free.address() as AddressInfo;
+    await stop(free);
+    let late: Server | undefined;
+    const timer = setTimeout(() => void listen(port).then((server) => (late = server)), 500);
+    try {
+      await untilServed("127.0.0.1", port, 10_000);
+      expect(late).toBeDefined();
+    } finally {
+      clearTimeout(timer);
+      if (late !== undefined) await stop(late);
+    }
+  });
+
+  it("throws when the limit passes before the port accepts", async () => {
+    const free = await listen(0);
+    const { port } = free.address() as AddressInfo;
+    await stop(free);
+    await expect(untilServed("127.0.0.1", port, 300)).rejects.toThrow(`The route did not serve 127.0.0.1:${String(port)} in 300 ms.`);
   });
 });
 

@@ -1,6 +1,6 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
-import { kindCuts, kindRouteOf, proxyPods } from "../kind/route.ts";
+import { kindCuts, kindRouteOf, proxyPods, untilOnePodServes } from "../kind/route.ts";
 import { containerRouteOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
@@ -70,6 +70,7 @@ describe.runIf(route !== undefined && kind !== undefined)("C012 at the rung kind
 
   it("finds the known instances again after a deletion of the pod of the proxy, with their outcomes, and each control passes", async () => {
     if (kind === undefined) throw new Error("The arm needs the kind route.");
+    await untilOnePodServes(kind, 60_000);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
     writeReport(results, "c012-kind");
