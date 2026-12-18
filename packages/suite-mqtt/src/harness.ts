@@ -117,7 +117,7 @@ const MARK_FIELDS = ["connected", "reconnecting", "disconnecting", "disconnected
  * state is a set of marks: `ending`, `closing`, `stream`, `connected` and `timer`. The document tells each mark. Each
  * event and each write of a field of `MARK_FIELDS` calculates the marks again.
  */
-function traceOf(client: MqttClient, instance: string, now: () => number): TraceRecorder {
+export function traceOf(client: MqttClient, instance: string, now: () => number): TraceRecorder {
   const fields = client as unknown as {
     connected: boolean;
     reconnecting: boolean;
@@ -141,8 +141,8 @@ function traceOf(client: MqttClient, instance: string, now: () => number): Trace
   };
   const recorder: TraceRecorder = recordTrace({ instance, machine: MQTTJS_CLIENT.id, view: marksView, start: marksOf(), now });
   watchFields(client, MARK_FIELDS, () => recorder.change(marksOf()));
-  const event = (on: string): void => {
-    recorder.event(on);
+  const event = (on: string, kind: "emit" | "cause" = "emit"): void => {
+    recorder.event(on, kind);
     recorder.change(marksOf());
   };
   const connect = client.connect.bind(client);
@@ -161,11 +161,13 @@ function traceOf(client: MqttClient, instance: string, now: () => number): Trace
     return end(...args);
   };
   // A packet event marks its task. An error with a reason code in a task with no packet event is a protocol error.
+  // MQTT.js emits `packetreceive` before it reads the packet. Thus a packet event is a cause of the changes after it.
+  // MQTT.js reads the next packet of a chunk at the next tick. Then two packet events can be in one task.
   let packetTask = false;
   const packetEvent = (on: string): void => {
     packetTask = true;
     queueMicrotask(() => (packetTask = false));
-    event(on);
+    event(on, "cause");
   };
   const RECEIVED: Readonly<Record<string, string>> = { connack: "rx.connack", pingresp: "rx.pingresp", publish: "rx.publish", disconnect: "rx.disconnect" };
   client.on("packetreceive", (packet) => packetEvent(RECEIVED[packet.cmd] ?? "rx.ack"));

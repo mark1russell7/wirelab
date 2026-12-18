@@ -20,6 +20,7 @@ import { createCluster, ensureTool, KUBECTL, scenario } from "@mark1russell7/kin
 import { portPairs } from "../container/ports.ts";
 import { stageContext } from "./context.ts";
 import { PROXY_APP, PROXY_SELECTOR, proxyObjects } from "./objects.ts";
+import { untilServed } from "./route.ts";
 
 /** The name of the cluster. Its Docker network is `systems-wirelab-rig`. */
 const CLUSTER = "wirelab-rig";
@@ -62,6 +63,11 @@ try {
 }
 const worker = (await cluster.kubectl(["get", "nodes", "--selector", "!node-role.kubernetes.io/control-plane", "--output", "jsonpath={.items[0].status.addresses[?(@.type==\"InternalIP\")].address}"])).trim();
 if (worker === "") throw new Error("The cluster has no worker with an InternalIP.");
+// A ready pod is not a served node port: kube-proxy adds its rules some time later. The first case of the first arm
+// has no cut before it, so it does not wait for the route. Thus the start ends only when the first node port serves.
+const first = pairs[0];
+if (first === undefined) throw new Error("The route has no pair of ports.");
+await untilServed(worker, first.proxy, 60_000);
 writeFileSync(join(dir, "manifest.json"), `${JSON.stringify({ image, peerHost, worker, manifest: await cluster.manifest() }, null, 2)}\n`);
 appendFileSync(githubEnv, `RIG_PROXY_HOST=${worker}\n`);
 process.stdout.write(`The fault proxy serves ${String(pairs.length)} node ports on ${worker}. It reaches the peers at ${peerHost}.\n`);
