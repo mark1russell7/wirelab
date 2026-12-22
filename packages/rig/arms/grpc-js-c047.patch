@@ -1,0 +1,60 @@
+diff --git a/packages/grpc-js/src/subchannel-call.ts b/packages/grpc-js/src/subchannel-call.ts
+index 4b19568..9781605 100644
+--- a/packages/grpc-js/src/subchannel-call.ts
++++ b/packages/grpc-js/src/subchannel-call.ts
+@@ -141,6 +141,8 @@ export class Http2SubchannelCall implements SubchannelCall {
+   private internalError: SystemError | null = null;
+ 
+   private serverEndedCall = false;
++  /* True if the final status came from the trailers of the server. */
++  private statusFromTrailers = false;
+ 
+   private connectionDropped = false;
+ 
+@@ -430,13 +432,26 @@ export class Http2SubchannelCall implements SubchannelCall {
+     this.destroyHttp2Stream();
+   }
+ 
++  /**
++   * An error status of this side, or of a stream with no trailers, ends the
++   * reads at once. A status from the trailers comes after the messages of the
++   * server, so it waits for them, also if it is an error.
++   */
++  private finalStatusEndsReads(): boolean {
++    return (
++      this.finalStatus !== null &&
++      this.finalStatus.code !== Status.OK &&
++      !this.statusFromTrailers
++    );
++  }
++
+   private maybeOutputStatus() {
+     if (this.finalStatus !== null) {
+       /* The combination check of readsClosed and that the two message buffer
+        * arrays are empty checks that there all incoming data has been fully
+        * processed */
+       if (
+-        this.finalStatus.code !== Status.OK ||
++        this.finalStatusEndsReads() ||
+         (this.readsClosed &&
+           this.unpushedReadMessages.length === 0 &&
+           !this.isReadFilterPending &&
+@@ -539,6 +554,9 @@ export class Http2SubchannelCall implements SubchannelCall {
+         metadata: metadata,
+       };
+     }
++    if (this.finalStatus === null) {
++      this.statusFromTrailers = true;
++    }
+     // This is a no-op if the call was already ended when handling headers.
+     this.endCall(status);
+   }
+@@ -610,7 +628,7 @@ export class Http2SubchannelCall implements SubchannelCall {
+   startRead() {
+     /* If the stream has ended with an error, we should not emit any more
+      * messages and we should communicate that the stream has ended */
+-    if (this.finalStatus !== null && this.finalStatus.code !== Status.OK) {
++    if (this.finalStatusEndsReads()) {
+       this.readsClosed = true;
+       this.maybeOutputStatus();
+       return;

@@ -3187,6 +3187,12 @@
   },
   {
     "class": "C047",
+    "dimension": "data",
+    "order": 5,
+    "value": "messages before the status"
+  },
+  {
+    "class": "C047",
     "dimension": "pair",
     "order": 1,
     "value": "websocket vs http"
@@ -3208,6 +3214,12 @@
     "dimension": "pair",
     "order": 4,
     "value": "browser transport vs universal transport of one library"
+  },
+  {
+    "class": "C047",
+    "dimension": "pair",
+    "order": 5,
+    "value": "identity vs compressed"
   },
   {
     "class": "C048",

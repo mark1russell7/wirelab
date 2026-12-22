@@ -12,6 +12,7 @@ import { LongPoll, Socket } from "phoenix";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { outcomeOf } from "../outcome.ts";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
+import { grpcJsMessageEncodingTarget } from "./compressed-messages.ts";
 import { MQTT, withScriptedPeer } from "./mqtt.ts";
 import { REALTIME_JS } from "./realtime-js.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
@@ -478,4 +479,4 @@ export const phoenixLongPollTarget: ValueTarget = {
 };
 
 /** Each target of C047, in the order of the report. */
-export const transportPathTargets: readonly ValueTarget[] = [realtimeBroadcastTarget, mqttTopicAliasTarget, phoenixLongPollTarget];
+export const transportPathTargets: readonly ValueTarget[] = [realtimeBroadcastTarget, mqttTopicAliasTarget, phoenixLongPollTarget, grpcJsMessageEncodingTarget];

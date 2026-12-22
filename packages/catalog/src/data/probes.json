@@ -277,9 +277,9 @@
   },
   {
     "class": "C047",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c047.ts",
-    "note": "One client gives different results on 2 paths for the same call. A Uint8Array or a Buffer goes as JSON on the socket of @supabase/realtime-js 2.119.2, and as bytes with httpSend() (F0021). At QoS 2, mqtt 5.16.1 emits the empty topic of a Topic Alias (F0114). After a fallback to LongPoll, a socket of phoenix 1.8.17 keeps its custom encoder (F0207). No arm proves it yet (W26-R91)."
+    "note": "One client gives different results on 2 paths for the same call. A Uint8Array or a Buffer goes as JSON on the socket of @supabase/realtime-js 2.119.2, and as bytes with httpSend() (F0021). At QoS 2, mqtt 5.16.1 emits the empty topic of a Topic Alias (F0114). After a fallback to LongPoll, a socket of phoenix 1.8.17 keeps its custom encoder (F0207). With compressed messages and an error status, a stream of @grpc/grpc-js 1.14.7 gives only its first message (F0255). The patch arm grpc-js-c047 finds F0255 on the build of 1.14.7 and passes with the patch."
   },
   {
     "class": "C048",

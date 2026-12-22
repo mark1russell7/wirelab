@@ -41,7 +41,7 @@ gRPC Unexpected Responses/**/unexpected-compressed-message
 gRPC Unexpected Responses/**/server-stream/incomplete-message
 gRPC Unexpected Responses/**/server-stream/incomplete-message-prefix
 
-# W36: the server sends compressed messages and its error status at once. The client gives only the first message.
+# F0255 (class C047): the server sends compressed messages and its error status at once. The client gives only the first message.
 # The gRPC server of the suite compresses only with gzip.
 Errors/**/TLS:false/server-stream/error-with-responses
 Errors/**/TLS:false/bidi-stream/half-duplex/error-with-responses
