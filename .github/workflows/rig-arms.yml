@@ -6,9 +6,10 @@
 # a step writes is in the scope of its branch, and a run on the default branch could write a cache from that code. A
 # pull request and a dispatch on another branch start it. The job plan refuses a dispatch on the default branch.
 # The workflow starts on each pull request, so its summary check "Rig arms OK" is always there (CI.md, "A gate with
-# paths"). The job "changes" decides if the plan starts. The plan starts only the arms that the change can reach
-# (packages/rig/src/arm-reach.ts). A change to shared code of the rig reaches each arm. A change of the data of the
-# catalog reaches the arms whose class entries change, when the code of the arm reads the table of the file.
+# paths"). The job "changes" decides if the plan starts: a path that can reach an arm starts it (startPaths of
+# packages/rig/src/arm-reach.ts). The plan starts only the arms that the change can reach (armReach of that file). A
+# change to shared code of the rig reaches each arm. A change of the data of the catalog reaches the arms whose class
+# entries change, when the code of the arm reads the table of the file.
 #
 # A pull request that changes only the lockfile or this file starts the smoke run: the two jobs of one arm with the rung
 # container. Each renovate pull request changes the lockfile, and each template sync changes this file. Before this
@@ -63,20 +64,6 @@ jobs:
       pass: ${{ steps.pass.outputs.run }}
       stamp: ${{ steps.pass.outputs.stamp }}
     steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            packages/rig/**
-            packages/catalog/src/data/**
-      # The files of the smoke run. The smoke run starts only when the step changes gives no match. A dispatch gives a
-      # match of the step changes.
-      - id: smoke
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            pnpm-lock.yaml
-            .github/workflows/rig-arms.yml
       # The stamp of the inputs of the arm jobs: the merge commit of the pull request and its first parent, with the runner
       # and the Node.js major. The patterns keep each path that arm-reach.ts can count (stampPaths). The job rig-arms-ok
       # keeps the stamp of each run that passed its plan. A dispatch gets no stamp: it always starts its arms.
@@ -90,10 +77,27 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
-      # A fault of the patterns gives no paths, so the step pass gives no stamp, and the arms start.
+      # A fault of the patterns gives no output, so the step changes gives a match and the step pass gives no stamp. Then
+      # the arms start.
       - id: inputs
         if: github.event_name == 'pull_request'
         run: node packages/rig/src/arm-stamp.ts HEAD HEAD^1 >> "$GITHUB_OUTPUT" || echo "The patterns of the stamp failed."
+      # The patterns come from arm-reach.ts (startPaths): each path that can reach an arm, for example the code of the catalog,
+      # a suite that the rig uses or the root package.json. A fixed list left out such paths, so a fault there showed only
+      # in the nightly. The lockfile and this file are not in the patterns: alone, they start the smoke run. When the step
+      # inputs has a fault, each file is a match.
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: ${{ steps.inputs.outputs.start || '**' }}
+      # The files of the smoke run. The smoke run starts only when the step changes gives no match. A dispatch gives a
+      # match of the step changes.
+      - id: smoke
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: |
+            pnpm-lock.yaml
+            .github/workflows/rig-arms.yml
       - id: pass
         if: github.event_name == 'pull_request'
         uses: mark1russell7/template/.github/actions/pass-stamp@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main

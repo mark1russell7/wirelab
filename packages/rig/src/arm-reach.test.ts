@@ -24,6 +24,7 @@ import {
   readsOutsideScan,
   smokeRows,
   stampPaths,
+  startPaths,
   tableOf,
   targetHomes,
   typesOnly,
@@ -322,11 +323,6 @@ describe("a change to the data of the catalog", () => {
     expect(codeOf('import { catalog } from "@wirelab/catalog";\nconst a = "x";')).toBe(' \nconst a = "";');
     expect(codeOf("const b = `a ${c ? { d: 1 }.d : 2} e`; // f")).toBe("const b = `` c ? { d: 1 }.d : 2``; ");
     expect(codeOf("/* g */ h('i\\'j');")).toBe('  h("");');
-  });
-
-  it("starts the plan for a change of the data", () => {
-    const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
-    expect(workflow).toMatch(/\n {12}packages\/catalog\/src\/data\/\*\*\n/);
   });
 });
 
@@ -653,6 +649,39 @@ const keeps = (patterns: readonly string[], path: string): boolean => {
   }
   return kept;
 };
+
+describe("the paths that start the plan", () => {
+  const files = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((path) => path !== "");
+  const patterns = startPaths(stampPaths({ arms: ARMS, texts, manifests, files }));
+
+  it("are each path that reaches an arm, other than the two files of the smoke run", () => {
+    const changed = [...files, "a-new-file.json", ".npmrc", "packages/new/package.json"];
+    const reaching = new Set([...armReach({ arms: ARMS, baseArms: undefined, changed, texts, manifests }).values()].flat());
+    const smoke = [LOCKFILE, RIG_WORKFLOW];
+    // These paths started no arm before: the filter had only the rig and the data of the catalog.
+    for (const path of ["package.json", "packages/catalog/src/index.ts", "packages/suite-sockjs/src/index.ts", "packages/suite-graphql-http/src/index.ts"]) {
+      expect(reaching.has(path), path).toBe(true);
+    }
+    expect([...reaching].filter((path) => !keeps(patterns, path)).sort()).toEqual([...smoke].sort());
+  });
+
+  it("are not the prose, the other workflows and the code of the packages that the rig does not use", () => {
+    const paths = ["docs/ROADMAP.md", `${RIG}/README.md`, "renovate.json", ".github/workflows/ci.yml", "packages/site/src/main.ts"];
+    expect(paths.filter((path) => keeps(patterns, path))).toEqual([]);
+  });
+
+  it("come from the step inputs, before the step changes, and a fault of that step starts the arms", () => {
+    const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+    expect(workflow).toContain("\n          paths: ${{ steps.inputs.outputs.start || '**' }}\n");
+    expect(workflow.indexOf("- id: inputs\n")).toBeLessThan(workflow.indexOf("- id: changes\n"));
+    const output = execFileSync(process.execPath, [`${RIG}/src/arm-stamp.ts`, "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const start = /\nstart<<RIG_START_PATHS\n([^]*)\nRIG_START_PATHS\n$/.exec(output)?.[1]?.split("\n") ?? [];
+    expect(start.slice(-2)).toEqual([`!${LOCKFILE}`, `!${RIG_WORKFLOW}`]);
+    expect(start[0]).toBe("**");
+  });
+});
 
 describe("the stamp of a pass", () => {
   const files = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
