@@ -2633,5 +2633,15 @@
     "kind": "correctness",
     "title": "channel(topic, options) writes the default config into the options of the app",
     "note": "The C052 probe finds it. The constructor of RealtimeChannel puts the options of the app in this.params and then sets this.params.config to a new object with the defaults of broadcast, presence and private. The options of the app thus change. Frozen options give a TypeError, so channel() makes no channel."
+  },
+  {
+    "id": "F0264",
+    "package": "graphql-ws",
+    "version": "6.4.3",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A url function that rejects leaves each subscription of the client pending",
+    "note": "The C007 probe finds it. connect() starts an async function in the executor of the promise connecting, and no code handles a rejection of it. When the url function of the app rejects or throws, connecting stays pending and stays in the client. The subscription gets no error, and each later subscription waits for the same promise, also when url gives a correct address again. Node.js also gets an unhandled rejection. A connectionParams function that rejects gives its error to the subscription. The master branch has the same code."
   }
 ]

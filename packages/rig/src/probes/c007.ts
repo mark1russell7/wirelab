@@ -60,6 +60,8 @@ export const KNOWN_SETTLE_FAILS: Readonly<Record<string, string>> = {
   "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",
   "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()": "F0187",
   "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK": "F0250",
+  "graphql-ws/app-functions | a subscription whose url function rejects": "F0264",
+  "graphql-ws/app-functions | a new subscription after the url function rejected one time": "F0264",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
