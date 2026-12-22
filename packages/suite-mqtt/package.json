@@ -28,7 +28,7 @@
     "@mark1russell7/machines": "^0.4.6",
     "@wirelab/suite-engineio": "workspace:*",
     "mqtt": "5.17.0",
-    "mqtt-packet": "^9.0.2",
+    "mqtt-packet": "^10.0.0",
     "ws": "8.23.1"
   }
 }
