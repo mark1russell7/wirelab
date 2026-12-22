@@ -13,6 +13,7 @@ const WAIT_LOOP = /\bwaited\s*<|(?:Date|performance)\.now\(\)\s*<|while\s*\(.*\)
 /** The files that keep a wait loop of their own, each with its reason. */
 const KEPT: Readonly<Record<string, string>> = {
   "targets/until.ts": "The file holds the one wait of the rig.",
+  "targets/deadline-race.ts": "The function stopUntil stops the event loop by design. The other two lines read if a deadline passed.",
   "probes/c013.ts": "The function settled waits for an agreement that holds for a time, not for one true read.",
 };
 
