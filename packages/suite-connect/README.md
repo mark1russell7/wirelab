@@ -12,7 +12,7 @@ This package holds the conformance suite of Connect, gRPC and gRPC-Web for RPC c
 | `protobuf-ts-grpcweb` | `@protobuf-ts/grpcweb-transport` | gRPC-Web over HTTP/1.1 with `fetch`: unary calls and server streams |
 
 - `connect-node` is the control. The Connect project tests it with this suite, with no known failures.
-- The control proves the suite. Version 2.3.0 fails 24 of 6600 cases. The tag v2.3.1 of `connect-es` has the two fixes, but npm does not have this version.
+- The control proves the suite. Version 2.3.2 has no known failure. Version 2.3.0 failed 24 of 6600 cases. Version 2.3.2 is the first release on npm with the two fixes.
 - No project tests `grpc-js` with this suite. The client has no generated code: it calls each method by its path, with the codec of `@bufbuild/protobuf`.
 - No project tests the transports of `protobuf-ts` with this suite. The clients give each transport the codec of `@bufbuild/protobuf`, thus the suite tests the transports.
 
