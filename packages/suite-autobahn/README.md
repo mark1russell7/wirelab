@@ -13,7 +13,6 @@ This package holds the Autobahn WebSocket test suite of four WebSocket clients. 
 
 - The name of the client in the reports of the server is the agent: the name and the version, for example `ws-8.23.0`.
 - The agent of `node` has the version of Node.js and the version of `undici`.
-- `faye-websocket` stays at 0.11.4. The release 0.12.0 is newer than the minimum release age of the workspace.
 
 ## What the suite tests
 

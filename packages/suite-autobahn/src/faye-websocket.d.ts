@@ -1,5 +1,5 @@
 // The package faye-websocket has no types, and DefinitelyTyped has none. This file declares the part of the client
-// that the suite uses, from lib/faye/websocket/api.js of version 0.11.4.
+// that the suite uses, from lib/faye/websocket/api.js of version 0.12.0.
 declare module "faye-websocket" {
   namespace faye {
     /** A WebSocket client connection. Its events come from `EventTarget` and from `Stream`. */
