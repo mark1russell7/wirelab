@@ -101,6 +101,7 @@
           "repros/hls.js/F0131/tsconfig.json",
           "repros/hls.js/F0132/tsconfig.json",
           "repros/hls.js/F0133/tsconfig.json",
+          "repros/json-rpc-2.0/F0260/tsconfig.json",
           "repros/mqtt/F0082/tsconfig.json",
           "repros/mqtt/F0083/tsconfig.json",
           "repros/mqtt/F0084/tsconfig.json",

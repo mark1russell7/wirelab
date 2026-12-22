@@ -2593,5 +2593,15 @@
     "kind": "correctness",
     "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
     "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
+  },
+  {
+    "id": "F0260",
+    "package": "json-rpc-2.0",
+    "version": "1.8.1",
+    "method": "review",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "client.timeout() does not end a call while the send function of the app is pending",
+    "note": "requestAdvanced of the client returns this.send(request).then(() => promise), so the caller waits for send before it can see the timeout. The HTTP client of the README returns the promise of fetch from send. When the server accepts the request and does not answer, the call has no end, but the README says that it fails after the time limit. rejectAllPendingRequests() has the same limit. A send function that settles at once gives the timeout. The main branch has the same code."
   }
 ]
