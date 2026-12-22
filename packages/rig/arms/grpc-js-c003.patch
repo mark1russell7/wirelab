@@ -1,0 +1,25 @@
+diff --git a/packages/grpc-js/src/resolving-call.ts b/packages/grpc-js/src/resolving-call.ts
+index 13aae21..e8349fb 100644
+--- a/packages/grpc-js/src/resolving-call.ts
++++ b/packages/grpc-js/src/resolving-call.ts
+@@ -315,8 +315,19 @@ export class ResolvingCall implements Call {
+               }
+             );
+           },
+-          onReceiveStatus: status => {
++          onReceiveStatus: childStatus => {
+             this.trace('Received status');
++            /* The server resets the stream with CANCEL at the deadline. That
++             * reset can come before the deadline timer of this client runs. */
++            const status: StatusObject =
++              childStatus.code === Status.CANCELLED &&
++              getRelativeTimeout(this.deadline) <= 0
++                ? {
++                    ...childStatus,
++                    code: Status.DEADLINE_EXCEEDED,
++                    details: 'Deadline exceeded',
++                  }
++                : childStatus;
+             if (this.readFilterPending) {
+               this.pendingChildStatus = status;
+             } else {

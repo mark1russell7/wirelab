@@ -38,6 +38,8 @@ At the rung `container`, each peer takes a pair of ports of its own. A pair is a
 
 The probes C008 and C013 also have an arm at the rung `container`. Their targets start their own WebSocket and HTTP peers. Each peer takes its listen address from `peerListen` and the address of its URLs from `peerAddress` of `src/peer-route.ts`. The C008 arm sends the malformed frames of the escape targets through the proxy. The C013 arm sends the upgrades, frames and polls of the lifecycle cells through the proxy.
 
+The probe C008 also has browser targets, in `src/targets/escape-browser-targets.ts`. The test `src/probes/c008.browser.test.ts` starts them with the browser of the computer. Each scenario opens a page of a local server (`src/targets/escape-page.ts`). The page loads the client from its installed package, records each escape, and sends a report. A computer with no browser skips the run, but a CI runner with no browser fails it.
+
 The probes C004, C007 and C032 also have an arm at the rung `container`. The C004 arm sends the drain scenarios through the proxy, also the scenarios of the scripted SockJS server. The C007 arm sends the WebSocket settle scenarios of `realtime-js` and `viem`. The C032 arm sends the trailers-only responses of connect-web and the replies of the wire targets of `rxjs`, `socket.io-client` and `mqtt`. Only `mqtt/offline-subscribe` stays at the rung `process`.
 
 The probes C020, C021 and C041 also have an arm at the rung `container`. The C020 and C021 arms send each Arrow IPC input as the body of an HTTP response through the proxy. The decoder reads the response with `tableFromIPC`. The C041 arm sends the gRPC-web trailer frames with mixed-case names to `connect-web` and `protobuf-ts`.
@@ -79,6 +81,18 @@ C003 is the class "the error that the caller gets is not the real cause". A caus
 
 The oracle `sameCause` compares the kind of the two outcomes, and the class and the code of an error. It does not compare the message. The cause targets are `rxjs` (F0002), `mqtt` (F0117 and F0122), `bson` (F0165) and `graphql-request` (F0182). The reply cases of C003 examine `@connectrpc/connect-web`.
 
+`deadline-race.ts` has the race of a deadline and a reset of the server, for `@connectrpc/connect-node` (F0256) and `@grpc/grpc-js` (F0257). At its deadline, a gRPC server resets the stream with `CANCEL`. The probe gives that reset to the client in 5 fixed orders:
+
+| Order | Code | Right |
+| --- | --- | --- |
+| No reset | `DeadlineExceeded` | yes |
+| A reset 200 ms after the deadline | `DeadlineExceeded` | yes |
+| A reset 200 ms before the deadline | `Canceled` | yes |
+| The two are due, and the event loop is in its timers phase first | `DeadlineExceeded` | yes |
+| The two are due, and the event loop reads the socket first | `Canceled` | no |
+
+The last order occurs on a loaded computer: a task of the poll phase stops the event loop across the deadline.
+
 ## The probe C032
 
 C032 is the class "the result reported to the caller differs from what happened on the wire". The reply cases examine the trailers of `@connectrpc/connect-web`. A wire target examines one call of another client:
@@ -86,7 +100,7 @@ C032 is the class "the result reported to the caller differs from what happened 
 - The target gives the outcome of the call and the packets that the peer got.
 - The rule of the protocol for the reply of the peer gives the expected kind of the outcome and the packets.
 
-The oracle `wireVerdict` compares the kind and the packets in order. The reference of each target is a control. The wire targets are `mqtt` (F0115, F0120 and F0121), `rxjs` (F0004) and `socket.io-client` (F0064).
+The oracle `wireVerdict` compares the kind and the packets in order. The reference of each target is a control. `mqtt` 5.17.0 passes the triggers of F0115 and F0121, so they are in `FIXED_FAILS` (`src/probes/fixed-fails.ts`). The wire targets are `mqtt` (F0115, F0120 and F0121), `rxjs` (F0004) and `socket.io-client` (F0064).
 
 ## The arms
 

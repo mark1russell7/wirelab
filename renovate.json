@@ -24,6 +24,7 @@
       ],
       "matchPackageNames": [
         "!@mark1russell7/**",
+        "!@procedures/**",
         "!@wirelab/**",
         "!fast-check"
       ],

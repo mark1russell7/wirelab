@@ -29,11 +29,21 @@ export const settleTargets: readonly SettleTarget[] = [
   {
     id: "mqtt/topic-alias",
     package: "mqtt",
-    version: "5.16.1",
+    version: "5.17.0",
     module: moduleOf("settle-mqtt.ts"),
     cases: [
       { call: "publish", cause: "local refusal (topic alias)", phase: "open", control: true, detail: "a QoS 0 publish with a Topic Alias above the maximum", scenario: "publish-qos0-over-alias" },
       { call: "publish", cause: "local refusal (topic alias)", phase: "open", detail: "a QoS 1 publish with a Topic Alias above the maximum", scenario: "publish-qos1-over-alias" },
+    ],
+  },
+  {
+    id: "mqtt/unset-topic-alias",
+    package: "mqtt",
+    version: "5.17.0",
+    module: moduleOf("settle-mqtt.ts"),
+    cases: [
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", control: true, detail: "a QoS 0 publish with an empty topic and a Topic Alias that the client did not set", scenario: "publish-qos0-unset-alias" },
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", detail: "a QoS 1 publish with an empty topic and a Topic Alias that the client did not set", scenario: "publish-qos1-unset-alias" },
     ],
   },
   {

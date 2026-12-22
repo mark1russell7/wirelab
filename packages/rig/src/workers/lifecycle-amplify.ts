@@ -1,16 +1,18 @@
 /**
  * The cells and the sequence drivers of the lifecycle targets of the real-time provider of `@aws-amplify/api-graphql`.
  * The lifecycle worker loads this module. The release of `aws-amplify` 6.22.2 is 4.10.2. The build of the commit of the
- * fix (`amplify-js` #15029) is `4.10.3-unstable-c08112f`.
+ * fix of F0218 (`amplify-js` #15029) is `4.10.3-unstable-c08112f`. The release of `aws-amplify` 6.22.3 is 4.10.3. It has that
+ * fix and the fix of F0217 (`amplify-js` #15027), and it uses the core of 4.10.2.
  *
  * The provider opens `wss://` URLs only. So the module gives the worker a WebSocket class that opens the same URL with
- * `ws://`. The peer is a small AppSync real-time server. Each open WebSocket is one session. F0218 is the known instance.
+ * `ws://`. The peer is a small AppSync real-time server. Each open WebSocket is one session. F0217 and F0218 are the known instances.
  */
 import { setTimeout as delay } from "node:timers/promises";
 import * as baseCore from "@aws-amplify/core";
 import { generateClient as baseClient } from "@aws-amplify/api-graphql/internals";
 import * as nextCore from "amplify-core-next";
 import { generateClient as nextClient } from "amplify-api-graphql-next/internals";
+import { generateClient as fixedClient } from "amplify-api-graphql-4.10.3/internals";
 import { WebSocket as WsClient, type WebSocket } from "ws";
 import { openWsPeer, type ClosablePeer } from "../targets/escape-peer.ts";
 import { until, waitAtMost } from "../targets/until.ts";
@@ -25,7 +27,7 @@ class LocalWebSocket extends WsClient {
 (globalThis as { WebSocket: unknown }).WebSocket = LocalWebSocket;
 
 /** The releases of the targets. */
-type Release = "base" | "next";
+type Release = "base" | "next" | "fixed";
 
 /** The states of the provider in which a connection is open. */
 const OPEN_STATES = new Set(["Connected", "ConnectedPendingNetwork", "ConnectedPendingKeepAlive"]);
@@ -90,10 +92,16 @@ interface Client {
 type Core = { readonly Amplify: { configure(config: object): void }; readonly Hub: { listen(channel: string, callback: (data: { payload: { event: string; data?: unknown } }) => void): () => void } };
 type Generate = (params: { amplify: unknown }) => { graphql(options: { query: string }): unknown };
 
+/** The core and the client of each release. The releases 4.10.2 and 4.10.3 have one core. */
+const PARTS: Readonly<Record<Release, { readonly core: Core; readonly generate: Generate }>> = {
+  base: { core: baseCore as unknown as Core, generate: baseClient as unknown as Generate },
+  next: { core: nextCore as unknown as Core, generate: nextClient as unknown as Generate },
+  fixed: { core: baseCore as unknown as Core, generate: fixedClient as unknown as Generate },
+};
+
 /** This function starts a client of `release` on the peer at `authority`. */
 function clientOf(release: Release, authority: string): Client {
-  const core = (release === "base" ? baseCore : nextCore) as unknown as Core;
-  const generate = release === "base" ? (baseClient as unknown as Generate) : (nextClient as unknown as Generate);
+  const { core, generate } = PARTS[release];
   core.Amplify.configure({
     API: { GraphQL: { endpoint: `http://${authority}/graphql`, region: "us-east-1", defaultAuthMode: "apiKey", apiKey: "da2-wirelab" } },
   });
@@ -164,10 +172,13 @@ export const cells: Readonly<Record<string, () => Promise<LifecycleObservation>>
   "base-retry": () => subscribeCell("base", false),
   "next-ack": () => subscribeCell("next", true),
   "next-retry": () => subscribeCell("next", false),
+  "fixed-ack": () => subscribeCell("fixed", true),
+  "fixed-retry": () => subscribeCell("fixed", false),
 };
 
 /** The sequence drivers of the targets, by name. A close unsubscribes each subscription. */
 export const sequences: Readonly<Record<string, () => Promise<LifecycleDriver>>> = {
   base: () => openDriver("base"),
   next: () => openDriver("next"),
+  fixed: () => openDriver("fixed"),
 };

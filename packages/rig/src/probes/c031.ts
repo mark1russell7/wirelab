@@ -18,13 +18,11 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 }
 
 /**
- * The finding of each case that fails on the versions of the rig. `mqtt` 5.16.1 gives a new PUBLISH the id of a PUBLISH
- * with no PUBACK (F0087). `viem` 2.58.0 moves the replies of a batch after a reply with the id null (F0150). The server
+ * The finding of each case that fails on the versions of the rig. `viem` 2.58.0 moves the replies of a batch after a reply with the id null (F0150). The server
  * of `graphql-ws` 6.4.3 sends the result of a completed operation for a new operation with its id (F0204). With stateful
  * reconnect, `@microsoft/signalr` 11.0.0 does not count a message in the frame of the handshake (F0103).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
-  "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH": "F0087",
   "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null": "F0150",
   "viem@2.58.0/http-batch | reply with id null | 10 | 10 balances, the reply of address 5 with the id null": "F0150",
   "graphql-ws/reused-id | id reused after completion | the id 1 reused after the complete of the client, while the first operation runs": "F0204",

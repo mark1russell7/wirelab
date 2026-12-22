@@ -818,7 +818,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends more QoS 1 and QoS 2 messages in flight than the Receive Maximum of the server",
-    "note": "[MQTT-3.3.4-7] [MQTT-4.9.0-2]. The tests flow_control2 and receive_maximum of suite-mqtt are it.fails."
+    "note": "[MQTT-3.3.4-7] [MQTT-4.9.0-2]. The tests flow_control2 and receive_maximum of suite-mqtt are it.fails, also with 5.17.0 (run suite-mqtt-47774416881)."
   },
   {
     "id": "F0083",
@@ -829,7 +829,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends packets larger than the Maximum Packet Size of the server",
-    "note": "[MQTT-3.2.2-15]. A PUBLISH and a SUBSCRIBE go out above the limit. The tests maximum_packet_size of suite-mqtt are it.fails."
+    "note": "[MQTT-3.2.2-15]. In 5.16.1, a PUBLISH and a SUBSCRIBE go out above the limit. 5.17.0 refuses the PUBLISH (MQTT.js #2119). The SUBSCRIBE still goes out (MQTT.js #2125), so its test maximum_packet_size of suite-mqtt is it.fails."
   },
   {
     "id": "F0084",
@@ -840,7 +840,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends a PUBLISH with Topic Alias 0",
-    "note": "[MQTT-3.3.2-8]. The test client_topic_alias of suite-mqtt is it.fails."
+    "note": "[MQTT-3.3.2-8]. 5.17.0 has the fix (MQTT.js #2114), and the test client_topic_alias of suite-mqtt for the alias 0 passes."
   },
   {
     "id": "F0085",
@@ -851,7 +851,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends an unacknowledged PUBLISH again with DUP 0",
-    "note": "[MQTT-3.3.1-1]. The resend after a reconnect has DUP 0, for MQTT 5.0 at QoS 1 and QoS 2 and for MQTT 3.1.1. The tests resend_with_dup_v5 and resend_with_dup_v311 are it.fails."
+    "note": "[MQTT-3.3.1-1]. The resend after a reconnect has DUP 0, for MQTT 5.0 at QoS 1 and QoS 2 and for MQTT 3.1.1. 5.17.0 has the fix (MQTT.js #2120), and the tests resend_with_dup_v5 and resend_with_dup_v311 pass."
   },
   {
     "id": "F0086",
@@ -862,7 +862,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends old messages again after Session Present 0, or on a new session with Clean Start 1",
-    "note": "[MQTT-3.2.2-5] [MQTT-3.1.2-4] [MQTT-4.4.0-1]. The test resend_only_with_session of suite-mqtt is it.fails."
+    "note": "[MQTT-3.2.2-5] [MQTT-3.1.2-4] [MQTT-4.4.0-1]. 5.17.0 discards the old messages after Clean Start 0 and Session Present 0 (MQTT.js #2120). On a connection with Clean Start 1, which is the default, it still sends them again. That test resend_only_with_session of suite-mqtt is it.fails. The repro is repros/mqtt/F0086-clean-start."
   },
   {
     "id": "F0087",
@@ -873,7 +873,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client gives a new PUBLISH a Packet Identifier that is in use",
-    "note": "[MQTT-2.2.1-3]. The test unique_packet_identifiers of suite-mqtt is it.fails."
+    "note": "[MQTT-2.2.1-3]. 5.17.0 has the fix (MQTT.js #2118), and the test unique_packet_identifiers of suite-mqtt passes."
   },
   {
     "id": "F0088",
@@ -884,7 +884,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends a QoS 0 PUBLISH with DUP 1 when the application asks for it",
-    "note": "[MQTT-3.3.1-2]. The client copies the dup option of the application into a QoS 0 PUBLISH. The test values_from_the_application is it.fails."
+    "note": "[MQTT-3.3.1-2]. The client copies the dup option of the application into a QoS 0 PUBLISH. 5.17.0 has the fix (MQTT.js #2113), and the test values_from_the_application passes."
   },
   {
     "id": "F0089",
@@ -895,7 +895,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "conformance",
     "title": "The client sends a Subscription Identifier in a PUBLISH when the application gives one",
-    "note": "[MQTT-3.3.4-6]. The test values_from_the_application of suite-mqtt is it.fails."
+    "note": "[MQTT-3.3.4-6]. 5.17.0 has the fix (MQTT.js #2119), and the test values_from_the_application of suite-mqtt passes."
   },
   {
     "id": "F0090",
@@ -906,7 +906,7 @@
     "run": "suite-mqtt-43766039892",
     "kind": "correctness",
     "title": "A QoS 1 or QoS 2 publish that the client refuses for its Topic Alias does not settle",
-    "note": "publish() gives _sendPacket no callback for QoS 1 and 2. The errors of _applyTopicAlias and _removeTopicAliasAndRecoverTopicName go to a no-op, and the Packet Identifier stays in outgoing. QoS 0 rejects. The tests topic_alias_maximum and client_topic_alias are it.fails."
+    "note": "publish() gives _sendPacket no callback for QoS 1 and 2. The errors of _applyTopicAlias and _removeTopicAliasAndRecoverTopicName go to a no-op, and the Packet Identifier stays in outgoing. QoS 0 rejects. 5.17.0 settles a publish with an alias above the maximum (MQTT.js #2119), and the test topic_alias_maximum passes. A QoS 1 publish with an empty topic and an alias that the client did not set still never settles, because _storeAndSend gives its error to the no-op. That test client_topic_alias is it.fails. The repro is repros/mqtt/F0090-unset-alias."
   },
   {
     "id": "F0091",
@@ -2563,5 +2563,35 @@
     "kind": "correctness",
     "title": "A stream with compressed messages and an error status gives only its first message",
     "note": "The C047 probe finds it for gzip and deflate. The server sends 3 messages and then the status ABORTED with no gap. The client gives the first message and the status. With the encoding identity, or with the status OK, it gives the 3 messages. The client gives one message at a time, and the decompression of a message is asynchronous. In subchannel-call.ts, an error status does not wait for the messages that the client holds, so they are lost. The open issue grpc-node 2764 tells of the same loss."
+  },
+  {
+    "id": "F0256",
+    "package": "@connectrpc/connect-node",
+    "version": "2.3.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A reset of the server that the client reads after the deadline gives canceled, not deadline_exceeded",
+    "note": "The C003 probe finds it. At its deadline, a gRPC server resets the stream with CANCEL. When a task stops the event loop across the deadline, the client can read that reset before its own timer. The deadline is over, and the caller gets canceled. h2Request maps the reset code with connectErrorFromH2ResetCode, and it does not compare the time with the deadline. When the timers phase comes first, the same call gives deadline_exceeded. The Connect project marks its Timeouts cases flaky."
+  },
+  {
+    "id": "F0257",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A reset of the server that the client reads after the deadline gives CANCELLED, not DEADLINE_EXCEEDED",
+    "note": "The C003 probe finds it. At its deadline, a gRPC server resets the stream with CANCEL. When a task stops the event loop across the deadline, the client can read that reset before its own timer. The deadline is over, and the caller gets CANCELLED. Http2SubchannelCall maps NGHTTP2_CANCEL to CANCELLED, and it does not compare the time with the deadline. When the timers phase comes first, the same call gives DEADLINE_EXCEEDED."
+  },
+  {
+    "id": "F0258",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "An error that the constructor of a transport throws is lost, and the socket stays 'opening'",
+    "note": "The C008 probe finds it on a browser page. doOpen of the WebTransport transport catches the error of new WebTransport and emits 'error' at once. _open of the socket calls transport.open() before setTransport(), so the transport has no listener yet. The socket gives no error and no close event, and it has no time limit for the handshake. The WebSocket transport has the same order. In Node.js, a path with a fragment gives the same result with it: 2 s later the state is 'opening' with no event."
   }
 ]

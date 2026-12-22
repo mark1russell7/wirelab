@@ -97,7 +97,7 @@ export function grpcWebTrailer(fields: Readonly<Record<string, string>>): Uint8A
  * This function gives the name of a code of Connect, for example `InvalidArgument` for 3. A value that is not a code
  * gives its type and the start of its text, so a report shows it.
  */
-function codeName(code: unknown): string {
+export function codeName(code: unknown): string {
   if (typeof code === "number" && Code[code] !== undefined) return Code[code];
   return `not a code (${typeof code}): ${String(code).slice(0, 40)}`;
 }

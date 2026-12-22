@@ -670,6 +670,14 @@
       {
         "line": "partysocket/close-code | close(1001) of an open ReconnectingWebSocket of partysocket/ws",
         "outcome": "value [\"no error\"]"
+      },
+      {
+        "line": "connect-node/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: [canceled] http/2 stream closed with error code CANCEL (0x8)"
+      },
+      {
+        "line": "grpc-js/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: 1 CANCELLED: Call cancelled"
       }
     ],
     "c003-container": [
@@ -895,7 +903,7 @@
         "outcome": "pending (no outcome in 2000 ms)"
       },
       {
-        "line": "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum",
+        "line": "mqtt/unset-topic-alias | a QoS 1 publish with an empty topic and a Topic Alias that the client did not set",
         "outcome": "pending (no outcome in 2000 ms)"
       },
       {
@@ -1035,6 +1043,16 @@
         "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
       }
     ],
+    "c008-browser": [
+      {
+        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
+        "outcome": "not settled (no outcome in 12000 ms), no escape"
+      },
+      {
+        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
+      }
+    ],
     "c009-thrown-values": [
       {
         "line": "birpc/thrown-value | remote function | throws undefined",
@@ -1167,20 +1185,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1201,20 +1207,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1235,20 +1229,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1269,20 +1251,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -2281,26 +2251,6 @@
     ],
     "c029-container": [
       {
-        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
-      },
-      {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
       },
@@ -2310,26 +2260,6 @@
       }
     ],
     "c029-reserved-fields": [
-      {
-        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
-      },
       {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
@@ -2341,24 +2271,12 @@
     ],
     "c030-announced-limits": [
       {
-        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
-      },
-      {
         "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
         "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
       },
       {
         "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
         "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
-        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
       },
       {
         "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
@@ -2371,24 +2289,12 @@
     ],
     "c030-container": [
       {
-        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
-      },
-      {
         "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
         "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
       },
       {
         "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
         "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
-        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
       },
       {
         "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
@@ -2401,10 +2307,6 @@
     ],
     "c031-container": [
       {
-        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
-        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
-      },
-      {
         "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
         "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
       },
@@ -2414,10 +2316,6 @@
       }
     ],
     "c031-reply-matching": [
-      {
-        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
-        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
-      },
       {
         "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
         "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
@@ -2447,14 +2345,6 @@
         "outcome": "value [] trailers []"
       },
       {
-        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
-        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
-      },
-      {
-        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
-        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
-      },
-      {
         "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
         "outcome": "error Error: boom, wire [\"unsub\"]"
       },
@@ -2465,16 +2355,8 @@
     ],
     "c032-wire": [
       {
-        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
-        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
-      },
-      {
         "line": "mqtt/offline-subscribe | subscribe() while offline, the next connection attempt fails, and the attempt after it succeeds",
         "outcome": "error ErrorWithSubackPacket: Connection closed, wire [\"subscribe a\"]"
-      },
-      {
-        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
-        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
       },
       {
         "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
@@ -3303,10 +3185,6 @@
       {
         "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel",
         "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
-      },
-      {
-        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
-        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
       }
     ],
     "c047-transport-paths": [
@@ -3317,10 +3195,6 @@
       {
         "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel",
         "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
-      },
-      {
-        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
-        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
       },
       {
         "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder that falls back after the peer refuses the upgrade",

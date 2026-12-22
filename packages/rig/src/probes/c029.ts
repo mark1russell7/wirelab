@@ -25,16 +25,11 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 }
 
 /**
- * The finding of each case that fails on the versions of the rig. `mqtt` 5.16.1 copies the options of the app into a
- * PUBLISH. It sends DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). With a pid,
+ * The finding of each case that fails on the versions of the rig. `mqtt` 5.17.0 passes each of its
+ * cases, so `FIXED_FAILS` has the lines of F0084, F0088 and F0089. With a pid,
  * `socket.io-client` 4.8.4 takes a string as the last argument of an event as the offset (F0066).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
-  'mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish("c029/t", "c029", {"qos":0,"dup":true})': "F0088",
-  'mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish("c029/t", "c029", {"qos":0,"properties":{"subscriptionIdentifier":5}})': "F0089",
-  'mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish("c029/t", "c029", {"qos":1,"properties":{"subscriptionIdentifier":5}})': "F0089",
-  'mqtt/publish-fields | publish options | Topic Alias 0 | publish("c029/t", "c029", {"qos":0,"properties":{"topicAlias":0}})': "F0084",
-  'mqtt/publish-fields | publish options | Topic Alias 0 | publish("c029/t", "c029", {"qos":1,"properties":{"topicAlias":0}})': "F0084",
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ticker","hello"]': "F0066",
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ping"]': "F0066",
 };
