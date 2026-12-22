@@ -422,6 +422,21 @@ The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 
 
 The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
 
+#### The fleet
+
+Some protocols keep the session in the memory of one server. A client of Socket.IO on HTTP long-polling then needs a balancer that sends each request of a session to the same server. The folder `src/fleet` has the checks of `socket.io-client` against three servers with no shared store:
+
+- With affinity, a polling session stays on one server, and each message arrives one time.
+- With no affinity, a polling request gets to a different server. The server answers "Session ID unknown", and the session ends.
+- A WebSocket session needs no affinity, because it is one connection.
+- After its server stops, the client opens a new session on a different server. It sends each message of the gap one time.
+
+`fleet.test.ts` starts the servers as processes behind a TCP balancer, so it operates on each computer. `fleet.kind.test.ts` starts the same checks at the rung `kind`. There the servers are pods of a Deployment. One Service has the session affinity `ClientIP`, and the second Service has none. A deletion of a pod stops a server. The pods use the image of the fault proxy, and a ConfigMap holds the file of the server.
+
+The fleet has no class of the catalog, so it is not in `docs/probe-map.json`.
+
+#### A new class
+
 To add a class at the rung `kind`:
 
 1. Give each target of the class the cut of the rung where the target ends a connection.

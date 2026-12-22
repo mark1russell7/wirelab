@@ -160,6 +160,8 @@ describe("a change outside the rig", () => {
     expect([...workspaceFolders(manifests)].sort()).toEqual([
       "packages/catalog",
       RIG,
+      // The SockJS suite uses the scripted server of the Engine.IO suite.
+      "packages/suite-engineio",
       "packages/suite-graphql-http",
       "packages/suite-sockjs",
     ]);

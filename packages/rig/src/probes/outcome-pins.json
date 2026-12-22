@@ -1017,6 +1017,22 @@
       {
         "line": "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects",
         "outcome": "settled (onSuccess), unhandledRejection Error: the URL storage is full"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
       }
     ],
     "c009-thrown-values": [
@@ -3313,6 +3329,14 @@
       {
         "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder whose session remembers the fallback",
         "outcome": "value [\"post phx_join room:c047 in the custom form\"]"
+      },
+      {
+        "line": "grpc-js/message-encodings | messages before the status | identity vs compressed | 3 messages with the encoding gzip and the status Aborted",
+        "outcome": "value [\"message a\",\"status Aborted\"]"
+      },
+      {
+        "line": "grpc-js/message-encodings | messages before the status | identity vs compressed | 3 messages with the encoding deflate and the status Aborted",
+        "outcome": "value [\"message a\",\"status Aborted\"]"
       }
     ],
     "c048-url-derived": [

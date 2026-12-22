@@ -2543,5 +2543,25 @@
     "kind": "correctness",
     "title": "After forceDisconnect() or deactivate({ force: true }), the rest of the same WebSocket message still goes to the subscription callbacks",
     "note": "The C016 probe finds it. The parser gives each frame of a WebSocket message to the client in one loop, and no step of the loop examines the state. _closeWebsocket() replaces onmessage with a function that ignores messages, but the loop that already operates does not read it. A frame in a later WebSocket message is ignored. unsubscribe() in the callback stops the messages of its subscription, also in the same WebSocket message. No issue upstream names it."
+  },
+  {
+    "id": "F0259",
+    "package": "@connectrpc/connect-web",
+    "version": "2.3.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
+    "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
+  },
+  {
+    "id": "F0255",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A stream with compressed messages and an error status gives only its first message",
+    "note": "The C047 probe finds it for gzip and deflate. The server sends 3 messages and then the status ABORTED with no gap. The client gives the first message and the status. With the encoding identity, or with the status OK, it gives the 3 messages. The client gives one message at a time, and the decompression of a message is asynchronous. In subchannel-call.ts, an error status does not wait for the messages that the client holds, so they are lost. The open issue grpc-node 2764 tells of the same loss."
   }
 ]

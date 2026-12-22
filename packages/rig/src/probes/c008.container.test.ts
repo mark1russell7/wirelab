@@ -21,7 +21,8 @@ const arm = currentArm(process.env);
 /**
  * The targets of C008 with a peer on a socket of the route. `partysocket/url-provider` has no peer: its URL provider
  * rejects before a connection. `viem/ipc` uses an IPC socket. The URL storage of `tus-js-client` fails in the client,
- * not on the wire. These targets stay at the rung `process`.
+ * not on the wire. `connect-web/stream-call` depends on the order of the failure and the first read, not on the wire. These
+ * targets stay at the rung `process`.
  */
 const ROUTED = ["realtime-js/socket", "engine.io-client/handshake", "pusher-js/socket", "ethers/websocket"];
 const targets = escapeTargets.filter((one) => ROUTED.includes(one.id));

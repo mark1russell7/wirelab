@@ -1,1 +1,5 @@
 # The known flaky cases of protobuf-ts-grpcweb: one test name pattern on each line, with its cause. A flaky case can pass or fail.
+
+# The runner compares the timeout that its server got with the timeout of the request. A loaded runner that uses more
+# than 500 ms before the request fails a case with no fault of the client.
+Deadline Propagation/**
