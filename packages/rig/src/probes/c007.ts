@@ -54,7 +54,7 @@ export function settleCaseProblems(targets: readonly SettleTarget[]): string[] {
 export const KNOWN_SETTLE_FAILS: Readonly<Record<string, string>> = {
   "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops": "F0018",
   "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects": "F0056",
-  "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum": "F0090",
+  "mqtt/unset-topic-alias | a QoS 1 publish with an empty topic and a Topic Alias that the client did not set": "F0090",
   "viem/subscribe | an IPC subscribe that the peer cuts": "F0157",
   "viem/subscribe | a WebSocket unsubscribe while the socket is closed": "F0153",
   "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",

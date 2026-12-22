@@ -284,8 +284,8 @@ const aliasOk: readonly string[] = [messageLine(ALIAS_TOPIC, "first"), messageLi
 
 /**
  * The target `mqtt/topic-alias-qos`. MQTT 5.0 tells a receiver to use the topic of the alias. At QoS 0 and 1,
- * `mqtt` 5.16.1 emits the message with that topic. At QoS 2 it stores the packet. Then the PUBREL handler emits the
- * empty topic of the stored packet (F0114).
+ * `mqtt` emits the message with that topic. At QoS 2 it stores the packet, and the PUBREL handler emits it. The handler
+ * of 5.16.1 emitted the empty topic of the stored packet (F0114). The release 5.17.0 stores the topic of the alias.
  */
 export const mqttTopicAliasTarget: ValueTarget = {
   id: "mqtt/topic-alias-qos",

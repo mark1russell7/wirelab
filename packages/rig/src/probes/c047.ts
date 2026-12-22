@@ -19,13 +19,12 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 
 /**
  * The finding of each case that fails on the versions of the rig. On the socket, `@supabase/realtime-js` sends a view
- * of an `ArrayBuffer` as JSON (F0021). At QoS 2, `mqtt` 5.16.1 emits the empty topic of a Topic Alias (F0114). After a
+ * of an `ArrayBuffer` as JSON (F0021). After a
  * fallback to LongPoll, a socket of `phoenix` 1.8.17 keeps its custom encoder (F0207).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
   "realtime-js/broadcast-transports | binary payload | websocket vs http | a Uint8Array with send() on a joined channel": "F0021",
   "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel": "F0021",
-  "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2": "F0114",
   "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder that falls back after the peer refuses the upgrade":
     "F0207",
   "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder whose session remembers the fallback":

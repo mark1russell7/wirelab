@@ -111,8 +111,9 @@ function publishCase(options: IClientPublishOptions, field?: PublishField): Valu
 }
 
 /**
- * The target `mqtt/publish-fields`. `publish()` of `mqtt` 5.16.1 copies the options of the app into the PUBLISH. It
- * sends DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). A plain publish and a
+ * The target `mqtt/publish-fields`. `publish()` of `mqtt` 5.16.1 copied the options of the app into the PUBLISH. It
+ * sent DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). The release 5.17.0
+ * sends none of the 3 fields. A plain publish and a
  * Topic Alias inside the maximum of the server are the controls.
  */
 export const mqttPublishFieldsTarget: ValueTarget = {

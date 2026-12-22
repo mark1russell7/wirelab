@@ -246,9 +246,9 @@ const publishOk = (qos: number): string => `publish ${TOPIC} qos ${String(qos)}`
 const SIZE_LIMIT: ConnackLimits = { maximumPacketSize: PACKET_MAXIMUM };
 
 /**
- * The target `mqtt/connack-limits`. `mqtt` 5.16.1 reads no limit of the CONNACK for its own packets. It sends a PUBLISH
- * and a SUBSCRIBE above the Maximum Packet Size (F0083). It sends more QoS 1 publishes than the Receive Maximum (F0082).
- * It sends QoS 2 above a Maximum QoS of 1 (F0118), and RETAIN 1 after Retain Available 0 (F0119).
+ * The target `mqtt/connack-limits`. `mqtt` 5.17.0 sends a SUBSCRIBE above the Maximum Packet Size (F0083). It sends
+ * more QoS 1 publishes than the Receive Maximum (F0082). The release refuses 3 publishes that 5.16.1 sent: a PUBLISH above
+ * the Maximum Packet Size, QoS 2 above a Maximum QoS of 1 (F0118), and RETAIN 1 after Retain Available 0 (F0119).
  */
 export const mqttConnackLimitsTarget: ValueTarget = {
   id: "mqtt/connack-limits",

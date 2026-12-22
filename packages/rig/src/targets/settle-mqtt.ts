@@ -1,6 +1,6 @@
 /**
- * The scenarios of C007 for `mqtt`. The peer gives a Topic Alias Maximum of 2. The client publishes with the Topic Alias
- * 3, and the client refuses the alias.
+ * The scenarios of C007 for `mqtt`. The peer gives a Topic Alias Maximum of 2. The client refuses each publish. The
+ * Topic Alias 3 is above the maximum. The Topic Alias 1 with an empty topic has no topic from an earlier publish.
  */
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import { connect } from "mqtt";
@@ -11,8 +11,8 @@ import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
 /** The limit in ms of the publish. A local refusal settles at once. */
 const LIMIT_MS = 2_000;
 
-/** This function publishes with a Topic Alias above the maximum of the peer, with the QoS `qos`. */
-async function publishOverAlias(qos: 0 | 1): Promise<EscapeOutcome> {
+/** This function publishes to `topic` with the Topic Alias `topicAlias` and the QoS `qos`. */
+async function publishWithAlias(topic: string, topicAlias: number, qos: 0 | 1): Promise<EscapeOutcome> {
   const sockets = new Set<Socket>();
   const server = createServer((socket) => {
     sockets.add(socket);
@@ -29,7 +29,7 @@ async function publishOverAlias(qos: 0 | 1): Promise<EscapeOutcome> {
   const client = connect(`mqtt://127.0.0.1:${String(port)}`, { protocolVersion: 5, reconnectPeriod: 0 });
   await new Promise<void>((resolve) => client.once("connect", () => resolve()));
   const outcome = await settleWithin(LIMIT_MS, (settle) => {
-    client.publish(`c007/qos${String(qos)}`, "alias", { qos, properties: { topicAlias: 3 } }, (error) => settle(error ? `error: ${error.message}` : "no error"));
+    client.publish(topic, "alias", { qos, properties: { topicAlias } }, (error) => settle(error ? `error: ${error.message}` : "no error"));
   });
   client.end(true);
   for (const socket of sockets) socket.destroy();
@@ -37,8 +37,10 @@ async function publishOverAlias(qos: 0 | 1): Promise<EscapeOutcome> {
   return outcome;
 }
 
-/** The scenarios of the target `mqtt/topic-alias`. */
+/** The scenarios of the targets `mqtt/topic-alias` and `mqtt/unset-topic-alias`. */
 export const scenarios: EscapeScenarios = {
-  "publish-qos0-over-alias": () => publishOverAlias(0),
-  "publish-qos1-over-alias": () => publishOverAlias(1),
+  "publish-qos0-over-alias": () => publishWithAlias("c007/qos0", 3, 0),
+  "publish-qos1-over-alias": () => publishWithAlias("c007/qos1", 3, 1),
+  "publish-qos0-unset-alias": () => publishWithAlias("", 1, 0),
+  "publish-qos1-unset-alias": () => publishWithAlias("", 1, 1),
 };

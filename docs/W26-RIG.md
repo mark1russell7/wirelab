@@ -211,7 +211,7 @@ The container arm of C004 takes each drain target. The two `httpSend` cases of `
 The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket cases of `viem/subscribe`. These targets stay at the rung `process`:
 
 - `socket.io-client/volatile` has no peer. Its client connects to a port with no server.
-- `mqtt/topic-alias` refuses the alias in the client, before it sends a byte.
+- `mqtt/topic-alias` and `mqtt/unset-topic-alias` refuse the alias in the client, before it sends a byte.
 - `birpc/on-request` connects its two ends with a channel in the process, with no socket. Thus its one arm, `birpc-39`, stays at the rung `process` too.
 - The IPC cases of `viem/subscribe` use an IPC socket.
 - `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
@@ -377,7 +377,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 
 #### The arm of C012
 
-W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes.
+W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes. With `mqtt` 5.17.0, only the case with Clean Start 1 (F0086) is a known fail. The other 3 cases pass.
 
 The map has 290 pairs: 96 gated, 194 gaps and no planned pair. At `kind`, 1 pair is gated and 38 are gaps.
 

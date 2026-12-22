@@ -6,6 +6,7 @@ import { NO_REQUEST } from "../targets/raw-fields.ts";
 import { ALIAS_MAXIMUM, connectLines, offsetReference, publishBreaks, publishLine, reservedFieldTargets } from "../targets/reserved-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, KNOWN, keepsFieldRules, knownFailLines, runProbe } from "./c029.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -72,13 +73,13 @@ describe("C029: the targets and the gate", () => {
     }
   });
 
-  it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
-    expect(valueLines(reservedFieldTargets, (one) => one.control !== true)).toEqual(knownFails());
+  it("know a fail for each bad case, or a release that fixed it", () => {
+    expect(valueLines(reservedFieldTargets, (one) => one.control !== true).filter((line) => !isFixedFail(line))).toEqual(knownFails());
   });
 
   it("use the versions of the findings", () => {
     const versions = new Map(reservedFieldTargets.map((one) => [one.package, one.version]));
-    expect(versions.get("mqtt")).toBe("5.16.1");
+    expect(versions.get("mqtt")).toBe("5.17.0");
     expect(versions.get("socket.io-client")).toBe("4.8.4");
     for (const finding of catalog.findings.filter((one) => Object.values(KNOWN).includes(one.id))) {
       expect(versions.get(finding.package), finding.id).toBe(finding.version);

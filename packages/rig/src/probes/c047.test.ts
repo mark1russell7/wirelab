@@ -15,6 +15,7 @@ import {
   type SocketMessage,
 } from "../targets/transport-paths.ts";
 import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c047.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -79,8 +80,8 @@ describe("C047: the targets and the gate", () => {
     }
   });
 
-  it("know a fail for each bad case", () => {
-    expect(valueLines(transportPathTargets, (one) => one.control !== true)).toEqual(knownFails());
+  it("know a fail for each bad case, or a release that fixed it", () => {
+    expect(valueLines(transportPathTargets, (one) => one.control !== true).filter((line) => !isFixedFail(line))).toEqual(knownFails());
   });
 
   it("use the package of the finding for each known fail", () => {
@@ -93,7 +94,7 @@ describe("C047: the targets and the gate", () => {
 
   it("use the versions of the findings, or a release with the same code", () => {
     const versions = new Map(transportPathTargets.map((one) => [one.package, one.version]));
-    expect(versions.get("mqtt")).toBe("5.16.1");
+    expect(versions.get("mqtt")).toBe("5.17.0");
     expect(versions.get("phoenix")).toBe("1.8.17");
     // F0021 names 2.119.0. The built code of 2.119.0 and 2.119.2 is the same, byte for byte.
     expect(versions.get("@supabase/realtime-js")).toBe("2.119.2");

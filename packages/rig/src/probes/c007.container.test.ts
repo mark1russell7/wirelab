@@ -26,7 +26,7 @@ const arm = currentArm(process.env);
  * the rung `process`:
  *
  * - `socket.io-client/volatile` has no peer. The client connects to a port with no server, and the client drops the packet.
- * - `mqtt/topic-alias` refuses the alias in the client, before it sends a byte.
+ * - `mqtt/topic-alias` and `mqtt/unset-topic-alias` refuse the alias in the client, before it sends a byte.
  * - `birpc/on-request` uses a channel in the process, with no socket.
  * - `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
  *

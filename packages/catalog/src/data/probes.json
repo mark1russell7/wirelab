@@ -39,7 +39,7 @@
     "class": "C007",
     "state": "proven",
     "file": "packages/rig/src/probes/c007.ts",
-    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). The target grpc-js/unary-messages found F0250."
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). mqtt 5.17.0 has that fix, and F0090 stays for a Topic Alias that the client did not set. The target grpc-js/unary-messages found F0250."
   },
   {
     "class": "C008",
@@ -69,7 +69,7 @@
     "class": "C012",
     "state": "written",
     "file": "packages/rig/src/probes/c012.ts",
-    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.16.1 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. At the rung container, a WebSocket or TCP peer on the route and a connection ledger end the first connection. It finds F0009, F0010, F0074, F0085, F0086 and F0102. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of each case with a loss. The mqtt cases (W26-R117) and the rxjs, pusher-js and signalr cases (W26-R118) find each known fail again. No arm proves it yet (W26-R81)."
+    "note": "A multiplex stream and a buffered value of rxjs 7.8.2, a pending subscription of pusher-js 8.6.0, unacknowledged PUBLISH packets of mqtt 5.17.0 and a failed stateful reconnect of @microsoft/signalr 11.0.0 cross a reconnect, each on a peer in memory. At the rung container, a WebSocket or TCP peer on the route and a connection ledger end the first connection. It finds F0009, F0010, F0074, F0086 with Clean Start 1, and F0102. mqtt 5.17.0 passes the cases of F0085 and the case of F0086 with Session Present 0. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of each case with a loss. The mqtt cases (W26-R117) and the rxjs, pusher-js and signalr cases (W26-R118) find each known fail again. No arm proves it yet (W26-R81)."
   },
   {
     "class": "C013",
@@ -171,19 +171,19 @@
     "class": "C029",
     "state": "written",
     "file": "packages/rig/src/probes/c029.ts",
-    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.16.1, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. It finds F0084, F0088, F0089 and F0066. No arm proves it yet (W26-R88)."
+    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.17.0, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. It finds F0066. mqtt 5.17.0 passes the cases of F0084, F0088 and F0089. No arm proves it yet (W26-R88)."
   },
   {
     "class": "C030",
     "state": "written",
     "file": "packages/rig/src/probes/c030.ts",
-    "note": "The client exceeds or miscounts a limit that the peer announced: the Maximum Packet Size, the Receive Maximum, the Maximum QoS and Retain Available of a CONNACK for mqtt 5.16.1, the maxPayload of engine.io-client 6.6.8 with base64, and the attachment count of socket.io-client 4.8.4. A peer measures each packet. It finds F0082, F0083, F0118, F0119, F0024 and F0067. No arm proves it yet (W26-R89)."
+    "note": "The client exceeds or miscounts a limit that the peer announced: the Maximum Packet Size, the Receive Maximum, the Maximum QoS and Retain Available of a CONNACK for mqtt 5.17.0, the maxPayload of engine.io-client 6.6.8 with base64, and the attachment count of socket.io-client 4.8.4. A peer measures each packet. It finds F0082, F0083 for a SUBSCRIBE, F0024 and F0067. mqtt 5.17.0 passes the cases of F0118, F0119 and F0083 for a PUBLISH. No arm proves it yet (W26-R89)."
   },
   {
     "class": "C031",
     "state": "written",
     "file": "packages/rig/src/probes/c031.ts",
-    "note": "A client or a server matches a reply to the wrong request. The peer holds one PUBACK of mqtt 5.16.1, or gives the id null to one reply of a viem 2.58.0 batch. The client of graphql-ws 6.4.3 reuses an id. The peer of @microsoft/signalr 11.0.0 puts a message in the handshake frame. It finds F0087, F0150, F0204 and F0103. viem 2.58.1 passes each case. No arm proves it yet (W26-R90)."
+    "note": "A client or a server matches a reply to the wrong request. The peer holds one PUBACK of mqtt 5.17.0, or gives the id null to one reply of a viem 2.58.0 batch. The client of graphql-ws 6.4.3 reuses an id. The peer of @microsoft/signalr 11.0.0 puts a message in the handshake frame. It finds F0150, F0204 and F0103. viem 2.58.1 passes each case, and mqtt 5.17.0 passes the case of F0087. No arm proves it yet (W26-R90)."
   },
   {
     "class": "C032",
@@ -279,7 +279,7 @@
     "class": "C047",
     "state": "written",
     "file": "packages/rig/src/probes/c047.ts",
-    "note": "One client gives different results on 2 paths for the same call. A Uint8Array or a Buffer goes as JSON on the socket of @supabase/realtime-js 2.119.2, and as bytes with httpSend() (F0021). At QoS 2, mqtt 5.16.1 emits the empty topic of a Topic Alias (F0114). After a fallback to LongPoll, a socket of phoenix 1.8.17 keeps its custom encoder (F0207). No arm proves it yet (W26-R91)."
+    "note": "One client gives different results on 2 paths for the same call. A Uint8Array or a Buffer goes as JSON on the socket of @supabase/realtime-js 2.119.2, and as bytes with httpSend() (F0021). At QoS 2, mqtt 5.17.0 passes the case of an empty topic with a Topic Alias (F0114). After a fallback to LongPoll, a socket of phoenix 1.8.17 keeps its custom encoder (F0207). No arm proves it yet (W26-R91)."
   },
   {
     "class": "C048",
