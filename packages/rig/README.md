@@ -100,4 +100,26 @@ A proven probe passes on the fixed version of each instance. When no fixed versi
 
 - `pnpm test` examines the adapter, and compares its values with the dimensions of the catalog.
 - The probes start only when the environment variable `RIG` is `1`. The workflow `rig.yml` sets it, and writes the report of each probe to an artifact.
-- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/probes/outcome-pins-update.ts <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+
+### The checks as procedures
+
+The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@procedures/client`. The file `src/cli.ts` is their command line. Start it with `node` in `packages/rig`. `--help` gives each input, and `--json` gives the result as JSON. A check with problems gives the exit code 1.
+
+| Command | What it does |
+| --- | --- |
+| `rig report check <report> --results @<file>` | It checks one report file against the outcome pins. |
+| `rig run check <folder>/<id>` | It checks each report of a downloaded run. |
+| `rig pins update <folder>/<id>...` | It makes `outcome-pins.json` again from one or more runs. `--dry-run` writes no file. |
+| `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
+
+### The telemetry of the checks
+
+Each check gives the same signals in a probe test and in a call of a procedure (`src/check-telemetry.ts`):
+
+- One span `rig.check <check>`, with the report or the class, the count of the problems and the outcome.
+- The counter `rig.check.problems`, by check and by kind of problem.
+- The histogram `rig.check.duration` in seconds, by check and by outcome.
+- One log record of the severity ERROR for a check with problems. The field `record` of an `OutcomePinError` has the same id, and the id of the trace.
+
+The signals leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. The variable operates for the command line and for `vitest`.

@@ -1,0 +1,53 @@
+/**
+ * The command-line face of the procedures of `procedures.ts`. The commands, the flags and the help come from the
+ * schemas and the metadata of the procedures. `cli.ts` starts it.
+ */
+import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
+import { rigModule } from "./procedures.ts";
+
+/** The fields of the results that the texts show. */
+interface Shown {
+  readonly report: string;
+  readonly fails: number;
+  readonly problems: readonly unknown[];
+  readonly record?: { readonly traceId?: string };
+}
+
+/** This function gives the line of the trace of a result with problems, or no line. */
+const traceLines = ({ record }: Pick<Shown, "record">): string[] => (record?.traceId === undefined ? [] : [`trace ${record.traceId}`]);
+
+/** The text of each result for a person. The command line prints the error of a failed result after it. */
+const FORMAT: Readonly<Record<string, FormatHook>> = {
+  "rig.report.check": (result) => {
+    const one = result as Shown;
+    return [`${one.report}: ${String(one.fails)} fails, ${String(one.problems.length)} problems.`, ...traceLines(one)];
+  },
+  "rig.run.check": (result) => {
+    const run = result as { readonly run: number; readonly date: string; readonly reports: readonly Shown[] };
+    const failed = run.reports.filter((one) => one.problems.length > 0);
+    return [
+      `Run ${String(run.run)} of ${run.date}: ${String(run.reports.length)} reports, ${String(failed.length)} with problems.`,
+      ...failed.flatMap((one) => [`${one.report}: ${String(one.problems.length)} problems.`, ...traceLines(one)]),
+    ];
+  },
+  "rig.pins.update": (result) => {
+    const one = result as { readonly pins: number; readonly reports: number; readonly runs: number; readonly written: boolean } & Pick<Shown, "record">;
+    const counts = `${String(one.pins)} pins of ${String(one.reports)} reports from ${String(one.runs)} runs`;
+    return [one.written ? `outcome-pins.json has ${counts}.` : `The rebuild gives ${counts}. It wrote no file.`, ...traceLines(one)];
+  },
+  "rig.security.check": (result) => {
+    const one = result as Shown;
+    return [`The public run has ${String(one.problems.length)} problems.`, ...traceLines(one)];
+  },
+};
+
+/** This function makes the command line of the rig. A test gives its own print functions. */
+export function rigCli(print?: Print): ProcedureCli {
+  return createProcedureCli({
+    name: "wirelab",
+    description: "the checks of the rig reports",
+    procedures: rigModule.procedures,
+    format: FORMAT,
+    ...(print === undefined ? {} : { print }),
+  });
+}
