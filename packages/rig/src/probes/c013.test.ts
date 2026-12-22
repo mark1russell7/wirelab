@@ -320,7 +320,7 @@ describe("the traces of C013", () => {
  * goes to the report `c013-traces`. Thus the report shows the time from the calls to the agreement of each build with the model.
  */
 const TRACED_SEQUENCES: readonly { readonly item: string; readonly sequence: string; readonly targets: readonly string[] }[] = [
-  { item: "W26-R45", sequence: "close, settle, subscribe, close, settle", targets: ["aws-amplify/realtime", "aws-amplify-c08112f/realtime"] },
+  { item: "W26-R45", sequence: "close, settle, subscribe, close, settle", targets: ["aws-amplify/realtime", "aws-amplify-c08112f/realtime", "aws-amplify-4.10.3/realtime"] },
 ];
 
 describe.runIf(rigEnabled)("the traces of the sequences of C013 that failed in CI only", () => {

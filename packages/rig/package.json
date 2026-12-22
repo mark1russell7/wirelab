@@ -49,6 +49,7 @@
     "@wirelab/catalog": "workspace:*",
     "@wirelab/suite-graphql-http": "workspace:*",
     "@wirelab/suite-sockjs": "workspace:*",
+    "amplify-api-graphql-4.10.3": "npm:@aws-amplify/api-graphql@4.10.3",
     "amplify-api-graphql-next": "npm:@aws-amplify/api-graphql@4.10.3-unstable-c08112f-20261126145215",
     "amplify-core-next": "npm:@aws-amplify/core@6.19.4-unstable-c08112f-20261126145215",
     "apache-arrow": "21.2.0",

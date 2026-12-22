@@ -1999,6 +1999,13 @@
     "note": "The follow-up PR adds the two tests that the review of #15027 asked for. A fork run gives 193 of 193 passes, and each test fails when its guarded line is removed (W16-A1)."
   },
   {
+    "finding": "F0217",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: one session, and the state is open. The follow-up PR #15034 with the two tests is still open."
+  },
+  {
     "finding": "F0218",
     "at": "2026-11-24T18:04:32Z",
     "state": "issue-open",
@@ -2018,6 +2025,13 @@
     "state": "fixed-by-others",
     "url": "https://github.com/aws-amplify/amplify-js/pull/15029",
     "note": "A maintainer fixed it in the pull request amplify-js #15029. It closed the issue amplify-js #15026."
+  },
+  {
+    "finding": "F0218",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: the state after the retry is open."
   },
   {
     "finding": "F0219",
