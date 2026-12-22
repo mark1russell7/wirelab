@@ -35,6 +35,7 @@ describe("the check", () => {
     transports: [],
     transportGlobals: [],
     packageTransports: [],
+    dependencyTransports: [],
     protocols: [{ id: "p", name: "P", family: "f", kind: "protocol", client: "library" }],
     packages: [{ name: "a", family: "f" }],
     packageProtocols: [{ package: "a", protocol: "p" }],
@@ -122,6 +123,7 @@ describe("the check of the ledger", () => {
     transports: [],
     transportGlobals: [],
     packageTransports: [],
+    dependencyTransports: [],
     protocols: [
       { id: "p", name: "P", family: "f", kind: "protocol", client: "library" },
       { id: "q", name: "Q", family: "f", kind: "protocol", client: "library" },
@@ -282,6 +284,7 @@ describe("the priority order", () => {
     transports: [],
     transportGlobals: [],
     packageTransports: [],
+    dependencyTransports: [],
     protocols: [{ id: "p", name: "P", family: "f", kind: "protocol", client: "library" }],
     packages: ["a", "b", "c", "d"].map((name) => ({ name, family: "f" })),
     packageProtocols: ["a", "b", "c", "d"].map((name) => ({ package: name, protocol: "p" })),

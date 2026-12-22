@@ -4,6 +4,7 @@
  */
 import formats from "./data/formats.json" with { type: "json" };
 import classes from "./data/classes.json" with { type: "json" };
+import dependencyTransports from "./data/dependency-transports.json" with { type: "json" };
 import classFormats from "./data/class-formats.json" with { type: "json" };
 import classDimensions from "./data/class-dimensions.json" with { type: "json" };
 import findingClasses from "./data/finding-classes.json" with { type: "json" };
@@ -60,6 +61,7 @@ export const rawTables: RawTables = {
   findings,
   upstream,
   packageTransports,
+  dependencyTransports,
   formats,
   classes,
   classFormats,
