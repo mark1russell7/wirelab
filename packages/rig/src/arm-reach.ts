@@ -642,6 +642,10 @@ export interface ReadCheck {
  * The files of a read are paths of the repository. The arm job starts each test file of `src/probes`, so the record also
  * has the reads of other arms. A read counts for the arm when its stack has no file of the rig. It also counts when the
  * stack has a file of the closure, or a file that no source of the rig imports. A worker starts such an entry by its URL.
+ *
+ * There is one exception: a read that a test file outside the closure started. It counts only when the file that read the
+ * table is in the closure. A different file of the closure on the stack is only a shared function, for example
+ * `observeCheck`. A test of the arm has no test file outside the closure on its stack, so the check loses no read of the arm.
  */
 export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: ReadonlyMap<string, string>, reads: Iterable<TableRead>): ReadCheck {
   const graph = graphOf(texts, arms);
@@ -654,7 +658,11 @@ export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: Readonly
   for (const one of reads) {
     const rig = one.files.filter((path) => path.startsWith(`${RIG}/src/`));
     const entry = (path: string): boolean => !imported.has(path) && !path.endsWith(".test.ts");
-    if (rig.length > 0 && !rig.some((path) => closure.has(path) || entry(path))) {
+    const otherTest = rig.some((path) => path.endsWith(".test.ts") && !closure.has(path));
+    // The stack has the innermost file first, so the first file of the rig is the file that read the table.
+    const reader = rig[0];
+    const ofArm = otherTest ? reader !== undefined && closure.has(reader) : rig.some((path) => closure.has(path));
+    if (rig.length > 0 && !ofArm && !rig.some(entry)) {
       others += 1;
       continue;
     }
