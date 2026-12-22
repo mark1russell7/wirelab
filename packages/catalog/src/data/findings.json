@@ -2545,16 +2545,6 @@
     "note": "The C016 probe finds it. The parser gives each frame of a WebSocket message to the client in one loop, and no step of the loop examines the state. _closeWebsocket() replaces onmessage with a function that ignores messages, but the loop that already operates does not read it. A frame in a later WebSocket message is ignored. unsubscribe() in the callback stops the messages of its subscription, also in the same WebSocket message. No issue upstream names it."
   },
   {
-    "id": "F0259",
-    "package": "@connectrpc/connect-web",
-    "version": "2.3.0",
-    "method": "probe",
-    "found": "2026-12-22",
-    "kind": "correctness",
-    "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
-    "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
-  },
-  {
     "id": "F0255",
     "package": "@grpc/grpc-js",
     "version": "1.14.7",
@@ -2593,5 +2583,15 @@
     "kind": "correctness",
     "title": "An error that the constructor of a transport throws is lost, and the socket stays 'opening'",
     "note": "The C008 probe finds it on a browser page. doOpen of the WebTransport transport catches the error of new WebTransport and emits 'error' at once. _open of the socket calls transport.open() before setTransport(), so the transport has no listener yet. The socket gives no error and no close event, and it has no time limit for the handshake. The WebSocket transport has the same order. In Node.js, a path with a fragment gives the same result with it: 2 s later the state is 'opening' with no event."
+  },
+  {
+    "id": "F0259",
+    "package": "@connectrpc/connect-web",
+    "version": "2.3.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
+    "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
   }
 ]
