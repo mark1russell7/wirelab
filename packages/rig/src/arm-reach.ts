@@ -709,9 +709,40 @@ export function armRows(arms: readonly Arm[]): ArmRow[] {
 }
 
 /**
+ * The files that alter the install of an arm job or its steps. They have no code that the probe of an arm loads.
+ */
+const INSTALL_FILES: readonly string[] = [LOCKFILE, RIG_WORKFLOW, "package.json", "pnpm-workspace.yaml", ".npmrc"];
+
+/**
+ * This function tells if `path` is an input of the install only. Such a path is a file of `INSTALL_FILES`, or the manifest
+ * of a package that the rig does not use. The manifest of the rig has the pins of the targets, so it is not such a path.
+ */
+export function installOnly(path: string, workspace: ReadonlySet<string>): boolean {
+  const folder = /^(packages\/[^/]+)\/package\.json$/.exec(path)?.[1];
+  return INSTALL_FILES.includes(path) || (folder !== undefined && !workspace.has(folder));
+}
+
+/** The rows of the matrix of a change. `smoke` is true when the rows are the smoke run, not each arm that the change reaches. */
+export interface ArmPlan {
+  readonly rows: ArmRow[];
+  readonly smoke: boolean;
+}
+
+/**
+ * This function gives the arm jobs of a change from its reach (`armReach`). The plan is the smoke run (`smokeRows`) when
+ * each path of the reach is an input of the install only (`installOnly`). One arm finds a break of the install, and the
+ * nightly starts each arm. When a different path also reaches an arm, the plan has each arm of the reach.
+ */
+export function planOf(arms: readonly Arm[], reach: ReadonlyMap<string, readonly string[]>, manifests: ReadonlyMap<string, string>): ArmPlan {
+  const rows = armRows(arms.filter((arm) => reach.has(arm.id)));
+  const workspace = workspaceFolders(manifests);
+  const smoke = rows.length > 0 && [...reach.values()].every((paths) => paths.every((path) => installOnly(path, workspace)));
+  return { rows: smoke ? smokeRows(rows) : rows, smoke };
+}
+
+/**
  * This function gives the rows of the one arm of the smoke run of `rig-arms.yml`. That arm is the first arm with the
- * rung `container`. When no arm has that rung, it is the first arm. A pull request that changes only the lockfile or
- * the workflow starts the smoke run.
+ * rung `container`. When no arm has that rung, it is the first arm. `planOf` tells which change starts the smoke run.
  */
 export function smokeRows<T extends Pick<ArmRow, "id" | "container">>(rows: readonly T[]): T[] {
   const id = (rows.find((row) => row.container === "true") ?? rows[0])?.id;
@@ -766,8 +797,8 @@ export function stampPaths(input: StampInput): string[] {
 
 /**
  * This function gives the patterns of the paths that start the plan of `rig-arms.yml`, from the patterns of the stamp
- * (`stampPaths`). They keep each path that `armReach` can count, other than the lockfile and the workflow. A change of
- * only these two files starts the smoke run.
+ * (`stampPaths`). They keep each path that `armReach` can count, other than the lockfile and the workflow. The step
+ * `smoke` of the workflow starts the plan for these two files.
  */
 export function startPaths(stamp: readonly string[]): string[] {
   return [...stamp, `!${LOCKFILE}`, `!${RIG_WORKFLOW}`];

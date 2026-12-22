@@ -1,7 +1,7 @@
 # The nightly run of each arm of the bug-class rig (rig-arms.yml).
 #
-# A pull request starts only the arms that its change can reach, and a pull request that changes only the lockfile or
-# rig-arms.yml starts the smoke run of one arm. So this workflow starts each arm each night at the tip of the default
+# A pull request starts only the arms that its change can reach. When only inputs of the install reach the arms, it
+# starts the smoke run of one arm (planOf of packages/rig/src/arm-reach.ts). So this workflow starts each arm each night at the tip of the default
 # branch. The arms never run on the default branch (rig-arms.yml tells why). So the job start moves the branch
 # rig-arms/nightly to the tip of the default branch, and it starts rig-arms.yml on that branch.
 #
