@@ -8,6 +8,7 @@ import { CHECK_SCOPE, observeCheck } from "./check-telemetry.ts";
 import { checkOutcomePins, holdOutcomePins, OutcomePinError, type OutcomePins } from "./probes/outcome-pins.ts";
 import { writeReport } from "./probes/report.ts";
 import { checkPublicRun, publicRunProblems } from "./security-gate.ts";
+import { exportsTelemetry } from "./telemetry.ts";
 
 /** The pins of one report `r`. */
 const pins: OutcomePins = {
@@ -118,7 +119,8 @@ describe("the telemetry of a check", () => {
   });
 });
 
-describe("a check with no SDK", () => {
+// A run of vitest with an endpoint has an SDK, so this test holds only without one.
+describe.skipIf(exportsTelemetry(process.env))("a check with no SDK", () => {
   it("gives the same problems, and an error record with no trace", () => {
     const { problems, failure } = checkOutcomePins("r", [fail("a", "z")], pins);
     expect(problems.map((one) => one.kind)).toEqual(["changed", "gone"]);

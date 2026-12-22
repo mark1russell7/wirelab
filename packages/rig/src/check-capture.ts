@@ -1,28 +1,32 @@
 /**
  * The capture of the telemetry of the checks, for the tests. `captureTelemetry` of `rigor-testkit` keeps the spans, the
- * log records and the metrics in memory. It sets no context manager, so this module adds one. Without a context
- * manager, no span is active, and an error record has no trace.
+ * log records and the metrics in memory. It sets no context manager, so this module starts the one context of
+ * `@mark1russell7/otel-ts`. Without a context manager, no span is active, and an error record has no trace.
  */
+import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry, type OwnSdkTelemetryCapture } from "@mark1russell7/rigor-testkit/otel";
-import { context, logs, metrics, trace } from "@opentelemetry/api";
-import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import { logs, metrics, trace } from "@opentelemetry/api";
 import { CHECK_ATTRIBUTES, CHECK_SIGNALS } from "./check-telemetry.ts";
+import { exportsTelemetry, SERVICE_NAME } from "./telemetry.ts";
 
 /** The capture of one test. */
 export interface CheckCapture {
   readonly telemetry: OwnSdkTelemetryCapture;
   /** This function gives the count of the problems of each check and kind, after the last collection. */
   readonly problemCounts: () => Promise<Record<string, number>>;
-  /** This function removes the providers and the context manager. */
+  /** This function removes the providers of the capture, and the context that the capture started. */
   readonly end: () => Promise<void>;
 }
 
-/** This function starts a capture. It removes each provider that a run of vitest with an endpoint set before it. */
+/**
+ * This function starts a capture. A run of vitest with an endpoint has its context already, and otel-ts refuses a second
+ * one. The capture then keeps that context, and only replaces the providers.
+ */
 export function captureChecks(): CheckCapture {
-  for (const api of [trace, metrics, logs, context]) api.disable();
+  const own = exportsTelemetry(process.env) ? undefined : startNodeContext({ serviceName: SERVICE_NAME });
+  for (const api of [trace, metrics, logs]) api.disable();
   const telemetry = captureTelemetry();
   const unregister = telemetry.register();
-  context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
   return {
     telemetry,
     problemCounts: async () => {
@@ -33,8 +37,8 @@ export function captureChecks(): CheckCapture {
     },
     end: async () => {
       unregister();
-      context.disable();
       await telemetry.shutdown();
+      await own?.shutdown();
     },
   };
 }
