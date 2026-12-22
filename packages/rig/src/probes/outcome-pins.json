@@ -763,7 +763,8 @@
       },
       {
         "line": "stompjs/heartbeat | heartbeat lost, and the peer stops reading",
-        "outcome": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended 2 ms after the report"
+        "measured": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The outcome holds a measured time. 2 runs gave 2 different times."
       }
     ],
     "c004-drains": [

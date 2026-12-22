@@ -24,6 +24,14 @@ interface Client {
   readonly heard: [value: number, server: string][];
   readonly errors: string[];
   readonly disconnects: string[];
+  /** The text of the error of each disconnect: the status and the body of the answer that ended the session. */
+  readonly causes: string[];
+}
+
+/** This function gives the message of an error of the client, with the status and the body of the HTTP answer behind it. */
+function failureText(error: unknown): string {
+  const { message, context } = (error ?? {}) as { message?: string; context?: { status?: number; responseText?: string } };
+  return `${message ?? ""} ${String(context?.status)} ${context?.responseText ?? ""}`;
 }
 
 /** This function waits until `done` gives true, or throws an error with `what` after `limitMs`. */
@@ -46,11 +54,14 @@ export function fleetChecks(fleet: () => Fleet): void {
   const client = (url: string, transport: "polling" | "websocket", reconnection = true): Client => {
     const socket = io(url, { transports: [transport], forceNew: true, reconnection, reconnectionDelay: 200, reconnectionDelayMax: 1_000, timeout: 5_000 });
     sockets.push(socket);
-    const one: Client = { socket, servers: [], heard: [], errors: [], disconnects: [] };
+    const one: Client = { socket, servers: [], heard: [], errors: [], disconnects: [], causes: [] };
     socket.on("server", (name: string) => one.servers.push(name));
     socket.on("heard", (value: number, server: string) => one.heard.push([value, server]));
-    socket.on("connect_error", (error: Error & { context?: { status?: number; responseText?: string } }) => one.errors.push(`${error.message} ${String(error.context?.status)} ${error.context?.responseText ?? ""}`));
-    socket.on("disconnect", (reason) => one.disconnects.push(reason));
+    socket.on("connect_error", (error) => one.errors.push(failureText(error)));
+    socket.on("disconnect", (reason, description) => {
+      one.disconnects.push(reason);
+      one.causes.push(failureText(description));
+    });
     return one;
   };
 
@@ -76,9 +87,13 @@ export function fleetChecks(fleet: () => Fleet): void {
         await delay(50);
       }
       await until("end of each session", () => all.every(failed));
-      const refused = all.flatMap((one) => one.errors).filter((text) => text.includes("Session ID unknown"));
-      console.info(`fleet: ${String(all.length)} polling sessions with no affinity ended, ${String(refused.length)} before the namespace connected`);
-      expect(refused.length).toBeGreaterThan(0);
+      // Each session ends with a disconnect, and its error has the answer of the server. The refusal can come before or
+      // after the namespace connects: the balancer chooses. Only a refusal before it also gives a connect_error.
+      const isRefusal = (text: string): boolean => text.includes("Session ID unknown");
+      const refused = all.filter((one) => one.causes.some(isRefusal)).length;
+      const early = all.filter((one) => one.errors.some(isRefusal)).length;
+      console.info(`fleet: ${String(all.length)} polling sessions with no affinity ended, ${String(refused)} with an unknown session, ${String(early)} before the namespace connected`);
+      expect(refused).toBeGreaterThan(0);
     });
 
     it("WebSocket with no affinity: each session stays on the server of its connection, and the sessions use the fleet", async () => {
