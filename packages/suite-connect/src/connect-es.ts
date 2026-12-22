@@ -63,7 +63,7 @@ async function unary(client: ConformanceClient, call: Call, idempotent: boolean)
 /**
  * This function starts to read `responses` at once and gives its iterator. The promise client of `@connectrpc/connect`
  * starts a stream call before the first `next()`. It reads the result of the call only in the first `next()`. Thus a
- * call that fails before the first read gives an unhandled rejection, and Node.js stops the process (W35).
+ * call that fails before the first read gives an unhandled rejection, and Node.js stops the process. It is the finding F0254.
  */
 function readNow<T>(responses: AsyncIterable<T>): AsyncIterator<T> {
   const iterator = responses[Symbol.asyncIterator]();

@@ -1045,6 +1045,22 @@
       {
         "line": "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects",
         "outcome": "settled (onSuccess), unhandledRejection Error: the URL storage is full"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
       }
     ],
     "c009-thrown-values": [

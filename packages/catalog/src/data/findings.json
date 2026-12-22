@@ -2533,5 +2533,15 @@
     "kind": "correctness",
     "title": "EJSON.parse of a DBRef with a field __proto__ sets the prototype of dbref.fields, and the field is lost",
     "note": "DBRef.fromExtendedJSON copies the fields with Object.assign, which writes __proto__ by assignment. An object value becomes the prototype of fields, and null gives the prototype null. Only the fields object changes, not Object.prototype. EJSON.parse of a plain document and deserialize keep __proto__ as an own key. The C002 probe finds it again."
+  },
+  {
+    "id": "F0254",
+    "package": "@connectrpc/connect-web",
+    "version": "2.3.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
+    "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
   }
 ]

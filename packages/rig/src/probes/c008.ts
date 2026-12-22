@@ -80,6 +80,10 @@ export const KNOWN_ESCAPES: Readonly<Record<string, string>> = {
   "tus-js-client/url-storage | an upload that starts with a creation request, and a URL storage that rejects": "F0191",
   "tus-js-client/url-storage | an upload that starts with a resume of a known URL, and a URL storage that rejects": "F0191",
   "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects": "F0191",
+  "connect-web/stream-call | a Connect stream call that gets HTTP 503 before the first read": "F0254",
+  "connect-web/stream-call | a Connect stream call that gets no response before the first read": "F0254",
+  "connect-web/stream-call | a gRPC-web stream call that gets HTTP 503 before the first read": "F0254",
+  "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read": "F0254",
 };
 
 /**
