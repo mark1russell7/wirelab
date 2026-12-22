@@ -11,8 +11,8 @@ const renovate = JSON.parse(readFileSync(`${root}renovate.json`, "utf8")) as {
   packageRules: { matchFileNames?: string[]; matchDepTypes?: string[]; matchPackageNames?: string[]; enabled?: boolean }[];
 };
 
-/** The dependencies of the rig that are not targets: the rigor packages, the browser runs, the packages of this repository and fast-check. */
-const TOOLS = ["@mark1russell7/**", "@procedures/**", "@wirelab/**", "fast-check"];
+/** The dependencies of the rig that are not targets: the rigor packages, the browser runs, the packages of this repository, fast-check, and the packages of the procedures and the telemetry. */
+const TOOLS = ["@mark1russell7/**", "@wirelab/**", "fast-check", "@opentelemetry/**", "@procedures/**", "zod"];
 const isTool = (name: string): boolean => TOOLS.some((tool) => (tool.endsWith("/**") ? name.startsWith(tool.slice(0, -2)) : name === tool));
 
 /** The version of a pin: the text after the last `@` of an npm alias, or the pin itself. */

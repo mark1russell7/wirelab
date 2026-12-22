@@ -50,4 +50,5 @@ export { CLASS_ID as C021, endsInLimits, runProbe as runC021 } from "./probes/c0
 export { cellsOf, decodeFailLines, runDecodeProbe, type DecodeResult, type DecodeRun } from "./decode-probe.ts";
 export { decodeText, runDecode, type DecodeLimits, type DecodeOutcome } from "./decode-run.ts";
 export { publicRunProblems } from "./security-gate.ts";
+export { rigModule } from "./procedures.ts";
 export { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";
