@@ -740,3 +740,12 @@ export function stampPaths(input: StampInput): string[] {
   patterns.push("!**/*.md");
   return patterns;
 }
+
+/**
+ * This function gives the patterns of the paths that start the plan of `rig-arms.yml`, from the patterns of the stamp
+ * (`stampPaths`). They keep each path that `armReach` can count, other than the lockfile and the workflow. A change of
+ * only these two files starts the smoke run.
+ */
+export function startPaths(stamp: readonly string[]): string[] {
+  return [...stamp, `!${LOCKFILE}`, `!${RIG_WORKFLOW}`];
+}
