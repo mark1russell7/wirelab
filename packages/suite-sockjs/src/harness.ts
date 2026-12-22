@@ -3,7 +3,7 @@
  * One script of frames goes to each transport. Thus each test controls each byte that the
  * client gets, and the same check examines each transport.
  */
-import { environmentOf } from "@wirelab/suite-engineio/env";
+import { environmentOf, refreshed } from "@wirelab/suite-engineio/env";
 import {
   messagesOf,
   startScriptedServer,
@@ -460,6 +460,8 @@ export function startClient(server: ScriptedServer, client: ClientOptions, route
       const seen = await until(() => events.some((event) => event.kind === "open"), limitMs);
       const event = events.find((item) => item.kind === "open");
       if (!seen || event === undefined) throw new Error(`The client did not open in ${limitMs} ms. Events: ${JSON.stringify(events)}`);
+      // The server has each request before this event.
+      await refreshed(server);
       return event.at;
     },
     closed: () => closes[0],

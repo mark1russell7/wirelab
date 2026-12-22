@@ -18,7 +18,7 @@ import {
 } from "@mark1russell7/rigor-testkit/http";
 import { Fetch, NodeWebSocket, NodeXHR, Socket, type SocketOptions, type TransportCtor } from "engine.io-client";
 import type { SessionEvent, EventKind } from "./child-client.ts";
-import { environmentOf } from "./env.ts";
+import { environmentOf, refreshed } from "./env.ts";
 import { decodePacket, decodePayload, encodePacket, encodePayload, openPacket, type Handshake, type Packet } from "./codec.ts";
 
 export { runChild } from "./run-child.ts";
@@ -312,6 +312,8 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
       const seen = await until(() => events.some((event) => event.kind === "open"), limitMs);
       const event = events.find((item) => item.kind === "open");
       if (!seen || event === undefined) throw new Error(`The client did not open in ${limitMs} ms. Events: ${JSON.stringify(events)}`);
+      // The server has each request before this event.
+      await refreshed(server);
       return event.at;
     },
     closed: () => events.find((event) => event.kind === "close"),

@@ -3,7 +3,7 @@
  * session. The server is the scripted Engine.IO server of the Engine.IO suite, with its HTTP long-polling and WebSocket
  * routes. Each test controls each byte that the client gets.
  */
-import { environmentOf } from "@wirelab/suite-engineio/env";
+import { environmentOf, refreshed } from "@wirelab/suite-engineio/env";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { SOCKETIO_CLIENT } from "@mark1russell7/machines";
 import {
@@ -357,6 +357,8 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
       const found = await until(() => eventsOf(nsp).filter((event) => event.kind === kind).length > seen, limitMs);
       const event = eventsOf(nsp).filter((item) => item.kind === kind)[seen];
       if (!found || event === undefined) throw new Error(`No ${kind} event on ${nsp} in ${limitMs} ms. Events: ${JSON.stringify(events)}`);
+      // The server has each request before this event.
+      await refreshed(server);
       return event;
     },
     eventsOf,

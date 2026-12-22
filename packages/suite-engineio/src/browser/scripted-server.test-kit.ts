@@ -36,12 +36,19 @@ export function messagesOf(frames: readonly Pick<ReceivedWebSocketFrame, "fin" |
   return [...messages];
 }
 
+/** A scripted server with a copy of its records. */
+export interface PageServer extends ScriptedServer {
+  /** This method reads the records of the server at once. */
+  refresh(): Promise<void>;
+}
+
 /** This function starts a scripted server in Node.js, and gives the server with a copy of its records. */
-export async function startScriptedServer(options: ScriptedServerOptions): Promise<ScriptedServer> {
+export async function startScriptedServer(options: ScriptedServerOptions): Promise<PageServer> {
   const started = unpack(await calls.scriptedServerStart(pack(options), location.origin)) as Pick<ScriptedServer, "url" | "host" | "port" | "webSocketUrl"> & { readonly id: number };
   let records: Records = { requests: [], webSockets: [] };
   let last = "";
   let closed = false;
+  let refreshes = 0;
   const take = (text: string): void => {
     if (text === "" || text === last) return;
     last = text;
@@ -50,9 +57,10 @@ export async function startScriptedServer(options: ScriptedServerOptions): Promi
   };
   const follow = async (): Promise<void> => {
     while (!closed) {
+      const before = refreshes;
       const text = await calls.scriptedServerRecords(started.id, last);
-      // The last records come from the close of the server.
-      if (!closed) take(text);
+      // The last records come from the close of the server. After a refresh, this text can be older than the copy.
+      if (!closed && before === refreshes) take(text);
     }
   };
   const following = follow();
@@ -66,6 +74,12 @@ export async function startScriptedServer(options: ScriptedServerOptions): Promi
     },
     get webSockets() {
       return records.webSockets;
+    },
+    refresh: async () => {
+      const text = await calls.scriptedServerRecords(started.id, "");
+      if (closed) return;
+      refreshes += 1;
+      take(text);
     },
     close: async () => {
       if (closed) return;
