@@ -698,6 +698,14 @@
       {
         "line": "partysocket/close-code | close(1001) of an open ReconnectingWebSocket of partysocket/ws",
         "outcome": "value [\"no error\"]"
+      },
+      {
+        "line": "connect-node/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: [canceled] http/2 stream closed with error code CANCEL (0x8)"
+      },
+      {
+        "line": "grpc-js/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: 1 CANCELLED: Call cancelled"
       }
     ],
     "c003-container": [

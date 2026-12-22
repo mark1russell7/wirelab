@@ -2533,5 +2533,25 @@
     "kind": "correctness",
     "title": "EJSON.parse of a DBRef with a field __proto__ sets the prototype of dbref.fields, and the field is lost",
     "note": "DBRef.fromExtendedJSON copies the fields with Object.assign, which writes __proto__ by assignment. An object value becomes the prototype of fields, and null gives the prototype null. Only the fields object changes, not Object.prototype. EJSON.parse of a plain document and deserialize keep __proto__ as an own key. The C002 probe finds it again."
+  },
+  {
+    "id": "F0256",
+    "package": "@connectrpc/connect-node",
+    "version": "2.3.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A reset of the server that the client reads after the deadline gives canceled, not deadline_exceeded",
+    "note": "The C003 probe finds it. At its deadline, a gRPC server resets the stream with CANCEL. When a task stops the event loop across the deadline, the client can read that reset before its own timer. The deadline is over, and the caller gets canceled. h2Request maps the reset code with connectErrorFromH2ResetCode, and it does not compare the time with the deadline. When the timers phase comes first, the same call gives deadline_exceeded. The Connect project marks its Timeouts cases flaky."
+  },
+  {
+    "id": "F0257",
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A reset of the server that the client reads after the deadline gives CANCELLED, not DEADLINE_EXCEEDED",
+    "note": "The C003 probe finds it. At its deadline, a gRPC server resets the stream with CANCEL. When a task stops the event loop across the deadline, the client can read that reset before its own timer. The deadline is over, and the caller gets CANCELLED. Http2SubchannelCall maps NGHTTP2_CANCEL to CANCELLED, and it does not compare the time with the deadline. When the timers phase comes first, the same call gives DEADLINE_EXCEEDED."
   }
 ]

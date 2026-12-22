@@ -77,6 +77,18 @@ C003 is the class "the error that the caller gets is not the real cause". A caus
 
 The oracle `sameCause` compares the kind of the two outcomes, and the class and the code of an error. It does not compare the message. The cause targets are `rxjs` (F0002), `mqtt` (F0117 and F0122), `bson` (F0165) and `graphql-request` (F0182). The reply cases of C003 examine `@connectrpc/connect-web`.
 
+`deadline-race.ts` has the race of a deadline and a reset of the server, for `@connectrpc/connect-node` (F0256) and `@grpc/grpc-js` (F0257). At its deadline, a gRPC server resets the stream with `CANCEL`. The probe gives that reset to the client in 5 fixed orders:
+
+| Order | Code | Right |
+| --- | --- | --- |
+| No reset | `DeadlineExceeded` | yes |
+| A reset 200 ms after the deadline | `DeadlineExceeded` | yes |
+| A reset 200 ms before the deadline | `Canceled` | yes |
+| The two are due, and the event loop is in its timers phase first | `DeadlineExceeded` | yes |
+| The two are due, and the event loop reads the socket first | `Canceled` | no |
+
+The last order occurs on a loaded computer: a task of the poll phase stops the event loop across the deadline.
+
 ## The probe C032
 
 C032 is the class "the result reported to the caller differs from what happened on the wire". The reply cases examine the trailers of `@connectrpc/connect-web`. A wire target examines one call of another client:

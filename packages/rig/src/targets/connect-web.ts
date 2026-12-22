@@ -4,7 +4,7 @@
  * response. The target gives the outcome of the call. `startPeer` sets the route of the rung: direct, or through a
  * fault proxy in a container.
  */
-import { create, createFileRegistry, toBinary } from "@bufbuild/protobuf";
+import { create, createFileRegistry, toBinary, type DescService } from "@bufbuild/protobuf";
 import { FileDescriptorProtoSchema, StringValueSchema, file_google_protobuf_wrappers } from "@bufbuild/protobuf/wkt";
 import { Code, createClient } from "@connectrpc/connect";
 import { createConnectTransport, createGrpcWebTransport } from "@connectrpc/connect-web";
@@ -45,7 +45,8 @@ const registry = createFileRegistry(
 );
 const found = registry.getService("test.Svc");
 if (found === undefined) throw new Error("The descriptor of the rig has no service test.Svc.");
-const service = found;
+/** The descriptor of the service `test.Svc`. */
+export const service: DescService = found;
 
 /** The options of a call of the client of `test.Svc`. `onTrailer` gets the trailers of the call. */
 interface SvcCallOptions {
@@ -96,7 +97,7 @@ export function grpcWebTrailer(fields: Readonly<Record<string, string>>): Uint8A
  * This function gives the name of a code of Connect, for example `InvalidArgument` for 3. A value that is not a code
  * gives its type and the start of its text, so a report shows it.
  */
-function codeName(code: unknown): string {
+export function codeName(code: unknown): string {
   if (typeof code === "number" && Code[code] !== undefined) return Code[code];
   return `not a code (${typeof code}): ${String(code).slice(0, 40)}`;
 }

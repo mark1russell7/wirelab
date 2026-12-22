@@ -48,6 +48,18 @@
     "protocol": "amqp-0-9-1"
   },
   {
+    "package": "@connectrpc/connect-node",
+    "protocol": "connect"
+  },
+  {
+    "package": "@connectrpc/connect-node",
+    "protocol": "grpc"
+  },
+  {
+    "package": "@connectrpc/connect-node",
+    "protocol": "grpc-web"
+  },
+  {
     "package": "@connectrpc/connect-web",
     "protocol": "connect"
   },

@@ -49,6 +49,11 @@
     "note": "The class AMQPWebSocketClient."
   },
   {
+    "name": "@connectrpc/connect-node",
+    "family": "rpc",
+    "runtime": "node"
+  },
+  {
     "name": "@connectrpc/connect-web",
     "family": "rpc"
   },
