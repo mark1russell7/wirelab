@@ -67,16 +67,19 @@ async function lossCheck(protocolVersion: 4 | 5, seed: string): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   // Each publish gets an answer. A publish during the resend of the store, before the event `connect`, waits in memory. When
-  // the connection closes in that time, MQTT.js gives it the error "Connection closed" and does not send it.
+  // the connection closes in that time, MQTT.js gives it the error "Connection closed". The broker can have the message.
   await vi.waitFor(() => expect(completed.length + refused.length).toBe(count), wait);
-  await vi.waitFor(() => expect(new Set(texts()).size).toBeGreaterThanOrEqual(completed.length), wait);
+  // QoS 1 is at least one time. A message with an error can arrive or not, thus the wait looks at the completed messages.
+  const missing = (): string[] => completed.filter((text) => !texts().includes(text));
+  await vi.waitFor(() => expect(missing(), "The client told that these messages are complete, and the subscriber does not have them.").toEqual([]), wait);
   const got = texts();
   console.info(`faults of MQTT ${String(protocolVersion)}, seed ${seed}: ${JSON.stringify(faultCounts(route.proxy))}, ${String(publisher.connacks.length)} connections, ${String(got.length)} messages of ${String(count)}, ${String(refused.length)} with an error`);
-  // QoS 1 is at least one time, and QoS 2 is exactly one time.
-  expect([...new Set(got)].sort()).toEqual([...completed].sort());
+  const unsure = refused.filter((text) => got.includes(text));
+  if (unsure.length > 0) console.info(`client evidence: these messages got the error "Connection closed", and the subscriber has them: ${JSON.stringify(unsure)}`);
+  expect(got.filter((text) => !completed.includes(text) && !refused.includes(text))).toEqual([]);
   expect(refused.length, "Only a publish during a resend can get an error, and each connection has one resend.").toBeLessThan(count / 2);
   const twice = got.filter((text, index) => got.indexOf(text) !== index);
-  expect(twice.filter((text) => text.startsWith("q2"))).toEqual([]);
+  expect(twice.filter((text) => text.startsWith("q2")), "These QoS 2 messages arrived more than one time.").toEqual([]);
   expect(publisher.connacks.length, "No fault ended a connection, so this check examined nothing.").toBeGreaterThan(1);
 }
 

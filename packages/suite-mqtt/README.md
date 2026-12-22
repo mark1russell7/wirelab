@@ -188,7 +188,7 @@ The plans and the schedules are data with a seed. The publisher connects through
 | `faults_loss_v311` | 4.4.0-1 | none |
 | `load_spike` | 2.2.1-3 | none |
 
-After a reconnect, MQTT.js sends its stored messages again before the event `connect`. A publish in that time waits in memory. When the connection closes in that time, the publish gets the error "Connection closed", and the client does not send it. The application must publish it again.
+After a reconnect, MQTT.js sends its stored messages again before the event `connect`. A publish in that time waits in memory. When the connection closes in that time, the publish gets the error "Connection closed". This error does not tell if the broker has the message: in one CI run, the subscriber got such a message. An application that publishes it again can cause a second copy, also with QoS 2.
 
 ## The known faults of MQTT.js 5.17.0
 
