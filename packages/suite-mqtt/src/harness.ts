@@ -168,13 +168,10 @@ export function traceOf(client: MqttClient, instance: string, now: () => number)
   // A packet event marks its task. An error with a reason code in a task with no packet event is a protocol error.
   // MQTT.js emits `packetreceive` before it reads the packet. Thus a packet event is a cause of the changes after it.
   // MQTT.js reads the next packet of a chunk at the next tick. Then two packet events can be in one task.
-  // In a page, the next tick of the readable stream is a microtask, and it comes after the first microtask. Thus a page
-  // ends the packet task with a timer.
-  const endOfTask: (end: () => void) => void = "document" in globalThis ? (end) => void setTimeout(end, 0) : queueMicrotask;
   let packetTask = false;
   const packetEvent = (on: string): void => {
     packetTask = true;
-    endOfTask(() => (packetTask = false));
+    queueMicrotask(() => (packetTask = false));
     event(on, "cause");
   };
   const RECEIVED: Readonly<Record<string, string>> = { connack: "rx.connack", pingresp: "rx.pingresp", publish: "rx.publish", disconnect: "rx.disconnect" };
@@ -191,11 +188,17 @@ export function traceOf(client: MqttClient, instance: string, now: () => number)
     ending = false;
     event("end");
   });
+  // MQTT.js destroys the stream and then emits the error. In a page, the event `close` of the stream can come in the same
+  // task, and the recorder then gives the change to CLOSING to it. A read of the transitions ends the task at the error.
+  const failure = (on: string): void => {
+    event(on);
+    recorder.transitions();
+  };
   client.on("error", (error) => {
     const code = (error as { code?: unknown }).code;
-    if (error.message === "connack timeout") event("connect-timeout");
-    else if (error.message === "Keepalive timeout") event("keepalive-timeout");
-    else if (typeof code === "number" && !packetTask) event("protocol-error");
+    if (error.message === "connack timeout") failure("connect-timeout");
+    else if (error.message === "Keepalive timeout") failure("keepalive-timeout");
+    else if (typeof code === "number" && !packetTask) failure("protocol-error");
     // The code of a network failure is a text, for example ECONNRESET. The network ended the stream, not the client.
     // Thus this is no change to CLOSING. The event `close` of the stream follows, and it is the event `drop`.
     else if (typeof code !== "string") recorder.change(marksOf());
