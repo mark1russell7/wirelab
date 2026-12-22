@@ -23,6 +23,6 @@
     "@mark1russell7/rigor-proxy": "^0.4.1",
     "@mark1russell7/rigor-testkit": "^0.1.19",
     "@wirelab/suite-engineio": "workspace:*",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "4.8.4"
   }
 }

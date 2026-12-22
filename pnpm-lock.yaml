@@ -513,13 +513,13 @@ importers:
         specifier: ^0.4.11
         version: 0.4.11(zod@4.6.7)
       faye-websocket:
-        specifier: ~0.11.4
+        specifier: 0.11.4
         version: 0.11.4
       websocket:
-        specifier: ^1.0.35
+        specifier: 1.0.35
         version: 1.0.35(supports-color@7.2.0)
       ws:
-        specifier: ^8.23.0
+        specifier: 8.23.1
         version: 8.23.1(bufferutil@4.2.0)(utf-8-validate@5.0.10)
     devDependencies:
       '@mark1russell7/cue':
@@ -556,22 +556,22 @@ importers:
         specifier: 2.3.2
         version: 2.3.2(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.3.2(@bufbuild/protobuf@2.17.0))
       '@grpc/grpc-js':
-        specifier: ^1.14.7
+        specifier: 1.14.7
         version: 1.14.7
       '@mark1russell7/text':
         specifier: ^0.0.38
         version: 0.0.38
       '@protobuf-ts/grpc-transport':
-        specifier: ^2.11.1
+        specifier: 2.11.1
         version: 2.11.1(@grpc/grpc-js@1.14.7)
       '@protobuf-ts/grpcweb-transport':
-        specifier: ^2.11.1
+        specifier: 2.11.1
         version: 2.11.1
       '@protobuf-ts/runtime':
-        specifier: ^2.11.1
+        specifier: 2.11.1
         version: 2.11.1
       '@protobuf-ts/runtime-rpc':
-        specifier: ^2.11.1
+        specifier: 2.11.1
         version: 2.11.1
     devDependencies:
       '@bufbuild/buf':
@@ -614,7 +614,7 @@ importers:
         specifier: ^0.1.19
         version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       engine.io-client:
-        specifier: ^6.6.8
+        specifier: 6.6.8
         version: 6.6.8(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
     devDependencies:
       '@mark1russell7/cue':
@@ -685,7 +685,7 @@ importers:
         specifier: ^0.4.6
         version: 0.4.11(zod@4.6.7)
       mqtt:
-        specifier: ^5.17.0
+        specifier: 5.17.0
         version: 5.17.0(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
       mqtt-packet:
         specifier: ^9.0.2
@@ -725,7 +725,7 @@ importers:
         specifier: workspace:*
         version: link:../suite-engineio
       socket.io-client:
-        specifier: ^4.8.4
+        specifier: 4.8.4
         version: 4.8.4(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
     devDependencies:
       '@mark1russell7/cue':
@@ -759,7 +759,7 @@ importers:
         specifier: ^0.1.19
         version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(fast-check@4.11.0)
       sockjs-client:
-        specifier: ^1.6.1
+        specifier: 1.6.1
         version: 1.6.1(supports-color@7.2.0)
     devDependencies:
       '@mark1russell7/cue':

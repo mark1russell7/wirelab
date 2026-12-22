@@ -42,8 +42,10 @@ SUITE_ENGINEIO=1 pnpm --filter @wirelab/suite-engineio test
 The workflow `.github/workflows/suite-engineio.yml` starts the suite at these times:
 
 - on each pull request that changes this package or the workflow,
-- each Monday, so that a new release of `engine.io-client` in the range of `package.json` gets a test,
+- each Monday, so that a change of the runner or of its Node.js version gets a test,
 - when a person starts it: `gh workflow run suite-engineio.yml`.
+
+The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
 
 Each job uploads the artifact `suite-engineio`, with the JSON report of Vitest.
 

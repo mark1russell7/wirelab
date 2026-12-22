@@ -23,6 +23,6 @@
     "@mark1russell7/machines": "^0.4.7",
     "@mark1russell7/rigor-proxy": "^0.4.1",
     "@mark1russell7/rigor-testkit": "^0.1.19",
-    "sockjs-client": "^1.6.1"
+    "sockjs-client": "1.6.1"
   }
 }

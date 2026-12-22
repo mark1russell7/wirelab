@@ -71,21 +71,21 @@ The file `broker.conf` sets the limits that the broker sends in its `CONNACK`. T
 The workflow `.github/workflows/suite-mqtt.yml` runs the suite at these times:
 
 - on each pull request that changes this package or the workflow,
-- each Monday, so that a new release of MQTT.js gets a run,
+- each Monday, so that a change of the runner or of its Node.js version gets a run,
 - when a person starts it: `gh workflow run suite-mqtt.yml`.
 
 Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest.
 
 ### A new release of MQTT.js
 
-The suite tests the version of `mqtt` that the lockfile has. An update of the lockfile does not start the workflow. Thus the Monday run is the first test of a new release.
+`package.json` has the exact version of `mqtt`. Thus the pull request of an update changes this package, and it starts the suite.
 
 A release that removes a known fault makes the run fail. Vitest then reports `Expect test to fail` for each test of that fault. Do these steps:
 
 1. Find the upstream change that removed the fault.
 2. Change the test from `it.fails` to `it`, and change its comment to `// fixed in MQTT.js`.
 3. Move the fault from the table of the known faults to the table of the removed faults.
-4. Set the range of `mqtt` in `package.json` to start at the new release.
+4. Commit these changes to the pull request of the update.
 
 A failure with a different message is a new fault of the release, or a fault of the test. Examine it before you change a mark.
 
