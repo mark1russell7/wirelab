@@ -388,14 +388,24 @@ function isReceive(request: ScriptedRequest): boolean {
   return Object.values(receiving).some((item) => item.method === request.method && path.endsWith(item.suffix));
 }
 
-/** This function starts a scripted server and a client on it. */
-export async function startSession(script: SessionScript, client: ClientOptions): Promise<Session> {
+/** A route between a client and a server, for example a fault proxy. The client connects to `url`. */
+export interface Route {
+  readonly url: string;
+  /** This method closes the route and its connections. */
+  close(): Promise<void>;
+}
+
+/** The start of a route in front of a scripted server. */
+export type SessionRoute = (server: ScriptedServer) => Promise<Route>;
+
+/** This function starts a scripted server and a client on it. With a route, the client connects through the route. */
+export async function startSession(script: SessionScript, client: ClientOptions, route?: SessionRoute): Promise<Session> {
   const server = await startSockServer(script);
-  return startClient(server, client);
+  return startClient(server, client, await route?.(server));
 }
 
 /** This function starts a client on a scripted server. The session closes the server at its end. */
-export function startClient(server: ScriptedServer, client: ClientOptions): Session {
+export function startClient(server: ScriptedServer, client: ClientOptions, route?: Route): Session {
   let calls = 0;
   const options: SockJS.Options = {
     transports: [...client.transports],
@@ -415,7 +425,7 @@ export function startClient(server: ScriptedServer, client: ClientOptions): Sess
   const events: SessionEvent[] = [];
   const messages: string[] = [];
   const closes: CloseRecord[] = [];
-  const socket = new SockJS(`${server.url}${basePath}${client.query ?? ""}`, null, options) as unknown as SockClient;
+  const socket = new SockJS(`${route?.url ?? server.url}${basePath}${client.query ?? ""}`, null, options) as unknown as SockClient;
   const trace = traceOf(socket, `session ${String(recorders.length + 1)}`, elapsed);
   recorders.push(trace);
   const record = (kind: EventKind, detail: string): void => {
@@ -467,6 +477,7 @@ export function startClient(server: ScriptedServer, client: ClientOptions): Sess
       try {
         socket.close();
       } finally {
+        await route?.close();
         await server.close();
       }
     },

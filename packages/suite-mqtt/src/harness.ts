@@ -193,7 +193,9 @@ export function traceOf(client: MqttClient, instance: string, now: () => number)
     if (error.message === "connack timeout") event("connect-timeout");
     else if (error.message === "Keepalive timeout") event("keepalive-timeout");
     else if (typeof code === "number" && !packetTask) event("protocol-error");
-    else recorder.change(marksOf());
+    // The code of a network failure is a text, for example ECONNRESET. The network ended the stream, not the client.
+    // Thus this is no change to CLOSING. The event `close` of the stream follows, and it is the event `drop`.
+    else if (typeof code !== "string") recorder.change(marksOf());
   });
   recorders.push(recorder);
   return recorder;
@@ -230,11 +232,11 @@ function sizeOf(packet: Packet, protocolVersion: 3 | 4 | 5): number {
 /**
  * This function makes a client, starts its connection and waits for the first `CONNACK`. It records each packet from
  * the `CONNECT` packet. The promise rejects when the client gives an error before the `CONNACK`. The function
- * `closeAll` closes the client.
+ * `closeAll` closes the client. The default of `url` is the broker. A check with faults gives the URL of its proxy.
  */
-export async function open(options: IClientOptions): Promise<Peer> {
-  if (brokerUrl === undefined) throw new Error("MQTT_BROKER_URL has no value");
-  const client = mqtt.connect(brokerUrl, {
+export async function open(options: IClientOptions, url: string | undefined = brokerUrl): Promise<Peer> {
+  if (url === undefined) throw new Error("MQTT_BROKER_URL has no value");
+  const client = mqtt.connect(url, {
     reconnectPeriod: 0,
     connectTimeout: 10_000,
     ...options,

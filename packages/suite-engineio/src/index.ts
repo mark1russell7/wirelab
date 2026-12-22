@@ -13,6 +13,7 @@ export {
   bytesOf,
   defaultHandshake,
   enginePath,
+  engineServerOptions,
   frame,
   inPage,
   largest,
@@ -44,7 +45,7 @@ export interface Rule {
 }
 
 /** The test file of a check. */
-export type CheckFile = "polling.test.ts" | "websocket.test.ts" | "findings.test.ts";
+export type CheckFile = "polling.test.ts" | "websocket.test.ts" | "faults.test.ts" | "load.test.ts" | "findings.test.ts";
 
 /** One check of the suite. */
 export interface Check {
@@ -121,6 +122,12 @@ export const checks: readonly Check[] = [
   { id: "upgrade-no-loss", rules: ["EIO4-UP-5"], file: "websocket.test.ts" },
   { id: "upgrade-one-socket", rules: ["EIO4-WS-3"], file: "websocket.test.ts" },
   { id: "upgrade-default", rules: ["EIO4-UP-6"], file: "websocket.test.ts" },
+  // The checks behind a fault proxy and under a load schedule. They need TCP, thus they operate only in Node.js.
+  { id: "faults-whole", rules: ["EIO4-PT-3", "EIO4-LP-3"], file: "faults.test.ts" },
+  { id: "faults-loss", rules: ["EIO4-PT-3"], file: "faults.test.ts" },
+  { id: "faults-upgrade", rules: ["EIO4-UP-5"], file: "faults.test.ts" },
+  { id: "load-sessions", rules: ["EIO4-PT-3"], file: "load.test.ts" },
+  { id: "load-send", rules: ["EIO4-LP-2", "EIO4-MP-1", "EIO4-LP-3"], file: "load.test.ts" },
   { id: "max-payload-binary", rules: ["EIO4-MP-1"], file: "findings.test.ts", finding: "F0024" },
   { id: "long-ping-interval", rules: ["EIO4-HB-2"], file: "findings.test.ts", finding: "F0028" },
   { id: "ws-close-packet", rules: ["EIO4-PT-1"], file: "findings.test.ts", finding: "F0035" },

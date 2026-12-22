@@ -5,8 +5,11 @@
  * @packageDocumentation
  */
 
-/** The file of the Eclipse Paho test suite that has the scenario, or `extra` for a check that this suite adds. */
-export type ScenarioSource = "client_test5.py" | "client_test.py" | "extra";
+/**
+ * The source of a scenario. It is a file of the Eclipse Paho test suite, or the kind of a check that this suite adds. The
+ * kind `extra` is a limit of the client, and the kind `stress` is a check with faults or load.
+ */
+export type ScenarioSource = "client_test5.py" | "client_test.py" | "extra" | "stress";
 
 /** One scenario of the suite. */
 export interface Scenario {
@@ -83,5 +86,13 @@ export const extras: readonly Scenario[] = [
   { id: "values_from_the_application", protocolVersion: 5, client: ["MQTT-3.3.1-2", "MQTT-3.3.4-6"], broker: [] },
 ].map((item) => ({ ...item, source: "extra" as const, protocolVersion: item.protocolVersion as 4 | 5 }));
 
+/** The checks behind a fault proxy and under a load schedule. They need TCP, thus they operate only in Node.js. */
+export const stress: readonly Scenario[] = [
+  { id: "faults_whole", protocolVersion: 5, client: ["MQTT-4.3.2-1", "MQTT-4.3.3-1"], broker: [] },
+  { id: "faults_loss_v5", protocolVersion: 5, client: ["MQTT-4.4.0-1", "MQTT-4.3.3-8"], broker: [] },
+  { id: "faults_loss_v311", protocolVersion: 4, client: ["MQTT-4.4.0-1"], broker: [] },
+  { id: "load_spike", protocolVersion: 5, client: ["MQTT-2.2.1-3"], broker: [] },
+].map((item) => ({ ...item, source: "stress" as const, protocolVersion: item.protocolVersion as 4 | 5 }));
+
 /** All scenarios of the suite. */
-export const scenarios: readonly Scenario[] = [...pahoV5, ...pahoV311, ...extras];
+export const scenarios: readonly Scenario[] = [...pahoV5, ...pahoV311, ...extras, ...stress];

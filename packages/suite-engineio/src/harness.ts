@@ -11,6 +11,7 @@ import {
   type ScriptedReply,
   type ScriptedRequest,
   type ScriptedServer,
+  type ScriptedServerOptions,
   type SendStep,
   type WebSocketConnection,
   type WebSocketSession,
@@ -87,8 +88,17 @@ export function message(data: string | Uint8Array): Packet {
   return { type: "message", data };
 }
 
+/** A route between a client and a server. The client connects to `url`. */
+export interface Route {
+  readonly url: string;
+  /** This method closes the route and its connections. */
+  close(): Promise<void>;
+}
+
 /** The replies of the scripted server for one session. */
 export interface SessionScript {
+  /** The start of a route between the client and the server, for example a fault proxy. With no route, the client connects to the server. */
+  readonly route?: (server: ScriptedServer) => Promise<Route>;
   /** The fields of the open packet that change the default handshake. */
   readonly handshake?: Partial<Handshake>;
   /** The packet of the open reply. The default is the open packet of the handshake. A check of a malformed open packet changes it. */
@@ -224,16 +234,31 @@ export interface EngineServer {
  * the open packet. The suites of protocols on Engine.IO, for example Socket.IO, use it with their own client.
  */
 export async function startEngineServer(script: SessionScript = {}, path: string = enginePath): Promise<EngineServer> {
-  const handshake: Handshake = { ...defaultHandshake, ...script.handshake };
-  const hold = script.hold ?? payload([{ type: "noop", data: "" }], { delayMs: 30_000 });
-  const server = await startScriptedServer({
-    routes: [
-      { method: "GET", path, replies: [payload([script.open ?? openPacket(handshake)], script.openReply), ...(script.polls ?? []), hold] },
-      { method: "POST", path, replies: script.posts ?? [accepted] },
-    ],
-    ...(script.webSockets === undefined ? {} : { webSockets: [{ path, sessions: script.webSockets }] }),
-  });
-  return { server, handshake };
+  const server = await startScriptedServer(engineServerOptions([{ path, script }]));
+  return { server, handshake: handshakeOf(script) };
+}
+
+/** This function gives the handshake of a script: the default handshake with the changes of the script. */
+export function handshakeOf(script: SessionScript): Handshake {
+  return { ...defaultHandshake, ...script.handshake };
+}
+
+/**
+ * This function gives the options of one scripted server for some sessions. Each session has its own path, so the
+ * replies of two sessions do not mix. A check with many clients on one server uses it.
+ */
+export function engineServerOptions(sessions: readonly { readonly path: string; readonly script: SessionScript }[]): ScriptedServerOptions {
+  const webSockets = sessions.flatMap(({ path, script }) => (script.webSockets === undefined ? [] : [{ path, sessions: script.webSockets }]));
+  return {
+    routes: sessions.flatMap(({ path, script }) => {
+      const hold = script.hold ?? payload([{ type: "noop", data: "" }], { delayMs: 30_000 });
+      return [
+        { method: "GET", path, replies: [payload([script.open ?? openPacket(handshakeOf(script))], script.openReply), ...(script.polls ?? []), hold] },
+        { method: "POST", path, replies: script.posts ?? [accepted] },
+      ];
+    }),
+    ...(webSockets.length === 0 ? {} : { webSockets }),
+  };
 }
 
 /** This function gives the packets of a list of WebSocket messages. Bytes are a binary message. */
@@ -254,6 +279,7 @@ export function startUpgrade(upgradeCase: UpgradeCase, script: SessionScript = {
 /** This function starts a scripted server and a client with the given options on it. */
 async function openSession(script: SessionScript, options: SocketOptions): Promise<Session> {
   const { server, handshake } = await startEngineServer(script);
+  const route = await script.route?.(server);
   const start = performance.now();
   const elapsed = (): number => performance.now() - start;
   const events: SessionEvent[] = [];
@@ -261,7 +287,7 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
   const record = (kind: EventKind, detail: string): void => {
     events.push({ at: elapsed(), kind, detail });
   };
-  const socket = new Socket(server.url, options);
+  const socket = new Socket(route?.url ?? server.url, options);
   const trace = traceOf(socket, `session ${String(recorders.length + 1)}`, elapsed);
   socket.on("open", () => record("open", ""));
   socket.on("upgrading", (next: { readonly name: string }) => record("upgrading", next.name));
@@ -297,6 +323,7 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
     transitions: () => trace.transitions(),
     end: async () => {
       socket.close();
+      await route?.close();
       await server.close();
     },
   };

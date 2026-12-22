@@ -325,6 +325,7 @@ export function startSioUpgrade(upgradeCase: UpgradeCase, script: SessionScript 
 /** This function starts a scripted server and a manager with the given options on it. */
 async function openSioSession(script: SessionScript, options: Partial<ManagerOptions>): Promise<SioSession> {
   const { server, handshake } = await startEngineServer(script, socketPath);
+  const route = await script.route?.(server);
   const start = performance.now();
   const elapsed = (): number => performance.now() - start;
   const events: SocketEvent[] = [];
@@ -332,7 +333,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
   const record = (nsp: string, kind: SocketEventKind, detail: string, args: readonly unknown[] = []): void => {
     events.push({ at: elapsed(), nsp, kind, detail, args: args.map(normalValue) });
   };
-  const manager = new Manager(server.url, options);
+  const manager = new Manager(route?.url ?? server.url, options);
   const trace = traceOf(manager, `session ${String(recorders.length + 1)}`, elapsed);
   const requestsOf = (method: string): readonly ScriptedRequest[] => server.requests.filter((request) => request.method === method);
   const eventsOf = (nsp: string): readonly SocketEvent[] => events.filter((event) => event.nsp === nsp);
@@ -370,6 +371,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
       manager.reconnection(false);
       for (const socket of sockets) socket.disconnect();
       manager._close();
+      await route?.close();
       await server.close();
     },
   };

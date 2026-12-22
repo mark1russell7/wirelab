@@ -11,6 +11,7 @@ The suite tests the client, not the broker. The broker is a fixed reference: the
 | `src/paho-v5.test.ts` | The 27 tests of `client_test5.py` (MQTT 5.0), ported to the client. |
 | `src/paho-v311.test.ts` | The 10 tests of `client_test.py` (MQTT 3.1.1), ported to the client. |
 | `src/client-limits.test.ts` | The checks that Paho does not have: the limits of the server, the resend after a reconnect, the packet identifiers, the reason codes. |
+| `src/stress.test.ts` | The checks behind a fault proxy and under a load schedule. |
 | `src/scenarios.test.ts` | A check with no broker: each scenario of `src/index.ts` has a test, and each test names its statements. |
 | `src/harness.ts` | The helpers of the tests: a client that records each packet, and the counts of the packets in flight. |
 | `src/bridge.ts` | The bridge from the WebSocket of a page to the TCP port of the broker. `src/bridge.test.ts` examines it with no broker. |
@@ -175,6 +176,19 @@ The file `client_test.py` also has a function `will_message_test`. Its name does
 | `assigned_client_identifier` | none | 3.2.2-16 |
 | `error_reason_codes` | 4.4.0-2 | none |
 | `values_from_the_application` | 3.3.1-2, 3.3.4-6 | none |
+
+### The checks with faults and load
+
+The plans and the schedules are data with a seed. The publisher connects through the fault proxy of `@wirelab/suite-engineio/stress`. These checks need TCP, so they operate only in Node.js.
+
+| Scenario | Client statements | Broker statements |
+| --- | --- | --- |
+| `faults_whole` | 4.3.2-1, 4.3.3-1 | none |
+| `faults_loss_v5` | 4.4.0-1, 4.3.3-8 | none |
+| `faults_loss_v311` | 4.4.0-1 | none |
+| `load_spike` | 2.2.1-3 | none |
+
+After a reconnect, MQTT.js sends its stored messages again before the event `connect`. A publish in that time waits in memory. When the connection closes in that time, the publish gets the error "Connection closed", and the client does not send it. The application must publish it again.
 
 ## The known faults of MQTT.js 5.17.0
 
