@@ -14,7 +14,7 @@ export const scenarios: EscapeScenarios = {
     const peer = await startWsPeer((socket) => socket.send(`0${HANDSHAKE}`));
     return runInPage({ url: `http://${peer.authority}`, options: { transports: ["websocket"] } });
   },
-  // The constructor of WebTransport throws on a URL with a fragment. The client catches it
+  // The constructor of WebTransport throws on a URL with a fragment. The client catches it, and the socket gives no event
   "page-wt-url-refused": () => runInPage({ options: { transports: ["webtransport"], path: "/engine.io/#part" } }),
   // The server of the page listens on TCP only. No HTTP/3 peer answers on the UDP port, so the promise ready rejects
   "page-wt-no-peer": () => runInPage({ options: { transports: ["webtransport"] } }),

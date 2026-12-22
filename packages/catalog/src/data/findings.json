@@ -2553,5 +2553,15 @@
     "kind": "correctness",
     "title": "A reset of the server that the client reads after the deadline gives CANCELLED, not DEADLINE_EXCEEDED",
     "note": "The C003 probe finds it. At its deadline, a gRPC server resets the stream with CANCEL. When a task stops the event loop across the deadline, the client can read that reset before its own timer. The deadline is over, and the caller gets CANCELLED. Http2SubchannelCall maps NGHTTP2_CANCEL to CANCELLED, and it does not compare the time with the deadline. When the timers phase comes first, the same call gives DEADLINE_EXCEEDED."
+  },
+  {
+    "id": "F0258",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "An error that the constructor of a transport throws is lost, and the socket stays 'opening'",
+    "note": "The C008 probe finds it on a browser page. doOpen of the WebTransport transport catches the error of new WebTransport and emits 'error' at once. _open of the socket calls transport.open() before setTransport(), so the transport has no listener yet. The socket gives no error and no close event, and it has no time limit for the handshake. The WebSocket transport has the same order. In Node.js, a path with a fragment gives the same result with it: 2 s later the state is 'opening' with no event."
   }
 ]

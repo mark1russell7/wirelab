@@ -649,6 +649,12 @@
   },
   {
     "class": "C008",
+    "dimension": "input",
+    "order": 8,
+    "value": "constructor throws"
+  },
+  {
+    "class": "C008",
     "dimension": "phase",
     "order": 1,
     "value": "handshake"
