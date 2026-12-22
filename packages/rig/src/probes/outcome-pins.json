@@ -1,36 +1,8 @@
 {
   "sources": [
     {
-      "run": 47847663249,
-      "date": "2026-12-07"
-    },
-    {
-      "run": 47866803498,
-      "date": "2026-12-07"
-    },
-    {
-      "run": 48009434915,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48009544278,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48020134409,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48024390505,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48936495504,
-      "date": "2026-12-12"
-    },
-    {
-      "run": 48965677031,
-      "date": "2026-12-12"
+      "run": 50964058020,
+      "date": "2026-12-22"
     }
   ],
   "skip": [
@@ -1745,6 +1717,22 @@
       {
         "line": "websocket/client | end-of-stream frame | trailer | outbound | same tick",
         "outcome": "{\"before\":[\"text\"],\"late\":[\"close\"]}"
+      },
+      {
+        "line": "stompjs/session | local close() | message batch | inbound | forceDisconnect()",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "stompjs/session | local close() | message batch | inbound | deactivate({ force: true })",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "engine.io-client/session-websocket | end-of-stream frame | data | inbound | websocket",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "engine.io-client/session-websocket | second end-of-stream | data | inbound | websocket",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
       }
     ],
     "c018-container": [
