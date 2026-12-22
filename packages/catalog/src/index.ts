@@ -10,6 +10,7 @@ import findingClasses from "./data/finding-classes.json" with { type: "json" };
 import probes from "./data/probes.json" with { type: "json" };
 import families from "./data/families.json" with { type: "json" };
 import findings from "./data/findings.json" with { type: "json" };
+import moduleImports from "./data/module-imports.json" with { type: "json" };
 import packageLinks from "./data/package-links.json" with { type: "json" };
 import packageProtocols from "./data/package-protocols.json" with { type: "json" };
 import packageRepositories from "./data/package-repositories.json" with { type: "json" };
@@ -33,6 +34,7 @@ import { type Catalog, type RawTables, parseCatalog } from "./schema.ts";
 export * from "./schema.ts";
 export * from "./priority.ts";
 export * from "./measures.ts";
+export * from "./imports.ts";
 export * from "./transports.ts";
 export * from "./reads.ts";
 
@@ -48,6 +50,7 @@ export const rawTables: RawTables = {
   sources,
   registry,
   usage,
+  moduleImports,
   repositories,
   packageRepositories,
   policies,

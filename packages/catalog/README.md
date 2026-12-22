@@ -18,6 +18,7 @@ Each table is one JSON file in `src/data`. A row names a row of another table by
 | `sources` | `sources.json` | `at`, `id` | One read of outside data at one time. |
 | `registry` | `registry.json` | `package`, `source` | What the npm registry said about a package. |
 | `usage` | `usage.json` | `package`, `source`, `metric` | One measure of the use of a package. |
+| `moduleImports` | `module-imports.json` | `package`, `source` | The public files that name the client module of a package, and the manifests that name the package. |
 | `repositories` | `repositories.json` | `id` | The home of the source of a package. The id is `owner/name` on GitHub. A closed source has the site of its vendor. |
 | `packageRepositories` | `package-repositories.json` | `package` | The repository of a package, and the folder of the package in it. |
 | `policies` | `policies.json` | `repository`, `topic`, `checked` | One rule of a repository on one topic, with the day of the check and the page that shows it. |
@@ -90,6 +91,8 @@ Each finding is an instance of a bug class. A probe of the class finds the same 
 `priorityOrder` gives the packages in the order of the campaign, with the parts of each score.
 
 1. For each measure, the latest value of a package comes from its newest source.
+   - The measures of a package count all its users. When its field `entry` names a client module, the client share multiplies each value.
+   - The client share is `moduleFiles / packageFiles` of the newest import counts, with the limit 1. A project can import a module in more than one file, so the share is an upper estimate.
 2. The share of a package on a measure is `(rank - 0.5) / n` among the packages with that measure. Equal values get the mean rank. A share does not depend on the unit of the measure.
 3. The reach of a package is the mean of its shares. A package with no measure goes last.
 4. The chance that a fix lands multiplies the reach. Each factor of `LANDING` that applies multiplies the chance:
@@ -109,8 +112,9 @@ The ranks come from `ranks` of `@mark1russell7/rigor-statistics`.
 `addReadings` adds a new source and one usage row for each reading. The old rows stay.
 
 - The workflow `measures.yml` starts `scripts/measures.ts` in CI. The script reads the four measures of each package through polite-crawler.
-- The sources are the npm downloads API, the dependents of deps.dev and the hits of jsDelivr. Each is free.
-- The workflow keeps the new `sources.json` and `usage.json` as an artifact. Commit them in a pull request.
+- The sources are the npm downloads API, the dependents of deps.dev, the hits of jsDelivr and the code search of GitHub. Each is free.
+- The code search gives the import counts of each client module. A refused or incomplete search writes no row, so the older counts stay.
+- The workflow keeps the new `sources.json`, `usage.json` and `module-imports.json` as an artifact. Commit them in a pull request.
 - Each Tuesday, a scheduled run reads all packages. When the tables change, it pushes them to a new branch `measures/<date>-<run id>`.
 - A workflow of this repository cannot open a pull request. Open it from that branch, with the link in the summary of the run.
 - The summary of the run gives the packages without a repository, by weekly downloads. This list gives the order of the next batch of policy checks.

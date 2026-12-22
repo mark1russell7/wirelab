@@ -114,6 +114,19 @@ export interface UsageRow {
 }
 
 /**
+ * The import counts of the client module of a package, from the code search of GitHub at the time of a source.
+ * `moduleFiles` is the count of public files that name the module. `packageFiles` is the count of public manifests
+ * that name the package. A package has such a row only when its field `entry` names the module.
+ */
+export interface ModuleImports {
+  readonly package: string;
+  readonly source: string;
+  readonly module: string;
+  readonly moduleFiles: number;
+  readonly packageFiles: number;
+}
+
+/**
  * The home of the source of a package. `id` is `owner/name` on GitHub, or the host and the path for another host.
  * The home of a closed source is the site of its vendor.
  */
@@ -383,6 +396,7 @@ export interface Catalog {
   readonly sources: readonly Source[];
   readonly registry: readonly RegistryRow[];
   readonly usage: readonly UsageRow[];
+  readonly moduleImports: readonly ModuleImports[];
   readonly repositories: readonly Repository[];
   readonly packageRepositories: readonly PackageRepository[];
   readonly policies: readonly Policy[];
@@ -412,6 +426,7 @@ export const TABLE_FILES: Readonly<Record<keyof Catalog, string>> = {
   sources: "sources.json",
   registry: "registry.json",
   usage: "usage.json",
+  moduleImports: "module-imports.json",
   repositories: "repositories.json",
   packageRepositories: "package-repositories.json",
   policies: "policies.json",
@@ -459,6 +474,10 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
   usage: {
     key: ["package", "source", "metric"],
     required: { package: "text", source: "text", metric: METRICS, value: "count" },
+  },
+  moduleImports: {
+    key: ["package", "source"],
+    required: { package: "text", source: "text", module: "text", moduleFiles: "count", packageFiles: "order" },
   },
   repositories: { key: ["id"], required: { id: "text", url: "url" }, optional: { note: "text" } },
   packageRepositories: { key: ["package"], required: { package: "text", repository: "text" }, optional: { directory: "text" } },
@@ -631,6 +650,12 @@ function keyProblems(c: Catalog): string[] {
   for (const u of c.usage) {
     need(packages, u.package, `usage ${u.package}`);
     need(sources, u.source, `usage ${u.package}`);
+  }
+  const entries = new Map(c.packages.map((p) => [p.name, p.entry]));
+  for (const m of c.moduleImports) {
+    need(packages, m.package, `moduleImports ${m.package}`);
+    need(sources, m.source, `moduleImports ${m.package}`);
+    if (entries.get(m.package) !== m.module) problems.push(`moduleImports ${m.package}: the module ${m.module} is not the entry of the package.`);
   }
   const repositories = ids(c.repositories);
   if (repositories.size !== c.repositories.length) problems.push("repositories repeats an id.");
