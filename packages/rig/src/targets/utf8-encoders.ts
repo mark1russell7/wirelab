@@ -1,12 +1,16 @@
 /**
- * The string targets of C035: the UTF-8 encoders of `protobufjs` and `@msgpack/msgpack`. Each encoder has a fast path
- * for short strings and another path for long strings. Each case puts a lone surrogate at the end of an ASCII string,
- * at a length near the threshold of the two paths. The payload bytes of the encoder are equal to the bytes of
- * `TextEncoder`, at each length.
+ * The string targets of C035: the UTF-8 encoders of `protobufjs`, `@msgpack/msgpack`, `msgpackr`, `bson`,
+ * `@bufbuild/protobuf` and `viem`. Each encoder has a fast path for short strings and another path for long strings.
+ * Each case puts a lone surrogate at the end of an ASCII string, at a length near the threshold of the two paths. The
+ * payload bytes of the encoder are equal to the bytes of `TextEncoder`, at each length.
  */
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { encode } from "@msgpack/msgpack";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
+import { serialize } from "bson";
+import { Packr } from "msgpackr";
 import protobuf from "protobufjs";
+import { stringToBytes } from "viem";
 import { outcomeOf } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
@@ -102,3 +106,47 @@ export const msgpackUtf8Target: ValueTarget = {
   version: "3.1.3",
   cases: utf8Cases("encode", 51, (text) => msgpackPayload(encode(text))),
 };
+
+/** The packer of the `msgpackr` target. With `useRecords: false`, its output is standard MessagePack. */
+const packr = new Packr({ useRecords: false });
+
+/** The string target of `msgpackr` 2.1.4. `pack` writes the bytes in a loop below 64 code units, and uses `Buffer` or `TextEncoder` from 64. */
+export const msgpackrUtf8Target: ValueTarget = {
+  id: "msgpackr/string",
+  package: "msgpackr",
+  version: "2.1.4",
+  cases: utf8Cases("Packr.pack", 64, (text) => msgpackPayload(packr.pack(text))),
+};
+
+/** This function gives the payload of a BSON string in the field `a`. Its length is at byte 7, and its bytes start at byte 11 and end before a NUL. */
+export function bsonStringPayload(document: Uint8Array): Uint8Array {
+  const length = new DataView(document.buffer, document.byteOffset, document.byteLength).getInt32(7, true);
+  return document.subarray(11, 11 + length - 1);
+}
+
+/** The string target of `bson` 7.3.4. `serialize` writes ASCII strings of 25 code units or fewer in a loop, and uses `Buffer` from 26. */
+export const bsonUtf8Target: ValueTarget = {
+  id: "bson/string",
+  package: "bson",
+  version: "7.3.4",
+  cases: utf8Cases("serialize", 26, (text) => bsonStringPayload(serialize({ a: text }))),
+};
+
+/** The string target of `@bufbuild/protobuf` 2.17.0. `BinaryWriter.string` has a path for ASCII strings of 32 code units or fewer. */
+export const bufbuildUtf8Target: ValueTarget = {
+  id: "@bufbuild/protobuf/string",
+  package: "@bufbuild/protobuf",
+  version: "2.17.0",
+  cases: utf8Cases("BinaryWriter.string", 33, (text) => new BinaryReader(new BinaryWriter().string(text).finish()).bytes()),
+};
+
+/** The string target of `viem` 2.58.0. `stringToBytes` has a path for strings of 64 code units or fewer. */
+export const viemUtf8Target: ValueTarget = {
+  id: "viem/string",
+  package: "viem",
+  version: "2.58.0",
+  cases: utf8Cases("stringToBytes", 65, (text) => stringToBytes(text)),
+};
+
+/** The string targets with no known fail: each payload is equal to the payload of `TextEncoder`. */
+export const cleanUtf8Targets: readonly ValueTarget[] = [msgpackrUtf8Target, bsonUtf8Target, bufbuildUtf8Target, viemUtf8Target];

@@ -30,6 +30,8 @@ The probe also has an arm at the rung `container`, `src/probes/c017.container.te
 
 The probes C016 and C034 also have an arm at the rung `container`: `src/probes/c016.container.test.ts` and `src/probes/c034.container.test.ts`. The C016 arm sends the frames after the end marker of each connect-web stream through the proxy. The C034 arm sends the error bodies and the streams with no end marker of the connect-web calls through the proxy.
 
+At the rung `process`, the session targets of C016 keep a connection open and end it in two ways. One end is a call of the client in its message listener, for example `unsubscribe()`. The other end is the end message of the peer. Then the peer sends one more item, and the client drops it. The targets of `@stomp/stompjs`, `engine.io-client`, `phoenix`, `@supabase/realtime-js`, `pusher-js` and `socket.io-client` use the record of `src/targets/session-record.ts`.
+
 The reply probes C001, C003 and C033 also have an arm at the rung `container`. Each arm sends the error parts of the connect-web replies through the proxy. C001 sends code strings, C003 sends status messages with a bad escape, and C033 sends the status 13 with details of the code 0. `src/probes/reply-container.ts` holds their shared check of the controls.
 
 At the rung `container`, each peer takes a pair of ports of its own. A pair is a port of the proxy and the one port that it connects to. Thus the traffic of one cell does not come to the peer of a different cell. The probe `src/container/route.container.test.ts` holds this rule. It makes a late request of one cell during the next cell, and it reads the record of the proxy.

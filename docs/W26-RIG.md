@@ -327,6 +327,19 @@ The probe of C002 (W26-R116) decodes documents of a peer with `bson` 7.3.4. C002
 - The rig job also starts the wire targets at the rung `process`, with the peer on the loopback address.
 - The tests pin the text of each outcome. No arm of C002 exists.
 
+The session targets of C016 now include six more clients with JSON or text frames. Each peer sends one item, the end and one late item.
+
+- `stompjs/session` ends the session with `unsubscribe()`, `forceDisconnect()` or `deactivate({ force: true })` in the message callback.
+- The late frame is in the same WebSocket message, or in a later one. After the two closes, `@stomp/stompjs` 7.5.0 gives the late frame of the same message (F0254).
+- A graceful `deactivate()` waits for a receipt, and messages can cross in that time. Thus the target has no case of it.
+- The arm `stompjs-c016` has a patch. The patch sets a flag at each close, and the frame handler reads the flag.
+- `engine.io-client/session-websocket` gives a message after the packet `close` of the peer. F0035 names this fault, and its primary class is C013.
+- The two polling transports of `engine.io-client` drop each late packet of the same payload.
+- `phoenix`, `@supabase/realtime-js`, `pusher-js` and `socket.io-client` pass each case.
+- A message after `phx_error` is not a case, because a channel joins again after an error.
+
+The probe of C035 now includes the string encoders of `msgpackr`, `bson`, `@bufbuild/protobuf` and `viem`. Each encoder passes at each length. `ethers` 6.17.0 has no target: an open issue already names its lone low surrogate (ethers #5223).
+
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
 C054 examines types, so it is a code class, only at the rung `process`.
