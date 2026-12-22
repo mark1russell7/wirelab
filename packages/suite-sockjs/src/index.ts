@@ -44,7 +44,7 @@ export interface Rule {
 }
 
 /** The test file of a check. */
-export type CheckFile = "session.test.ts" | "frames.test.ts" | "transports.test.ts" | "findings.test.ts";
+export type CheckFile = "session.test.ts" | "frames.test.ts" | "transports.test.ts" | "faults.test.ts" | "load.test.ts" | "findings.test.ts";
 
 /** One check of the suite. */
 export interface Check {
@@ -108,6 +108,12 @@ export const checks: readonly Check[] = [
   { id: "eventsource-prelude", rules: ["SJ-ES-1"], file: "transports.test.ts" },
   { id: "eventsource-limit", rules: ["SJ-ES-2"], file: "transports.test.ts" },
   { id: "ws-send", rules: ["SJ-WS-1"], file: "transports.test.ts" },
+  // The checks behind a fault proxy and under a load schedule. They need TCP, thus they operate only in Node.js.
+  { id: "faults-whole", rules: ["SJ-PF-3", "SJ-JU-1"], file: "faults.test.ts" },
+  { id: "faults-loss", rules: ["SJ-PF-3"], file: "faults.test.ts" },
+  { id: "response-cut", rules: [], file: "faults.test.ts", finding: "F0097" },
+  { id: "load-sessions", rules: ["SJ-PF-3"], file: "load.test.ts" },
+  { id: "load-send", rules: ["SJ-XP-1", "SJ-WS-1"], file: "load.test.ts" },
   { id: "client-escapes", rules: ["SJ-JU-2"], file: "findings.test.ts", finding: "F0149" },
   // These checks examine the WebSocket API that the client copies, or its documented use of the URL. They are not
   // tests of a rule of the SockJS protocol.

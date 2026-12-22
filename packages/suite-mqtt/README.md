@@ -11,8 +11,10 @@ The suite tests the client, not the broker. The broker is a fixed reference: the
 | `src/paho-v5.test.ts` | The 27 tests of `client_test5.py` (MQTT 5.0), ported to the client. |
 | `src/paho-v311.test.ts` | The 10 tests of `client_test.py` (MQTT 3.1.1), ported to the client. |
 | `src/client-limits.test.ts` | The checks that Paho does not have: the limits of the server, the resend after a reconnect, the packet identifiers, the reason codes. |
+| `src/stress.test.ts` | The checks behind a fault proxy and under a load schedule. |
 | `src/scenarios.test.ts` | A check with no broker: each scenario of `src/index.ts` has a test, and each test names its statements. |
 | `src/harness.ts` | The helpers of the tests: a client that records each packet, and the counts of the packets in flight. |
+| `src/bridge.ts` | The bridge from the WebSocket of a page to the TCP port of the broker. `src/bridge.test.ts` examines it with no broker. |
 | `src/index.ts` | The scenarios as data, with their normative statements. |
 
 - A normative statement has the form `[MQTT-x.x.x-y]`. The title or a comment of the test names it.
@@ -55,6 +57,22 @@ The suite needs Python 3 for the broker. The broker needs no other Python packag
 - When `MQTT_BROKER_URL` has no value, Vitest skips the tests that need a broker. Thus `pnpm test` passes on a computer with no broker.
 - Some tests wait for the Keep Alive of the server, for approximately one minute. The full suite runs in CI, in the workflow `.github/workflows/suite-mqtt.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-mqtt exec playwright install chromium firefox
+SUITE_BROWSER=chromium MQTT_BROKER_URL=mqtt://127.0.0.1:1883 pnpm --filter @wirelab/suite-mqtt test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. It is its `WebSocket`.
+- A browser opens no TCP connection, and the Paho broker accepts no browser. Thus Vitest starts the bridge of `src/bridge.ts`.
+- The bridge accepts WebSocket connections with the subprotocol `mqtt`. It opens one TCP connection to the broker for each.
+- `MQTT_BROKER_URL` is the address of the broker in both modes. Vitest gives the address of the bridge to the page.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
 ## The broker configuration
 
 The file `broker.conf` sets the limits that the broker sends in its `CONNACK`. The constant `broker` in `src/harness.ts` has the same values. Change the two files together.
@@ -70,22 +88,22 @@ The file `broker.conf` sets the limits that the broker sends in its `CONNACK`. T
 
 The workflow `.github/workflows/suite-mqtt.yml` runs the suite at these times:
 
-- on each pull request that changes this package or the workflow,
-- each Monday, so that a new release of MQTT.js gets a run,
+- on each pull request that changes this package, the Engine.IO suite or the workflow,
+- each Monday, so that a change of the runner or of its Node.js version gets a run,
 - when a person starts it: `gh workflow run suite-mqtt.yml`.
 
-Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest.
+Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox, through the bridge.
 
 ### A new release of MQTT.js
 
-The suite tests the version of `mqtt` that the lockfile has. An update of the lockfile does not start the workflow. Thus the Monday run is the first test of a new release.
+`package.json` has the exact version of `mqtt`. Thus the pull request of an update changes this package, and it starts the suite.
 
 A release that removes a known fault makes the run fail. Vitest then reports `Expect test to fail` for each test of that fault. Do these steps:
 
 1. Find the upstream change that removed the fault.
 2. Change the test from `it.fails` to `it`, and change its comment to `// fixed in MQTT.js`.
 3. Move the fault from the table of the known faults to the table of the removed faults.
-4. Set the range of `mqtt` in `package.json` to start at the new release.
+4. Commit these changes to the pull request of the update.
 
 A failure with a different message is a new fault of the release, or a fault of the test. Examine it before you change a mark.
 
@@ -158,6 +176,19 @@ The file `client_test.py` also has a function `will_message_test`. Its name does
 | `assigned_client_identifier` | none | 3.2.2-16 |
 | `error_reason_codes` | 4.4.0-2 | none |
 | `values_from_the_application` | 3.3.1-2, 3.3.4-6 | none |
+
+### The checks with faults and load
+
+The plans and the schedules are data with a seed. The publisher connects through the fault proxy of `@wirelab/suite-engineio/stress`. These checks need TCP, so they operate only in Node.js.
+
+| Scenario | Client statements | Broker statements |
+| --- | --- | --- |
+| `faults_whole` | 4.3.2-1, 4.3.3-1 | none |
+| `faults_loss_v5` | 4.4.0-1, 4.3.3-8 | none |
+| `faults_loss_v311` | 4.4.0-1 | none |
+| `load_spike` | 2.2.1-3 | none |
+
+After a reconnect, MQTT.js sends its stored messages again before the event `connect`. A publish in that time waits in memory. When the connection closes in that time, the publish gets the error "Connection closed". This error does not tell if the broker has the message: in one CI run, the subscriber got such a message. An application that publishes it again can cause a second copy, also with QoS 2.
 
 ## The known faults of MQTT.js 5.17.0
 

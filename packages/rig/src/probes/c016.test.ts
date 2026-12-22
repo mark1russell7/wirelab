@@ -4,10 +4,13 @@ import { concatBytes, type FramedStream } from "../cuts.ts";
 import { notDeliveredAfterEnd, type Outcome } from "../outcome.ts";
 import { apacheArrowTarget } from "../targets/apache-arrow.ts";
 import { awsSdkS3Target } from "../targets/aws-sdk-s3.ts";
+import { channelSessionTargets, peerItemsOf } from "../targets/channel-sessions.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
+import { engineIoSessionTargets, enginePacketsOf } from "../targets/engine-io-session.ts";
 import { graphqlWsTargets } from "../targets/graphql-ws.ts";
 import { signalrTarget } from "../targets/signalr.ts";
 import { framesOf, sockjsClientTargets } from "../targets/sockjs-client.ts";
+import { stompMessagesOf, stompSessionTarget } from "../targets/stompjs-session.ts";
 import { websocketClientTargets } from "../targets/websocket-clients.ts";
 import { lateFrameOf, websocketNodeTarget } from "../targets/websocket-node.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, extraCases, failLines, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
@@ -21,7 +24,16 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const targets = [...connectWebTargets, apacheArrowTarget, awsSdkS3Target];
 
 /** Each session target of the rig. */
-const sessionTargets = [...sockjsClientTargets, signalrTarget, ...graphqlWsTargets, websocketNodeTarget, ...websocketClientTargets];
+const sessionTargets = [
+  ...sockjsClientTargets,
+  signalrTarget,
+  ...graphqlWsTargets,
+  websocketNodeTarget,
+  ...websocketClientTargets,
+  stompSessionTarget,
+  ...engineIoSessionTargets,
+  ...channelSessionTargets,
+];
 
 /** This function gives each session result that is not a pass as one line: the verdict, the target and the case. */
 const sessionLines = (results: readonly SessionResult[]): string[] =>
@@ -114,6 +126,30 @@ describe("the frames of the sockjs-client cases", () => {
   });
 });
 
+describe("the peer items of the stompjs, engine.io-client and channel cases", () => {
+  it("put the late STOMP frame in the message of the valid frame, or in a message of its own", () => {
+    const bodies = stompSessionTarget.cases.map((one) => stompMessagesOf(one).map((message) => message.split("\0").slice(0, -1).map((frame) => frame.split("\n\n")[1])));
+    expect(bodies).toEqual([[["1", "late"]], [["1"], ["late"]], [["1", "late"]], [["1"], ["late"]], [["1", "late"]], [["1"], ["late"]]]);
+  });
+
+  it("put the late packet after the end of each Engine.IO session", () => {
+    const [target] = engineIoSessionTargets;
+    if (target === undefined) throw new Error("The rig has no engine.io-client target.");
+    expect(target.cases.map((one) => enginePacketsOf(one).join(" "))).toEqual(["41 4late", "41 1", "41 1 4late", "41 1 1 4late"]);
+  });
+
+  it("put the late event after the end of each channel", () => {
+    const [target] = channelSessionTargets;
+    if (target === undefined) throw new Error("The rig has no channel target.");
+    expect(target.cases.map((one) => peerItemsOf(one).map((item) => (item.kind === "end" ? "end" : item.value)).join(" "))).toEqual([
+      "1 late",
+      "1 end late",
+      "1 end end",
+      "1 end end late",
+    ]);
+  });
+});
+
 describe("the late frames of the websocket cases", () => {
   it("send a message, a ping or a second close frame after the close frame of the server, in each delivery", () => {
     expect(websocketNodeTarget.cases.map((one) => `${one.variant} | ${Array.from(lateFrameOf(one)).join(" ")}`)).toEqual([
@@ -130,7 +166,7 @@ describe("the late frames of the websocket cases", () => {
 });
 
 describe.runIf(rigEnabled)("C016 on the session targets", () => {
-  it("finds the known instances again: F0069 (sockjs-client), F0105 (@microsoft/signalr), F0204 and F0234 (graphql-ws), F0246 (websocket)", async () => {
+  it("finds the known instances again: F0069 (sockjs-client), F0105 (@microsoft/signalr), F0204 and F0234 (graphql-ws), F0246 (websocket), F0254 (@stomp/stompjs), F0035 (engine.io-client)", async () => {
     const results = await runSessionProbe(sessionTargets);
     writeReport(results, "c016-sessions");
     expect(sessionLines(results)).toEqual([
@@ -157,6 +193,12 @@ describe.runIf(rigEnabled)("C016 on the session targets", () => {
       "fail | websocket/client | end-of-stream frame | control frame | inbound | same tick",
       "fail | websocket/client | end-of-stream frame | control frame | outbound | same tick",
       "fail | websocket/client | end-of-stream frame | trailer | outbound | same tick",
+      // F0254: the parser gives each frame of a WebSocket message to the client, also after a close with no wait.
+      "fail | stompjs/session | local close() | message batch | inbound | forceDisconnect()",
+      "fail | stompjs/session | local close() | message batch | inbound | deactivate({ force: true })",
+      // F0035: the WebSocket transport ignores the packet close of the peer. The primary class of F0035 is C013.
+      "fail | engine.io-client/session-websocket | end-of-stream frame | data | inbound | websocket",
+      "fail | engine.io-client/session-websocket | second end-of-stream | data | inbound | websocket",
     ]);
   }, 120_000);
 });

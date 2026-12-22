@@ -57,6 +57,11 @@
     "repository": "cloudamqp/amqp-client.js"
   },
   {
+    "package": "@connectrpc/connect-node",
+    "repository": "connectrpc/connect-es",
+    "directory": "packages/connect-node"
+  },
+  {
     "package": "@connectrpc/connect-web",
     "repository": "connectrpc/connect-es",
     "directory": "packages/connect-web"

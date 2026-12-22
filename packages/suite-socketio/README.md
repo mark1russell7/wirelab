@@ -11,6 +11,8 @@ The suite tests the client. The server is the scripted Engine.IO server of `@wir
 | `src/protocol.test.ts` | The conformance checks over HTTP long-polling: the connection to a namespace, events, acknowledgements, binary packets and the disconnection. |
 | `src/websocket.test.ts` | The conformance checks over the transport `NodeWebSocket`, and over the upgrade from HTTP long-polling to WebSocket. |
 | `src/findings.test.ts` | The checks that show known faults of `socket.io-client` 4.8.4. Each check is `it.fails`. |
+| `src/faults.test.ts` | The checks behind a fault proxy. The plan of each check is data with a seed. |
+| `src/load.test.ts` | The checks under a load schedule: many sessions, and many messages of one session. |
 | `src/index.test.ts` | A check with no server: each check of `src/index.ts` has a test, and each test names its rules. |
 | `src/codec.test.ts` | A check of the codec against the examples of the protocol document. |
 | `src/codec.ts` | The Socket.IO packets, from the protocol document. The tests do not use `socket.io-parser`. |
@@ -38,15 +40,37 @@ SUITE_SOCKETIO=1 pnpm --filter @wirelab/suite-socketio test
 - The suite needs no server and no network. It listens on a free port of `127.0.0.1`.
 - Some tests use the delays of the scripted server. Thus the test files go one after the other. The full suite goes in CI, in the workflow `.github/workflows/suite-socketio.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-socketio exec playwright install chromium firefox
+SUITE_BROWSER=chromium SUITE_SOCKETIO=1 pnpm --filter @wirelab/suite-socketio test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `fetch` and `WebSocket`.
+- The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
+## Faults and load
+
+The files `src/faults.test.ts` and `src/load.test.ts` use the fault proxy and the load driver of `@wirelab/suite-engineio/stress`. The README of that package tells how they operate. These checks need TCP, so they operate only in Node.js.
+
+The check `faults-reconnect` resets the first connection. The client then opens a new session, and it sends each event of the gap one time, in order.
+
 ## CI
 
 The workflow `.github/workflows/suite-socketio.yml` starts the suite at these times:
 
 - on each pull request that changes this package, the Engine.IO suite or the workflow,
-- each Monday, so that a new release of `socket.io-client` in the range of `package.json` gets a test,
+- each Monday, so that a change of the runner or of its Node.js version gets a test,
 - when a person starts it: `gh workflow run suite-socketio.yml`.
 
-Each job uploads the artifact `suite-socketio`, with the JSON report of Vitest.
+The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
+
+Each job uploads the artifact `suite-socketio`, with the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox. It uploads one report for each browser.
 
 ## The rules
 

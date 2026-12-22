@@ -114,6 +114,19 @@ export interface UsageRow {
 }
 
 /**
+ * The import counts of the client module of a package, from the code search of GitHub at the time of a source.
+ * `moduleFiles` is the count of public files that name the module. `packageFiles` is the count of public manifests
+ * that name the package. A package has such a row only when its field `entry` names the module.
+ */
+export interface ModuleImports {
+  readonly package: string;
+  readonly source: string;
+  readonly module: string;
+  readonly moduleFiles: number;
+  readonly packageFiles: number;
+}
+
+/**
  * The home of the source of a package. `id` is `owner/name` on GitHub, or the host and the path for another host.
  * The home of a closed source is the site of its vendor.
  */
@@ -274,6 +287,20 @@ export interface PackageTransport {
 }
 
 /**
+ * One transport that a package can use through one of its dependencies. The rows of `packageTransports` tell about the
+ * code of the package itself. A row here tells about the code of a package that its manifest names in `dependencies`.
+ * The version of the dependency is the newest version in the range of the manifest. The source names the scan.
+ */
+export interface DependencyTransport {
+  readonly package: string;
+  readonly version: string;
+  readonly dependency: string;
+  readonly dependencyVersion: string;
+  readonly transport: string;
+  readonly source: string;
+}
+
+/**
  * One wire format of the rig. An adapter of the rig turns one combination of the dimensions of a class into the bytes
  * or the calls of this format.
  */
@@ -383,6 +410,7 @@ export interface Catalog {
   readonly sources: readonly Source[];
   readonly registry: readonly RegistryRow[];
   readonly usage: readonly UsageRow[];
+  readonly moduleImports: readonly ModuleImports[];
   readonly repositories: readonly Repository[];
   readonly packageRepositories: readonly PackageRepository[];
   readonly policies: readonly Policy[];
@@ -392,6 +420,7 @@ export interface Catalog {
   readonly findings: readonly Finding[];
   readonly upstream: readonly UpstreamRow[];
   readonly packageTransports: readonly PackageTransport[];
+  readonly dependencyTransports: readonly DependencyTransport[];
   readonly formats: readonly Format[];
   readonly classes: readonly BugClass[];
   readonly classFormats: readonly ClassFormat[];
@@ -412,6 +441,7 @@ export const TABLE_FILES: Readonly<Record<keyof Catalog, string>> = {
   sources: "sources.json",
   registry: "registry.json",
   usage: "usage.json",
+  moduleImports: "module-imports.json",
   repositories: "repositories.json",
   packageRepositories: "package-repositories.json",
   policies: "policies.json",
@@ -421,6 +451,7 @@ export const TABLE_FILES: Readonly<Record<keyof Catalog, string>> = {
   findings: "findings.json",
   upstream: "upstream.json",
   packageTransports: "package-transports.json",
+  dependencyTransports: "dependency-transports.json",
   formats: "formats.json",
   classes: "classes.json",
   classFormats: "class-formats.json",
@@ -460,6 +491,10 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
     key: ["package", "source", "metric"],
     required: { package: "text", source: "text", metric: METRICS, value: "count" },
   },
+  moduleImports: {
+    key: ["package", "source"],
+    required: { package: "text", source: "text", module: "text", moduleFiles: "count", packageFiles: "order" },
+  },
   repositories: { key: ["id"], required: { id: "text", url: "url" }, optional: { note: "text" } },
   packageRepositories: { key: ["package"], required: { package: "text", repository: "text" }, optional: { directory: "text" } },
   policies: {
@@ -483,6 +518,10 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
   packageTransports: {
     key: ["package", "transport", "file", "global", "use"],
     required: { package: "text", version: "text", transport: "text", global: "text", use: GLOBAL_USES, file: "text", line: "order", count: "order", source: "text" },
+  },
+  dependencyTransports: {
+    key: ["package", "dependency", "transport"],
+    required: { package: "text", version: "text", dependency: "text", dependencyVersion: "text", transport: "text", source: "text" },
   },
   formats: { key: ["id"], required: { id: "text", title: "text", what: "text" } },
   classes: {
@@ -632,6 +671,12 @@ function keyProblems(c: Catalog): string[] {
     need(packages, u.package, `usage ${u.package}`);
     need(sources, u.source, `usage ${u.package}`);
   }
+  const entries = new Map(c.packages.map((p) => [p.name, p.entry]));
+  for (const m of c.moduleImports) {
+    need(packages, m.package, `moduleImports ${m.package}`);
+    need(sources, m.source, `moduleImports ${m.package}`);
+    if (entries.get(m.package) !== m.module) problems.push(`moduleImports ${m.package}: the module ${m.module} is not the entry of the package.`);
+  }
   const repositories = ids(c.repositories);
   if (repositories.size !== c.repositories.length) problems.push("repositories repeats an id.");
   for (const r of c.packageRepositories) {
@@ -656,6 +701,13 @@ function keyProblems(c: Catalog): string[] {
     need(packages, t.package, what);
     need(sources, t.source, what);
     if (globals.get(t.global) !== t.transport) problems.push(`${what}: transportGlobals does not give the global ${t.global} to the transport ${t.transport}.`);
+  }
+  for (const t of c.dependencyTransports) {
+    const what = `dependencyTransports ${t.package} ${t.dependency}`;
+    need(packages, t.package, what);
+    need(transports, t.transport, what);
+    need(sources, t.source, what);
+    if (t.package === t.dependency) problems.push(`${what}: a package is not its own dependency.`);
   }
   return problems.concat(ledgerProblems(c, { packages, protocols }), classProblems(c));
 }

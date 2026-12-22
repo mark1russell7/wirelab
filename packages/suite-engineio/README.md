@@ -11,10 +11,15 @@ The suite tests the client. The server is a list of replies and WebSocket steps 
 | `src/polling.test.ts` | The conformance checks: the handshake, the requests, the packet encoding, the heartbeat, `maxPayload` and the packet types. |
 | `src/websocket.test.ts` | The conformance checks of the transport `NodeWebSocket`: the handshake, the frames, the heartbeat and the packet types. It also has the checks of the upgrade from HTTP long-polling. |
 | `src/findings.test.ts` | The checks that show known faults of `engine.io-client` 6.6.8. Each check is `it.fails`. |
+| `src/faults.test.ts` | The checks behind a fault proxy. The plan of each check is data with a seed. |
+| `src/load.test.ts` | The checks under a load schedule: many sessions, and many messages of one session. |
 | `src/index.test.ts` | A check with no server: each check of `src/index.ts` has a test, and each test names its rules. |
 | `src/codec.test.ts` | A check of the codec against the examples of the protocol document. |
 | `src/codec.ts` | The packets and the payloads of the protocol, from the protocol document. The tests do not use `engine.io-parser`. |
 | `src/harness.ts` | The helpers of the tests: the scripted session, the client and the records of the requests and the events. |
+| `src/stress.ts` | The fault plans, the fault proxy and the load driver. The entry `./stress` gives them to the other suites. |
+| `src/env.ts` | The variables of the test run, in Node.js and in a page. |
+| `src/browser/` | The browser mode of the suites: the settings of Vitest, and the page side of the scripted server. The entry `./browser` gives it to the other suites. |
 | `src/child.ts` | The client of one check in a separate process. It writes one line of JSON with its events and its uncaught errors. |
 | `src/index.ts` | The rules and the checks as data. The entry also gives the codec and the scripted Engine.IO server `startEngineServer` to the suites of protocols on Engine.IO. |
 
@@ -37,15 +42,40 @@ SUITE_ENGINEIO=1 pnpm --filter @wirelab/suite-engineio test
 - The suite needs no server and no network. It listens on a free port of `127.0.0.1`.
 - Some tests measure time: the heartbeat and the time limit of a request. Thus the test files go one after the other. The full suite goes in CI, in the workflow `.github/workflows/suite-engineio.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-engineio exec playwright install chromium firefox
+SUITE_BROWSER=chromium SUITE_ENGINEIO=1 pnpm --filter @wirelab/suite-engineio test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `fetch` and `WebSocket`.
+- The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- The client of `src/child.ts` runs in a frame of its own, not in a process of its own.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
+## Faults and load
+
+The faults come from `@mark1russell7/rigor-chaos`, and the proxy `@mark1russell7/rigor-proxy` applies them to the TCP stream. The checks `faults-whole` split, delay and stall the stream. The client then gives the same events as with no proxy. The checks `faults-loss` cut or reset each connection. The client then closes one time, and it gives no message two times. The checks `faults-upgrade` put the faults on the WebSocket of an upgrade.
+
+The load checks start operations at the times of a schedule. They do not wait for the answer of the last operation, so a slow client does not slow its load. Each check writes the latency and tells if the driver held its schedule. The latency has no limit, because a shared runner is not an exact clock.
+
+These checks need TCP, so they operate only in Node.js.
+
 ## CI
 
 The workflow `.github/workflows/suite-engineio.yml` starts the suite at these times:
 
 - on each pull request that changes this package or the workflow,
-- each Monday, so that a new release of `engine.io-client` in the range of `package.json` gets a test,
+- each Monday, so that a change of the runner or of its Node.js version gets a test,
 - when a person starts it: `gh workflow run suite-engineio.yml`.
 
-Each job uploads the artifact `suite-engineio`, with the JSON report of Vitest.
+The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
+
+Each job uploads the artifact `suite-engineio`, with the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox. It uploads one report for each browser.
 
 ## The rules
 
@@ -92,4 +122,4 @@ The rules come from the protocol document `README.md` of `socketio/engine.io-pro
 
 The checks of F0029 and F0026 start the client in a separate process, with the script `src/child.ts`. An uncaught error stops the worker of a test, but in a separate process it stops only that process. The process writes a report of the events and the uncaught errors of the client.
 
-The Socket.IO protocol has its own suite, `@wirelab/suite-socketio`. The WebSocket transport is not in this suite. It comes in a later part of the roadmap item W9.
+The Socket.IO protocol has its own suite, `@wirelab/suite-socketio`.

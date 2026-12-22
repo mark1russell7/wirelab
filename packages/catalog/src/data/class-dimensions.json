@@ -258,6 +258,12 @@
     "value": "catch-all drops the error"
   },
   {
+    "class": "C003",
+    "dimension": "step",
+    "order": 10,
+    "value": "stream reset mapped with no check of the deadline"
+  },
+  {
     "class": "C004",
     "dimension": "phase",
     "order": 1,
@@ -640,6 +646,12 @@
     "dimension": "input",
     "order": 7,
     "value": "storage rejects"
+  },
+  {
+    "class": "C008",
+    "dimension": "input",
+    "order": 8,
+    "value": "constructor throws"
   },
   {
     "class": "C008",
@@ -3187,6 +3199,12 @@
   },
   {
     "class": "C047",
+    "dimension": "data",
+    "order": 5,
+    "value": "messages before the status"
+  },
+  {
+    "class": "C047",
     "dimension": "pair",
     "order": 1,
     "value": "websocket vs http"
@@ -3208,6 +3226,12 @@
     "dimension": "pair",
     "order": 4,
     "value": "browser transport vs universal transport of one library"
+  },
+  {
+    "class": "C047",
+    "dimension": "pair",
+    "order": 5,
+    "value": "identity vs compressed"
   },
   {
     "class": "C048",

@@ -26,6 +26,28 @@ const tusCases = (release: "base" | "next"): EscapeTarget["cases"] =>
     { input: "storage rejects", phase: "handshake", transport: "http", detail: `an upload that starts with ${text}, and a URL storage that rejects`, scenario: `${release}-${start}-storage-rejects` },
   ]);
 
+/**
+ * The cases of a stream call of `@connectrpc/connect-web`. The controls are a valid stream with a late first read, and each
+ * failed call with a read at once.
+ */
+const connectStreamCases: EscapeTarget["cases"] = (
+  [
+    ["connect", "Connect"],
+    ["grpc-web", "gRPC-web"],
+  ] as const
+).flatMap(([protocol, name]) => [
+  { input: "setup promise rejects", phase: "handshake", transport: "fetch", control: true, detail: `a ${name} stream call that gets a valid stream, with a late first read`, scenario: `${protocol}-valid-read-late` },
+  ...(
+    [
+      ["http-503", "HTTP 503"],
+      ["no-response", "no response"],
+    ] as const
+  ).flatMap(([reply, text]) => [
+    { input: "setup promise rejects", phase: "handshake", transport: "fetch", control: true, detail: `a ${name} stream call that gets ${text}, with a read at once`, scenario: `${protocol}-${reply}-read-at-once` },
+    { input: "setup promise rejects", phase: "handshake", transport: "fetch", detail: `a ${name} stream call that gets ${text} before the first read`, scenario: `${protocol}-${reply}-read-late` },
+  ]),
+]);
+
 /** The targets of the probe of C008, in order. */
 export const escapeTargets: readonly EscapeTarget[] = [
   {
@@ -97,4 +119,5 @@ export const escapeTargets: readonly EscapeTarget[] = [
   },
   { id: "tus-js-client/url-storage", package: "tus-js-client", version: "4.3.1", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("base") },
   { id: "tus-js-client-next/url-storage", package: "tus-js-client", version: "5.0.0-pre3", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("next") },
+  { id: "connect-web/stream-call", package: "@connectrpc/connect-web", version: "2.3.0", module: moduleOf("escape-connect-web.ts"), cases: connectStreamCases },
 ];

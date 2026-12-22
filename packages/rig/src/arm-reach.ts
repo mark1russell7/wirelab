@@ -563,9 +563,20 @@ export function armReach(input: ReachInput): Map<string, string[]> {
   const graph = graphOf(texts, arms);
   const closures = new Map(arms.map((arm) => [arm.id, closureOf(arm, graph)]));
   const reach = new Map<string, string[]>(arms.map((arm) => [arm.id, []]));
-  // The code of the closure of each arm, made once: a path outside the rig counts when the code names it (`namesPath`).
+  // The source files whose code names each name, found once for all arms. A path outside the rig counts when the closure
+  // of the arm has one of these files (`namesPath`). A search of the code of each closure costs more with each arm.
   const codes = new Map<string, string>();
-  const codeOfArm = (arm: Arm): string => codes.get(arm.id) ?? codes.set(arm.id, codeOfPaths(texts, closures.get(arm.id) ?? [])).get(arm.id) ?? "";
+  const codeOfFile = (path: string): string => {
+    const code = codes.get(path) ?? codeOfPaths(texts, [path]);
+    codes.set(path, code);
+    return code;
+  };
+  const namers = new Map<string, string[]>();
+  const namersOf = (name: string): string[] => {
+    const paths = namers.get(name) ?? [...texts.keys()].filter((path) => codeOfFile(path).includes(name));
+    namers.set(name, paths);
+    return paths;
+  };
   const add = (arm: Arm, path: string): void => {
     reach.get(arm.id)?.push(path);
   };
@@ -598,7 +609,11 @@ export function armReach(input: ReachInput): Map<string, string[]> {
     } else if (path.startsWith(`${RIG}/`) || manifests === undefined) {
       for (const arm of arms) add(arm, path);
     } else {
-      for (const arm of arms) if (reachesFromOutside(path, workspace, codeOfArm(arm).includes(nameOf(path)))) add(arm, path);
+      const paths = namersOf(nameOf(path));
+      for (const arm of arms) {
+        const closure = closures.get(arm.id);
+        if (reachesFromOutside(path, workspace, paths.some((one) => closure?.has(one) === true))) add(arm, path);
+      }
     }
   }
   return new Map([...reach].filter(([, paths]) => paths.length > 0));
@@ -627,6 +642,10 @@ export interface ReadCheck {
  * The files of a read are paths of the repository. The arm job starts each test file of `src/probes`, so the record also
  * has the reads of other arms. A read counts for the arm when its stack has no file of the rig. It also counts when the
  * stack has a file of the closure, or a file that no source of the rig imports. A worker starts such an entry by its URL.
+ *
+ * There is one exception: a read that a test file outside the closure started. It counts only when the file that read the
+ * table is in the closure. A different file of the closure on the stack is only a shared function, for example
+ * `observeCheck`. A test of the arm has no test file outside the closure on its stack, so the check loses no read of the arm.
  */
 export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: ReadonlyMap<string, string>, reads: Iterable<TableRead>): ReadCheck {
   const graph = graphOf(texts, arms);
@@ -639,7 +658,11 @@ export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: Readonly
   for (const one of reads) {
     const rig = one.files.filter((path) => path.startsWith(`${RIG}/src/`));
     const entry = (path: string): boolean => !imported.has(path) && !path.endsWith(".test.ts");
-    if (rig.length > 0 && !rig.some((path) => closure.has(path) || entry(path))) {
+    const otherTest = rig.some((path) => path.endsWith(".test.ts") && !closure.has(path));
+    // The stack has the innermost file first, so the first file of the rig is the file that read the table.
+    const reader = rig[0];
+    const ofArm = otherTest ? reader !== undefined && closure.has(reader) : rig.some((path) => closure.has(path));
+    if (rig.length > 0 && !ofArm && !rig.some(entry)) {
       others += 1;
       continue;
     }

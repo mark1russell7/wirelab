@@ -1,0 +1,278 @@
+/**
+ * The checks of the rig reports as procedures: one typed call in process, over HTTP, over MCP and on the command line
+ * (`cli.ts`). Each procedure starts the function of the gate, so a probe test and a call give the same problems.
+ *
+ * A check with problems does not throw. Its result has `success: false`, each problem as data, and the error record
+ * with the trace. The command line gives the exit code 1 for such a result.
+ *
+ * No probe imports this file, because this file reads the catalog. An arm whose probe imports it starts on each change
+ * of the catalog (`arm-reach.ts`).
+ */
+import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
+import { catalog } from "@wirelab/catalog";
+import { z } from "zod";
+import type { CheckResult } from "./check-telemetry.ts";
+import { checkOutcomePins, type PinProblem, type PinProblemKind, type PinRule } from "./probes/outcome-pins.ts";
+import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
+import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
+
+/** The error record of a check, as plain data. It has the ids of the trace when an SDK is active. */
+export interface CheckRecord {
+  readonly [field: string]: unknown;
+  readonly format: string;
+  readonly id: string;
+  readonly at: string;
+  readonly name: string;
+  readonly message: string;
+  readonly traceId?: string | undefined;
+  readonly spanId?: string | undefined;
+}
+
+/** The fields that each result of a check has. The fields `error` and `record` are there only for a check with problems. */
+export interface CheckFields {
+  readonly success: boolean;
+  readonly error?: string | undefined;
+  readonly record?: CheckRecord | undefined;
+}
+
+/** A problem of the outcome pins, as plain data. */
+export interface PinProblemData {
+  readonly kind: PinProblemKind;
+  readonly report: string;
+  readonly line: string;
+  readonly pin?: { readonly [field: string]: unknown; readonly rule: PinRule; readonly outcomes: string[] } | undefined;
+  readonly observed?: string | undefined;
+}
+
+/** The input of `rig.report.check`. */
+export interface ReportCheckInput {
+  readonly report: string;
+  readonly results: unknown[];
+}
+
+/** The result of the check of one report. */
+export interface ReportCheck extends CheckFields {
+  readonly report: string;
+  readonly fails: number;
+  readonly problems: PinProblemData[];
+}
+
+/** The input of `rig.run.check`. */
+export interface RunCheckInput {
+  readonly folder: string;
+}
+
+/** The result of the check of each report of a run. Each report has its own error record. */
+export interface RunCheck {
+  readonly success: boolean;
+  readonly run: number;
+  readonly date: string;
+  readonly reports: ReportCheck[];
+  readonly error?: string | undefined;
+}
+
+/** The input of `rig.pins.update`. */
+export interface PinsUpdateInput {
+  readonly folders: string[];
+  readonly dryRun?: boolean | undefined;
+}
+
+/** The result of the rebuild of the pins, with the counts of the new file. */
+export interface PinsUpdate extends CheckFields {
+  readonly file: string;
+  readonly written: boolean;
+  readonly pins: number;
+  readonly reports: number;
+  readonly runs: number;
+  readonly problems: string[];
+}
+
+/** The input of `rig.security.check`. */
+export interface PublicRunInput {
+  readonly class: string;
+  readonly packages: string[];
+}
+
+/** The result of the gate of the public runs. */
+export interface PublicRunCheck extends CheckFields {
+  readonly problems: { readonly kind: PublicRunProblemKind; readonly package?: string | undefined; readonly text: string }[];
+}
+
+/** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
+const recordSchema = z.looseObject({
+  format: z.string(),
+  id: z.string(),
+  at: z.string(),
+  name: z.string(),
+  message: z.string(),
+  traceId: z.string().optional(),
+  spanId: z.string().optional(),
+});
+
+/** The fields of a result of a check with problems. */
+const failureShape = {
+  error: z.string().optional().describe("The text of the error of the check"),
+  record: recordSchema.optional().describe("The error record, with the ids of the trace"),
+};
+
+/** The schema of a problem of the outcome pins. */
+const pinProblemSchema = z.object({
+  kind: z.enum(["changed", "unpinned", "gone"]),
+  report: z.string(),
+  line: z.string(),
+  pin: z.looseObject({ rule: z.enum(["exact", "one-of", "measured"]), outcomes: z.array(z.string()) }).optional(),
+  observed: z.string().optional(),
+});
+
+/** The schema of the check of one report. */
+const reportCheckOutput = z.object({
+  success: z.boolean().describe("False when the report has a problem"),
+  report: z.string(),
+  fails: z.number().int().describe("The count of the fails of the report"),
+  problems: z.array(pinProblemSchema),
+  ...failureShape,
+});
+
+/** This function gives the fields `error` and `record` of a check with problems. */
+function failureFields(check: CheckResult<unknown, Error>): Pick<CheckFields, "error" | "record"> {
+  return check.failure === undefined ? {} : { error: check.failure.error.message, record: { ...check.failure.record } };
+}
+
+/** This function gives a problem of the pins as plain data. */
+function problemData({ pin, ...rest }: PinProblem): PinProblemData {
+  return pin === undefined ? rest : { ...rest, pin: { ...pin, outcomes: [...pin.outcomes] } };
+}
+
+/** This function checks one report against the outcome pins, and gives the result as data. */
+function checkReport(report: string, results: readonly object[]): ReportCheck {
+  const check = checkOutcomePins(report, results);
+  return {
+    success: check.failure === undefined,
+    report,
+    fails: results.filter((one) => (one as { readonly verdict?: unknown }).verdict === "fail").length,
+    problems: check.problems.map(problemData),
+    ...failureFields(check),
+  };
+}
+
+const reportCheckInput = z.object({
+  report: z.string().min(1).describe("The name of the report, as the probe gives it to writeReport"),
+  results: z.array(z.unknown()).describe("The results of the report"),
+});
+
+/** The procedure `rig.report.check` checks the results of one report against the outcome pins. */
+export const reportCheckProcedure: Procedure<ReportCheckInput, ReportCheck> = defineProcedure({
+  path: ["rig", "report", "check"],
+  input: reportCheckInput,
+  output: reportCheckOutput,
+  metadata: {
+    description: "Check the results of one report against the outcome pins",
+    args: ["report"],
+    effects: { reads: [], writes: [], idempotent: true, destructive: false },
+  },
+  handler: ({ report, results }) => Promise.resolve(checkReport(report, resultsOf(results))),
+});
+
+const runCheckInput = z.object({
+  folder: z.string().min(1).describe("The folder of a downloaded run. Its name is the id of the run"),
+});
+
+const runCheckOutput = z.object({
+  success: z.boolean().describe("False when a report has a problem"),
+  run: z.number().int(),
+  date: z.string(),
+  reports: z.array(reportCheckOutput),
+  error: failureShape.error,
+});
+
+/** The procedure `rig.run.check` checks each report of a downloaded run. Each report has its own span. */
+export const runCheckProcedure: Procedure<RunCheckInput, RunCheck> = defineProcedure({
+  path: ["rig", "run", "check"],
+  input: runCheckInput,
+  output: runCheckOutput,
+  metadata: {
+    description: "Check each report of a downloaded run of rig.yml against the outcome pins",
+    args: ["folder"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+    fsRoot: { paths: ["folder"] },
+  },
+  handler: ({ folder }) => {
+    const { source, reports } = readRunReports(folder);
+    const checks = [...reports].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, results]) => checkReport(name, results));
+    const errors = checks.flatMap((one) => (one.error === undefined ? [] : [one.error]));
+    return Promise.resolve({ success: errors.length === 0, run: source.run, date: source.date, reports: checks, ...(errors.length === 0 ? {} : { error: errors.join("\n") }) });
+  },
+});
+
+const pinsUpdateInput = z.object({
+  folders: z.array(z.string()).min(1).describe("The folder of each downloaded run. The name of a folder is the id of its run"),
+  dryRun: z.boolean().optional().describe("Make the pins and write no file"),
+});
+
+const pinsUpdateOutput = z.object({
+  success: z.boolean().describe("False when the new pins have a problem"),
+  file: z.string(),
+  written: z.boolean(),
+  pins: z.number().int().describe("The count of the pins"),
+  reports: z.number().int().describe("The count of the reports with pins"),
+  runs: z.number().int().describe("The count of the runs of the call"),
+  problems: z.array(z.string()),
+  ...failureShape,
+});
+
+/** The procedure `rig.pins.update` makes `outcome-pins.json` again from the reports of downloaded runs. */
+export const pinsUpdateProcedure: Procedure<PinsUpdateInput, PinsUpdate> = defineProcedure({
+  path: ["rig", "pins", "update"],
+  input: pinsUpdateInput,
+  output: pinsUpdateOutput,
+  metadata: {
+    description: "Make outcome-pins.json again from the reports of downloaded runs of rig.yml",
+    args: ["folders"],
+    effects: { reads: ["fs"], writes: ["fs"], idempotent: true, destructive: true },
+    fsRoot: { paths: ["folders"] },
+  },
+  handler: ({ folders, dryRun }) => {
+    const { pins, check, written } = rebuildPins(folders, { dryRun: dryRun === true });
+    const reports = Object.values(pins.reports);
+    return Promise.resolve({
+      success: check.failure === undefined,
+      file: PINS_PATH,
+      written,
+      pins: reports.flat().length,
+      reports: reports.length,
+      runs: folders.length,
+      problems: [...check.problems],
+      ...failureFields(check),
+    });
+  },
+});
+
+const publicRunInput = z.object({
+  class: z.string().min(1).describe("The id of the class of the probe, for example C021"),
+  packages: z.array(z.string()).min(1).describe("The names of the packages that the probe examines"),
+});
+
+const publicRunOutput = z.object({
+  success: z.boolean().describe("False when the public rig cannot examine a package"),
+  problems: z.array(z.object({ kind: z.enum(["unknown-class", "held"]), package: z.string().optional(), text: z.string() })),
+  ...failureShape,
+});
+
+/** The procedure `rig.security.check` tells which packages the public rig cannot examine for a class. */
+export const publicRunProcedure: Procedure<PublicRunInput, PublicRunCheck> = defineProcedure({
+  path: ["rig", "security", "check"],
+  input: publicRunInput,
+  output: publicRunOutput,
+  metadata: {
+    description: "Check that the public rig can examine the packages with the probe of a class",
+    args: ["class", "packages"],
+    effects: { reads: [], writes: [], idempotent: true, destructive: false },
+  },
+  handler: (input) => {
+    const check = checkPublicRun(catalog, input.class, input.packages);
+    return Promise.resolve({ success: check.failure === undefined, problems: [...check.problems], ...failureFields(check) });
+  },
+});
+
+/** The procedures of the rig as data, for the registry of a host. */
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure]);

@@ -22,7 +22,7 @@ export interface Rule {
 }
 
 /** The test file of a check. */
-export type CheckFile = "protocol.test.ts" | "websocket.test.ts" | "findings.test.ts";
+export type CheckFile = "protocol.test.ts" | "websocket.test.ts" | "faults.test.ts" | "load.test.ts" | "findings.test.ts";
 
 /** One check of the suite. */
 export interface Check {
@@ -117,6 +117,12 @@ export const checks: readonly Check[] = [
   { id: "upgrade-events", rules: ["SIO5-PE-4"], file: "websocket.test.ts" },
   { id: "upgrade-binary", rules: ["SIO5-PE-3", "SIO5-PE-4"], file: "websocket.test.ts" },
   { id: "upgrade-ack", rules: ["SIO5-AK-1", "SIO5-AK-2"], file: "websocket.test.ts" },
+  // The checks behind a fault proxy and under a load schedule. They need TCP, thus they operate only in Node.js.
+  { id: "faults-whole", rules: ["SIO5-PE-3", "SIO5-PE-4"], file: "faults.test.ts" },
+  { id: "faults-loss", rules: ["SIO5-PE-4"], file: "faults.test.ts" },
+  { id: "faults-reconnect", rules: ["SIO5-CN-1"], file: "faults.test.ts" },
+  { id: "load-sessions", rules: ["SIO5-CN-2", "SIO5-PE-4"], file: "load.test.ts" },
+  { id: "load-send", rules: ["SIO5-PE-3"], file: "load.test.ts" },
   { id: "disconnect-during-connect", rules: ["SIO5-DC-1"], file: "findings.test.ts", finding: "F0058" },
   { id: "retries-without-ack-timeout", rules: ["SIO5-AK-1"], file: "findings.test.ts", finding: "F0064" },
   { id: "eleven-attachments", rules: ["SIO5-PE-3"], file: "findings.test.ts", finding: "F0067" },

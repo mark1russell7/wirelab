@@ -3,6 +3,7 @@
  * session. The server is the scripted Engine.IO server of the Engine.IO suite, with its HTTP long-polling and WebSocket
  * routes. Each test controls each byte that the client gets.
  */
+import { environmentOf, refreshed } from "@wirelab/suite-engineio/env";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { SOCKETIO_CLIENT } from "@mark1russell7/machines";
 import {
@@ -17,6 +18,7 @@ import {
 import {
   decodePayload,
   frame,
+  inPage,
   message,
   openFrame,
   packetsOf,
@@ -35,7 +37,7 @@ import { decodeSioPacket, encodeSioPacket, type SioPacket } from "./codec.ts";
  * This value is true when the environment variable `SUITE_SOCKETIO` is `1`. The checks of the client start only then.
  * The suite is not a gate, thus the shared CI examines only the data and the codec.
  */
-export const suiteEnabled: boolean = process.env["SUITE_SOCKETIO"] === "1";
+export const suiteEnabled: boolean = environmentOf("SUITE_SOCKETIO") === "1";
 
 /** A transport of the client that the suite examines. */
 export interface PollingTransport {
@@ -43,24 +45,27 @@ export interface PollingTransport {
   readonly implementation: typeof NodeXHR | typeof Fetch | typeof NodeWebSocket;
 }
 
-/** The transports of HTTP long-polling for Node.js. Each check examines each transport. */
+/** The transports of HTTP long-polling. Each check examines each transport. In a page, `NodeXHR` is the transport `XHR`. */
 export const transports: readonly PollingTransport[] = [
-  { name: "NodeXHR", implementation: NodeXHR },
+  { name: inPage ? "XHR" : "NodeXHR", implementation: NodeXHR },
   { name: "Fetch", implementation: Fetch },
 ];
 
-/** The WebSocket transport of the client on the package `ws`. It is the default WebSocket transport in Node.js. */
-export const webSocketTransport: PollingTransport = { name: "NodeWebSocket", implementation: NodeWebSocket };
+/**
+ * The default WebSocket transport of the client. In Node.js it uses the package `ws`, and in a page it uses the
+ * `WebSocket` of the browser.
+ */
+export const webSocketTransport: PollingTransport = { name: inPage ? "WebSocket" : "NodeWebSocket", implementation: NodeWebSocket };
 
 /** A start of a session on HTTP long-polling and an upgrade to WebSocket. */
 export interface UpgradeCase {
   readonly name: string;
-  /** The transports of the client. With no list, the client has its default transports: `NodeXHR` and `NodeWebSocket`. */
+  /** The transports of the client. With no list, the client has its default transports, for example `NodeXHR` and `NodeWebSocket`. */
   readonly transports?: readonly PollingTransport["implementation"][];
 }
 
 /** The upgrade cases. Each check of an upgrade examines each case. */
-export const upgradeCases: readonly UpgradeCase[] = [{ name: "default transports" }, { name: "Fetch to NodeWebSocket", transports: [Fetch, NodeWebSocket] }];
+export const upgradeCases: readonly UpgradeCase[] = [{ name: "default transports" }, { name: `Fetch to ${webSocketTransport.name}`, transports: [Fetch, NodeWebSocket] }];
 
 /** The path of the server. It is the default path of the client, with the slash that the client adds at the end. */
 export const socketPath: string = "/socket.io/";
@@ -320,6 +325,7 @@ export function startSioUpgrade(upgradeCase: UpgradeCase, script: SessionScript 
 /** This function starts a scripted server and a manager with the given options on it. */
 async function openSioSession(script: SessionScript, options: Partial<ManagerOptions>): Promise<SioSession> {
   const { server, handshake } = await startEngineServer(script, socketPath);
+  const route = await script.route?.(server);
   const start = performance.now();
   const elapsed = (): number => performance.now() - start;
   const events: SocketEvent[] = [];
@@ -327,7 +333,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
   const record = (nsp: string, kind: SocketEventKind, detail: string, args: readonly unknown[] = []): void => {
     events.push({ at: elapsed(), nsp, kind, detail, args: args.map(normalValue) });
   };
-  const manager = new Manager(server.url, options);
+  const manager = new Manager(route?.url ?? server.url, options);
   const trace = traceOf(manager, `session ${String(recorders.length + 1)}`, elapsed);
   const requestsOf = (method: string): readonly ScriptedRequest[] => server.requests.filter((request) => request.method === method);
   const eventsOf = (nsp: string): readonly SocketEvent[] => events.filter((event) => event.nsp === nsp);
@@ -351,6 +357,8 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
       const found = await until(() => eventsOf(nsp).filter((event) => event.kind === kind).length > seen, limitMs);
       const event = eventsOf(nsp).filter((item) => item.kind === kind)[seen];
       if (!found || event === undefined) throw new Error(`No ${kind} event on ${nsp} in ${limitMs} ms. Events: ${JSON.stringify(events)}`);
+      // The server has each request before this event.
+      await refreshed(server);
       return event;
     },
     eventsOf,
@@ -365,6 +373,7 @@ async function openSioSession(script: SessionScript, options: Partial<ManagerOpt
       manager.reconnection(false);
       for (const socket of sockets) socket.disconnect();
       manager._close();
+      await route?.close();
       await server.close();
     },
   };

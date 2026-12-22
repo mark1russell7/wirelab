@@ -53,7 +53,10 @@ const src = (path: string): string => `${RIG}/src/${path}`;
 
 describe("the reach of a sample change", () => {
   it("of a target file is the arms of its targets", () => {
-    expect(reached([src("targets/stompjs.ts")])).toEqual(["stompjs-763"]);
+    // The session target of stompjs imports its package and version from `stompjs.ts`. The arm of sockjs-client does not
+    // leave out the files of other targets, so each target file of the C016 test reaches it.
+    expect(reached([src("targets/stompjs.ts")])).toEqual(["sockjs-client-c016", "stompjs-763", "stompjs-c016"]);
+    expect(reached([src("targets/stompjs-session.ts")])).toEqual(["sockjs-client-c016", "stompjs-c016"]);
     expect(reached([src("targets/aws-sdk-s3.ts")])).toEqual(["smithy-typescript-2377", "sockjs-client-c016", "smithy-typescript-2376", "xml-builder-c001"]);
   });
 
@@ -157,6 +160,8 @@ describe("a change outside the rig", () => {
     expect([...workspaceFolders(manifests)].sort()).toEqual([
       "packages/catalog",
       RIG,
+      // The SockJS suite uses the scripted server of the Engine.IO suite.
+      "packages/suite-engineio",
       "packages/suite-graphql-http",
       "packages/suite-sockjs",
     ]);
@@ -355,6 +360,31 @@ describe("the check of the catalog reads of an arm", () => {
     expect(result.read).toEqual(new Set());
   });
 
+  // Each probe that writes a report loads the telemetry of the checks, so the file is in the closure of each such arm. The
+  // gate of the public runs is not in the closure of the C001 arms, but the test files of other classes start it.
+  describe("with a shared file that calls the reader", () => {
+    const arrow = ARMS.find((arm) => arm.id === "arrow-js-535") as Arm;
+    const own = src(`probes/${arrow.class.toLowerCase()}.test.ts`);
+    const gate = [src("security-gate.ts"), src("check-telemetry.ts")];
+
+    it.each(["classes", "findingClasses", "findings", "upstream"])("does not count a read of %s that another test file starts", (table) => {
+      const result = check(arrow, table, [...gate, src("probes/c028.test.ts")]);
+      expect(result.scanned?.has(table)).toBe(false);
+      expect(result.outside).toEqual([]);
+      expect(result.others).toBe(1);
+      expect(result.read).toEqual(new Set());
+    });
+
+    it("finds the same read when the test file of the arm starts it, or when the stack has no test file", () => {
+      expect(check(arrow, "classes", [...gate, own]).outside).toHaveLength(1);
+      expect(check(arrow, "classes", gate).outside).toHaveLength(1);
+    });
+
+    it("finds a read by a file of the arm, also when another test file starts it", () => {
+      expect(check(arrow, "classes", [src("check-telemetry.ts"), src("probes/c028.test.ts")]).outside).toHaveLength(1);
+    });
+  });
+
   it("passes each read of an arm whose closure can read any table", () => {
     const result = check(c020, "findings", [src("probes/c020.test.ts")]);
     expect(result.scanned).toBeUndefined();
@@ -515,10 +545,12 @@ describe("the closure of each arm", () => {
   const homes = targetHomes(texts, ARMS);
 
   it("has the home of each target and the probe module of the class", () => {
+    // One call has all the paths, because each call makes the import graph and the closure of each arm.
+    const reach = armReach({ arms: ARMS, baseArms: ARMS, changed: [...texts.keys()], texts });
     for (const arm of ARMS) {
       const probe = src(`probes/${arm.class.toLowerCase()}.ts`);
       const own = arm.targets.flatMap((id) => homes.get(id) ?? []);
-      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reached([path]), `${arm.id} ${path}`).toContain(arm.id);
+      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reach.get(arm.id), `${arm.id} ${path}`).toContain(path);
     }
   });
 

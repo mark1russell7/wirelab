@@ -130,5 +130,17 @@
     "failed": 0,
     "skipped": 1,
     "note": "The client has no option that stops the parse of an operation, so get-no-mutation-options is skipped. The it.fails test of F0212 passed, so the fault stays."
+  },
+  {
+    "id": "suite-mqtt-47774416881",
+    "suite": "paho-mqtt-testing",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "at": "2026-12-07T07:47:35Z",
+    "url": "https://github.com/mark1russell7/wirelab/actions/runs/47774416881",
+    "passed": 123,
+    "failed": 0,
+    "skipped": 1,
+    "note": "118 tests passed, and the 5 it.fails tests passed too, so F0082, F0083, F0086 and F0090 stay, each on the path of its note. The skipped test is the DISCONNECT with reason code 135: a fault of the Paho broker at fdab9d2."
   }
 ]

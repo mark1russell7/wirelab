@@ -1,5 +1,6 @@
 /** Each cause target of the rig. The probe of C003 gets this list, and it starts the two inputs of each target. */
 import { bsonCutInt64Target } from "./bson.ts";
+import { deadlineRaceTargets } from "./deadline-race.ts";
 import { graphqlRequestBigIntTarget } from "./graphql-over-http.ts";
 import { mqttCauseTargets } from "./mqtt.ts";
 import { partysocketCloseCodeTarget } from "./partysocket.ts";
@@ -15,4 +16,5 @@ export const causeTargets: readonly CauseTarget[] = [
   graphqlRequestBigIntTarget,
   realtimeBroadcastBigIntTarget,
   partysocketCloseCodeTarget,
+  ...deadlineRaceTargets,
 ];

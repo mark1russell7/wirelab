@@ -16,6 +16,7 @@ import {
 } from "../targets/reply-matching.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c031.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -77,7 +78,7 @@ describe("C031: the targets and the gate", () => {
   });
 
   it("know a fail for each bad case of a release with a fault, and no fail of a release with the fix", () => {
-    expect(valueLines(faultyTargets, (one) => one.control !== true)).toEqual(knownFails());
+    expect(valueLines(faultyTargets, (one) => one.control !== true).filter((line) => !isFixedFail(line))).toEqual(knownFails());
     const fixed = replyMatchingTargets.filter((one) => FIXED_RELEASE_TARGETS.includes(one.id));
     expect(fixed.map((one) => one.id)).toEqual(["viem@2.58.1/http-batch"]);
     expect(knownFails(fixed)).toEqual([]);
@@ -99,8 +100,9 @@ describe("the reference checkers of C031", () => {
     expect(publishIdLine("c031/new", 3, new Set([3]))).toBe("publish c031/new breaks MQTT-2.2.1-3");
   });
 
-  it("show the default id provider of mqtt 5.16.1 on the id of a held PUBLISH after 65534 ids (F0087)", () => {
+  it("show that the default id provider of mqtt gives the id of a held PUBLISH again after 65534 ids (F0087)", () => {
     // The provider counts up from a random start and wraps after 65535. It does not know which ids are in use.
+    // The client of 5.17.0 skips an id that is in use. The provider itself has no change.
     const provider = new DefaultMessageIdProvider();
     const held = provider.allocate();
     let repeats = 0;

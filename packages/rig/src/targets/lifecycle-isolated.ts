@@ -52,7 +52,7 @@ const AMPLIFY_CELL_MS = 40_000;
 const AMPLIFY_SETTLE_MS = 4_000;
 
 /** This function gives the lifecycle target of the provider of `release`. */
-function amplifyTarget(release: "base" | "next", id: string, version: string): LifecycleTarget {
+function amplifyTarget(release: "base" | "next" | "fixed", id: string, version: string): LifecycleTarget {
   const cells: readonly NamedCell[] = [
     { call: "subscribe", phase: "handshake", control: true, detail: "a subscription whose WebSocket gets its connection_ack", name: `${release}-ack` },
     {
@@ -85,3 +85,9 @@ export const amplifyLifecycleTarget: LifecycleTarget = amplifyTarget("base", "aw
  * (`amplify-js` #15027) came later, so this build still has F0217.
  */
 export const amplifyFixedLifecycleTarget: LifecycleTarget = amplifyTarget("next", "aws-amplify-c08112f/realtime", "4.10.3-unstable-c08112f-20261126145215");
+
+/**
+ * The lifecycle target of the provider of `aws-amplify` 6.22.3, the first release with the fixes of F0217 and F0218.
+ * Thus its retry cell passes.
+ */
+export const amplifyReleaseLifecycleTarget: LifecycleTarget = amplifyTarget("fixed", "aws-amplify-4.10.3/realtime", "4.10.3");
