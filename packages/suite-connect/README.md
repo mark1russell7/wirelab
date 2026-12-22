@@ -32,7 +32,8 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 | `src/clients/protobuf-ts.ts` | The calls of the two `protobuf-ts` transports for each request. |
 | `conformance/<client>.yaml` | The features of each client. The runner makes a test case for each mix of features. |
 | `conformance/known-failing-<client>.txt` | The known failures of each client, with the identifier of each finding. |
-| `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause. |
+| `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause: the cases that depend on time. |
+| `src/known-flaky.test.ts` | The test of the flaky lists. It fails when a pattern names a case that does not depend on time. |
 | `src/gen` | The code of the protocol. `buf generate` makes it from `buf.gen.yaml`. |
 
 - A known failure is a test name pattern. The runner fails when a test of the list passes. Then remove the line.
@@ -45,7 +46,8 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 
    ```sh
    connectconformance --mode client --conf conformance/connect-node.yaml \
-     --known-failing @conformance/known-failing-connect-node.txt \n     --known-flaky @conformance/known-flaky-connect-node.txt -- node src/client-main.ts connect-node
+     --known-failing @conformance/known-failing-connect-node.txt \
+     --known-flaky @conformance/known-flaky-connect-node.txt -- node src/client-main.ts connect-node
    ```
 
 ## Add a client
