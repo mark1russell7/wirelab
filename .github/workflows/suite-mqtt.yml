@@ -7,10 +7,12 @@ on:
   pull_request:
     paths:
       - packages/suite-mqtt/**
+      # The browser mode and its scripted servers are in this package
+      - packages/suite-engineio/**
       - .github/workflows/suite-mqtt.yml
   # A person starts a run: gh workflow run suite-mqtt.yml
   workflow_dispatch:
-  # Each week, so that a new release of MQTT.js in the range of package.json gets a run
+  # Each week, so that a change of the runner or of its Node.js version gets a run
   schedule:
     - cron: "38 6 * * 1"
 
@@ -84,5 +86,76 @@ jobs:
           path: |
             ${{ runner.temp }}/paho-broker.log
             ${{ runner.temp }}/suite-mqtt-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The same checks in a page of each browser. The client uses the transports of the browser.
+  browser:
+    name: browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - name: Set the paths of the broker log and the report
+        run: |
+          echo "BROKER_LOG=$RUNNER_TEMP/paho-broker.log" >> "$GITHUB_ENV"
+          echo "REPORT=$RUNNER_TEMP/suite-mqtt-browser-report.json" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Paho test broker at a fixed commit, so that a change of the broker does not change the results
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: eclipse-paho/paho.mqtt.testing
+          ref: fdab9d2b1ce125385135e5d9f282a0ad315268cc
+          path: paho
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      # The broker runs in the background until the job ends. Its log goes to a file.
+      - name: Start the broker
+        working-directory: paho/interoperability
+        run: nohup python3 startbroker.py -c "$GITHUB_WORKSPACE/packages/suite-mqtt/broker.conf" > "$BROKER_LOG" 2>&1 &
+      - name: Wait for port 1883
+        run: |
+          for attempt in $(seq 1 30); do
+            if (exec 3<>/dev/tcp/127.0.0.1/1883) 2>/dev/null; then
+              echo "The broker accepts connections after $attempt attempts."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "The broker does not accept connections on port 1883." >&2
+          cat "$BROKER_LOG" >&2
+          exit 1
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/setup-playwright@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          browsers: ${{ matrix.browser }}
+          command: pnpm --filter @wirelab/suite-mqtt exec playwright
+      - name: Run the suite in the browser
+        working-directory: packages/suite-mqtt
+        env:
+          MQTT_BROKER_URL: mqtt://127.0.0.1:1883
+          SUITE_BROWSER: ${{ matrix.browser }}
+        run: pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$REPORT"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-mqtt-${{ matrix.browser }}
+          path: |
+            ${{ runner.temp }}/paho-broker.log
+            ${{ runner.temp }}/suite-mqtt-browser-report.json
           if-no-files-found: warn
           retention-days: 30

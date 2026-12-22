@@ -12,7 +12,7 @@ on:
       - .github/workflows/suite-autobahn.yml
   # A person starts a run: gh workflow run suite-autobahn.yml
   workflow_dispatch:
-  # Each week, so that a new release of a client in the range of package.json gets a run
+  # Each week, so that a change of the runner or of its Node.js version gets a run
   schedule:
     - cron: "20 6 * * 1"
 
