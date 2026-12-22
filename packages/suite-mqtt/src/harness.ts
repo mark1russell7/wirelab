@@ -168,10 +168,13 @@ export function traceOf(client: MqttClient, instance: string, now: () => number)
   // A packet event marks its task. An error with a reason code in a task with no packet event is a protocol error.
   // MQTT.js emits `packetreceive` before it reads the packet. Thus a packet event is a cause of the changes after it.
   // MQTT.js reads the next packet of a chunk at the next tick. Then two packet events can be in one task.
+  // In a page, the next tick of the readable stream is a microtask, and it comes after the first microtask. Thus a page
+  // ends the packet task with a timer.
+  const endOfTask: (end: () => void) => void = "document" in globalThis ? (end) => void setTimeout(end, 0) : queueMicrotask;
   let packetTask = false;
   const packetEvent = (on: string): void => {
     packetTask = true;
-    queueMicrotask(() => (packetTask = false));
+    endOfTask(() => (packetTask = false));
     event(on, "cause");
   };
   const RECEIVED: Readonly<Record<string, string>> = { connack: "rx.connack", pingresp: "rx.pingresp", publish: "rx.publish", disconnect: "rx.disconnect" };

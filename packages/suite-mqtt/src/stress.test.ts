@@ -48,7 +48,7 @@ async function subscriber(): Promise<{ readonly peer: Peer; readonly topic: stri
 }
 
 /** The even messages have QoS 1, and the odd messages have QoS 2. */
-const textOf = (index: number): string => `q${index % 2 === 0 ? "1" : "2"} message ${String(index)}`;
+const payloadOf = (index: number): string => `q${index % 2 === 0 ? "1" : "2"} message ${String(index)}`;
 const qosOf = (index: number): 1 | 2 => (index % 2 === 0 ? 1 : 2);
 
 /** This function publishes `count` messages through a plan that ends connections, and examines what the subscriber gets. */
@@ -60,9 +60,9 @@ async function lossCheck(protocolVersion: 4 | 5, seed: string): Promise<void> {
   const completed: string[] = [];
   const refused: string[] = [];
   for (let index = 0; index < count; index += 1) {
-    publisher.client.publish(topic, textOf(index), { qos: qosOf(index) }, (error) => {
-      if (error) refused.push(textOf(index));
-      else completed.push(textOf(index));
+    publisher.client.publish(topic, payloadOf(index), { qos: qosOf(index) }, (error) => {
+      if (error) refused.push(payloadOf(index));
+      else completed.push(payloadOf(index));
     });
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
@@ -88,10 +88,10 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: faults and load", () => {
       const { url, route } = await brokerThrough(faultPlan({ ...wholeFaults, connections: 1, perConnection: 8, within: { frame: 12 } }, seed));
       const publisher = await open({ protocolVersion: 5, clean: true, clientId: uniqueName("c") }, url);
       const count = 30;
-      const done = Array.from({ length: count }, async (_, index) => publisher.client.publishAsync(topic, textOf(index), { qos: qosOf(index) }));
+      const done = Array.from({ length: count }, async (_, index) => publisher.client.publishAsync(topic, payloadOf(index), { qos: qosOf(index) }));
       await Promise.all(done);
       await vi.waitFor(() => expect(texts().length).toBeGreaterThanOrEqual(count), wait);
-      expect([...texts()].sort()).toEqual(Array.from({ length: count }, (_, index) => textOf(index)).sort());
+      expect([...texts()].sort()).toEqual(Array.from({ length: count }, (_, index) => payloadOf(index)).sort());
       expect(publisher.connacks).toHaveLength(1);
       expect([...publisher.errors, ...peer.errors]).toEqual([]);
       expect(Object.keys(faultCounts(route.proxy)).length, "The plan caused no fault, so this check examined nothing.").toBeGreaterThan(0);
@@ -111,12 +111,12 @@ describe.runIf(brokerUrl !== undefined)("MQTT.js: faults and load", () => {
       const { topic, texts } = await subscriber();
       const publisher = await open({ protocolVersion: 5, clean: true, clientId: uniqueName("c") });
       const plan = schedule(spike(20, 200, { before: 1_000, width: 500, after: 1_000 }), { arrivals: "poisson", seed: "mqtt spike" });
-      const measure = await drive(plan, (index) => publisher.client.publishAsync(topic, textOf(index), { qos: qosOf(index) }), 15_000);
+      const measure = await drive(plan, (index) => publisher.client.publishAsync(topic, payloadOf(index), { qos: qosOf(index) }), 15_000);
       await vi.waitFor(() => expect(texts().length).toBeGreaterThanOrEqual(plan.times.length), wait);
       // The client has no send quota, so its peak can be more than the Receive Maximum. client-limits.test.ts examines it.
       console.info(`load of MQTT 5.0: ${loadLine(measure)}, peak in flight ${String(peakInFlight(publisher))}`);
       expect(measure.unfinished).toBe(0);
-      expect([...texts()].sort()).toEqual(plan.times.map((_, index) => textOf(index)).sort());
+      expect([...texts()].sort()).toEqual(plan.times.map((_, index) => payloadOf(index)).sort());
       expect(reusedIdentifiers(publisher)).toEqual([]);
       expect(publisher.connacks).toHaveLength(1);
     });
