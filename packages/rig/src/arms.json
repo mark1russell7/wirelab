@@ -439,6 +439,19 @@
     "rungs": ["container"]
   },
   {
+    "id": "engine-io-client-c008-webtransport",
+    "class": "C008",
+    "targets": ["engine.io-client/webtransport-streams"],
+    "package": "engine.io-client",
+    "repository": "socketio/socket.io",
+    "base": "e94e021452b1020172fe2b7bafb646f38e96427c",
+    "patch": "arms/engine-io-client-c008-webtransport.patch",
+    "fixLink": "https://github.com/socketio/socket.io/blob/e94e021452b1020172fe2b7bafb646f38e96427c/packages/engine.io-client/lib/transports/webtransport.ts#L50",
+    "build": "npm ci --ignore-scripts && npm run compile -w engine.io-parser && npm run compile -w engine.io-client",
+    "folder": "packages/engine.io-client",
+    "copy": ["build"]
+  },
+  {
     "id": "pusher-js-c008",
     "class": "C008",
     "targets": ["pusher-js/socket"],

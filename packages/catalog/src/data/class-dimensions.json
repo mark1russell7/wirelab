@@ -655,6 +655,12 @@
   },
   {
     "class": "C008",
+    "dimension": "input",
+    "order": 9,
+    "value": "write rejects"
+  },
+  {
+    "class": "C008",
     "dimension": "phase",
     "order": 1,
     "value": "handshake"

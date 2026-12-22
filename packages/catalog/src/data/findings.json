@@ -267,7 +267,7 @@
     "method": "review",
     "found": "2026-11-13",
     "title": "WebTransport: the promises ready, createBidirectionalStream, pipeTo and write reject unhandled",
-    "note": "Confidence high for ready, medium for pipeTo."
+    "note": "Confidence high. The probe of C008 starts each of the four promises with a scripted session."
   },
   {
     "id": "F0028",

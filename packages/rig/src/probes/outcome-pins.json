@@ -928,6 +928,16 @@
         "outcome": "pending (no outcome in 2000 ms)"
       }
     ],
+    "c008-browser": [
+      {
+        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
+        "outcome": "not settled (no outcome in 12000 ms), no escape"
+      },
+      {
+        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
+      }
+    ],
     "c008-container": [
       {
         "line": "realtime-js/socket | a binary frame of kind 9, which the client does not know",
@@ -988,6 +998,22 @@
         "outcome": "not settled (no outcome in 3000 ms), unhandledRejection TypeError: terminated"
       },
       {
+        "line": "engine.io-client/webtransport-streams | a session that the peer refuses",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: The peer refused the session."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a session that ends before the client has its stream",
+        "outcome": "settled (error event: webtransport error), unhandledRejection InvalidStateError: The session is closed."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a stream that the peer stops before the open packet",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream. | unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a message on a stream that the peer stopped",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
         "line": "pusher-js/socket | a pusher:error with the code null",
         "outcome": "not settled (no outcome in 3000 ms), no escape"
       },
@@ -1042,16 +1068,6 @@
       {
         "line": "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read",
         "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
-      }
-    ],
-    "c008-browser": [
-      {
-        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
-        "outcome": "not settled (no outcome in 12000 ms), no escape"
-      },
-      {
-        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
-        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
       }
     ],
     "c009-thrown-values": [
