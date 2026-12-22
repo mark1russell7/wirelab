@@ -124,7 +124,7 @@ const packetIdOk: readonly string[] = [`publish ${HELD_TOPIC}`, `publish ${NEW_T
 
 /**
  * The target `mqtt/packet-identifiers`. The default id provider of `mqtt` counts up and wraps after 65535 ids. The
- * client of 5.16.1 did not skip an id that is in use, so 65534 ids after a held PUBLISH, a new PUBLISH got its id
+ * client of 5.16.1 did not skip an id that is in use. Thus a new PUBLISH got the id of a held PUBLISH after 65534 ids
  * (F0087). The release 5.17.0 skips it.
  */
 export const mqttPacketIdTarget: ValueTarget = {

@@ -1,6 +1,7 @@
 /**
- * The scenarios of C007 for `mqtt`. The peer gives a Topic Alias Maximum of 2. The client refuses each publish. The
- * Topic Alias 3 is above the maximum. The Topic Alias 1 with an empty topic has no topic from an earlier publish.
+ * The scenarios of C007 for `mqtt`. The peer gives a Topic Alias Maximum of 2. The client refuses
+ * the Topic Alias 3, because it is above the maximum. The Topic Alias 1 with an empty topic has no topic from an earlier
+ * publish. The client refuses it at QoS 1, and sends it at QoS 0.
  */
 import { createServer, type AddressInfo, type Socket } from "node:net";
 import { connect } from "mqtt";
