@@ -2,6 +2,9 @@
  * The targets of C052: functions that take an object of the app. Each case starts the function in memory, and compares
  * the input before and after the call. A function that does not document a change of its input keeps it unchanged.
  */
+import { createRequire } from "node:module";
+import { RealtimeClient } from "@supabase/realtime-js";
+import { connect, type IClientOptions } from "mqtt";
 import { Presence } from "phoenix";
 import * as base from "tus-js-client";
 import * as next from "tus-js-client-5";
@@ -13,7 +16,7 @@ import type { ValueCase, ValueTarget } from "./target.ts";
 const LIMIT_MS = 5_000;
 
 /** The kinds of input of the class. Each one is a value of the dimension `input` of the catalog. */
-export type InputKind = "state object" | "options array of objects";
+export type InputKind = "state object" | "options array of objects" | "options object" | "packet object";
 
 /**
  * This function gives "input unchanged" when the JSON text of the input is the same before and after, or "input changed".
@@ -204,5 +207,106 @@ export const phoenixPresenceTarget: ValueTarget = {
   ],
 };
 
+/** The parts of a packet of `dns-packet` that the target reads. */
+interface Packet {
+  readonly type: string;
+  readonly id: number;
+  readonly questions: readonly { readonly type: string; readonly name: string }[];
+  readonly answers?: readonly unknown[];
+  readonly authorities?: readonly unknown[];
+  readonly additionals?: readonly unknown[];
+}
+
+/** The functions of `dns-packet` that the target uses. The package has no types. */
+interface DnsPacket {
+  encode(packet: Packet): Buffer;
+  decode(bytes: Buffer): Packet;
+  streamEncode(packet: Packet): Buffer;
+  streamDecode(bytes: Buffer): Packet;
+}
+const dns = createRequire(import.meta.url)("dns-packet") as DnsPacket;
+
+/** This function starts `encode` with `packet`. It gives the count of questions on the wire and the state of the packet. */
+function packetValues(packet: Packet, encode: (packet: Packet) => Packet): Promise<readonly string[]> {
+  const before = JSON.stringify(packet);
+  const decoded = encode(packet);
+  return Promise.resolve([`${String(decoded.questions.length)} question`, inputState(before, packet)]);
+}
+
+/** The values of an encoder that keeps the packet of the app. */
+const ENCODED = ["1 question", "input unchanged"] as const;
+
+/** This function gives a query with only the sections that a query needs. */
+const query = (): Packet => ({ type: "query", id: 1, questions: [{ type: "A", name: "example.com" }] });
+
+/**
+ * The target `dns-packet/packet`. `encode` and `streamEncode` take a packet of the app. A section that the packet does
+ * not have is an empty section on the wire. A packet with each section is the control.
+ */
+export const dnsPacketTarget: ValueTarget = {
+  id: "dns-packet/packet",
+  package: "dns-packet",
+  version: "5.6.1",
+  cases: [
+    inputCase("packet object", "packet object | encode of a packet with each section", ENCODED, () => packetValues({ ...query(), answers: [], authorities: [], additionals: [] }, (packet) => dns.decode(dns.encode(packet))), true),
+    inputCase("packet object", "packet object | encode of a query with only questions", ENCODED, () => packetValues(query(), (packet) => dns.decode(dns.encode(packet)))),
+    inputCase("packet object", "packet object | streamEncode of a query with only questions", ENCODED, () => packetValues(query(), (packet) => dns.streamDecode(dns.streamEncode(packet)))),
+  ],
+};
+
+/** The values of two clients from one options object. The app gives no client id, so each client makes its own id. */
+const TWO_SESSIONS = ["two client ids", "input unchanged"] as const;
+
+/** This function makes two clients of `mqtt` from one options object with `make`. No client opens a connection. */
+function clientValues(options: IClientOptions, make: (options: IClientOptions) => ReturnType<typeof connect>): Promise<readonly string[]> {
+  const before = JSON.stringify(options);
+  const clients = [make(options), make(options)];
+  const ids = new Set(clients.map((client) => client.options.clientId));
+  return Promise.resolve([ids.size === 2 ? "two client ids" : "one client id", inputState(before, options)]);
+}
+
+/**
+ * The target `mqtt/connect`. `connect` takes a URL and options, or only options. Two clients with one id are one
+ * session for the broker, so the broker closes the first connection when the second one opens. A call with a URL is the
+ * control.
+ */
+export const mqttConnectTarget: ValueTarget = {
+  id: "mqtt/connect",
+  package: "mqtt",
+  version: "5.17.0",
+  cases: [
+    inputCase("options object", "options object | connect with a URL and options", TWO_SESSIONS, () => clientValues({ manualConnect: true, reconnectPeriod: 0 }, (options) => connect("mqtt://127.0.0.1:1", options)), true),
+    inputCase("options object", "options object | connect with only options", TWO_SESSIONS, () => clientValues({ protocol: "mqtt", host: "127.0.0.1", port: 1, manualConnect: true, reconnectPeriod: 0 }, (options) => connect(options))),
+  ],
+};
+
+/** This function gives a client of `@supabase/realtime-js` that opens no connection. */
+const realtime = (options: { params: { apikey: string } } = { params: { apikey: "wirelab" } }): RealtimeClient => new RealtimeClient("ws://127.0.0.1:1/realtime/v1", options);
+
+/** This function starts `call` with `input`, and gives the topic of the channel and the state of the input. */
+function channelValues<Input>(input: Input, call: (input: Input) => { readonly topic: string }): Promise<readonly string[]> {
+  const before = JSON.stringify(input);
+  const channel = call(input);
+  return Promise.resolve([channel.topic, inputState(before, input)]);
+}
+
+/** The values of a channel that keeps the options of the app. */
+const CHANNEL = ["realtime:room", "input unchanged"] as const;
+
+/**
+ * The target `realtime-js/channel-options`. `channel` takes the options of one channel. The options of the client are the
+ * control. Code of an app can freeze a constant object, so one case gives frozen options.
+ */
+export const realtimeChannelTarget: ValueTarget = {
+  id: "realtime-js/channel-options",
+  package: "@supabase/realtime-js",
+  version: "2.119.2",
+  cases: [
+    inputCase("options object", "options object | the options of the client", CHANNEL, () => channelValues({ params: { apikey: "wirelab" } }, (options) => realtime(options).channel("room")), true),
+    inputCase("options object", "options object | the options of a channel", CHANNEL, () => channelValues({ config: { broadcast: { self: true } } }, (options) => realtime().channel("room", options))),
+    inputCase("options object", "options object | frozen options of a channel", CHANNEL, () => channelValues(Object.freeze({ config: { broadcast: { self: true } } }), (options) => realtime().channel("room", options))),
+  ],
+};
+
 /** The targets of C052, in the order of the report. */
-export const inputWriteTargets: readonly ValueTarget[] = [tusBoundariesTarget, phoenixPresenceTarget];
+export const inputWriteTargets: readonly ValueTarget[] = [tusBoundariesTarget, phoenixPresenceTarget, dnsPacketTarget, mqttConnectTarget, realtimeChannelTarget];

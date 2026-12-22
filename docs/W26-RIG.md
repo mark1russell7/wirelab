@@ -123,6 +123,12 @@ W26-R66 gives C048 a probe at the rung `process`: 42 gated pairs, 296 gaps and 3
 W26-R67 gives C036 a probe at the rung `process`: 43 gated pairs, 296 gaps and 29 planned pairs. Each case decodes bytes in memory, and the reference is a WHATWG `TextDecoder`. `ethers` decodes with `Utf8ErrorFuncs.replace`, and `@microsoft/signalr` parses a handshake response with no socket. So the probe stays at `process`.
 W26-R68 gives C051 a probe at the rung `process`: 44 gated pairs, 296 gaps and 28 planned pairs. Each case removes one global for one synchronous call in memory, and then puts it back. A connection is not necessary, so the probe stays at `process`.
 W26-R69 gives C052 a probe at the rung `process`: 45 gated pairs, 296 gaps and 27 planned pairs. Each case starts a function in memory and compares the text form of its input before and after the call. The tus peer is an `HttpStack` in memory, so the probe opens no port.
+
+W26-R124 is the sweep of C052. The probe has new targets for `dns-packet`, `mqtt` and `@supabase/realtime-js`, and each one has a new finding (F0261, F0262 and F0263).
+
+- An arm with a fix patch proves each finding of `phoenix`, `dns-packet`, `mqtt` and `@supabase/realtime-js`.
+- `tus-js-client` 5.0.0-pre3 has the fix of F0192, so F0192 has no arm.
+- A new target needs a control: a call that keeps its input. For `mqtt`, the control is `connect` with a URL.
 W26-R70 gives C043 a probe at the rung `process`: 46 gated pairs, 296 gaps and 26 planned pairs. Each case starts a client in memory with one falsy value: an option, the body of a failed reply or a serializer. The peers are in memory, so the probe opens no port. The cases of `pusher-js` (F0075) and `@microsoft/signalr` (F0111) come in a later step.
 W26-R71 gives C040 a probe at the rung `process`: 47 gated pairs, 296 gaps and 25 planned pairs. Each case starts one query against a `fetch` in memory, and reads the Accept field of the first request. The client of `graphql-http` has no control, because it writes its Accept field after the headers of the caller.
 W26-R72 gives C056 a probe at the rung `process`: 48 gated pairs, 296 gaps and 24 planned pairs. Each case copies the package into the temp folder and links its dependencies in the layout of one package manager. The probe installs nothing and opens no port.

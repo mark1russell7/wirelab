@@ -3312,6 +3312,26 @@
       {
         "line": "phoenix/presence | state object | syncDiff of a plain state",
         "outcome": "value [\"input changed\",\"result a new object\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | encode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | streamEncode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "mqtt/connect | options object | connect with only options",
+        "outcome": "value [\"one client id\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | the options of a channel",
+        "outcome": "value [\"realtime:room\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | frozen options of a channel",
+        "outcome": "error TypeError: Cannot assign to read only property 'config' of object '#<Object>'"
       }
     ],
     "c053-codecs": [

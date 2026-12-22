@@ -307,9 +307,9 @@
   },
   {
     "class": "C052",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c052.ts",
-    "note": "It starts tus-js-client 4.3.1 and 5.0.0-pre3 and phoenix 1.8.17 in memory, and compares the input of the app before and after the call. It finds F0192 and F0206. No arm proves it yet (W26-R69)."
+    "note": "It starts tus-js-client, phoenix, dns-packet, mqtt and @supabase/realtime-js in memory, and compares the input of the app before and after the call. It finds F0192, F0206, F0261, F0262 and F0263. tus-js-client 5.0.0-pre3 has the fix of F0192 and passes. Each other finding has an arm with a fix patch: phoenix-c052, dns-packet-c052, mqtt-c052 and realtime-js-c052 (W26-R124)."
   },
   {
     "class": "C053",

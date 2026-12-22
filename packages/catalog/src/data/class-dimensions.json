@@ -3456,6 +3456,18 @@
     "value": "options array of objects"
   },
   {
+    "class": "C052",
+    "dimension": "input",
+    "order": 3,
+    "value": "options object"
+  },
+  {
+    "class": "C052",
+    "dimension": "input",
+    "order": 4,
+    "value": "packet object"
+  },
+  {
     "class": "C053",
     "dimension": "contract",
     "order": 1,
