@@ -3,6 +3,7 @@
  * session. The server is the scripted Engine.IO server of the Engine.IO suite, with its HTTP long-polling and WebSocket
  * routes. Each test controls each byte that the client gets.
  */
+import { environmentOf } from "@wirelab/suite-engineio/env";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { SOCKETIO_CLIENT } from "@mark1russell7/machines";
 import {
@@ -36,7 +37,7 @@ import { decodeSioPacket, encodeSioPacket, type SioPacket } from "./codec.ts";
  * This value is true when the environment variable `SUITE_SOCKETIO` is `1`. The checks of the client start only then.
  * The suite is not a gate, thus the shared CI examines only the data and the codec.
  */
-export const suiteEnabled: boolean = process.env["SUITE_SOCKETIO"] === "1";
+export const suiteEnabled: boolean = environmentOf("SUITE_SOCKETIO") === "1";
 
 /** A transport of the client that the suite examines. */
 export interface PollingTransport {

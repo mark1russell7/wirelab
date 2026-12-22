@@ -3,6 +3,7 @@
  * One script of frames goes to each transport. Thus each test controls each byte that the
  * client gets, and the same check examines each transport.
  */
+import { environmentOf } from "@wirelab/suite-engineio/env";
 import {
   messagesOf,
   startScriptedServer,
@@ -23,7 +24,7 @@ import { eventSourceEvent, eventSourcePrelude, heartbeatFrame, openFrame, parseS
  * This value is true when the environment variable `SUITE_SOCKJS` is `1`. The checks of the client start only then.
  * The suite is not a gate, thus the shared CI examines only the data and the codec.
  */
-export const suiteEnabled: boolean = process.env["SUITE_SOCKJS"] === "1";
+export const suiteEnabled: boolean = environmentOf("SUITE_SOCKJS") === "1";
 
 /** The name of a transport of `sockjs-client` that the suite examines. The names are the names of the option `transports`. */
 export type TransportName = "websocket" | "xhr-streaming" | "xhr-polling" | "eventsource";

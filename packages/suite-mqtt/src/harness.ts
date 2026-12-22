@@ -1,4 +1,5 @@
 import mqtt from "mqtt";
+import { environmentOf } from "@wirelab/suite-engineio/env";
 import type { IClientOptions, IConnackPacket, IDisconnectPacket, IPublishPacket, MqttClient, Packet } from "mqtt";
 import mqttPacket from "mqtt-packet";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
@@ -7,7 +8,7 @@ import { MQTTJS_CLIENT } from "@mark1russell7/machines";
 /**
  * The URL of the broker under test. The suite runs only when the environment variable `MQTT_BROKER_URL` has a value.
  */
-export const brokerUrl: string | undefined = process.env["MQTT_BROKER_URL"] || undefined;
+export const brokerUrl: string | undefined = environmentOf("MQTT_BROKER_URL") || undefined;
 
 /** The limits that `broker.conf` sets. The tests compare the packets of the client with these limits. */
 export const broker: {

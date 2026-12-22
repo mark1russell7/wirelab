@@ -17,6 +17,7 @@ import {
 } from "@mark1russell7/rigor-testkit/http";
 import { Fetch, NodeWebSocket, NodeXHR, Socket, type SocketOptions, type TransportCtor } from "engine.io-client";
 import type { SessionEvent, EventKind } from "./child-client.ts";
+import { environmentOf } from "./env.ts";
 import { decodePacket, decodePayload, encodePacket, encodePayload, openPacket, type Handshake, type Packet } from "./codec.ts";
 
 export { runChild } from "./run-child.ts";
@@ -26,7 +27,7 @@ export type { ChildReport, ChildTimes, EventKind, SessionEvent, UncaughtError } 
  * This value is true when the environment variable `SUITE_ENGINEIO` is `1`. The checks of the client run only then.
  * The suite is not a gate, thus the shared CI examines only the data and the codec.
  */
-export const suiteEnabled: boolean = process.env["SUITE_ENGINEIO"] === "1";
+export const suiteEnabled: boolean = environmentOf("SUITE_ENGINEIO") === "1";
 
 /** A transport of HTTP long-polling that the suite examines. */
 export interface PollingTransport {
