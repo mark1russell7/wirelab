@@ -49,7 +49,7 @@ defaults:
 
 env:
   # The commit of codeatlas that reads the facts. A change of it is a change of the scan, so it goes in a pull request.
-  ATLAS_REF: a1136e353203b3375db8a3d38fde50e794665bb5
+  ATLAS_REF: c935227bb8001b979b09eac155a74f2e886185dc
 
 jobs:
   transports:
