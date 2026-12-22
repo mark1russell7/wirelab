@@ -520,10 +520,12 @@ describe("the closure of each arm", () => {
   const homes = targetHomes(texts, ARMS);
 
   it("has the home of each target and the probe module of the class", () => {
+    // One call has all the paths, because each call makes the import graph and the closure of each arm.
+    const reach = armReach({ arms: ARMS, baseArms: ARMS, changed: [...texts.keys()], texts });
     for (const arm of ARMS) {
       const probe = src(`probes/${arm.class.toLowerCase()}.ts`);
       const own = arm.targets.flatMap((id) => homes.get(id) ?? []);
-      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reached([path]), `${arm.id} ${path}`).toContain(arm.id);
+      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reach.get(arm.id), `${arm.id} ${path}`).toContain(path);
     }
   });
 
