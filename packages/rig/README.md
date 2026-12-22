@@ -36,6 +36,8 @@ At the rung `container`, each peer takes a pair of ports of its own. A pair is a
 
 The probes C008 and C013 also have an arm at the rung `container`. Their targets start their own WebSocket and HTTP peers. Each peer takes its listen address from `peerListen` and the address of its URLs from `peerAddress` of `src/peer-route.ts`. The C008 arm sends the malformed frames of the escape targets through the proxy. The C013 arm sends the upgrades, frames and polls of the lifecycle cells through the proxy.
 
+The probe C008 also has browser targets, in `src/targets/escape-browser-targets.ts`. The test `src/probes/c008.browser.test.ts` starts them with the browser of the computer. Each scenario opens a page of a local server (`src/targets/escape-page.ts`). The page loads the client from its installed package, records each escape, and sends a report. A computer with no browser skips the run, but a CI runner with no browser fails it.
+
 The probes C004, C007 and C032 also have an arm at the rung `container`. The C004 arm sends the drain scenarios through the proxy, also the scenarios of the scripted SockJS server. The C007 arm sends the WebSocket settle scenarios of `realtime-js` and `viem`. The C032 arm sends the trailers-only responses of connect-web and the replies of the wire targets of `rxjs`, `socket.io-client` and `mqtt`. Only `mqtt/offline-subscribe` stays at the rung `process`.
 
 The probes C020, C021 and C041 also have an arm at the rung `container`. The C020 and C021 arms send each Arrow IPC input as the body of an HTTP response through the proxy. The decoder reads the response with `tableFromIPC`. The C041 arm sends the gRPC-web trailer frames with mixed-case names to `connect-web` and `protobuf-ts`.

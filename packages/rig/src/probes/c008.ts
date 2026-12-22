@@ -69,6 +69,7 @@ export const KNOWN_ESCAPES: Readonly<Record<string, string>> = {
   "engine.io-client/handshake | an open packet that is not JSON": "F0029",
   "engine.io-client/handshake | an open packet with the JSON value null": "F0029",
   "engine.io-client/handshake | a poll response whose body stops before its length": "F0026",
+  "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer": "F0027",
   "pusher-js/socket | a pusher:error with the code null": "F0072",
   "pusher-js/socket | a presence channel_data that is not JSON": "F0076",
   "partysocket/url-provider | a URL provider that rejects with undefined": "F0040",

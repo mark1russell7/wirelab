@@ -1055,6 +1055,12 @@
         "outcome": "settled (onSuccess), unhandledRejection Error: the URL storage is full"
       }
     ],
+    "c008-browser": [
+      {
+        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
+      }
+    ],
     "c009-thrown-values": [
       {
         "line": "birpc/thrown-value | remote function | throws undefined",
