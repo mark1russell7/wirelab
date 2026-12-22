@@ -38,6 +38,20 @@ SUITE_SOCKETIO=1 pnpm --filter @wirelab/suite-socketio test
 - The suite needs no server and no network. It listens on a free port of `127.0.0.1`.
 - Some tests use the delays of the scripted server. Thus the test files go one after the other. The full suite goes in CI, in the workflow `.github/workflows/suite-socketio.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-socketio exec playwright install chromium firefox
+SUITE_BROWSER=chromium SUITE_SOCKETIO=1 pnpm --filter @wirelab/suite-socketio test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `fetch` and `WebSocket`.
+- The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
 ## CI
 
 The workflow `.github/workflows/suite-socketio.yml` starts the suite at these times:
@@ -48,7 +62,7 @@ The workflow `.github/workflows/suite-socketio.yml` starts the suite at these ti
 
 The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
 
-Each job uploads the artifact `suite-socketio`, with the JSON report of Vitest.
+Each job uploads the artifact `suite-socketio`, with the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox. It uploads one report for each browser.
 
 ## The rules
 

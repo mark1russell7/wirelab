@@ -13,6 +13,7 @@ The suite tests the client, not the broker. The broker is a fixed reference: the
 | `src/client-limits.test.ts` | The checks that Paho does not have: the limits of the server, the resend after a reconnect, the packet identifiers, the reason codes. |
 | `src/scenarios.test.ts` | A check with no broker: each scenario of `src/index.ts` has a test, and each test names its statements. |
 | `src/harness.ts` | The helpers of the tests: a client that records each packet, and the counts of the packets in flight. |
+| `src/bridge.ts` | The bridge from the WebSocket of a page to the TCP port of the broker. `src/bridge.test.ts` examines it with no broker. |
 | `src/index.ts` | The scenarios as data, with their normative statements. |
 
 - A normative statement has the form `[MQTT-x.x.x-y]`. The title or a comment of the test names it.
@@ -55,6 +56,22 @@ The suite needs Python 3 for the broker. The broker needs no other Python packag
 - When `MQTT_BROKER_URL` has no value, Vitest skips the tests that need a broker. Thus `pnpm test` passes on a computer with no broker.
 - Some tests wait for the Keep Alive of the server, for approximately one minute. The full suite runs in CI, in the workflow `.github/workflows/suite-mqtt.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-mqtt exec playwright install chromium firefox
+SUITE_BROWSER=chromium MQTT_BROKER_URL=mqtt://127.0.0.1:1883 pnpm --filter @wirelab/suite-mqtt test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. It is its `WebSocket`.
+- A browser opens no TCP connection, and the Paho broker accepts no browser. Thus Vitest starts the bridge of `src/bridge.ts`.
+- The bridge accepts WebSocket connections with the subprotocol `mqtt`. It opens one TCP connection to the broker for each.
+- `MQTT_BROKER_URL` is the address of the broker in both modes. Vitest gives the address of the bridge to the page.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
 ## The broker configuration
 
 The file `broker.conf` sets the limits that the broker sends in its `CONNACK`. The constant `broker` in `src/harness.ts` has the same values. Change the two files together.
@@ -70,11 +87,11 @@ The file `broker.conf` sets the limits that the broker sends in its `CONNACK`. T
 
 The workflow `.github/workflows/suite-mqtt.yml` runs the suite at these times:
 
-- on each pull request that changes this package or the workflow,
+- on each pull request that changes this package, the Engine.IO suite or the workflow,
 - each Monday, so that a change of the runner or of its Node.js version gets a run,
 - when a person starts it: `gh workflow run suite-mqtt.yml`.
 
-Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest.
+Each run uploads the artifact `suite-mqtt`, with the log of the broker and the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox, through the bridge.
 
 ### A new release of MQTT.js
 

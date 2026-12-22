@@ -3,7 +3,6 @@
  * the records of the session. The server is a fixed list of replies and steps. Thus each test controls each byte that
  * the client gets.
  */
-import { fileURLToPath } from "node:url";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { ENGINEIO_CLIENT } from "@mark1russell7/machines";
 import {
@@ -16,9 +15,12 @@ import {
   type WebSocketConnection,
   type WebSocketSession,
 } from "@mark1russell7/rigor-testkit/http";
-import { runToStop } from "@mark1russell7/rigor-testkit/stop";
 import { Fetch, NodeWebSocket, NodeXHR, Socket, type SocketOptions, type TransportCtor } from "engine.io-client";
+import type { SessionEvent, EventKind } from "./child-client.ts";
 import { decodePacket, decodePayload, encodePacket, encodePayload, openPacket, type Handshake, type Packet } from "./codec.ts";
+
+export { runChild } from "./run-child.ts";
+export type { ChildReport, ChildTimes, EventKind, SessionEvent, UncaughtError } from "./child-client.ts";
 
 /**
  * This value is true when the environment variable `SUITE_ENGINEIO` is `1`. The checks of the client run only then.
@@ -32,26 +34,32 @@ export interface PollingTransport {
   readonly implementation: TransportCtor;
 }
 
-/** The transports of HTTP long-polling for Node.js. Each check examines each transport. */
+/** This value is true when the tests run in a page. The package then gives its browser transports for the names of Node.js. */
+export const inPage: boolean = "document" in globalThis;
+
+/** The transports of HTTP long-polling. Each check examines each transport. In a page, `NodeXHR` is the transport `XHR`. */
 export const transports: readonly PollingTransport[] = [
-  { name: "NodeXHR", implementation: NodeXHR },
+  { name: inPage ? "XHR" : "NodeXHR", implementation: NodeXHR },
   { name: "Fetch", implementation: Fetch },
 ];
 
-/** The WebSocket transport of the client on the package `ws`. It is the default WebSocket transport in Node.js. */
-export const webSocketTransport: PollingTransport = { name: "NodeWebSocket", implementation: NodeWebSocket };
+/**
+ * The default WebSocket transport of the client. In Node.js it uses the package `ws`, and in a page it uses the
+ * `WebSocket` of the browser.
+ */
+export const webSocketTransport: PollingTransport = { name: inPage ? "WebSocket" : "NodeWebSocket", implementation: NodeWebSocket };
 
 /** A start of a session on HTTP long-polling and an upgrade to WebSocket. */
 export interface UpgradeCase {
   readonly name: string;
-  /** The transports of the client. With no list, the client has its default transports: `NodeXHR` and `NodeWebSocket`. */
+  /** The transports of the client. With no list, the client has its default transports, for example `NodeXHR` and `NodeWebSocket`. */
   readonly client: SocketOptions;
 }
 
 /** The upgrade cases. Each check of an upgrade examines each case. */
 export const upgradeCases: readonly UpgradeCase[] = [
   { name: "default transports", client: {} },
-  { name: "Fetch to NodeWebSocket", client: { transports: [Fetch, NodeWebSocket] } },
+  { name: `Fetch to ${webSocketTransport.name}`, client: { transports: [Fetch, NodeWebSocket] } },
 ];
 
 /** The path of the Engine.IO server. It is the default path of the client. */
@@ -102,18 +110,6 @@ export interface SessionScript {
 /** This function gives the step that sends the open packet of a handshake in one frame. */
 export function openFrame(handshake: Partial<Handshake> = {}): SendStep {
   return frame(openPacket({ ...defaultHandshake, ...handshake }));
-}
-
-/** The kind of an event of the client. */
-export type EventKind = "open" | "message" | "close" | "error" | "upgrading" | "upgrade" | "upgradeError";
-
-/** One event of the client. */
-export interface SessionEvent {
-  /** The time of the event in ms after the start of the client. */
-  readonly at: number;
-  readonly kind: EventKind;
-  /** The reason of a close, the text of an error, the text of a message, or the name of a transport. */
-  readonly detail: string;
 }
 
 /** One session: the scripted server, the client and the records. */
@@ -343,63 +339,5 @@ export function queryOf(target: string): URLSearchParams {
 
 /** This function gives the number of UTF-8 bytes of a text. */
 export function bytesOf(text: string): number {
-  return Buffer.byteLength(text, "utf8");
-}
-
-/** One uncaught error of the process of a client. */
-export interface UncaughtError {
-  /** The time of the error in ms after the start of the client. */
-  readonly at: number;
-  /** The event of the process: `uncaughtException` or `unhandledRejection`. */
-  readonly origin: string;
-  readonly name: string;
-  readonly message: string;
-}
-
-/** The report of a client in a separate process. */
-export interface ChildReport {
-  /** The events of the client, in order. */
-  readonly events: readonly SessionEvent[];
-  /** The uncaught errors of the process, in order. */
-  readonly uncaught: readonly UncaughtError[];
-  /** The value of `readyState` of the client at the end. */
-  readonly readyState: string;
-  /** The exit code of the process. */
-  readonly code: number | null;
-  /** The text of the error output of the process. */
-  readonly stderr: string;
-}
-
-/** The times of a client in a separate process. */
-export interface ChildTimes {
-  /** The time in ms from the start of the client to the report. The default is 5000 ms. */
-  readonly limitMs?: number;
-  /** The time in ms from the first error, close or uncaught error to the report. The default is 1000 ms. */
-  readonly settleMs?: number;
-}
-
-/** The time in ms that the process of a client gets after its own limit. After that time, the harness stops it. */
-const childMarginMs = 10_000;
-
-/**
- * This function starts a client of one transport in a separate process, on the server at `url`. It gives the report
- * of the process. An uncaught error of the client stops only that process, not the worker of the test. `runToStop` of
- * `@mark1russell7/rigor-testkit` starts the process with no stop, and it stops a process that passes its time.
- */
-export async function runChild(url: string, transport: PollingTransport, times: ChildTimes = {}): Promise<ChildReport> {
-  const script = fileURLToPath(new URL("./child.ts", import.meta.url));
-  const limitMs = times.limitMs ?? 5_000;
-  const run = await runToStop({
-    command: process.execPath,
-    args: [script, url, transport.name, String(limitMs), String(times.settleMs ?? 1_000)],
-    timeoutMs: limitMs + childMarginMs,
-  });
-  const line = run.stdout.trim().split("\n").at(-1) ?? "";
-  let parsed: Pick<ChildReport, "events" | "uncaught" | "readyState">;
-  try {
-    parsed = JSON.parse(line) as Pick<ChildReport, "events" | "uncaught" | "readyState">;
-  } catch {
-    throw new Error(`The client process gave no report. The exit code is ${String(run.exit.code)}. The error output is: ${run.stderr}`);
-  }
-  return { events: parsed.events, uncaught: parsed.uncaught, readyState: parsed.readyState, code: run.exit.code, stderr: run.stderr };
+  return new TextEncoder().encode(text).byteLength;
 }

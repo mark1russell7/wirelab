@@ -14,6 +14,7 @@ export {
   defaultHandshake,
   enginePath,
   frame,
+  inPage,
   largest,
   message,
   normalData,

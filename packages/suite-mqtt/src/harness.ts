@@ -1,4 +1,3 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import mqtt from "mqtt";
 import type { IClientOptions, IConnackPacket, IDisconnectPacket, IPublishPacket, MqttClient, Packet } from "mqtt";
 import mqttPacket from "mqtt-packet";
@@ -23,7 +22,7 @@ export const broker: {
   serverKeepAlive: 60,
 };
 
-const run = `${process.pid.toString(36)}${Date.now().toString(36).slice(-4)}`;
+const run = crypto.randomUUID().replaceAll("-", "").slice(0, 8);
 let names = 0;
 
 /**
@@ -96,6 +95,11 @@ export interface Peer {
   readonly errors: Error[];
   /** This function gives the transitions of the client for the document `mqttjs-client` from its first event. */
   readonly transitions: () => readonly Transition[];
+}
+
+/** This function waits for the given time. */
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 const live = new Set<MqttClient>();
@@ -329,18 +333,18 @@ async function close(client: MqttClient): Promise<void> {
     const ended = new Promise<boolean>((resolve) => {
       client.end(false, {}, () => resolve(true));
     });
-    if (await Promise.race([ended, sleep(2_000, false)])) return;
+    if (await Promise.race([ended, sleep(2_000).then(() => false)])) return;
   }
   client.end(true);
   client.stream?.destroy();
 }
 
 /**
- * This function closes the network connection of the client at the next tick, with no `DISCONNECT` packet. The client
+ * This function closes the network connection of the client after the current step, with no `DISCONNECT` packet. The client
  * then operates as after a network failure.
  */
 export function cut(client: MqttClient): void {
-  process.nextTick(() => client.stream.destroy());
+  queueMicrotask(() => client.stream.destroy());
 }
 
 /**
@@ -430,4 +434,3 @@ export function reusedIdentifiers(peer: Peer): number[] {
   return reused;
 }
 
-export { sleep };

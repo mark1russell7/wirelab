@@ -5,6 +5,11 @@
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser/config.test-kit.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
@@ -13,7 +18,9 @@
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
     "@types/node": "^26.6.5",
+    "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "^5.0.3",
+    "playwright": "1.66.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },

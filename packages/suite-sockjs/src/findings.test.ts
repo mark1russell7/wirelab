@@ -147,7 +147,8 @@ describe.runIf(suiteEnabled)("sockjs-client, the known faults", () => {
     const s = await session({ frames: [openFrame, arrayFrame(["one"])] }, { transports: ["xhr-polling"], query });
     if (!(await ready(() => s.messages.length >= 1, "the first message"))) return;
     const targets = s.server.requests.map((request) => request.target);
-    const changed = targets.filter((target) => !target.endsWith(query));
+    // In a page, the client adds the parameter t after the query. Thus the query is not always the end of the target.
+    const changed = targets.filter((target) => !target.includes(query));
     if (changed.length > 0) evidence(`the base URL has the query ${query}, and the requests went to ${JSON.stringify([...new Set(targets)])}`);
     expect(changed).toEqual([]);
   });

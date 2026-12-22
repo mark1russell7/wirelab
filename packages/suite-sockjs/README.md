@@ -37,17 +37,31 @@ SUITE_SOCKJS=1 pnpm --filter @wirelab/suite-sockjs test
 - The suite needs no server and no network. It listens on a free port of `127.0.0.1`.
 - Some tests measure time: the open frame and the time limit of a transport. Thus the test files go one after the other. The full suite goes in CI, in the workflow `.github/workflows/suite-sockjs.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-sockjs exec playwright install chromium firefox
+SUITE_BROWSER=chromium SUITE_SOCKJS=1 pnpm --filter @wirelab/suite-sockjs test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `WebSocket` and `EventSource`.
+- The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
 ## CI
 
 The workflow `.github/workflows/suite-sockjs.yml` starts the suite at these times:
 
-- on each pull request that changes this package or the workflow,
+- on each pull request that changes this package, the Engine.IO suite or the workflow,
 - each Monday, so that a change of the runner or of its Node.js version gets a test,
 - when a person starts it: `gh workflow run suite-sockjs.yml`.
 
 The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
 
-Each job uploads the artifact `suite-sockjs`, with the JSON report of Vitest.
+Each job uploads the artifact `suite-sockjs`, with the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox. It uploads one report for each browser.
 
 ## The rules
 

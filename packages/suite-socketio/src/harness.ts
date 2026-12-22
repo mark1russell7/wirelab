@@ -17,6 +17,7 @@ import {
 import {
   decodePayload,
   frame,
+  inPage,
   message,
   openFrame,
   packetsOf,
@@ -43,24 +44,27 @@ export interface PollingTransport {
   readonly implementation: typeof NodeXHR | typeof Fetch | typeof NodeWebSocket;
 }
 
-/** The transports of HTTP long-polling for Node.js. Each check examines each transport. */
+/** The transports of HTTP long-polling. Each check examines each transport. In a page, `NodeXHR` is the transport `XHR`. */
 export const transports: readonly PollingTransport[] = [
-  { name: "NodeXHR", implementation: NodeXHR },
+  { name: inPage ? "XHR" : "NodeXHR", implementation: NodeXHR },
   { name: "Fetch", implementation: Fetch },
 ];
 
-/** The WebSocket transport of the client on the package `ws`. It is the default WebSocket transport in Node.js. */
-export const webSocketTransport: PollingTransport = { name: "NodeWebSocket", implementation: NodeWebSocket };
+/**
+ * The default WebSocket transport of the client. In Node.js it uses the package `ws`, and in a page it uses the
+ * `WebSocket` of the browser.
+ */
+export const webSocketTransport: PollingTransport = { name: inPage ? "WebSocket" : "NodeWebSocket", implementation: NodeWebSocket };
 
 /** A start of a session on HTTP long-polling and an upgrade to WebSocket. */
 export interface UpgradeCase {
   readonly name: string;
-  /** The transports of the client. With no list, the client has its default transports: `NodeXHR` and `NodeWebSocket`. */
+  /** The transports of the client. With no list, the client has its default transports, for example `NodeXHR` and `NodeWebSocket`. */
   readonly transports?: readonly PollingTransport["implementation"][];
 }
 
 /** The upgrade cases. Each check of an upgrade examines each case. */
-export const upgradeCases: readonly UpgradeCase[] = [{ name: "default transports" }, { name: "Fetch to NodeWebSocket", transports: [Fetch, NodeWebSocket] }];
+export const upgradeCases: readonly UpgradeCase[] = [{ name: "default transports" }, { name: `Fetch to ${webSocketTransport.name}`, transports: [Fetch, NodeWebSocket] }];
 
 /** The path of the server. It is the default path of the client, with the slash that the client adds at the end. */
 export const socketPath: string = "/socket.io/";

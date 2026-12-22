@@ -189,7 +189,7 @@ describe.runIf(suiteEnabled)("engine.io-client over WebSocket", () => {
     await s.opened();
     // A close event or the message after the close packet shows that the client read the close packet.
     const read = await until(() => s.messages.length >= 1 || s.closed() !== undefined, 3_000);
-    evidence(`F0035 NodeWebSocket: after a close packet, the events are ${JSON.stringify(s.events)} and readyState is ${s.socket.readyState}`);
+    evidence(`F0035 ${webSocketTransport.name}: after a close packet, the events are ${JSON.stringify(s.events)} and readyState is ${s.socket.readyState}`);
     if (!read) {
       console.info("harness fault: F0035 the client gave no close event and no message in 3000 ms");
       return;
