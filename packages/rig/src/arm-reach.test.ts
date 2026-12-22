@@ -53,7 +53,10 @@ const src = (path: string): string => `${RIG}/src/${path}`;
 
 describe("the reach of a sample change", () => {
   it("of a target file is the arms of its targets", () => {
-    expect(reached([src("targets/stompjs.ts")])).toEqual(["stompjs-763"]);
+    // The session target of stompjs imports its package and version from `stompjs.ts`. The arm of sockjs-client does not
+    // leave out the files of other targets, so each target file of the C016 test reaches it.
+    expect(reached([src("targets/stompjs.ts")])).toEqual(["sockjs-client-c016", "stompjs-763", "stompjs-c016"]);
+    expect(reached([src("targets/stompjs-session.ts")])).toEqual(["sockjs-client-c016", "stompjs-c016"]);
     expect(reached([src("targets/aws-sdk-s3.ts")])).toEqual(["smithy-typescript-2377", "sockjs-client-c016", "smithy-typescript-2376", "xml-builder-c001"]);
   });
 

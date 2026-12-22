@@ -3,8 +3,11 @@
  * codeatlas gives the global names that each file uses. `transportUses` keeps the names that `transportGlobals` gives
  * to a transport. `addTransportScan` puts the rows of a new scan into the tables. The script `scripts/transports.ts`
  * makes the scan.
+ *
+ * A package can also open its transport through a dependency, for example `@anycable/web` through `@anycable/core`.
+ * `registryDependencies` reads the dependencies of a manifest, and `dependencyTransports` gives their transports.
  */
-import { GLOBAL_USES, type GlobalUse, type PackageTransport, type Source, type TransportGlobal } from "./schema.ts";
+import { GLOBAL_USES, type DependencyTransport, type GlobalUse, type PackageTransport, type Source, type TransportGlobal } from "./schema.ts";
 
 /** One package of a scan: the name of its repository in the facts, and its name and version on npm. */
 export interface ScannedPackage {
@@ -13,10 +16,31 @@ export interface ScannedPackage {
   readonly version: string;
 }
 
-/** The two tables that a new scan changes. */
+/** The tables that a new scan changes. */
 export interface TransportTables {
   readonly sources: readonly Source[];
   readonly packageTransports: readonly PackageTransport[];
+  readonly dependencyTransports: readonly DependencyTransport[];
+}
+
+/** One dependency of a manifest: its name, and the range or the alias that the manifest asks for. */
+export interface Dependency {
+  readonly name: string;
+  readonly range: string;
+}
+
+/** The dependencies of a package that the registry has, and the names of the others. */
+export interface ManifestDependencies {
+  readonly registry: readonly Dependency[];
+  readonly other: readonly string[];
+}
+
+/** One dependency that the scan read: the package that needs it, and the version that the scan unpacked. */
+export interface ScannedDependency {
+  readonly package: string;
+  readonly version: string;
+  readonly dependency: string;
+  readonly unpacked: ScannedPackage;
 }
 
 interface GlobalFact {
@@ -70,15 +94,77 @@ export function transportUses(records: readonly unknown[], scanned: readonly Sca
   return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 }
 
+/** A name that npm accepts. It does not start with a dash, so a command does not read it as an option. */
+const PACKAGE_NAME = /^(?:@[a-z0-9~][a-z0-9._~-]*\/)?[a-zA-Z0-9~][a-zA-Z0-9._~-]*$/;
+/** A range, an exact version, a tag, or the alias of a package of the registry. A URL, a path and a git address do not match. */
+const REGISTRY_RANGE = /^(?:npm:(?:@[a-z0-9~][a-z0-9._~-]*\/)?[a-zA-Z0-9~][a-zA-Z0-9._~-]*(?:@[^:/]*)?|[^:/]*)$/;
+
+/**
+ * This function reads the field `dependencies` of a manifest. A dependency from a URL, a folder or a git repository is
+ * not in the registry, so the scan does not get it. The packages `@types/*` hold no code, so the function skips them.
+ */
+export function registryDependencies(manifest: unknown): ManifestDependencies {
+  const named = isRecord(manifest) && isRecord(manifest["dependencies"]) ? manifest["dependencies"] : {};
+  const registry: Dependency[] = [];
+  const other: string[] = [];
+  for (const [name, range] of Object.entries(named)) {
+    if (name.startsWith("@types/")) continue;
+    if (typeof range === "string" && PACKAGE_NAME.test(name) && REGISTRY_RANGE.test(range)) registry.push({ name, range: range.trim() === "" ? "*" : range });
+    else other.push(name);
+  }
+  return { registry, other };
+}
+
+/**
+ * This function gives one row for each transport of each scanned dependency, with the same rules as `transportUses`.
+ * The rows come in the order of the key of the table `dependencyTransports`.
+ */
+export function dependencyTransports(records: readonly unknown[], scanned: readonly ScannedDependency[], globals: readonly TransportGlobal[], source: string): DependencyTransport[] {
+  const unpacked = new Map(scanned.map((one) => [one.unpacked.repo, one.unpacked]));
+  const found = new Map<string, Set<string>>();
+  for (const use of transportUses(records, [...unpacked.values()], globals, source)) {
+    const id = `${use.package}@${use.version}`;
+    found.set(id, (found.get(id) ?? new Set<string>()).add(use.transport));
+  }
+  const rows = scanned.flatMap((one) =>
+    [...(found.get(`${one.unpacked.package}@${one.unpacked.version}`) ?? [])].map((transport) => ({
+      package: one.package,
+      version: one.version,
+      dependency: one.dependency,
+      dependencyVersion: one.unpacked.version,
+      transport,
+      source,
+    })),
+  );
+  const key = (row: DependencyTransport): string => [row.package, row.dependency, row.transport].join("\u0000");
+  return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+}
+
+/** The rows of one scan, and the packages whose old rows they replace. */
+export interface TransportScan {
+  readonly packages: readonly string[];
+  readonly rows: readonly PackageTransport[];
+  /** The packages whose dependencies the scan read without a failure. */
+  readonly dependents: readonly string[];
+  readonly dependencyRows: readonly DependencyTransport[];
+}
+
 /**
  * This function adds the source of a new scan and its rows. The new rows replace all old rows of the scanned packages,
  * because the old rows tell about older versions. The rows of the other packages stay. It throws an error when the
  * tables already have the source id. `parseCatalog` checks the rest.
  */
-export function addTransportScan(tables: TransportTables, source: Source, scannedPackages: readonly string[], rows: readonly PackageTransport[]): TransportTables {
+export function addTransportScan(tables: TransportTables, source: Source, scan: TransportScan): TransportTables {
   if (tables.sources.some((one) => one.id === source.id)) throw new Error(`The table sources already has the source ${source.id}.`);
-  const scanned = new Set(scannedPackages);
-  const stray = rows.find((row) => !scanned.has(row.package) || row.source !== source.id);
+  const scanned = new Set(scan.packages);
+  const dependents = new Set(scan.dependents);
+  const stray = scan.rows.find((row) => !scanned.has(row.package) || row.source !== source.id);
   if (stray !== undefined) throw new Error(`The row of ${stray.package} ${stray.file} is not a row of the scan ${source.id}.`);
-  return { sources: [...tables.sources, source], packageTransports: [...tables.packageTransports.filter((row) => !scanned.has(row.package)), ...rows] };
+  const strayDependency = scan.dependencyRows.find((row) => !dependents.has(row.package) || row.source !== source.id);
+  if (strayDependency !== undefined) throw new Error(`The row of ${strayDependency.package} ${strayDependency.dependency} is not a row of the scan ${source.id}.`);
+  return {
+    sources: [...tables.sources, source],
+    packageTransports: [...tables.packageTransports.filter((row) => !scanned.has(row.package)), ...scan.rows],
+    dependencyTransports: [...tables.dependencyTransports.filter((row) => !dependents.has(row.package)), ...scan.dependencyRows],
+  };
 }

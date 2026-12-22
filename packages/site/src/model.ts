@@ -86,6 +86,15 @@ export function catalogRows(catalog: Catalog): Row[] {
   }));
 }
 
+/** This function gives the sentence of the client share of a package, or `null` when all its users use the client. */
+export function clientSentence(ranked: Ranked): string | null {
+  const { client } = ranked;
+  if (client === null) return null;
+  const percent = (100 * client.share).toLocaleString("en", { maximumSignificantDigits: 2 });
+  const files = `${client.moduleFiles.toLocaleString("en")} public files import it`;
+  return `Only the module ${client.module} is a client. ${files}, and ${client.packageFiles.toLocaleString("en")} manifests name the package. So ${percent}% of each value counts.`;
+}
+
 /** The choices of the chance that a fix lands: all packages, only the packages with no factor, or only the others. */
 export const LANDING_CHOICES = ["all", "full", "lowered"] as const;
 

@@ -30,7 +30,7 @@
       "enabled": false
     },
     {
-      "description": "graphql-ws accepts only graphql 15 or 16 as a peer. With graphql 17, the suite gets a second copy of graphql, and each schema check fails. This hold ends when graphql-ws accepts graphql 17 (ROADMAP item W29).",
+      "description": "graphql-request 7.4.0 accepts only graphql 14 to 16 as a peer. The other GraphQL clients accept graphql 17: graphql-ws 6.4.3, graphql-http 1.23.1 and @apollo/client. This hold ends when graphql-request accepts graphql 17 (ROADMAP item W29).",
       "matchPackageNames": [
         "graphql"
       ],

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { msgpackPayload, msgpackUtf8Target, payloadValues, protobufjsUtf8Target } from "../targets/utf8-encoders.ts";
+import { bsonStringPayload, cleanUtf8Targets, msgpackPayload, msgpackUtf8Target, payloadValues, protobufjsUtf8Target } from "../targets/utf8-encoders.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c035.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
@@ -16,7 +16,7 @@ const arm = currentArm(process.env);
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
 /** Each string target of C035. */
-const targets: readonly ValueTarget[] = [protobufjsUtf8Target, msgpackUtf8Target];
+const targets: readonly ValueTarget[] = [protobufjsUtf8Target, msgpackUtf8Target, ...cleanUtf8Targets];
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
 const knownFails = (of: readonly ValueTarget[]): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
@@ -81,6 +81,11 @@ describe("the oracle of C035", () => {
     expect([...msgpackPayload(new Uint8Array([0xdb, 0x00, 0x00, 0x00, 0x01, 0x61]))]).toEqual([0x61]);
     expect(() => msgpackPayload(new Uint8Array([0x01]))).toThrow(/not the header/);
   });
+
+  it("reads the payload of a BSON string with no NUL at its end", () => {
+    // The document { a: "xy" }: its size, the type 2, the name "a", the size of the string, the bytes, a NUL and the end.
+    expect([...bsonStringPayload(new Uint8Array([15, 0, 0, 0, 2, 0x61, 0, 3, 0, 0, 0, 0x78, 0x79, 0, 0]))]).toEqual([0x78, 0x79]);
+  });
 });
 
 describe.runIf(rigEnabled)("C035 on each string target", () => {
@@ -89,5 +94,6 @@ describe.runIf(rigEnabled)("C035 on each string target", () => {
     writeReport(results, "c035-strings");
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails(targets));
+    expect(knownFails(cleanUtf8Targets)).toEqual([]);
   });
 });

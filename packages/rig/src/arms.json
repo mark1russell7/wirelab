@@ -941,5 +941,18 @@
     "copy": ["dist"],
     "covers": ["aws4fetch/sign | redirect | a Request, redirect manual", "aws4fetch/sign | signal | a Request, abort after sign"],
     "rungs": ["container"]
+  },
+  {
+    "id": "stompjs-c016",
+    "class": "C016",
+    "targets": ["stompjs/session"],
+    "package": "@stomp/stompjs",
+    "repository": "stomp-js/stompjs",
+    "base": "f05a6387c4c2e7e9ee1fe0457a6c6e8e6845bdee",
+    "patch": "arms/stompjs-c016.patch",
+    "fixLink": "https://github.com/stomp-js/stompjs/blob/f05a6387c4c2e7e9ee1fe0457a6c6e8e6845bdee/src/stomp-handler.ts#L145-L161",
+    "build": "npm ci --ignore-scripts && npm run build",
+    "folder": ".",
+    "copy": ["esm6", "bundles"]
   }
 ]

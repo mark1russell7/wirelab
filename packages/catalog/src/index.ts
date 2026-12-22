@@ -4,12 +4,14 @@
  */
 import formats from "./data/formats.json" with { type: "json" };
 import classes from "./data/classes.json" with { type: "json" };
+import dependencyTransports from "./data/dependency-transports.json" with { type: "json" };
 import classFormats from "./data/class-formats.json" with { type: "json" };
 import classDimensions from "./data/class-dimensions.json" with { type: "json" };
 import findingClasses from "./data/finding-classes.json" with { type: "json" };
 import probes from "./data/probes.json" with { type: "json" };
 import families from "./data/families.json" with { type: "json" };
 import findings from "./data/findings.json" with { type: "json" };
+import moduleImports from "./data/module-imports.json" with { type: "json" };
 import packageLinks from "./data/package-links.json" with { type: "json" };
 import packageProtocols from "./data/package-protocols.json" with { type: "json" };
 import packageRepositories from "./data/package-repositories.json" with { type: "json" };
@@ -33,6 +35,7 @@ import { type Catalog, type RawTables, parseCatalog } from "./schema.ts";
 export * from "./schema.ts";
 export * from "./priority.ts";
 export * from "./measures.ts";
+export * from "./imports.ts";
 export * from "./transports.ts";
 export * from "./reads.ts";
 
@@ -48,6 +51,7 @@ export const rawTables: RawTables = {
   sources,
   registry,
   usage,
+  moduleImports,
   repositories,
   packageRepositories,
   policies,
@@ -57,6 +61,7 @@ export const rawTables: RawTables = {
   findings,
   upstream,
   packageTransports,
+  dependencyTransports,
   formats,
   classes,
   classFormats,
