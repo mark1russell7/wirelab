@@ -6,9 +6,13 @@
  * A pin holds the outcome of one fail of one report. `writeReport` starts the gate of the pins on each report that a
  * probe writes. Thus each probe pins the outcome of each fail at one shared step.
  *
- * The pins are in `outcome-pins.json`. They come from the reports of the runs of `rig.yml` in CI. The script
- * `outcome-pins-update.ts` makes the file again from the downloaded reports of one or more runs.
+ * The pins are in `outcome-pins.json`. They come from the reports of the runs of `rig.yml` in CI. The procedure
+ * `rig.pins.update` (`procedures.ts`) makes the file again from the downloaded reports of one or more runs.
+ *
+ * Each start of the gate gives a span, the count of its problems by kind and an error record (`check-telemetry.ts`).
  */
+import type { ErrorRecord } from "@mark1russell7/otel-ts/error";
+import { CHECK_ATTRIBUTES, observeCheck, type CheckResult } from "../check-telemetry.ts";
 import data from "./outcome-pins.json" with { type: "json" };
 
 /**
@@ -208,10 +212,12 @@ export function pinProblemText(problem: PinProblem): string {
   return `${problem.kind}: ${problem.line}: ${pin}, ${observed}`;
 }
 
-/** The error of the gate. It holds the report and each problem as a record. */
+/** The error of the gate. It holds the report, each problem as a record, and the error record with the trace. */
 export class OutcomePinError extends Error {
   readonly report: string;
   readonly problems: readonly PinProblem[];
+  /** The error record of the gate. It has the id of the trace and of the span when an SDK is active. */
+  record: ErrorRecord | undefined;
 
   constructor(report: string, problems: readonly PinProblem[]) {
     super([`The report "${report}" breaks ${String(problems.length)} outcome pins of outcome-pins.json:`, ...problems.map(pinProblemText)].join("\n"));
@@ -221,10 +227,29 @@ export class OutcomePinError extends Error {
   }
 }
 
+/** The name of the check of the outcome pins in the telemetry. */
+export const PIN_CHECK = "outcome-pins";
+
+/**
+ * This function starts the gate of the pins on one report in a span, and gives its result as data. It does not stop
+ * the caller. The error of the result has its error record.
+ */
+export function checkOutcomePins(report: string, results: readonly object[], pins: OutcomePins = OUTCOME_PINS): CheckResult<PinProblem, OutcomePinError> {
+  const result = observeCheck({
+    name: PIN_CHECK,
+    attributes: { [CHECK_ATTRIBUTES.report]: report },
+    find: () => pinProblems(report, results, pins),
+    kindOf: (problem) => problem.kind,
+    errorOf: (problems) => new OutcomePinError(report, problems),
+  });
+  if (result.failure !== undefined) result.failure.error.record = result.failure.record;
+  return result;
+}
+
 /** This function starts the gate of the pins on one report. A problem stops the caller with an `OutcomePinError`. */
 export function holdOutcomePins(report: string, results: readonly object[], pins: OutcomePins = OUTCOME_PINS): void {
-  const problems = pinProblems(report, results, pins);
-  if (problems.length > 0) throw new OutcomePinError(report, problems);
+  const { failure } = checkOutcomePins(report, results, pins);
+  if (failure !== undefined) throw failure.error;
 }
 
 /** The reports of one run of CI: the name of each report, and its results. */
