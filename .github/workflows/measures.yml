@@ -49,6 +49,9 @@ jobs:
     env:
       ONLY: ${{ inputs.only }}
     steps:
+      - name: The rule of the push
+        run: |
+          echo "The job push runs only when the tables changed. It also needs a read of all packages: the schedule, or a run by hand with push=true and no only." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -56,7 +59,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
       - name: Read the measures
         env:
           # The code search of GitHub gives an answer only to a request with a token.

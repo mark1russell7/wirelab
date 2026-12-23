@@ -131,7 +131,7 @@ function headAt(tokens: readonly Token[], at: number): number {
   const text = (offset: number): string | undefined => tokens[at + offset]?.text;
   const exported = text(0) === "export" ? 1 : 0;
   if (text(exported) === "interface" && isName(text(exported + 1))) return exported + 1;
-  if (text(0) === "import" && text(1) === "type") {
+  if (`${text(0)} ${text(1)}` === "import type") {
     return text(2) === "{" || text(2) === "*" || (isName(text(2)) && text(2) !== "from") ? 2 : 0;
   }
   if (exported === 1 && text(1) === "type") return text(2) === "{" || text(2) === "*" || isName(text(2)) ? 2 : 0;

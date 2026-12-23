@@ -48,7 +48,7 @@ jobs:
           # The targets use the global fetch of Node 24.
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
       # The probe C055 reads the test files of upstream commits. Each folder holds one commit, fetched by its id with no
       # history and no install. The commit id is the integrity check. The pins are in src/targets/suite-files.ts.
       - name: Fetch the commits of the C055 probe
@@ -102,7 +102,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
       - name: Start the fault proxy in a container
         env:
           RIG_PEER_PORTS: "9600-9855"
@@ -155,7 +155,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
       # The labs home @mark1russell7/kind makes the cluster, and @mark1russell7/harness builds the image of the proxy.
       # The node ports of the Service are the proxy ports of the route.
       - name: Start a kind cluster and the fault proxy in a pod

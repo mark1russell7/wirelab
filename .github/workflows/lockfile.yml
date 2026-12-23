@@ -33,7 +33,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - run: pnpm install --lockfile-only
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          args: --lockfile-only
       - name: Show the change
         run: git diff --stat -- pnpm-lock.yaml
       - name: Upload the lockfile
