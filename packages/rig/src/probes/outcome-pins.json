@@ -3550,6 +3550,16 @@
         "outcome": "value [\"port 50136: edge-cases.test.ts, integration.test.ts\"]"
       }
     ],
+    "c055-suite-mqtt-release": [
+      {
+        "line": "mqtt/suite-runs | last test of a file | all files | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: the added failure is lost\",\"client_mqtt5.ts: the added failure is lost\",\"secure_client.ts: the added failure is lost\",\"unique_message_id_provider_client.ts: the added failure is lost\",\"websocket_client.ts: the added failure is lost\"]"
+      },
+      {
+        "line": "mqtt/suite-runs | last test of a file | one file | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: exit code 0, the added failure is lost\",\"client_mqtt5.ts: exit code 0, the added failure is lost\",\"secure_client.ts: exit code 0, the added failure is lost\",\"unique_message_id_provider_client.ts: exit code 0, the added failure is lost\",\"websocket_client.ts: exit code 0, the added failure is lost\"]"
+      }
+    ],
     "c056-strict-layouts": [
       {
         "line": "@microsoft/signalr/strict-layout | pnpm strict | main | build of a hub connection",

@@ -1,0 +1,107 @@
+# The full oracle of the probe C055 (packages/rig): the real test suites of MQTT.js and partysocket, at their release
+# and at the commit of their fix. The driver adds one failing test to the end of each test file. Then it runs each file
+# alone, all files in turn, and the files in parallel. The suites use fixed ports and timers, so they run here and not
+# on a shared computer. The report and the record of each run are artifacts.
+name: Rig suites
+
+on:
+  pull_request:
+    paths:
+      - packages/rig/src/targets/suite-files.ts
+      - packages/rig/src/targets/suite-runs.ts
+      - packages/rig/src/probes/c055.ts
+      - packages/rig/src/probes/c055.suites.test.ts
+      - .github/workflows/rig-suites.yml
+  # A person starts a run: gh workflow run rig-suites.yml
+  workflow_dispatch:
+  # Each week, so that a change of the runner or of its Node.js version gets a run
+  schedule:
+    - cron: "42 5 * * 2"
+
+permissions:
+  contents: read
+
+# A newer push cancels the run of a pull request. Each commit has its own group for the other events.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  suite:
+    name: suite (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      # The suites and the pins are in src/targets/suite-runs.ts. A unit test compares them with this list.
+      matrix:
+        include:
+          - suite: mqtt-fix
+            repo: mark1russell7/MQTT.js
+            commit: 64ae5679ebbefa9989afdd0711bf26fca97ebe22
+            build: npm run build:ts
+          - suite: mqtt-release
+            repo: mqttjs/MQTT.js
+            commit: 66a97084191c2efea86d050e17c9a95b6491a68c
+            build: npm run build:ts
+          - suite: partysocket-fix
+            repo: mark1russell7/partykit
+            commit: c2e60cff841ce39b28f2eef71089ba550b2d35ce
+            build: ""
+          - suite: partysocket-release
+            repo: cloudflare/partykit
+            commit: 886022d51bc788b22ca6599e65797fdd9999b319
+            build: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The suites run with the newest Node.js that MQTT.js tests in its own CI. The rig needs a later version.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The commit id is the integrity check. The install starts no script of a dependency.
+      - name: Fetch and install the commit of the suite
+        env:
+          REPO: ${{ matrix.repo }}
+          COMMIT: ${{ matrix.commit }}
+          BUILD: ${{ matrix.build }}
+        run: |
+          echo "RIG_C055_NODE=$(command -v node)" >> "$GITHUB_ENV"
+          echo "RIG_C055_SOURCES=$RUNNER_TEMP/c055-sources" >> "$GITHUB_ENV"
+          dir="$RUNNER_TEMP/c055-sources/$COMMIT"
+          git init --quiet "$dir"
+          git -C "$dir" remote add origin "https://github.com/$REPO.git"
+          git -C "$dir" fetch --quiet --depth 1 --no-tags origin "$COMMIT"
+          git -C "$dir" -c advice.detachedHead=false checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$dir" rev-parse HEAD)" = "$COMMIT"
+          cd "$dir"
+          npm ci --ignore-scripts --no-audit --no-fund
+          $BUILD
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - name: Run the suite with the added failures
+        working-directory: packages/rig
+        env:
+          RIG_C055_SUITE: ${{ matrix.suite }}
+          RIG_REPORT: ${{ runner.temp }}/rig-suites/report.json
+        run: |
+          mkdir -p "$RUNNER_TEMP/rig-suites"
+          pnpm exec vitest run src/probes/c055.suites.test.ts
+      - name: Upload the report and the record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-suites-${{ matrix.suite }}
+          path: ${{ runner.temp }}/rig-suites/
+          if-no-files-found: warn
+          retention-days: 30
