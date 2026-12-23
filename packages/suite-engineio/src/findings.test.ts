@@ -69,6 +69,23 @@ async function reportOf(run: Promise<ChildReport>): Promise<ChildReport | undefi
   }
 }
 
+describe("engine.io-client with an empty text", () => {
+  // client bug: no identifier yet. The generated packets of W12 found it. decodePacket of engine.io-parser 5.2.3 gives a
+  // packet of one character no data, thus the message event of an empty text has the value undefined. The client sends
+  // an empty text correctly. The class is C043, and its probe is not proven, thus the catalog has no finding of it.
+  it.fails.each([...transports, webSocketTransport])("empty-message: over $name, an empty text arrives as an empty text", async (transport) => {
+    const script = transport === webSocketTransport ? { webSockets: [{ steps: [openFrame(), frame(message(""))] }] } : { polls: [payload([message("")])] };
+    const s = await session(transport, script);
+    const values: unknown[] = [];
+    s.socket.on("message", (value: unknown) => values.push(value));
+    await s.opened();
+    // A fault of the harness is not a pass: with no message, this check returns, and the it.fails test fails.
+    if (!(await until(() => values.length > 0, 3_000))) return;
+    evidence(`empty-message ${transport.name}: the value of the message event is ${String(values[0])}`);
+    expect(values).toEqual([""]);
+  });
+});
+
 describe.runIf(suiteEnabled)("engine.io-client over HTTP long-polling", () => {
   describe.each(transports)("$name", (transport) => {
     // client bug: F0024. The client counts 1.33 bytes for each byte of binary data. Base64 gives 4 bytes for each 3 bytes,
