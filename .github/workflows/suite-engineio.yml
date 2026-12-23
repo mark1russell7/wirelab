@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - packages/suite-engineio/**
+      # The generated cases use fast-check at run time. Its range gets an update in the lockfile only.
+      - pnpm-lock.yaml
       - .github/workflows/suite-engineio.yml
   # A person starts a run: gh workflow run suite-engineio.yml
   workflow_dispatch:
