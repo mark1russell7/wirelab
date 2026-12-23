@@ -79,6 +79,11 @@ describe("C055 on the real suites: the targets", () => {
     expect(WORKFLOW).toContain(`${SUITE_ENV}: `);
   });
 
+  it("start each commit of MQTT.js with the arguments of its own script", () => {
+    const args = Object.fromEntries(SUITES.filter((one) => one.package === "mqtt").map((one) => [one.id, one.nodeArgs]));
+    expect(args).toEqual({ "mqtt-fix": ["-r", "esbuild-register", "--test-force-exit"], "mqtt-release": ["-r", "esbuild-register"] });
+  });
+
   it("name no suite that does not exist", () => {
     expect(process.env[SUITE_ENV] ?? "").toBe(chosen?.id ?? "");
   });
@@ -209,6 +214,16 @@ describe("the driver on a small suite", () => {
     expect(await runSuite(small.suite, small.root, ["good.mjs"], "one file", 300)).toEqual({ code: null, failed: [] });
     const spans = await capture.telemetry.spans();
     expect(spans.map((span) => span.status.code)).toEqual([SpanStatusCode.ERROR]);
+  }, 60_000);
+
+  it("reports the added failure of a file with an open handle only with --test-force-exit", async () => {
+    small = smallSuite("node");
+    const name = "good.mjs";
+    const text = `import { it } from "node:test";\nsetInterval(() => {}, 1000);\nit("passes", () => {});\n`;
+    writeFileSync(join(small.root, "tests", name), text + addedTest(name, "node"));
+    const forced: Suite = { ...small.suite, nodeArgs: ["--test-force-exit"] };
+    expect(await runSuite(forced, small.root, [name], "one file", 30_000)).toEqual({ code: 1, failed: [addedName(name)] });
+    expect((await runSuite(small.suite, small.root, [name], "one file", 1_000)).code).toBeNull();
   }, 60_000);
 
   // The start of Vitest takes seconds, so this run is only in the workflows of the rig.

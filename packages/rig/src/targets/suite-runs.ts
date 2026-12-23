@@ -42,8 +42,15 @@ export interface Suite {
   readonly nodeArgs: readonly string[];
 }
 
-/** The parts of a suite of MQTT.js. The script `unit-test:node` gives the arguments. */
+/** The parts of a suite of MQTT.js. The script `unit-test:node` of the release gives the arguments. */
 const MQTT_SUITE = { package: "mqtt", version: "5.16.1", cwd: ".", folder: "test/node", keep: isMqttTest, runner: "node", nodeArgs: ["-r", "esbuild-register"] } as const;
+
+/**
+ * The arguments of the suite of MQTT.js at the commit of the fix. The fix removes the hooks that call `process.exit(0)`,
+ * and it adds `--test-force-exit` to the script `unit-test:node`. Without the argument, a file with an open handle does
+ * not stop, and its run ends at the time limit.
+ */
+const MQTT_FIX_ARGS = [...MQTT_SUITE.nodeArgs, "--test-force-exit"] as const;
 
 /** The parts of a suite of partysocket. The script `check:test` starts Vitest in the folder of the package. */
 const PARTYSOCKET_SUITE = {
@@ -58,7 +65,7 @@ const PARTYSOCKET_SUITE = {
 
 /** Each suite of the oracle. The workflow starts one job for each of them. */
 export const SUITES: readonly Suite[] = [
-  { id: "mqtt-fix", pin: MQTT_FIX, control: true, ...MQTT_SUITE },
+  { id: "mqtt-fix", pin: MQTT_FIX, control: true, ...MQTT_SUITE, nodeArgs: MQTT_FIX_ARGS },
   { id: "mqtt-release", pin: MQTT_RELEASE, control: false, ...MQTT_SUITE },
   { id: "partysocket-fix", pin: PARTYKIT_FIX, control: true, ...PARTYSOCKET_SUITE },
   { id: "partysocket-release", pin: PARTYKIT_RELEASE, control: false, ...PARTYSOCKET_SUITE },
