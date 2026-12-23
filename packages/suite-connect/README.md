@@ -34,10 +34,18 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 | `conformance/known-failing-<client>.txt` | The known failures of each client, with the identifier of each finding. |
 | `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause: the cases that depend on time. |
 | `src/known-flaky.test.ts` | The test of the flaky lists. It fails when a pattern names a case that does not depend on time. |
+| `src/trace.ts` | The trace of each connection of `grpc-js`, for the replay gate. |
+| `src/replay-gate.test-setup.ts` | The replay gate: after each test file, each trace replays against the document `grpc-js` of `@mark1russell7/machines`. |
 | `src/gen` | The code of the protocol. `buf generate` makes it from `buf.gen.yaml`. |
 
 - A known failure is a test name pattern. The runner fails when a test of the list passes. Then remove the line.
 - The unit tests need no runner. They examine the frames, the headers, the errors and a call to a closed port.
+
+## The replay gate
+
+The clients `grpc-js` and `protobuf-ts-grpc` make their connections with `@grpc/grpc-js`. A trace records the states of each connection: the TCP connect, the first SETTINGS, the calls in flight and the end. After each test file, the gate replays each trace against the document. A step that the document does not have fails the file.
+
+The document 0.4.11 does not have three steps of the client. They are a cancel of the application, a close of the client, and a ready transport with no call. `ADDED_STEPS` of `src/trace.ts` holds them. Remove a step when a new version of the document has it: a test tells you.
 
 ## Start the suite on your computer
 
