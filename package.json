@@ -42,6 +42,36 @@
   },
   "conventions": {
     "rules": {
+      "no-console": {
+        "baseline": 0,
+        "failFrom": "2026-12-23",
+        "skip": [
+          "**/*.d.ts",
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/*.e2e.*",
+          "**/*.probe.ts",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**",
+          "**/e2e/**",
+          "**/fixture/**",
+          "**/fixtures/**",
+          "**/script/**",
+          "**/scripts/**",
+          "**/bin/**",
+          "**/tools/**",
+          "**/bench/**",
+          "**/benches/**",
+          "**/benchmark/**",
+          "**/benchmarks/**",
+          "**/example/**",
+          "**/examples/**",
+          "**/demo/**",
+          "repros/**"
+        ],
+        "reason": "The first 22 globs are the default of the rule. The folder repros has standalone programs for the maintainers of other projects. Such a program runs with only its own package, so it cannot import our printer. Its text is the record of what we sent."
+      },
       "gate-trigger": {
         "allow": [
           "suite-mqtt.yml",
