@@ -321,6 +321,8 @@ export interface EscapeOutcome {
   readonly settled: boolean;
   /** The text of the outcome, for example `rejected TimeoutError` or `error event`. */
   readonly outcome: string;
+  /** The escapes that the scenario recorded out of its worker, for example on a page of a browser. */
+  readonly escapes?: readonly string[];
   /**
    * The count of the runs of a timer callback of the library after the failure or the close that must clear the timer.
    * Only a scenario of C004 gives this count.

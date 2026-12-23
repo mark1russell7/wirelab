@@ -17,13 +17,16 @@ import {
   codeOf,
   cutsTargets,
   importsOf,
+  installOnly,
   lockVerdict,
   namesPath,
+  planOf,
   type LockReader,
   reachesFromOutside,
   readsOutsideScan,
   smokeRows,
   stampPaths,
+  startPaths,
   tableOf,
   targetHomes,
   typesOnly,
@@ -53,7 +56,10 @@ const src = (path: string): string => `${RIG}/src/${path}`;
 
 describe("the reach of a sample change", () => {
   it("of a target file is the arms of its targets", () => {
-    expect(reached([src("targets/stompjs.ts")])).toEqual(["stompjs-763"]);
+    // The session target of stompjs imports its package and version from `stompjs.ts`. The arm of sockjs-client does not
+    // leave out the files of other targets, so each target file of the C016 test reaches it.
+    expect(reached([src("targets/stompjs.ts")])).toEqual(["sockjs-client-c016", "stompjs-763", "stompjs-c016"]);
+    expect(reached([src("targets/stompjs-session.ts")])).toEqual(["sockjs-client-c016", "stompjs-c016"]);
     expect(reached([src("targets/aws-sdk-s3.ts")])).toEqual(["smithy-typescript-2377", "sockjs-client-c016", "smithy-typescript-2376", "xml-builder-c001"]);
   });
 
@@ -157,6 +163,8 @@ describe("a change outside the rig", () => {
     expect([...workspaceFolders(manifests)].sort()).toEqual([
       "packages/catalog",
       RIG,
+      // The SockJS suite uses the scripted server of the Engine.IO suite.
+      "packages/suite-engineio",
       "packages/suite-graphql-http",
       "packages/suite-sockjs",
     ]);
@@ -318,11 +326,6 @@ describe("a change to the data of the catalog", () => {
     expect(codeOf("const b = `a ${c ? { d: 1 }.d : 2} e`; // f")).toBe("const b = `` c ? { d: 1 }.d : 2``; ");
     expect(codeOf("/* g */ h('i\\'j');")).toBe('  h("");');
   });
-
-  it("starts the plan for a change of the data", () => {
-    const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
-    expect(workflow).toMatch(/\n {12}packages\/catalog\/src\/data\/\*\*\n/);
-  });
 });
 
 describe("the check of the catalog reads of an arm", () => {
@@ -353,6 +356,31 @@ describe("the check of the catalog reads of an arm", () => {
     expect(result.outside).toEqual([]);
     expect(result.others).toBe(1);
     expect(result.read).toEqual(new Set());
+  });
+
+  // Each probe that writes a report loads the telemetry of the checks, so the file is in the closure of each such arm. The
+  // gate of the public runs is not in the closure of the C001 arms, but the test files of other classes start it.
+  describe("with a shared file that calls the reader", () => {
+    const arrow = ARMS.find((arm) => arm.id === "arrow-js-535") as Arm;
+    const own = src(`probes/${arrow.class.toLowerCase()}.test.ts`);
+    const gate = [src("security-gate.ts"), src("check-telemetry.ts")];
+
+    it.each(["classes", "findingClasses", "findings", "upstream"])("does not count a read of %s that another test file starts", (table) => {
+      const result = check(arrow, table, [...gate, src("probes/c028.test.ts")]);
+      expect(result.scanned?.has(table)).toBe(false);
+      expect(result.outside).toEqual([]);
+      expect(result.others).toBe(1);
+      expect(result.read).toEqual(new Set());
+    });
+
+    it("finds the same read when the test file of the arm starts it, or when the stack has no test file", () => {
+      expect(check(arrow, "classes", [...gate, own]).outside).toHaveLength(1);
+      expect(check(arrow, "classes", gate).outside).toHaveLength(1);
+    });
+
+    it("finds a read by a file of the arm, also when another test file starts it", () => {
+      expect(check(arrow, "classes", [src("check-telemetry.ts"), src("probes/c028.test.ts")]).outside).toHaveLength(1);
+    });
   });
 
   it("passes each read of an arm whose closure can read any table", () => {
@@ -515,10 +543,12 @@ describe("the closure of each arm", () => {
   const homes = targetHomes(texts, ARMS);
 
   it("has the home of each target and the probe module of the class", () => {
+    // One call has all the paths, because each call makes the import graph and the closure of each arm.
+    const reach = armReach({ arms: ARMS, baseArms: ARMS, changed: [...texts.keys()], texts });
     for (const arm of ARMS) {
       const probe = src(`probes/${arm.class.toLowerCase()}.ts`);
       const own = arm.targets.flatMap((id) => homes.get(id) ?? []);
-      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reached([path]), `${arm.id} ${path}`).toContain(arm.id);
+      for (const path of existsSync(`${root}${probe}`) ? [probe, ...own] : own) expect(reach.get(arm.id), `${arm.id} ${path}`).toContain(path);
     }
   });
 
@@ -593,8 +623,50 @@ describe("the rows of the matrix", () => {
     const plain = rows.filter((row) => row.container !== "true");
     expect(smokeRows(plain).map((row) => row.id)).toEqual([plain[0]?.id, plain[0]?.id]);
     expect(smokeRows([])).toEqual([]);
-    const workflow = readFileSync(`${root}.github/workflows/rig-arms.yml`, "utf8");
-    expect(workflow).toContain('node packages/rig/src/arm-plan.ts "$base" --smoke >> "$GITHUB_OUTPUT"');
+  });
+});
+
+describe("the arm jobs of a change", () => {
+  /** This function gives the plan of a change of `changed`. */
+  const plan = (...changed: string[]): ReturnType<typeof planOf> =>
+    planOf(ARMS, armReach({ arms: ARMS, baseArms: ARMS, changed, texts, manifests }), manifests);
+
+  it("of the docs, or of the code of a package that the rig does not use, are none", () => {
+    expect(plan("docs/ROADMAP.md", `${RIG}/README.md`)).toEqual({ rows: [], smoke: false });
+    expect(plan("packages/suite-mqtt/src/index.ts", ".github/workflows/suite-mqtt.yml")).toEqual({ rows: [], smoke: false });
+  });
+
+  it("of the target of one library are the two jobs of each arm of its targets", () => {
+    const { rows, smoke } = plan(src("targets/stompjs-session.ts"));
+    expect(smoke).toBe(false);
+    expect(rows.map((row) => `${row.id} ${row.kind}`)).toEqual(["sockjs-client-c016 base", "sockjs-client-c016 fixed", "stompjs-c016 base", "stompjs-c016 fixed"]);
+    expect(plan(`${RIG}/arms/hls-js-c001.patch`).rows.map((row) => row.id)).toEqual(["hls-js-c001", "hls-js-c001"]);
+  });
+
+  it("of the shared code or of the pins of the rig are the two jobs of each arm", () => {
+    for (const path of [src("outcome.ts"), src("targets/target.ts"), `${RIG}/package.json`, "packages/catalog/src/index.ts", "packages/catalog/package.json", "a-new-file.json"]) {
+      expect(plan(path), path).toEqual({ rows: armRows(ARMS), smoke: false });
+      // An input of the install next to such a path does not make the plan smaller.
+      expect(plan(LOCKFILE, "package.json", path), path).toEqual({ rows: armRows(ARMS), smoke: false });
+    }
+  });
+
+  it("of only inputs of the install are the smoke run", () => {
+    // These are the files of updates of a tool, of a client of a suite, of an override and of the workflow.
+    const updates = [["package.json", LOCKFILE], ["packages/suite-mqtt/package.json", LOCKFILE], ["pnpm-workspace.yaml", LOCKFILE], [RIG_WORKFLOW], [LOCKFILE], [".npmrc"]];
+    for (const paths of updates) expect(plan(...paths), paths.join(" ")).toEqual({ rows: smokeRows(armRows(ARMS)), smoke: true });
+    const workspace = workspaceFolders(manifests);
+    expect([`${RIG}/package.json`, "packages/suite-sockjs/package.json", "packages/suite-mqtt/src/index.ts"].filter((path) => installOnly(path, workspace))).toEqual([]);
+  });
+
+  it("come from the plan of the workflow, and a smoke run keeps no stamp of a pass", () => {
+    const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+    expect(workflow).toContain('\n          node packages/rig/src/arm-plan.ts "$base" >> "$GITHUB_OUTPUT"\n');
+    expect(workflow).toContain("\n      smoke: ${{ steps.arms.outputs.smoke }}\n");
+    expect(workflow).toContain("- if: needs.changes.outputs.match == 'true' && needs.plan.outputs.smoke == 'false' && needs.changes.outputs.stamp != ''\n");
+    // A dispatch compares with the empty tree, so each arm starts.
+    const output = execFileSync(process.execPath, [`${RIG}/src/arm-plan.ts`, "4b825dc642cb6eb9a060e54bf8d69288fbee4904"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    expect(output).toBe(`matrix=${JSON.stringify(armRows(ARMS))}\nsmoke=false\n`);
   });
 });
 
@@ -621,6 +693,39 @@ const keeps = (patterns: readonly string[], path: string): boolean => {
   }
   return kept;
 };
+
+describe("the paths that start the plan", () => {
+  const files = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
+    .split("\n")
+    .filter((path) => path !== "");
+  const patterns = startPaths(stampPaths({ arms: ARMS, texts, manifests, files }));
+
+  it("are each path that reaches an arm, other than the two files of the step smoke", () => {
+    const changed = [...files, "a-new-file.json", ".npmrc", "packages/new/package.json"];
+    const reaching = new Set([...armReach({ arms: ARMS, baseArms: undefined, changed, texts, manifests }).values()].flat());
+    const smoke = [LOCKFILE, RIG_WORKFLOW];
+    // These paths started no arm before: the filter had only the rig and the data of the catalog.
+    for (const path of ["package.json", "packages/catalog/src/index.ts", "packages/suite-sockjs/src/index.ts", "packages/suite-graphql-http/src/index.ts"]) {
+      expect(reaching.has(path), path).toBe(true);
+    }
+    expect([...reaching].filter((path) => !keeps(patterns, path)).sort()).toEqual([...smoke].sort());
+  });
+
+  it("are not the prose, the other workflows and the code of the packages that the rig does not use", () => {
+    const paths = ["docs/ROADMAP.md", `${RIG}/README.md`, "renovate.json", ".github/workflows/ci.yml", "packages/site/src/main.ts"];
+    expect(paths.filter((path) => keeps(patterns, path))).toEqual([]);
+  });
+
+  it("come from the step inputs, before the step changes, and a fault of that step starts the arms", () => {
+    const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
+    expect(workflow).toContain("\n          paths: ${{ steps.inputs.outputs.start || '**' }}\n");
+    expect(workflow.indexOf("- id: inputs\n")).toBeLessThan(workflow.indexOf("- id: changes\n"));
+    const output = execFileSync(process.execPath, [`${RIG}/src/arm-stamp.ts`, "HEAD"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    const start = /\nstart<<RIG_START_PATHS\n([^]*)\nRIG_START_PATHS\n$/.exec(output)?.[1]?.split("\n") ?? [];
+    expect(start.slice(-2)).toEqual([`!${LOCKFILE}`, `!${RIG_WORKFLOW}`]);
+    expect(start[0]).toBe("**");
+  });
+});
 
 describe("the stamp of a pass", () => {
   const files = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" })
@@ -670,6 +775,5 @@ describe("the stamp of a pass", () => {
     }
     const gate = workflow.slice(workflow.indexOf("\n  rig-arms-ok:\n"));
     expect(gate.indexOf("mode: save")).toBeGreaterThan(gate.indexOf("/.github/actions/gate-summary@"));
-    expect(gate).toContain("- if: needs.changes.outputs.match == 'true' && needs.changes.outputs.stamp != ''\n");
   });
 });

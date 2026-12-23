@@ -872,6 +872,20 @@
     "sparse": ["packages/grpc-js"]
   },
   {
+    "id": "grpc-js-c003",
+    "class": "C003",
+    "targets": ["grpc-js/deadline-reset"],
+    "package": "@grpc/grpc-js",
+    "repository": "grpc/grpc-node",
+    "base": "5e0c170d4c3ccb7c027344663c009fde8db8bee9",
+    "patch": "arms/grpc-js-c003.patch",
+    "fixLink": "https://github.com/grpc/grpc-node/blob/5e0c170d4c3ccb7c027344663c009fde8db8bee9/packages/grpc-js/src/resolving-call.ts",
+    "build": "mkdir -p .armtools && npm install --prefix .armtools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.15 @grpc/proto-loader@0.8.1 @js-sdsl/ordered-map@4.4.2 && ln -s ../../.armtools/node_modules packages/grpc-js/node_modules && cd packages/grpc-js && printf '%s' '{\"extends\":\"./tsconfig.json\",\"compilerOptions\":{\"types\":[\"node\"],\"rootDir\":\".\",\"incremental\":false},\"include\":[\"src/**/*.ts\"]}' > tsconfig.arm.json && node_modules/.bin/tsc -p tsconfig.arm.json",
+    "folder": "packages/grpc-js",
+    "copy": ["build"],
+    "sparse": ["packages/grpc-js"]
+  },
+  {
     "id": "grpc-js-c017",
     "class": "C017",
     "targets": ["grpc-js/unary", "grpc-js/stream"],
@@ -880,6 +894,20 @@
     "base": "5e0c170d4c3ccb7c027344663c009fde8db8bee9",
     "patch": "arms/grpc-js-c017.patch",
     "fixLink": "https://github.com/grpc/grpc-node/issues/3142",
+    "build": "mkdir -p .armtools && npm install --prefix .armtools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.15 @grpc/proto-loader@0.8.1 @js-sdsl/ordered-map@4.4.2 && ln -s ../../.armtools/node_modules packages/grpc-js/node_modules && cd packages/grpc-js && printf '%s' '{\"extends\":\"./tsconfig.json\",\"compilerOptions\":{\"types\":[\"node\"],\"rootDir\":\".\",\"incremental\":false},\"include\":[\"src/**/*.ts\"]}' > tsconfig.arm.json && node_modules/.bin/tsc -p tsconfig.arm.json",
+    "folder": "packages/grpc-js",
+    "copy": ["build"],
+    "sparse": ["packages/grpc-js"]
+  },
+  {
+    "id": "grpc-js-c047",
+    "class": "C047",
+    "targets": ["grpc-js/message-encodings"],
+    "package": "@grpc/grpc-js",
+    "repository": "grpc/grpc-node",
+    "base": "5e0c170d4c3ccb7c027344663c009fde8db8bee9",
+    "patch": "arms/grpc-js-c047.patch",
+    "fixLink": "https://github.com/grpc/grpc-node/issues/2764",
     "build": "mkdir -p .armtools && npm install --prefix .armtools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.15 @grpc/proto-loader@0.8.1 @js-sdsl/ordered-map@4.4.2 && ln -s ../../.armtools/node_modules packages/grpc-js/node_modules && cd packages/grpc-js && printf '%s' '{\"extends\":\"./tsconfig.json\",\"compilerOptions\":{\"types\":[\"node\"],\"rootDir\":\".\",\"incremental\":false},\"include\":[\"src/**/*.ts\"]}' > tsconfig.arm.json && node_modules/.bin/tsc -p tsconfig.arm.json",
     "folder": "packages/grpc-js",
     "copy": ["build"],
@@ -941,5 +969,18 @@
     "copy": ["dist"],
     "covers": ["aws4fetch/sign | redirect | a Request, redirect manual", "aws4fetch/sign | signal | a Request, abort after sign"],
     "rungs": ["container"]
+  },
+  {
+    "id": "stompjs-c016",
+    "class": "C016",
+    "targets": ["stompjs/session"],
+    "package": "@stomp/stompjs",
+    "repository": "stomp-js/stompjs",
+    "base": "f05a6387c4c2e7e9ee1fe0457a6c6e8e6845bdee",
+    "patch": "arms/stompjs-c016.patch",
+    "fixLink": "https://github.com/stomp-js/stompjs/blob/f05a6387c4c2e7e9ee1fe0457a6c6e8e6845bdee/src/stomp-handler.ts#L145-L161",
+    "build": "npm ci --ignore-scripts && npm run build",
+    "folder": ".",
+    "copy": ["esm6", "bundles"]
   }
 ]

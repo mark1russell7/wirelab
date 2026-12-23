@@ -4,6 +4,7 @@ import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
 import { wireTargets } from "../targets/wire-targets.ts";
 import { KNOWN_WIRE_FAILS, knownWireFails, runWireProbe, wireCases, wireVerdict } from "./c032.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
 
@@ -40,9 +41,10 @@ describe("the wire cases of C032", () => {
     }
   });
 
-  it("name a finding of C032 for each wire target", () => {
+  it("name a finding of C032 for each wire target, or a release that fixed it", () => {
     const ofClass = catalog.findingClasses.filter((one) => one.class === "C032").map((one) => one.finding);
-    expect(Object.keys(KNOWN).sort()).toEqual(wireTargets.map((one) => one.id).sort());
+    const triggers = cases.filter((one) => one.control !== true && !isFixedFail(line(one)));
+    expect(Object.keys(KNOWN).sort()).toEqual(triggers.map((one) => one.target).sort());
     for (const finding of Object.values(KNOWN)) expect(ofClass).toContain(finding);
   });
 });

@@ -211,7 +211,7 @@ The container arm of C004 takes each drain target. The two `httpSend` cases of `
 The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket cases of `viem/subscribe`. These targets stay at the rung `process`:
 
 - `socket.io-client/volatile` has no peer. Its client connects to a port with no server.
-- `mqtt/topic-alias` refuses the alias in the client, before it sends a byte.
+- `mqtt/topic-alias` and `mqtt/unset-topic-alias` refuse the alias in the client, before it sends a byte.
 - `birpc/on-request` connects its two ends with a channel in the process, with no socket. Thus its one arm, `birpc-39`, stays at the rung `process` too.
 - The IPC cases of `viem/subscribe` use an IPC socket.
 - `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
@@ -327,6 +327,19 @@ The probe of C002 (W26-R116) decodes documents of a peer with `bson` 7.3.4. C002
 - The rig job also starts the wire targets at the rung `process`, with the peer on the loopback address.
 - The tests pin the text of each outcome. No arm of C002 exists.
 
+The session targets of C016 now include six more clients with JSON or text frames. Each peer sends one item, the end and one late item.
+
+- `stompjs/session` ends the session with `unsubscribe()`, `forceDisconnect()` or `deactivate({ force: true })` in the message callback.
+- The late frame is in the same WebSocket message, or in a later one. After the two closes, `@stomp/stompjs` 7.5.0 gives the late frame of the same message (F0254).
+- A graceful `deactivate()` waits for a receipt, and messages can cross in that time. Thus the target has no case of it.
+- The arm `stompjs-c016` has a patch. The patch sets a flag at each close, and the frame handler reads the flag.
+- `engine.io-client/session-websocket` gives a message after the packet `close` of the peer. F0035 names this fault, and its primary class is C013.
+- The two polling transports of `engine.io-client` drop each late packet of the same payload.
+- `phoenix`, `@supabase/realtime-js`, `pusher-js` and `socket.io-client` pass each case.
+- A message after `phx_error` is not a case, because a channel joins again after an error.
+
+The probe of C035 now includes the string encoders of `msgpackr`, `bson`, `@bufbuild/protobuf` and `viem`. Each encoder passes at each length. `ethers` 6.17.0 has no target: an open issue already names its lone low surrogate (ethers #5223).
+
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
 C054 examines types, so it is a code class, only at the rung `process`.
@@ -377,7 +390,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 
 #### The arm of C012
 
-W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes.
+W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes. With `mqtt` 5.17.0, only the case with Clean Start 1 (F0086) is a known fail. The other 3 cases pass.
 
 The map has 290 pairs: 96 gated, 194 gaps and no planned pair. At `kind`, 1 pair is gated and 38 are gaps.
 
@@ -408,6 +421,21 @@ W26-R119 gives C011 and C013 a kind arm each. The targets are the targets of the
 The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 min with the 3 arms, so the arms stay in one job.
 
 The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
+
+#### The fleet
+
+Some protocols keep the session in the memory of one server. A client of Socket.IO on HTTP long-polling then needs a balancer that sends each request of a session to the same server. The folder `src/fleet` has the checks of `socket.io-client` against three servers with no shared store:
+
+- With affinity, a polling session stays on one server, and each message arrives one time.
+- With no affinity, a polling request gets to a different server. The server answers "Session ID unknown", and the session ends.
+- A WebSocket session needs no affinity, because it is one connection.
+- After its server stops, the client opens a new session on a different server. It sends each message of the gap one time.
+
+`fleet.test.ts` starts the servers as processes behind a TCP balancer, so it operates on each computer. `fleet.kind.test.ts` starts the same checks at the rung `kind`. There the servers are pods of a Deployment. One Service has the session affinity `ClientIP`, and the second Service has none. A deletion of a pod stops a server. The pods use the image of the fault proxy, and a ConfigMap holds the file of the server.
+
+The fleet has no class of the catalog, so it is not in `docs/probe-map.json`.
+
+#### A new class
 
 To add a class at the rung `kind`:
 

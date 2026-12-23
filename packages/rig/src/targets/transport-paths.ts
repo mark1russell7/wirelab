@@ -12,6 +12,7 @@ import { LongPoll, Socket } from "phoenix";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { outcomeOf } from "../outcome.ts";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
+import { grpcJsMessageEncodingTarget } from "./compressed-messages.ts";
 import { MQTT, withScriptedPeer } from "./mqtt.ts";
 import { REALTIME_JS } from "./realtime-js.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
@@ -284,8 +285,8 @@ const aliasOk: readonly string[] = [messageLine(ALIAS_TOPIC, "first"), messageLi
 
 /**
  * The target `mqtt/topic-alias-qos`. MQTT 5.0 tells a receiver to use the topic of the alias. At QoS 0 and 1,
- * `mqtt` 5.16.1 emits the message with that topic. At QoS 2 it stores the packet. Then the PUBREL handler emits the
- * empty topic of the stored packet (F0114).
+ * `mqtt` emits the message with that topic. At QoS 2 it stores the packet, and the PUBREL handler emits it. The handler
+ * of 5.16.1 emitted the empty topic of the stored packet (F0114). The release 5.17.0 stores the topic of the alias.
  */
 export const mqttTopicAliasTarget: ValueTarget = {
   id: "mqtt/topic-alias-qos",
@@ -478,4 +479,4 @@ export const phoenixLongPollTarget: ValueTarget = {
 };
 
 /** Each target of C047, in the order of the report. */
-export const transportPathTargets: readonly ValueTarget[] = [realtimeBroadcastTarget, mqttTopicAliasTarget, phoenixLongPollTarget];
+export const transportPathTargets: readonly ValueTarget[] = [realtimeBroadcastTarget, mqttTopicAliasTarget, phoenixLongPollTarget, grpcJsMessageEncodingTarget];

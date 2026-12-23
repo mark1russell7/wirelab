@@ -655,6 +655,13 @@
     "note": "A maintainer fixed it in the pull request MQTT.js #2119, which a maintainer merged. It closed the issue MQTT.js #2092."
   },
   {
+    "finding": "F0083",
+    "at": "2026-11-26T09:20:54Z",
+    "state": "issue-open",
+    "url": "https://github.com/mqttjs/MQTT.js/issues/2125",
+    "note": "The path that stays after MQTT.js #2119. A maintainer opened the issue for each packet other than a PUBLISH: SUBSCRIBE, UNSUBSCRIBE, the acknowledgements, DISCONNECT and AUTH."
+  },
+  {
     "finding": "F0084",
     "at": "2026-11-17T19:55:19Z",
     "state": "issue-open",
@@ -688,6 +695,13 @@
     "state": "issue-open",
     "url": "https://github.com/mqttjs/MQTT.js/issues/1651#issuecomment-6959238958",
     "note": "A duplicate of issue #1651 (open since 2023-07-27). The comment gives the repro and the CI run 44161473684. The fix pull request #2086 of another author was closed with no review."
+  },
+  {
+    "finding": "F0086",
+    "at": "2026-11-26T09:49:01Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/mqttjs/MQTT.js/pull/2120",
+    "note": "A maintainer fixed the path of Clean Start 0 with Session Present 0 in the pull request MQTT.js #2120, which closed the issue MQTT.js #1651. The path of Clean Start 1 stays, and it has no upstream report. The text of the report is in repros/mqtt/F0086-clean-start/issue.md."
   },
   {
     "finding": "F0087",
@@ -743,7 +757,7 @@
     "at": "2026-11-26T09:20:53Z",
     "state": "fixed-by-others",
     "url": "https://github.com/mqttjs/MQTT.js/pull/2119",
-    "note": "A maintainer fixed it in the pull request MQTT.js #2119, which a maintainer merged. It closed the issue MQTT.js #2098."
+    "note": "A maintainer fixed the path of an alias above the maximum in the pull request MQTT.js #2119. It closed the issue MQTT.js #2098. The path of an alias that the client did not set stays, and it has no upstream report. The text of the report is in repros/mqtt/F0090-unset-alias/issue.md."
   },
   {
     "finding": "F0091",
@@ -1985,6 +1999,13 @@
     "note": "The follow-up PR adds the two tests that the review of #15027 asked for. A fork run gives 193 of 193 passes, and each test fails when its guarded line is removed (W16-A1)."
   },
   {
+    "finding": "F0217",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: one session, and the state is open. The follow-up PR #15034 with the two tests is still open."
+  },
+  {
     "finding": "F0218",
     "at": "2026-11-24T18:04:32Z",
     "state": "issue-open",
@@ -2004,6 +2025,13 @@
     "state": "fixed-by-others",
     "url": "https://github.com/aws-amplify/amplify-js/pull/15029",
     "note": "A maintainer fixed it in the pull request amplify-js #15029. It closed the issue amplify-js #15026."
+  },
+  {
+    "finding": "F0218",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: the state after the retry is open."
   },
   {
     "finding": "F0219",

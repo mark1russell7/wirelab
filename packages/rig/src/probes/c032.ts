@@ -94,11 +94,9 @@ export function wireCases(targets: readonly WireTarget[]): WireCase[] {
   ]);
 }
 
-/** The finding of each wire target. The trigger of each target fails on the version of the rig. */
+/** The finding of each wire target. A target with no line here has a line in `FIXED_FAILS`. */
 export const KNOWN_WIRE_FAILS: Readonly<Record<string, string>> = {
-  "mqtt/suback-partial": "F0115",
   "mqtt/offline-subscribe": "F0120",
-  "mqtt/unsuback-failure": "F0121",
   "rxjs/multiplex-submsg": "F0004",
   "socket.io-client/retries-ack": "F0064",
 };

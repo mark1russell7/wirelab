@@ -24,10 +24,11 @@ describe("the rules and the checks", () => {
     expect([...ruleIds].filter((id) => !examined.has(id))).toEqual([]);
   });
 
-  it("names only known rules, and each check of a finding is in findings.test.ts", () => {
+  it("names only known rules, and a check of a finding is in findings.test.ts or needs the fault proxy", () => {
     for (const check of checks) {
       for (const rule of check.rules) expect(ruleIds.has(rule)).toBe(true);
-      expect(check.file === "findings.test.ts").toBe(check.finding !== undefined);
+      if (check.file === "findings.test.ts") expect(check.finding).toBeDefined();
+      if (check.finding !== undefined) expect(["findings.test.ts", "faults.test.ts"]).toContain(check.file);
       if (check.finding === undefined) expect(check.rules.length).toBeGreaterThan(0);
       else expect(check.finding).toMatch(/^F\d{4}$/);
     }

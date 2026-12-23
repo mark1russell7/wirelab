@@ -25,7 +25,8 @@ const arm = currentArm(process.env);
 /**
  * The targets of C047 with a peer on the route: the broadcasts of `@supabase/realtime-js` and the Topic Alias of
  * `mqtt`. The target `phoenix/long-poll-serializer` stays at the rung `process`. Its refused path falls back to
- * LongPoll on a timer of 2.5 s (`longPollFallbackMs`), so its path depends on the time.
+ * LongPoll on a timer of 2.5 s (`longPollFallbackMs`), so its path depends on the time. The target
+ * `grpc-js/message-encodings` stays there too. The delays of the proxy give the client the time to decompress each message.
  */
 const ROUTED = ["realtime-js/broadcast-transports", "mqtt/topic-alias-qos"];
 const targets = transportPathTargets.filter((one) => ROUTED.includes(one.id));

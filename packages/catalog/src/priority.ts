@@ -4,6 +4,8 @@
  * The order is a formula over the tables:
  *
  * 1. For each measure of use, the latest value of each package comes from its newest source.
+ *    The measures of a package count all its users. When its client is only one module, the client share of the
+ *    newest import counts multiplies each value.
  * 2. The share of a package on a measure is its place among the packages with that measure, from 0 to 1. The share
  *    is `(rank - 0.5) / n`, with the mean rank for equal values. A place does not depend on the unit of a measure.
  * 3. The reach of a package is the mean of its shares. A package with no measure has no reach, and it goes last.
@@ -19,7 +21,8 @@
  * the transitive dependents. Thus the reach includes transitive use.
  */
 import { ranks } from "@mark1russell7/rigor-statistics";
-import type { Catalog, Metric, Policy, PolicyTopic, RegistryRow, UsageRow } from "./schema.ts";
+import { clientShare } from "./imports.ts";
+import type { Catalog, Metric, ModuleImports, Policy, PolicyTopic, RegistryRow, UsageRow } from "./schema.ts";
 import { METRICS } from "./schema.ts";
 
 /**
@@ -65,12 +68,21 @@ export const LANDING: {
  */
 export const DORMANT_DAYS: number = 3 * 365;
 
-/** The share of a package on one measure. */
+/** The share of a package on one measure. `value` is the measure of all users of the package, before the client share. */
 export interface Share {
   readonly metric: Metric;
   readonly value: number;
   readonly source: string;
   readonly share: number;
+}
+
+/** The part of the users of a package that use its client module, and the import counts that give it. */
+export interface ClientPart {
+  readonly module: string;
+  readonly share: number;
+  readonly moduleFiles: number;
+  readonly packageFiles: number;
+  readonly source: string;
 }
 
 /** One package in the priority order. */
@@ -81,6 +93,8 @@ export interface Ranked {
   readonly score: number | null;
   readonly reach: number | null;
   readonly landing: number;
+  /** The client part of the users, or `null` when all users of the package count. */
+  readonly client: ClientPart | null;
   readonly shares: readonly Share[];
   readonly reasons: readonly string[];
 }
@@ -118,6 +132,10 @@ function dormantDays(row: RegistryRow, at: ReadonlyMap<string, string>): number 
 export function priorityOrder(catalog: Catalog): Ranked[] {
   const at = new Map(catalog.sources.map((s) => [s.id, s.at]));
   const usage = newest<UsageRow>(catalog.usage, (u) => `${u.package}\u0000${u.metric}`, at);
+  const clients = new Map<string, ClientPart>();
+  for (const row of newest<ModuleImports>(catalog.moduleImports, (m) => m.package, at).values()) {
+    clients.set(row.package, { module: row.module, share: clientShare(row), moduleFiles: row.moduleFiles, packageFiles: row.packageFiles, source: row.source });
+  }
   const registry = newest<RegistryRow>(catalog.registry, (r) => r.package, at);
   const repositoryOf = new Map(catalog.packageRepositories.map((r) => [r.package, r.repository]));
   const policies = latestPolicies(catalog.policies);
@@ -129,7 +147,7 @@ export function priorityOrder(catalog: Catalog): Ranked[] {
   const shares = new Map<string, Share[]>();
   for (const metric of METRICS) {
     const rows = [...usage.values()].filter((u) => u.metric === metric);
-    const placed = ranks(rows.map((u) => u.value));
+    const placed = ranks(rows.map((u) => u.value * (clients.get(u.package)?.share ?? 1)));
     rows.forEach((u, i) => {
       const share = ((placed[i] as number) - 0.5) / rows.length;
       const list = shares.get(u.package) ?? [];
@@ -178,7 +196,7 @@ export function priorityOrder(catalog: Catalog): Ranked[] {
       reasons.push(`the repository ${cla.repository} needs a CLA (checked ${cla.checked})`);
     }
     if (reach === null) reasons.push("no measure of use yet");
-    return { package: p.name, family: p.family, score: reach === null ? null : reach * landing, reach, landing, shares: mine, reasons };
+    return { package: p.name, family: p.family, score: reach === null ? null : reach * landing, reach, landing, client: clients.get(p.name) ?? null, shares: mine, reasons };
   });
 
   scored.sort((a, b) => {

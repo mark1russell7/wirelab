@@ -1,6 +1,15 @@
 import { catalog, priorityOrder } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
-import { campaignCounts, catalogRows, compact, filterRows, latestUpstream, NO_FILTER, NOT_SENT } from "./model.ts";
+import {
+  campaignCounts,
+  catalogRows,
+  clientSentence,
+  compact,
+  filterRows,
+  latestUpstream,
+  NO_FILTER,
+  NOT_SENT,
+} from "./model.ts";
 
 const rows = catalogRows(catalog);
 
@@ -26,6 +35,22 @@ describe("the rows of the catalog page", () => {
     expect(rows.every((r) => titles.has(r.familyTitle))).toBe(true);
     const withRepository = new Set(catalog.packageRepositories.map((r) => r.package));
     for (const r of rows) expect(r.repository !== null).toBe(withRepository.has(r.ranked.package));
+  });
+});
+
+describe("the sentence of the client share", () => {
+  const ranked = rows[0]?.ranked;
+  if (ranked === undefined) throw new Error("the catalog has no package");
+
+  it("is absent when all users of the package use the client", () => {
+    expect(clientSentence({ ...ranked, client: null })).toBeNull();
+  });
+
+  it("names the module, the two counts and the part that counts", () => {
+    const client = { module: "rxjs/webSocket", moduleFiles: 5840, packageFiles: 757760, share: 5840 / 757760, source: "imports" };
+    expect(clientSentence({ ...ranked, client })).toBe(
+      "Only the module rxjs/webSocket is a client. 5,840 public files import it, and 757,760 manifests name the package. So 0.77% of each value counts.",
+    );
   });
 });
 

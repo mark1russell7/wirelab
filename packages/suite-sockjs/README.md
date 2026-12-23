@@ -12,6 +12,8 @@ The suite tests the client. The server is a list of replies and WebSocket steps 
 | `src/frames.test.ts` | The conformance checks of the frames `o`, `h`, `a` and `c`, and of the JSON Unicode encoding. Each check examines the four transports. |
 | `src/transports.test.ts` | The conformance checks of one transport: `xhr_send`, the preludes, the response limit of the streaming transports and the WebSocket messages. |
 | `src/findings.test.ts` | The checks that show known faults of `sockjs-client` 1.6.1. Each check is `it.fails`. |
+| `src/faults.test.ts` | The checks behind a fault proxy. The plan of each check is data with a seed. |
+| `src/load.test.ts` | The checks under a load schedule: many sessions, and many messages of one session. |
 | `src/index.test.ts` | A check with no server: each check of `src/index.ts` has a test, and each test names its rules. |
 | `src/codec.test.ts` | A check of the codec against the examples and the lists of the protocol document. |
 | `src/codec.ts` | The frames, the preludes and the escape lists of the protocol, from the protocol document. The tests do not use the code of a SockJS server. |
@@ -37,15 +39,35 @@ SUITE_SOCKJS=1 pnpm --filter @wirelab/suite-sockjs test
 - The suite needs no server and no network. It listens on a free port of `127.0.0.1`.
 - Some tests measure time: the open frame and the time limit of a transport. Thus the test files go one after the other. The full suite goes in CI, in the workflow `.github/workflows/suite-sockjs.yml`.
 
+## Run the checks in a browser
+
+The checks of the client also run in a page of Chromium or Firefox, through Playwright. The test files are the same.
+
+```sh
+pnpm --filter @wirelab/suite-sockjs exec playwright install chromium firefox
+SUITE_BROWSER=chromium SUITE_SOCKJS=1 pnpm --filter @wirelab/suite-sockjs test
+```
+
+- `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
+- In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `WebSocket` and `EventSource`.
+- The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
+
+## Faults and load
+
+The files `src/faults.test.ts` and `src/load.test.ts` use the fault proxy and the load driver of `@wirelab/suite-engineio/stress`. The README of that package tells how they operate. These checks need TCP, so they operate only in Node.js.
+
 ## CI
 
 The workflow `.github/workflows/suite-sockjs.yml` starts the suite at these times:
 
-- on each pull request that changes this package or the workflow,
-- each Monday, so that a new release of `sockjs-client` in the range of `package.json` gets a test,
+- on each pull request that changes this package, the Engine.IO suite or the workflow,
+- each Monday, so that a change of the runner or of its Node.js version gets a test,
 - when a person starts it: `gh workflow run suite-sockjs.yml`.
 
-Each job uploads the artifact `suite-sockjs`, with the JSON report of Vitest.
+The client has an exact version in `package.json`. Thus the pull request of a client update starts the suite, and a new release gets its test there.
+
+Each job uploads the artifact `suite-sockjs`, with the JSON report of Vitest. The job `browser` runs the checks in Chromium and in Firefox. It uploads one report for each browser.
 
 ## The rules
 
@@ -85,6 +107,7 @@ The section "Handling close" gives no rule for the client. The document tells th
 | F0092 | `close-code-zero` | `close(0)` and `close(NaN)` do not throw `InvalidAccessError`. They close the socket with the code 1000. |
 | F0094 | `close-connecting-info`, `close-connecting-transport` | `close()` before the open frame gives close 1000 with `wasClean` true. An error event comes only while `/info` is pending. |
 | F0099 | `query-question-mark` | The client cuts the base URL at each `?`. Thus a query with a second `?` loses its end on each request. |
+| F0097 | `response-cut` (`src/faults.test.ts`) | The XHR driver of Node.js listens for no error of a response. After a cut in the body of a reply, the client tells no close. |
 
 The checks of F0069, F0092 and F0094 examine the WebSocket API that the client copies. The check of F0099 examines the use of the base URL. These checks name no rule of the SockJS protocol.
 

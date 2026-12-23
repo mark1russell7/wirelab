@@ -22,6 +22,8 @@ import { bsonEjsonTarget } from "./targets/scalar-bson.ts";
 import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
+import { stompSessionTarget } from "./targets/stompjs-session.ts";
+import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
@@ -36,12 +38,14 @@ const ids = [
   awsSdkS3Target,
   ...replyTargets,
   ...sockjsClientTargets,
+  stompSessionTarget,
   signalrTarget,
   ...graphqlWsTargets,
   ...keyTargets,
   ...causeTargets,
   ...wireTargets,
   ...lifecycleTargets,
+  ...transportPathTargets,
   ...typeTargets,
   ...escapeTargets,
   ...drainTargets,

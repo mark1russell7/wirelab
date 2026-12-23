@@ -123,8 +123,9 @@ export async function packetIdLines(taken: number): Promise<string[]> {
 const packetIdOk: readonly string[] = [`publish ${HELD_TOPIC}`, `publish ${NEW_TOPIC}`];
 
 /**
- * The target `mqtt/packet-identifiers`. The default id provider of `mqtt` 5.16.1 counts up and wraps after 65535 ids.
- * The client does not skip an id that is in use. So 65534 ids after a held PUBLISH, a new PUBLISH gets its id (F0087).
+ * The target `mqtt/packet-identifiers`. The default id provider of `mqtt` counts up and wraps after 65535 ids. The
+ * client of 5.16.1 did not skip an id that is in use. Thus a new PUBLISH got the id of a held PUBLISH after 65534 ids
+ * (F0087). The release 5.17.0 skips it.
  */
 export const mqttPacketIdTarget: ValueTarget = {
   id: "mqtt/packet-identifiers",

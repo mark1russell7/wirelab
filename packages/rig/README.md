@@ -30,11 +30,15 @@ The probe also has an arm at the rung `container`, `src/probes/c017.container.te
 
 The probes C016 and C034 also have an arm at the rung `container`: `src/probes/c016.container.test.ts` and `src/probes/c034.container.test.ts`. The C016 arm sends the frames after the end marker of each connect-web stream through the proxy. The C034 arm sends the error bodies and the streams with no end marker of the connect-web calls through the proxy.
 
+At the rung `process`, the session targets of C016 keep a connection open and end it in two ways. One end is a call of the client in its message listener, for example `unsubscribe()`. The other end is the end message of the peer. Then the peer sends one more item, and the client drops it. The targets of `@stomp/stompjs`, `engine.io-client`, `phoenix`, `@supabase/realtime-js`, `pusher-js` and `socket.io-client` use the record of `src/targets/session-record.ts`.
+
 The reply probes C001, C003 and C033 also have an arm at the rung `container`. Each arm sends the error parts of the connect-web replies through the proxy. C001 sends code strings, C003 sends status messages with a bad escape, and C033 sends the status 13 with details of the code 0. `src/probes/reply-container.ts` holds their shared check of the controls.
 
 At the rung `container`, each peer takes a pair of ports of its own. A pair is a port of the proxy and the one port that it connects to. Thus the traffic of one cell does not come to the peer of a different cell. The probe `src/container/route.container.test.ts` holds this rule. It makes a late request of one cell during the next cell, and it reads the record of the proxy.
 
 The probes C008 and C013 also have an arm at the rung `container`. Their targets start their own WebSocket and HTTP peers. Each peer takes its listen address from `peerListen` and the address of its URLs from `peerAddress` of `src/peer-route.ts`. The C008 arm sends the malformed frames of the escape targets through the proxy. The C013 arm sends the upgrades, frames and polls of the lifecycle cells through the proxy.
+
+The probe C008 also has browser targets, in `src/targets/escape-browser-targets.ts`. The test `src/probes/c008.browser.test.ts` starts them with the browser of the computer. Each scenario opens a page of a local server (`src/targets/escape-page.ts`). The page loads the client from its installed package, records each escape, and sends a report. A computer with no browser skips the run, but a CI runner with no browser fails it.
 
 The probes C004, C007 and C032 also have an arm at the rung `container`. The C004 arm sends the drain scenarios through the proxy, also the scenarios of the scripted SockJS server. The C007 arm sends the WebSocket settle scenarios of `realtime-js` and `viem`. The C032 arm sends the trailers-only responses of connect-web and the replies of the wire targets of `rxjs`, `socket.io-client` and `mqtt`. Only `mqtt/offline-subscribe` stays at the rung `process`.
 
@@ -77,6 +81,18 @@ C003 is the class "the error that the caller gets is not the real cause". A caus
 
 The oracle `sameCause` compares the kind of the two outcomes, and the class and the code of an error. It does not compare the message. The cause targets are `rxjs` (F0002), `mqtt` (F0117 and F0122), `bson` (F0165) and `graphql-request` (F0182). The reply cases of C003 examine `@connectrpc/connect-web`.
 
+`deadline-race.ts` has the race of a deadline and a reset of the server, for `@connectrpc/connect-node` (F0256) and `@grpc/grpc-js` (F0257). At its deadline, a gRPC server resets the stream with `CANCEL`. The probe gives that reset to the client in 5 fixed orders:
+
+| Order | Code | Right |
+| --- | --- | --- |
+| No reset | `DeadlineExceeded` | yes |
+| A reset 200 ms after the deadline | `DeadlineExceeded` | yes |
+| A reset 200 ms before the deadline | `Canceled` | yes |
+| The two are due, and the event loop is in its timers phase first | `DeadlineExceeded` | yes |
+| The two are due, and the event loop reads the socket first | `Canceled` | no |
+
+The last order occurs on a loaded computer: a task of the poll phase stops the event loop across the deadline.
+
 ## The probe C032
 
 C032 is the class "the result reported to the caller differs from what happened on the wire". The reply cases examine the trailers of `@connectrpc/connect-web`. A wire target examines one call of another client:
@@ -84,7 +100,7 @@ C032 is the class "the result reported to the caller differs from what happened 
 - The target gives the outcome of the call and the packets that the peer got.
 - The rule of the protocol for the reply of the peer gives the expected kind of the outcome and the packets.
 
-The oracle `wireVerdict` compares the kind and the packets in order. The reference of each target is a control. The wire targets are `mqtt` (F0115, F0120 and F0121), `rxjs` (F0004) and `socket.io-client` (F0064).
+The oracle `wireVerdict` compares the kind and the packets in order. The reference of each target is a control. `mqtt` 5.17.0 passes the triggers of F0115 and F0121, so they are in `FIXED_FAILS` (`src/probes/fixed-fails.ts`). The wire targets are `mqtt` (F0115, F0120 and F0121), `rxjs` (F0004) and `socket.io-client` (F0064).
 
 ## The arms
 
@@ -93,11 +109,33 @@ A proven probe passes on the fixed version of each instance. When no fixed versi
 - The arm `base` builds the base commit. The probe must find the fault again. Thus the build alone does not change the result.
 - The arm `fixed` builds the commit of the fix. The probe must find no fault.
 - The workflow `rig-arms.yml` starts each arm in its own job, only for a pull request. The job puts the build in place of each installed release of the package.
-- The workflow starts only the arms that the change can reach. `src/arm-reach.ts` follows the imports from the probe and the targets of each arm. A change to shared code, to the lockfile or to the workflow reaches each arm. A file with only types before and after the change reaches no arm, because it emits no JavaScript.
+- The workflow starts only the arms that the change can reach. Its plan starts for each path that can reach an arm (`startPaths`), for example the code of the catalog or the root `package.json`. `src/arm-reach.ts` follows the imports from the probe and the targets of each arm. A change to shared code reaches each arm. The lockfile and the root `package.json` are inputs of the install. When only such paths reach the arms, the plan starts one arm as a smoke run (`planOf`). The nightly starts each arm. A file with only types before and after the change reaches no arm, because it emits no JavaScript.
 - A draft pull request starts no arm, and its check `Rig arms OK` fails. Open a draft while you push. Mark it ready when its head is the head to merge. Then the arms start on that head.
 
 ## The checks
 
 - `pnpm test` examines the adapter, and compares its values with the dimensions of the catalog.
 - The probes start only when the environment variable `RIG` is `1`. The workflow `rig.yml` sets it, and writes the report of each probe to an artifact.
-- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/probes/outcome-pins-update.ts <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+
+### The checks as procedures
+
+The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@procedures/client`. The file `src/cli.ts` is their command line. Start it with `node` in `packages/rig`. `--help` gives each input, and `--json` gives the result as JSON. A check with problems gives the exit code 1.
+
+| Command | What it does |
+| --- | --- |
+| `rig report check <report> --results @<file>` | It checks one report file against the outcome pins. |
+| `rig run check <folder>/<id>` | It checks each report of a downloaded run. |
+| `rig pins update <folder>/<id>...` | It makes `outcome-pins.json` again from one or more runs. `--dry-run` writes no file. |
+| `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
+
+### The telemetry of the checks
+
+Each check gives the same signals in a probe test and in a call of a procedure (`src/check-telemetry.ts`):
+
+- One span `rig.check <check>`, with the report or the class, the count of the problems and the outcome.
+- The counter `rig.check.problems`, by check and by kind of problem.
+- The histogram `rig.check.duration` in seconds, by check and by outcome.
+- One log record of the severity ERROR for a check with problems. The field `record` of an `OutcomePinError` has the same id, and the id of the trace.
+
+The signals leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. The variable operates for the command line and for `vitest`.

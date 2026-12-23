@@ -6,14 +6,16 @@
 # a step writes is in the scope of its branch, and a run on the default branch could write a cache from that code. A
 # pull request and a dispatch on another branch start it. The job plan refuses a dispatch on the default branch.
 # The workflow starts on each pull request, so its summary check "Rig arms OK" is always there (CI.md, "A gate with
-# paths"). The job "changes" decides if the plan starts. The plan starts only the arms that the change can reach
-# (packages/rig/src/arm-reach.ts). A change to shared code of the rig reaches each arm. A change of the data of the
-# catalog reaches the arms whose class entries change, when the code of the arm reads the table of the file.
+# paths"). The job "changes" decides if the plan starts: a path that can reach an arm starts it (startPaths of
+# packages/rig/src/arm-reach.ts). The plan starts only the arms that the change can reach (armReach of that file). A
+# change to shared code of the rig reaches each arm. A change of the data of the catalog reaches the arms whose class
+# entries change, when the code of the arm reads the table of the file.
 #
-# A pull request that changes only the lockfile or this file starts the smoke run: the two jobs of one arm with the rung
-# container. Each renovate pull request changes the lockfile, and each template sync changes this file. Before this
-# rule, such a pull request started each arm, about 138 jobs. The smoke run finds a break of the install, the runner
-# or a step of this file. A change of the lockfile counts only when it alters the closure of packages/rig. So a
+# The smoke run is the two jobs of one arm with the rung container. It starts when only inputs of the install reach the
+# arms: the lockfile, this file, the root package.json, pnpm-workspace.yaml, or the package.json of a package that the
+# rig does not use (planOf of packages/rig/src/arm-reach.ts). Each renovate pull request changes such files, and each
+# template sync changes this file. Before this rule, such a pull request started each arm, about 138 jobs. The smoke
+# run finds a break of the install, the runner or a step of this file. A change of the lockfile counts only when it alters the closure of packages/rig. So a
 # renovate pull request for a package outside that closure starts no arm. rig-arms-nightly.yml starts each arm each night on the branch rig-arms/nightly, at the tip of
 # the default branch, and its check fails on the default branch when that run did not pass.
 # A dispatch starts each arm: gh workflow run rig-arms.yml -R mark1russell7/wirelab --ref <branch>
@@ -63,20 +65,6 @@ jobs:
       pass: ${{ steps.pass.outputs.run }}
       stamp: ${{ steps.pass.outputs.stamp }}
     steps:
-      - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            packages/rig/**
-            packages/catalog/src/data/**
-      # The files of the smoke run. The smoke run starts only when the step changes gives no match. A dispatch gives a
-      # match of the step changes.
-      - id: smoke
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
-        with:
-          paths: |
-            pnpm-lock.yaml
-            .github/workflows/rig-arms.yml
       # The stamp of the inputs of the arm jobs: the merge commit of the pull request and its first parent, with the runner
       # and the Node.js major. The patterns keep each path that arm-reach.ts can count (stampPaths). The job rig-arms-ok
       # keeps the stamp of each run that passed its plan. A dispatch gets no stamp: it always starts its arms.
@@ -90,10 +78,27 @@ jobs:
         with:
           node-version: 26
           package-manager-cache: false
-      # A fault of the patterns gives no paths, so the step pass gives no stamp, and the arms start.
+      # A fault of the patterns gives no output, so the step changes gives a match and the step pass gives no stamp. Then
+      # the arms start.
       - id: inputs
         if: github.event_name == 'pull_request'
         run: node packages/rig/src/arm-stamp.ts HEAD HEAD^1 >> "$GITHUB_OUTPUT" || echo "The patterns of the stamp failed."
+      # The patterns come from arm-reach.ts (startPaths): each path that can reach an arm, for example the code of the catalog,
+      # a suite that the rig uses or the root package.json. A fixed list left out such paths, so a fault there showed only
+      # in the nightly. The lockfile and this file are not in the patterns: the step smoke has them. When the step
+      # inputs has a fault, each file is a match.
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: ${{ steps.inputs.outputs.start || '**' }}
+      # The two files that are not in the patterns of the step changes. They also start the plan. A dispatch gives a match
+      # of the step changes.
+      - id: smoke
+        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          paths: |
+            pnpm-lock.yaml
+            .github/workflows/rig-arms.yml
       - id: pass
         if: github.event_name == 'pull_request'
         uses: mark1russell7/template/.github/actions/pass-stamp@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
@@ -112,6 +117,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.arms.outputs.matrix }}
+      smoke: ${{ steps.arms.outputs.smoke }}
     steps:
       # The merge commit of the pull request and its first parent, the head of the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,13 +141,12 @@ jobs:
             echo "::warning::The install of the lockfile reader failed, so the change of the lockfile reaches each arm."
           fi
       # A pull request compares with the first parent of its merge commit. A dispatch compares with the empty tree, so
-      # it reaches each arm. The smoke run keeps the two jobs of the first arm with the rung container.
+      # it reaches each arm. The plan tells if its rows are only the smoke run.
       - id: arms
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           DEFAULT: refs/heads/${{ github.event.repository.default_branch }}
-          SMOKE: ${{ needs.changes.outputs.match != 'true' && needs.changes.outputs.smoke == 'true' }}
           LOCK_READER: ${{ steps.lock.outputs.reader }}
         run: |
           if [ "$EVENT" = workflow_dispatch ] && [ "$REF" = "$DEFAULT" ]; then
@@ -149,11 +154,7 @@ jobs:
             exit 1
           fi
           if [ "$EVENT" = pull_request ]; then base=HEAD^1; else base=4b825dc642cb6eb9a060e54bf8d69288fbee4904; fi
-          if [ "$SMOKE" = true ]; then
-            node packages/rig/src/arm-plan.ts "$base" --smoke >> "$GITHUB_OUTPUT"
-          else
-            node packages/rig/src/arm-plan.ts "$base" >> "$GITHUB_OUTPUT"
-          fi
+          node packages/rig/src/arm-plan.ts "$base" >> "$GITHUB_OUTPUT"
 
   arms:
     needs: plan
@@ -325,7 +326,7 @@ jobs:
       # The stamp of a run that started its plan and passed. A later run of the pull request with the same inputs starts no
       # plan. The smoke run keeps no stamp. This job keeps the stamp, not the job arms: the arms start the code of other
       # repositories.
-      - if: needs.changes.outputs.match == 'true' && needs.changes.outputs.stamp != ''
+      - if: needs.changes.outputs.match == 'true' && needs.plan.outputs.smoke == 'false' && needs.changes.outputs.stamp != ''
         uses: mark1russell7/template/.github/actions/pass-stamp@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
         with:
           mode: save
