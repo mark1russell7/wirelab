@@ -35,7 +35,9 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 | `conformance/known-flaky-<client>.txt` | The cases of each client that can pass or fail, with the cause: the cases that depend on time. |
 | `src/known-flaky.test.ts` | The test of the flaky lists. It fails when a pattern names a case that does not depend on time. |
 | `src/trace.ts` | The trace of each connection of `grpc-js`, for the replay gate. |
-| `src/replay-gate.test-setup.ts` | The replay gate: after each test file, each trace replays against the document `grpc-js` of `@mark1russell7/machines`. |
+| `src/trace-session.ts` | The machine and the trace of each HTTP/2 session manager of `connect-node`, for the replay gate. |
+| `src/session-manager.test.ts` | The states of the session manager, and its two known faults after an abort. |
+| `src/replay-gate.test-setup.ts` | The replay gate: after each test file, each trace replays against its machine. |
 | `src/gen` | The code of the protocol. `buf generate` makes it from `buf.gen.yaml`. |
 
 - A known failure is a test name pattern. The runner fails when a test of the list passes. Then remove the line.
@@ -46,6 +48,13 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 The clients `grpc-js` and `protobuf-ts-grpc` make their connections with `@grpc/grpc-js`. A trace records the states of each connection: the TCP connect, the first SETTINGS, the calls in flight and the end. After each test file, the gate replays each trace against the document. A step that the document does not have fails the file.
 
 The document 0.4.11 does not have three steps of the client. They are a cancel of the application, a close of the client, and a ready transport with no call. `ADDED_STEPS` of `src/trace.ts` holds them. Remove a step when a new version of the document has it: a test tells you.
+
+The client `connect-node` makes its HTTP/2 connections with the class `Http2SessionManager`. A second trace records the states that the function `state()` gives. The package `@mark1russell7/machines` has no document of this class. Thus `SESSION_MANAGER` of `src/trace-session.ts` holds the machine, and a test fails when the package has the document.
+
+The replay found two faults of `@connectrpc/connect-node` 2.3.2. Each one comes after a call of `abort()`:
+
+- During a connect, a new request in the same task has no end. The end of the first connect clears the second connect.
+- During the check of a session, the manager opens a new connection for the request that it aborted.
 
 ## Start the suite on your computer
 
