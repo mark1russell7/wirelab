@@ -105,6 +105,8 @@ const PARTY_TEXT: Readonly<Record<PartyScript, string>> = {
   "peer-drop": "the peer ends the TCP connection with no close frame",
   "close-first-tick": "close() in the first tick after the constructor",
   "close-url-pending": "close() while the URL provider is pending",
+  "close-in-wait": "close() in the wait before the next connection",
+  "close-connecting": "close() while the inner socket connects",
 };
 
 /** The cell of each `partysocket` script. */
@@ -115,6 +117,8 @@ const PARTY_CELL: Readonly<Record<PartyScript, Cell["case"]>> = {
   "peer-drop": "unclean close",
   "close-first-tick": "close() before the inner socket exists",
   "close-url-pending": "close() before the inner socket exists",
+  "close-in-wait": "close() before the inner socket exists",
+  "close-connecting": "close() while connecting",
 };
 
 /** The controls of the `partysocket` targets: the scripts where each runtime gives the native events. */
@@ -157,12 +161,13 @@ const PARTYSOCKET = { package: "partysocket", version: "1.3.0" } as const;
 
 /**
  * The target `partysocket/ws-node`. In Node.js, a listener gets the reason "unknown reason" for an empty reason, and
- * `wasClean` true for each close (F0044). A close() before the inner socket exists gives no close event (F0045).
+ * `wasClean` true for each close (F0044). A close() before the inner socket exists gives no close event (F0045). A
+ * close() while the inner socket connects gives a clean close 1000 and no error event (F0266).
  */
 export const partysocketNodeTarget: ValueTarget = {
   id: "partysocket/ws-node",
   ...PARTYSOCKET,
-  cases: partyCases("node", ["close-bye", "close-empty", "peer-close", "peer-drop", "close-first-tick", "close-url-pending"], PARTY_CONTROLS),
+  cases: partyCases("node", ["close-bye", "close-empty", "peer-close", "peer-drop", "close-first-tick", "close-url-pending", "close-in-wait", "close-connecting"], PARTY_CONTROLS),
 };
 
 /**
@@ -178,16 +183,24 @@ export const partysocketBrowserTarget: ValueTarget = {
 
 /**
  * The target `partysocket/ws-react-native`. A worker loads `partysocket/ws` with a `navigator` of React Native. The
- * module then copies events as in Node.js, so an empty reason becomes "unknown reason" (F0044).
+ * module then copies events as in Node.js. Thus an empty reason becomes "unknown reason", and an unclean close is clean
+ * (F0044).
  */
 export const partysocketReactNativeTarget: ValueTarget = {
   id: "partysocket/ws-react-native",
   ...PARTYSOCKET,
-  cases: partyCases("react-native", ["close-bye", "close-empty"], PARTY_CONTROLS),
+  cases: partyCases("react-native", ["close-bye", "close-empty", "peer-close", "peer-drop"], PARTY_CONTROLS),
 };
 
-/** The steps of a `sockjs-client` case: a close of an open client, or a close() while the client connects. */
-type SockStep = "open" | "info" | "transport";
+/** The close calls of an open client: with a reason, with no reason and with no arguments. */
+const SOCK_CLOSES = {
+  bye: (socket) => socket.close(1000, "bye"),
+  empty: (socket) => socket.close(1000),
+  bare: (socket) => socket.close(),
+} as const satisfies Record<string, (socket: { close(code?: number, reason?: string): void }) => void>;
+
+/** The steps of a `sockjs-client` case: a close call of an open client, or a close() while the client connects. */
+type SockStep = keyof typeof SOCK_CLOSES | "info" | "transport";
 
 /**
  * This function starts a client of `sockjs-client` on the scripted SockJS server of `@wirelab/suite-sockjs`, and gives
@@ -196,18 +209,18 @@ type SockStep = "open" | "info" | "transport";
  * because the client is then in the state CLOSED.
  */
 async function sockjsEvents(step: SockStep): Promise<readonly string[]> {
+  const close = step === "info" || step === "transport" ? undefined : SOCK_CLOSES[step];
   const s =
     step === "info"
       ? await startRoutedSession({ infoReply: { delayMs: 3_000 } }, { transports: ["xhr-polling"] })
-      : await startRoutedSession({ info: { websocket: false }, frames: step === "open" ? [openFrame] : [] }, { transports: ["xhr-streaming"] });
+      : await startRoutedSession({ info: { websocket: false }, frames: close === undefined ? [] : [openFrame] }, { transports: ["xhr-streaming"] });
   const events: string[] = [];
   record(s.socket, events);
   try {
     if (step === "info") await until("the request of /info", () => s.infos().length > 0, WAIT_MS);
     else if (step === "transport") await until("the prelude of xhr-streaming", () => s.events.some((one) => one.kind === "heartbeat"), WAIT_MS);
     else await until("the open event", () => events.includes("open"), WAIT_MS);
-    if (step === "open") s.socket.close(1000, "bye");
-    else s.socket.close();
+    (close ?? SOCK_CLOSES.bare)(s.socket);
     await until("the close event of the client", () => events.some(isClose), WAIT_MS);
     return [...events];
   } finally {
@@ -217,14 +230,17 @@ async function sockjsEvents(step: SockStep): Promise<readonly string[]> {
 
 /**
  * The target `sockjs-client/close-events`. A close() while the client connects gives close 1000 with `wasClean` true.
- * The native `WebSocket` gives an error event, then close 1006 with `wasClean` false (F0094).
+ * The native `WebSocket` gives an error event, then close 1006 with `wasClean` false (F0094). A close() of an open
+ * client with no reason gives the reason "Normal closure", and the native `WebSocket` gives an empty reason (F0267).
  */
 export const sockjsCloseTarget: ValueTarget = {
   id: "sockjs-client/close-events",
   package: "sockjs-client",
   version: "1.6.1",
   cases: [
-    terminalCase({ case: "close() while connecting", runtime: "node" }, 'close(1000, "bye") after the open on xhr-streaming', true, "close-bye", () => sockjsEvents("open")),
+    terminalCase({ case: "close() while connecting", runtime: "node" }, 'close(1000, "bye") after the open on xhr-streaming', true, "close-bye", () => sockjsEvents("bye")),
+    terminalCase({ case: "empty reason", runtime: "node" }, "close(1000) after the open on xhr-streaming, with no reason", false, "close-empty", () => sockjsEvents("empty")),
+    terminalCase({ case: "empty reason", runtime: "node" }, "close() after the open on xhr-streaming, with no code", false, "close-bare", () => sockjsEvents("bare")),
     terminalCase({ case: "close() while connecting", runtime: "node" }, "close() while /info is pending", false, "close-connecting", () => sockjsEvents("info")),
     terminalCase({ case: "close() while connecting", runtime: "node" }, "close() while xhr-streaming waits for its open frame", false, "close-connecting", () =>
       sockjsEvents("transport"),

@@ -982,5 +982,44 @@
     "build": "npm ci --ignore-scripts && npm run build",
     "folder": ".",
     "copy": ["esm6", "bundles"]
+  },
+  {
+    "id": "partysocket-c014",
+    "class": "C014",
+    "targets": ["partysocket/ws-node", "partysocket/ws-browser", "partysocket/ws-react-native"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "patch": "arms/partysocket-c014.patch",
+    "fixLink": "https://github.com/cloudflare/partykit/issues/438",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
+  },
+  {
+    "id": "sockjs-client-c014",
+    "class": "C014",
+    "targets": ["sockjs-client/close-events"],
+    "package": "sockjs-client",
+    "repository": "sockjs/sockjs-client",
+    "base": "bdec828fe39827c6df5801244246193aae5b0b11",
+    "patch": "arms/sockjs-client-c014.patch",
+    "fixLink": "https://github.com/sockjs/sockjs-client/blob/bdec828fe39827c6df5801244246193aae5b0b11/lib/main.js#L134-L152",
+    "build": "true",
+    "folder": ".",
+    "copy": ["lib"]
+  },
+  {
+    "id": "rxjs-c014",
+    "class": "C014",
+    "targets": ["rxjs/websocket-close"],
+    "package": "rxjs",
+    "repository": "ReactiveX/rxjs",
+    "base": "e5351d02e225e275ac0e497c7b66eaa5f0c88791",
+    "patch": "arms/rxjs-c014.patch",
+    "fixLink": "https://github.com/ReactiveX/rxjs/blob/e5351d02e225e275ac0e497c7b66eaa5f0c88791/src/internal/observable/dom/WebSocketSubject.ts#L377-L385",
+    "build": "npm ci --ignore-scripts && npx tsc -p src/tsconfig.cjs.json",
+    "folder": ".",
+    "copy": ["dist/cjs"]
   }
 ]

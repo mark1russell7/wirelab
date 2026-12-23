@@ -23,6 +23,7 @@ import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
 import { stompSessionTarget } from "./targets/stompjs-session.ts";
+import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
@@ -56,6 +57,7 @@ const ids = [
   bsonEjsonTarget,
   ...roundTripTargets,
   ...optionFormTargets,
+  ...terminalEventTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {

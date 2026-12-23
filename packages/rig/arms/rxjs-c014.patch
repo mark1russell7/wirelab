@@ -1,0 +1,20 @@
+diff --git a/src/internal/observable/dom/WebSocketSubject.ts b/src/internal/observable/dom/WebSocketSubject.ts
+index 9eecbf5..4b53895 100644
+--- a/src/internal/observable/dom/WebSocketSubject.ts
++++ b/src/internal/observable/dom/WebSocketSubject.ts
+@@ -378,6 +378,7 @@ export class WebSocketSubject<T> extends AnonymousSubject<T> {
+       const { _socket } = this;
+       if (this._output.observers.length === 0) {
+         if (_socket && (_socket.readyState === 1 || _socket.readyState === 0)) {
++          this._config.closingObserver?.next(undefined);
+           _socket.close();
+         }
+         this._resetState();
+@@ -389,6 +390,7 @@ export class WebSocketSubject<T> extends AnonymousSubject<T> {
+   unsubscribe() {
+     const { _socket } = this;
+     if (_socket && (_socket.readyState === 1 || _socket.readyState === 0)) {
++      this._config.closingObserver?.next(undefined);
+       _socket.close();
+     }
+     this._resetState();
