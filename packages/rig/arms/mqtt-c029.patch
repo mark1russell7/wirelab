@@ -1,0 +1,20 @@
+diff --git a/src/lib/client.ts b/src/lib/client.ts
+index c490df0..c06a590 100644
+--- a/src/lib/client.ts
++++ b/src/lib/client.ts
+@@ -1457,6 +1457,15 @@ export default class MqttClient extends TypedEventEmitter<MqttClientEventCallbac
+ 
+ 		const { qos, retain, dup, properties, cbStorePut } = opts
+ 
++		// [MQTT-3.3.2-2] The Topic Name of a PUBLISH must not contain wildcard characters.
++		if (/[+#]/.test(topic)) {
++			setImmediate(
++				callback || this.noop,
++				new Error(`Invalid topic ${topic}`),
++			)
++			return this
++		}
++
+ 		if (this._checkDisconnecting(callback)) {
+ 			return this
+ 		}

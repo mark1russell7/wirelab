@@ -7,9 +7,9 @@
   },
   {
     "class": "C002",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c002.ts",
-    "note": "It gives a document with the key __proto__ or the control key alice to 4 decode paths of bson 7.3.4: EJSON.parse and deserialize, each of a document and of a DBRef. It finds F0253 on EJSON.parse of a DBRef. The other paths keep the key as an own key. No arm proves it yet (W26-R116)."
+    "note": "It gives a document with the key __proto__ or the control key alice to 4 decode paths of bson 7.3.4: EJSON.parse and deserialize, each of a document and of a DBRef. It finds F0253 on EJSON.parse of a DBRef. The other paths keep the key as an own key. The arm js-bson-970 proves it: the base commit gives the two known fails, and the commit of the fix gives no fail."
   },
   {
     "class": "C003",
@@ -39,13 +39,13 @@
     "class": "C007",
     "state": "proven",
     "file": "packages/rig/src/probes/c007.ts",
-    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). mqtt 5.17.0 has that fix, and F0090 stays for a Topic Alias that the client did not set. The target grpc-js/unary-messages found F0250."
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). mqtt 5.17.0 has that fix, and F0090 stays for a Topic Alias that the client did not set. The target grpc-js/unary-messages found F0250. The target graphql-ws/app-functions found F0264, and the arm graphql-ws-c007 has a fix patch (W26-R125)."
   },
   {
     "class": "C008",
     "state": "proven",
     "file": "packages/rig/src/probes/c008.ts",
-    "note": "Each case runs in a new worker that records each escape. Escape targets of realtime-js, engine.io-client, pusher-js, partysocket, viem, ethers and tus-js-client give F0022, F0026, F0029, F0040, F0072, F0076, F0135, F0151 and F0191 again, and found F0236. Each arm base gives its known fails, and each arm patch passes (W26-R31). The targets of viem 2.58.1 and tus-js-client 5.0.0-pre3 have the fixes, and pass (W26-R32). The browser target engine.io-client/webtransport starts F0027 on a page of a headless browser: the promise ready rejects with no HTTP/3 peer. The same target found F0258. F0027 and F0258 have no arm. Its promises createBidirectionalStream, pipeTo and write need an HTTP/3 peer. The target of a stream call of @connectrpc/connect-web found F0259."
+    "note": "Each case runs in a new worker that records each escape. Escape targets of realtime-js, engine.io-client, pusher-js, partysocket, viem, ethers and tus-js-client give F0022, F0026, F0029, F0040, F0072, F0076, F0135, F0151 and F0191 again, and found F0236. Each arm base gives its known fails, and each arm patch passes (W26-R31). The targets of viem 2.58.1 and tus-js-client 5.0.0-pre3 have the fixes, and pass (W26-R32). The browser target engine.io-client/webtransport starts F0027 on a page of a headless browser: the promise ready rejects with no HTTP/3 peer. The same target found F0258. The target engine.io-client/webtransport-streams gives the client a scripted WebTransport with real streams in Node.js, and finds the four promises of F0027 in 4 cases. Its arm has a patch that catches them. F0258 has no arm. The target of a stream call of @connectrpc/connect-web found F0259."
   },
   {
     "class": "C009",
@@ -169,9 +169,9 @@
   },
   {
     "class": "C029",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c029.ts",
-    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.17.0, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. It finds F0066. mqtt 5.17.0 passes the cases of F0084, F0088 and F0089. No arm proves it yet (W26-R88)."
+    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.17.0, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. A topic with a wildcard is the Topic Name of a PUBLISH. It finds F0066 and F0266. mqtt 5.17.0 passes the cases of F0084, F0088 and F0089. The arm mqtt-c029 proves it: the base commit gives the two fails of F0266, and the patch gives no fail."
   },
   {
     "class": "C030",
@@ -201,7 +201,7 @@
     "class": "C034",
     "state": "proven",
     "file": "packages/rig/src/probes/c034.ts",
-    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there. The gRPC targets of @grpc/grpc-js over HTTP/2 find F0247 and F0248 (W36). The patch arm grpc-js-c034 finds the two on the build of 1.14.7 and passes with the patch (W36-R2). The cause targets of C003 find F0256 and F0257."
+    "note": "It examines connect-web (the candidates c2 and c3 of W16), the GraphQL clients and the handshake of pusher-js. It finds F0231, F0232, F0178, F0209, F0070 and F0072. The arms connect-web-c034 and pusher-js-c034 pass on the fix. The fixed arm of F0178 is W26-R13. The gRPC-web table of HTTP statuses finds F0241 in @protobuf-ts/grpcweb-transport (W34). The gRPC-web protocol faults find F0244 and F0245 there. The patch arm protobuf-ts-c034 finds the three on the build of 2.11.1 and passes with the patch. The gRPC targets of @grpc/grpc-js over HTTP/2 find F0247 and F0248 (W36). The patch arm grpc-js-c034 finds the two on the build of 1.14.7 and passes with the patch (W36-R2). The cause targets of C003 find F0256 and F0257."
   },
   {
     "class": "C035",
@@ -241,9 +241,9 @@
   },
   {
     "class": "C041",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c041.ts",
-    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport. protobuf-ts reads them as case-sensitive. The header merges of F0174, F0180 and F0181 have no case yet: W34-R1."
+    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport, and the header merges of @supabase/postgrest-js and graphql-request. protobuf-ts reads the trailer names as case-sensitive (F0265). It finds F0174, F0180 and F0181 again. Three arms prove it: postgrest-js-c041 on the fix of F0174 upstream, and the patches graphql-request-c041 and protobuf-ts-c041."
   },
   {
     "class": "C042",
@@ -307,9 +307,9 @@
   },
   {
     "class": "C052",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c052.ts",
-    "note": "It starts tus-js-client 4.3.1 and 5.0.0-pre3 and phoenix 1.8.17 in memory, and compares the input of the app before and after the call. It finds F0192 and F0206. No arm proves it yet (W26-R69)."
+    "note": "It starts tus-js-client, phoenix, dns-packet, mqtt and @supabase/realtime-js in memory, and compares the input of the app before and after the call. It finds F0192, F0206, F0261, F0262 and F0263. tus-js-client 5.0.0-pre3 has the fix of F0192 and passes. Each other finding has an arm with a fix patch: phoenix-c052, dns-packet-c052, mqtt-c052 and realtime-js-c052 (W26-R124)."
   },
   {
     "class": "C053",
@@ -327,7 +327,7 @@
     "class": "C055",
     "state": "written",
     "file": "packages/rig/src/probes/c055.ts",
-    "note": "A test suite reports a pass for a failure, or its result depends on another file. The source cases scan the test files of upstream commits that rig.yml fetches by id. In MQTT.js v5.16.1, 5 files of test/node call process.exit(0) in an after hook (F0123). In partysocket@1.3.0, 2 test files bind port 50136 (F0071). Each control is the commit of the fix. The replay cases run a file with the hook and a failing last test alone with node --test: it exits 0 with no fail. No arm proves it yet (W26-R96)."
+    "note": "A test suite reports a pass for a failure, or its result depends on another file. The source cases scan the test files of upstream commits that rig.yml fetches by id. In MQTT.js v5.16.1, 5 files of test/node call process.exit(0) in an after hook (F0123). In partysocket@1.3.0, 2 test files bind port 50136 (F0071). Each control is the commit of the fix. The replay cases run a file with the hook and a failing last test alone with node --test: it exits 0 with no fail. rig-suites.yml runs the real suites of the 4 commits with one added failure in each test file. No arm proves it yet (W26-R96)."
   },
   {
     "class": "C056",

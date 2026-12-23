@@ -3,9 +3,13 @@
  * TCP balancer, and the test at the rung `kind` uses pods and Services. The checks are the same.
  */
 import { setTimeout as delay } from "node:timers/promises";
+import { createPrinter } from "@mark1russell7/text/print";
 import { io, type Socket } from "socket.io-client";
 import { afterEach, describe, expect, it } from "vitest";
 import { FLEET_SIZE } from "./objects.ts";
+
+/** The printer of the measures of a run. The log of the job keeps each line. */
+const printer = createPrinter({ out: process.stdout });
 
 /** A fleet under test. */
 export interface Fleet {
@@ -92,7 +96,7 @@ export function fleetChecks(fleet: () => Fleet): void {
       const isRefusal = (text: string): boolean => text.includes("Session ID unknown");
       const refused = all.filter((one) => one.causes.some(isRefusal)).length;
       const early = all.filter((one) => one.errors.some(isRefusal)).length;
-      console.info(`fleet: ${String(all.length)} polling sessions with no affinity ended, ${String(refused)} with an unknown session, ${String(early)} before the namespace connected`);
+      printer.line(`fleet: ${String(all.length)} polling sessions with no affinity ended, ${String(refused)} with an unknown session, ${String(early)} before the namespace connected`);
       expect(refused).toBeGreaterThan(0);
     });
 
@@ -106,7 +110,7 @@ export function fleetChecks(fleet: () => Fleet): void {
         expect([...one.errors, ...one.disconnects]).toEqual([]);
       }
       const used = new Set(all.map((one) => one.servers[0]));
-      console.info(`fleet: ${String(all.length)} WebSocket sessions on ${String(used.size)} of ${String(FLEET_SIZE)} servers`);
+      printer.line(`fleet: ${String(all.length)} WebSocket sessions on ${String(used.size)} of ${String(FLEET_SIZE)} servers`);
       expect(used.size).toBeGreaterThan(1);
     });
 
@@ -130,7 +134,7 @@ export function fleetChecks(fleet: () => Fleet): void {
       await until("answers of the gap", () => one.heard.length >= 4);
       // A second answer to one message comes in this time.
       await delay(300);
-      console.info(`fleet: ${transport} changed from ${first} to ${second} in ${gap.toFixed(0)} ms, ${String(one.errors.length)} tries failed`);
+      printer.line(`fleet: ${transport} changed from ${first} to ${second} in ${gap.toFixed(0)} ms, ${String(one.errors.length)} tries failed`);
       expect(second).not.toBe(first);
       expect(one.socket.id).not.toBe(id);
       expect(one.heard).toEqual([[0, first], [1, second], [2, second], [3, second]]);

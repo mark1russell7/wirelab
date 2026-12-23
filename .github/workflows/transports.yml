@@ -1,11 +1,12 @@
 # The transports of each package of the catalog. The job starts scripts/transports.ts. The script gets the tarball of
 # the latest version of each package with npm pack, without its scripts, and reads the global names of its published
-# files with codeatlas facts. It keeps the new sources.json and package-transports.json as an artifact. The scan unpacks
-# about 200 packages, and the computer of the campaign is shared, so the scan runs here.
+# files with codeatlas facts. It does the same for each dependency of a package. It keeps the new sources.json,
+# package-transports.json and dependency-transports.json as an artifact. The scan unpacks about 200 packages and their
+# dependencies, and the computer of the campaign is shared, so the scan runs here.
 #
 # Each week, the scheduled run scans all packages. When the tables change, the job push puts them on a new branch
 # transports/<date>-<run id>. A workflow of this repository cannot open a pull request, so the session of the campaign
-# opens it from that branch. The job push runs no code of the repository: it only copies the two JSON files.
+# opens it from that branch. The job push runs no code of the repository: it only copies the three JSON files.
 name: Transports
 
 on:
@@ -48,13 +49,13 @@ defaults:
 
 env:
   # The commit of codeatlas that reads the facts. A change of it is a change of the scan, so it goes in a pull request.
-  ATLAS_REF: a1136e353203b3375db8a3d38fde50e794665bb5
+  ATLAS_REF: c935227bb8001b979b09eac155a74f2e886185dc
 
 jobs:
   transports:
     name: Transports
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     outputs:
       changed: ${{ steps.change.outputs.changed }}
     env:
@@ -83,7 +84,7 @@ jobs:
         id: change
         run: |
           git diff --stat -- packages/catalog/src/data
-          if git diff --quiet -- packages/catalog/src/data/sources.json packages/catalog/src/data/package-transports.json; then
+          if git diff --quiet -- packages/catalog/src/data/sources.json packages/catalog/src/data/package-transports.json packages/catalog/src/data/dependency-transports.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -95,6 +96,7 @@ jobs:
           path: |
             packages/catalog/src/data/sources.json
             packages/catalog/src/data/package-transports.json
+            packages/catalog/src/data/dependency-transports.json
           retention-days: 7
 
   push:
@@ -119,7 +121,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TABLES: ${{ runner.temp }}/transports
         run: |
-          for file in sources.json package-transports.json; do
+          for file in sources.json package-transports.json dependency-transports.json; do
             jq empty "$TABLES/$file"
             cp "$TABLES/$file" "packages/catalog/src/data/$file"
           done
@@ -127,7 +129,7 @@ jobs:
           branch="transports/${day}-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/catalog/src/data/sources.json packages/catalog/src/data/package-transports.json
+          git add packages/catalog/src/data/sources.json packages/catalog/src/data/package-transports.json packages/catalog/src/data/dependency-transports.json
           git commit -m "data(catalog): the transports of the packages of ${day}" -m "The Transports run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} scanned them."
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
           {

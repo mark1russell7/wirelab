@@ -1,0 +1,17 @@
+diff --git a/src/client.ts b/src/client.ts
+index 030c258..6611b73 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -774,7 +774,11 @@ export function createClient<
+               );
+             }
+           };
+-        })(),
++        })().catch((err) => {
++          // the url function or the WebSocket constructor failed, so there is no socket to report it
++          connecting = undefined;
++          denied(err);
++        }),
+       )));
+ 
+     // if the provided socket is in a closing state, wait for the throw on close

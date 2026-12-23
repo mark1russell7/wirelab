@@ -267,7 +267,7 @@
     "method": "review",
     "found": "2026-11-13",
     "title": "WebTransport: the promises ready, createBidirectionalStream, pipeTo and write reject unhandled",
-    "note": "Confidence high for ready, medium for pipeTo."
+    "note": "Confidence high. The probe of C008 starts each of the four promises with a scripted session."
   },
   {
     "id": "F0028",
@@ -2593,5 +2593,75 @@
     "kind": "correctness",
     "title": "A stream call that fails before the first read of its responses gives an unhandled rejection",
     "note": "The C008 probe finds it on the Connect stream and the gRPC-web stream, for HTTP 503 and for a connection that ends with no response. createServerStreamingFn and createBiDiStreamingFn of @connectrpc/connect start the call at once, and handleStreamResponse waits for its promise only at the first read. No code handles a rejection before that read, so Node.js stops the process. A read at once gives the same error with no unhandled rejection. Version 2.3.2 and the main branch have the same code."
+  },
+  {
+    "id": "F0260",
+    "package": "json-rpc-2.0",
+    "version": "1.8.1",
+    "method": "review",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "client.timeout() does not end a call while the send function of the app is pending",
+    "note": "requestAdvanced of the client returns this.send(request).then(() => promise), so the caller waits for send before it can see the timeout. The HTTP client of the README returns the promise of fetch from send. When the server accepts the request and does not answer, the call has no end, but the README says that it fails after the time limit. rejectAllPendingRequests() has the same limit. A send function that settles at once gives the timeout. The main branch has the same code."
+  },
+  {
+    "id": "F0261",
+    "package": "dns-packet",
+    "version": "5.6.1",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "encode adds empty sections to the packet of the app",
+    "note": "The C052 probe finds it with encode and streamEncode. encode sets questions, answers, authorities and additionals of its input to an empty array when the packet does not have them. The bytes are correct. A frozen packet gives a TypeError, and a packet that the app compares or stores later is different. The decoder and the encoder of a single record do not change their input."
+  },
+  {
+    "id": "F0262",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "connect(options) writes the generated client id into the options of the app, so a second client has the same id",
+    "note": "The C052 probe finds it. With no URL, connect uses the options object of the app and not a copy. It writes the defaults, the protocol and the generated clientId into the object. A second connect with the same object finds that clientId, so the two clients are one session. An MQTT broker closes the connection of the first client when a client with the same id connects. connect(url, options) makes a copy first, and its two clients have two ids. The main branch has the same code."
+  },
+  {
+    "id": "F0263",
+    "package": "@supabase/realtime-js",
+    "version": "2.119.2",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "channel(topic, options) writes the default config into the options of the app",
+    "note": "The C052 probe finds it. The constructor of RealtimeChannel puts the options of the app in this.params and then sets this.params.config to a new object with the defaults of broadcast, presence and private. The options of the app thus change. Frozen options give a TypeError, so channel() makes no channel."
+  },
+  {
+    "id": "F0264",
+    "package": "graphql-ws",
+    "version": "6.4.3",
+    "method": "probe",
+    "found": "2026-12-22",
+    "kind": "correctness",
+    "title": "A url function that rejects leaves each subscription of the client pending",
+    "note": "The C007 probe finds it. connect() starts an async function in the executor of the promise connecting, and no code handles a rejection of it. When the url function of the app rejects or throws, connecting stays pending and stays in the client. The subscription gets no error, and each later subscription waits for the same promise, also when url gives a correct address again. Node.js also gets an unhandled rejection. A connectionParams function that rejects gives its error to the subscription. The master branch has the same code."
+  },
+  {
+    "id": "F0265",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-23",
+    "kind": "correctness",
+    "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
+    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
+  },
+  {
+    "id": "F0266",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-23",
+    "kind": "conformance",
+    "title": "publish() sends a topic with a wildcard as the Topic Name of a PUBLISH",
+    "note": "The C029 probe finds it. publish(\"c029/+\") and publish(\"c029/#\") give a PUBLISH with that Topic Name, at QoS 0 and at QoS 1. MQTT 5.0 and MQTT 3.1.1 tell that the Topic Name must not contain wildcard characters (MQTT-3.3.2-2). A server that finds the fault closes the connection, so one bad topic of the app stops each other subscription and publish of the client. subscribe() and unsubscribe() examine their topics with validateTopics and give the error Invalid topic. publish() examines nothing, and a topic from user input can hold a + or a #."
   }
 ]

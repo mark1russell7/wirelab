@@ -28,3 +28,12 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "mqtt/exit-hook-replay | last test of a file | one file | after hook calls process.exit(0)": "F0123",
   "mqtt/exit-hook-replay | only test of a file | one file | after hook calls process.exit(0)": "F0123",
 };
+
+/**
+ * The finding of each case of the suite runs (`suite-runs.ts`) that fails. At `v5.16.1`, the 5 files of F0123 hide the
+ * added failure when they run alone, and also when they run with the other files.
+ */
+export const KNOWN_SUITE_RUNS: Readonly<Record<string, string>> = {
+  "mqtt/suite-runs | last test of a file | one file | test/node at 66a9708 (v5.16.1)": "F0123",
+  "mqtt/suite-runs | last test of a file | all files | test/node at 66a9708 (v5.16.1)": "F0123",
+};

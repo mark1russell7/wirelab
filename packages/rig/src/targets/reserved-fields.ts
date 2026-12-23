@@ -32,7 +32,7 @@ export const ALIAS_MAXIMUM = 2;
 const TOPIC = "c029/t";
 
 /** The fields of a PUBLISH packet that the spec checker reads. */
-export type PublishFields = Pick<IPublishPacket, "qos" | "dup" | "properties">;
+export type PublishFields = Pick<IPublishPacket, "topic" | "qos" | "dup" | "properties">;
 
 /**
  * This function is the spec checker of a PUBLISH packet of an MQTT 5.0 client. It gives each MUST rule that the packet
@@ -42,6 +42,8 @@ export function publishBreaks(packet: PublishFields, aliasMaximum: number): stri
   const breaks: string[] = [];
   // [MQTT-3.3.1-2] The DUP flag MUST be 0 for all QoS 0 messages.
   if (packet.qos === 0 && packet.dup) breaks.push("MQTT-3.3.1-2");
+  // [MQTT-3.3.2-2] The Topic Name in the PUBLISH packet MUST NOT contain wildcard characters.
+  if (/[+#]/.test(packet.topic)) breaks.push("MQTT-3.3.2-2");
   const alias = packet.properties?.topicAlias;
   // [MQTT-3.3.2-8] A sender MUST NOT send a Topic Alias of 0.
   if (alias === 0) breaks.push("MQTT-3.3.2-8");
@@ -53,18 +55,18 @@ export function publishBreaks(packet: PublishFields, aliasMaximum: number): stri
 }
 
 /** This function gives the line of a PUBLISH that the peer gets: the topic, the QoS and each rule that it breaks. */
-export function publishLine(packet: PublishFields & Pick<IPublishPacket, "topic">, aliasMaximum: number = ALIAS_MAXIMUM): string {
+export function publishLine(packet: PublishFields, aliasMaximum: number = ALIAS_MAXIMUM): string {
   const breaks = publishBreaks(packet, aliasMaximum);
   const line = `publish ${packet.topic} qos ${String(packet.qos)}`;
   return breaks.length === 0 ? line : `${line} breaks ${breaks.join(" ")}`;
 }
 
 /**
- * This function starts an MQTT 5.0 peer and a client of `mqtt`, and publishes one message with `options`. The peer
+ * This function starts an MQTT 5.0 peer and a client of `mqtt`, and publishes one message to `topic` with `options`. The peer
  * gives a Topic Alias Maximum of `ALIAS_MAXIMUM` and acknowledges each QoS 1 PUBLISH. The function gives the line of
  * each PUBLISH that the peer gets, or `NO_REQUEST`. An error of the publish rejects.
  */
-export async function publishLines(options: IClientPublishOptions): Promise<string[]> {
+export async function publishLines(options: IClientPublishOptions, topic: string = TOPIC): Promise<string[]> {
   const publishes: IPublishPacket[] = [];
   return withScriptedPeer(
     (connection, packet) => {
@@ -81,7 +83,7 @@ export async function publishLines(options: IClientPublishOptions): Promise<stri
           client.once("error", reject);
         });
         const error = await new Promise<Error | undefined>((resolve) => {
-          client.publish(TOPIC, "c029", options, (failure) => resolve(failure ?? undefined));
+          client.publish(topic, "c029", options, (failure) => resolve(failure ?? undefined));
         });
         if (error !== undefined) throw error;
         await delay(SETTLE_MS);
@@ -94,27 +96,27 @@ export async function publishLines(options: IClientPublishOptions): Promise<stri
 }
 
 /** The fields of the class C029 that a bad case of `mqtt` fills. */
-type PublishField = "DUP flag on QoS 0" | "Subscription Identifier in PUBLISH" | "Topic Alias 0";
+type PublishField = "DUP flag on QoS 0" | "Subscription Identifier in PUBLISH" | "Topic Alias 0" | "wildcard in Topic Name";
 
 /** This function makes one case of the target `mqtt/publish-fields`. A bad case names the field that the app fills. */
-function publishCase(options: IClientPublishOptions, field?: PublishField): ValueCase {
-  const source = "publish options";
-  const what = `publish(${JSON.stringify(TOPIC)}, "c029", ${JSON.stringify(options)})`;
+function publishCase(options: IClientPublishOptions, field?: PublishField, topic: string = TOPIC): ValueCase {
+  const source = field === "wildcard in Topic Name" ? "publish topic" : "publish options";
+  const what = `publish(${JSON.stringify(topic)}, "c029", ${JSON.stringify(options)})`;
   return {
     dims: field === undefined ? { source } : { source, field },
     detail: field === undefined ? `${source} | ${what}` : `${source} | ${field} | ${what}`,
     ...(field === undefined ? { control: true } : {}),
-    expected: [`publish ${TOPIC} qos ${String(options.qos ?? 0)}`],
+    expected: [`publish ${topic} qos ${String(options.qos ?? 0)}`],
     // Each run gives a copy of the options to the client, because `publish()` can change its properties.
-    run: () => outcomeOf(() => publishLines(structuredClone(options)), LIMIT_MS),
+    run: () => outcomeOf(() => publishLines(structuredClone(options), topic), LIMIT_MS),
   };
 }
 
 /**
  * The target `mqtt/publish-fields`. `publish()` of `mqtt` 5.16.1 copied the options of the app into the PUBLISH. It
  * sent DUP 1 at QoS 0 (F0088), a Subscription Identifier (F0089) and a Topic Alias of 0 (F0084). The release 5.17.0
- * sends none of the 3 fields. A plain publish and a
- * Topic Alias inside the maximum of the server are the controls.
+ * sends none of the 3 fields. The 2 releases send a topic with a wildcard, `+` or `#`, as the Topic Name (F0266). A
+ * plain publish and a Topic Alias inside the maximum of the server are the controls.
  */
 export const mqttPublishFieldsTarget: ValueTarget = {
   id: "mqtt/publish-fields",
@@ -127,6 +129,8 @@ export const mqttPublishFieldsTarget: ValueTarget = {
     publishCase({ qos: 1, properties: { subscriptionIdentifier: 5 } }, "Subscription Identifier in PUBLISH"),
     publishCase({ qos: 0, properties: { topicAlias: 0 } }, "Topic Alias 0"),
     publishCase({ qos: 1, properties: { topicAlias: 0 } }, "Topic Alias 0"),
+    publishCase({ qos: 0 }, "wildcard in Topic Name", "c029/+"),
+    publishCase({ qos: 1 }, "wildcard in Topic Name", "c029/#"),
   ],
 };
 

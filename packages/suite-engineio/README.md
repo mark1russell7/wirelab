@@ -11,6 +11,8 @@ The suite tests the client. The server is a list of replies and WebSocket steps 
 | `src/polling.test.ts` | The conformance checks: the handshake, the requests, the packet encoding, the heartbeat, `maxPayload` and the packet types. |
 | `src/websocket.test.ts` | The conformance checks of the transport `NodeWebSocket`: the handshake, the frames, the heartbeat and the packet types. It also has the checks of the upgrade from HTTP long-polling. |
 | `src/findings.test.ts` | The checks that show known faults of `engine.io-client` 6.6.8. Each check is `it.fails`. |
+| `src/generated.ts` | The generated inputs that each suite uses: texts, bytes, the cuts of a stream, and a seed from a name. |
+| `src/generated.test.ts` | The generated packets of Engine.IO in the two directions, and the checks of `src/generated.ts`. |
 | `src/faults.test.ts` | The checks behind a fault proxy. The plan of each check is data with a seed. |
 | `src/load.test.ts` | The checks under a load schedule: many sessions, and many messages of one session. |
 | `src/index.test.ts` | A check with no server: each check of `src/index.ts` has a test, and each test names its rules. |

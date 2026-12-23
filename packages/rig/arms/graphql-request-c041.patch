@@ -1,0 +1,55 @@
+diff --git a/src/legacy/classes/GraphQLClient.ts b/src/legacy/classes/GraphQLClient.ts
+index c2d0c8e..3643417 100644
+--- a/src/legacy/classes/GraphQLClient.ts
++++ b/src/legacy/classes/GraphQLClient.ts
+@@ -253,13 +253,12 @@ export class GraphQLClient {
+   setHeader(key: string, value: string): this {
+     const { headers } = this.requestConfig
+ 
+-    if (headers) {
+-      // todo what if headers is in nested array form... ?
+-      // @ts-expect-error todo
+-      headers[key] = value
+-    } else {
+-      this.requestConfig.headers = { [key]: value }
+-    }
++    // The headers can be a plain object, a Headers instance, an array of pairs, or a function that gives one of them.
++    const withHeader = (current?: HeadersInit): Record<string, string> => ({
++      ...HeadersInitToPlainObject(current),
++      ...HeadersInitToPlainObject({ [key]: value }),
++    })
++    this.requestConfig.headers = typeof headers === `function` ? () => withHeader(headers()) : withHeader(headers)
+ 
+     return this
+   }
+diff --git a/src/lib/prelude.ts b/src/lib/prelude.ts
+index a3ebb24..0c2bb8e 100644
+--- a/src/lib/prelude.ts
++++ b/src/lib/prelude.ts
+@@ -13,6 +13,10 @@ export type MaybeLazy<T> = T | (() => T)
+ 
+ export const zip = <A, B>(a: A[], b: B[]): [A, B | undefined][] => a.map((k, i) => [k, b[i]])
+ 
++/**
++ * Give the headers as a plain object with lower case names. HTTP header names are case-insensitive, so a merge of two
++ * results replaces a header of the same name in any case.
++ */
+ export const HeadersInitToPlainObject = (headers?: HeadersInit): Record<string, string> => {
+   let oHeaders: Record<string, string> = {}
+ 
+@@ -21,11 +25,13 @@ export const HeadersInitToPlainObject = (headers?: HeadersInit): Record<string,
+   } else if (Array.isArray(headers)) {
+     headers.forEach(([name, value]) => {
+       if (name && value !== undefined) {
+-        oHeaders[name] = value
++        oHeaders[name.toLowerCase()] = value
+       }
+     })
+   } else if (headers) {
+-    oHeaders = headers
++    for (const [name, value] of Object.entries(headers)) {
++      oHeaders[name.toLowerCase()] = value
++    }
+   }
+ 
+   return oHeaders

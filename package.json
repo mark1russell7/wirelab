@@ -42,6 +42,36 @@
   },
   "conventions": {
     "rules": {
+      "no-console": {
+        "baseline": 0,
+        "failFrom": "2026-12-23",
+        "skip": [
+          "**/*.d.ts",
+          "**/*.test.*",
+          "**/*.spec.*",
+          "**/*.e2e.*",
+          "**/*.probe.ts",
+          "**/test/**",
+          "**/tests/**",
+          "**/__tests__/**",
+          "**/e2e/**",
+          "**/fixture/**",
+          "**/fixtures/**",
+          "**/script/**",
+          "**/scripts/**",
+          "**/bin/**",
+          "**/tools/**",
+          "**/bench/**",
+          "**/benches/**",
+          "**/benchmark/**",
+          "**/benchmarks/**",
+          "**/example/**",
+          "**/examples/**",
+          "**/demo/**",
+          "repros/**"
+        ],
+        "reason": "The first 22 globs are the default of the rule. The folder repros has standalone programs for the maintainers of other projects. Such a program runs with only its own package, so it cannot import our printer. Its text is the record of what we sent."
+      },
       "gate-trigger": {
         "allow": [
           "suite-mqtt.yml",
@@ -52,9 +82,10 @@
           "suite-graphql-http.yml",
           "transports.yml",
           "rig.yml",
+          "rig-suites.yml",
           "suite-connect.yml"
         ],
-        "reason": "The suites of MQTT, Engine.IO, SockJS, Socket.IO, Autobahn, GraphQL over HTTP and Connect are not gates. They find faults of the clients, and their it.fails tests record them. They run only when a suite changes, each week and on a manual start. The probes of the bug-class rig are not a gate: they find the faults of a class in the clients again. They run when the rig changes, each week and on a manual start. The transport scan is not a gate: it writes data. It runs when the scan changes, each week and on a manual start."
+        "reason": "The suites of MQTT, Engine.IO, SockJS, Socket.IO, Autobahn, GraphQL over HTTP and Connect are not gates. They find faults of the clients, and their it.fails tests record them. They run only when a suite changes, each week and on a manual start. The probes of the bug-class rig are not a gate: they find the faults of a class in the clients again. They run when the rig changes, each week and on a manual start. The runs of upstream test suites (rig-suites.yml) are the same: they find a suite that hides a failure. The transport scan is not a gate: it writes data. It runs when the scan changes, each week and on a manual start."
       },
       "typed-scripts": {
         "generated": [
@@ -101,6 +132,7 @@
           "repros/hls.js/F0131/tsconfig.json",
           "repros/hls.js/F0132/tsconfig.json",
           "repros/hls.js/F0133/tsconfig.json",
+          "repros/json-rpc-2.0/F0260/tsconfig.json",
           "repros/mqtt/F0082/tsconfig.json",
           "repros/mqtt/F0083/tsconfig.json",
           "repros/mqtt/F0084/tsconfig.json",
@@ -122,6 +154,7 @@
           "repros/mqtt/F0121/tsconfig.json",
           "repros/mqtt/F0122/tsconfig.json",
           "repros/mqtt/F0123/tsconfig.json",
+          "repros/mqtt/F0266/tsconfig.json",
           "repros/partysocket/F0037/tsconfig.json",
           "repros/partysocket/F0038/tsconfig.json",
           "repros/partysocket/F0039/tsconfig.json",

@@ -27,8 +27,8 @@ function expectSound(results: readonly ValueResult[]): void {
 }
 
 /** This function gives a PUBLISH of the topic `t` with the QoS `qos` and the fields `fields`, for the spec checker. */
-const publish = (qos: 0 | 1, fields: { readonly dup?: boolean; readonly topicAlias?: number; readonly subscriptionIdentifier?: number } = {}) => ({
-  topic: "t",
+const publish = (qos: 0 | 1, fields: { readonly topic?: string; readonly dup?: boolean; readonly topicAlias?: number; readonly subscriptionIdentifier?: number } = {}) => ({
+  topic: fields.topic ?? "t",
   qos,
   dup: fields.dup ?? false,
   properties: {
@@ -97,6 +97,8 @@ describe("the reference checkers of C029", () => {
 
   it("find each broken rule of a PUBLISH, in the order of the spec", () => {
     expect(publishBreaks(publish(0, { dup: true }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.1-2"]);
+    expect(publishBreaks(publish(0, { topic: "a/+/b" }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-2"]);
+    expect(publishBreaks(publish(1, { topic: "a/#" }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-2"]);
     expect(publishBreaks(publish(0, { topicAlias: 0 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-8"]);
     expect(publishBreaks(publish(1, { topicAlias: ALIAS_MAXIMUM + 1 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-9"]);
     expect(publishBreaks(publish(1, { subscriptionIdentifier: 5 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.4-6"]);
