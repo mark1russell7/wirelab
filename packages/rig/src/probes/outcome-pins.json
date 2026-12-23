@@ -1761,11 +1761,37 @@
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error Error: Cannot decode name (bad label)"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       }
     ],
     "c018-frame-bounds": [
