@@ -2746,6 +2746,332 @@
       {
         "line": "connect-web/grpc-web-stream | 2 data frames and no end marker",
         "outcome": "error Unknown: [unknown] missing trailer"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error DataLoss: missing trailers"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-status 0 and no message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 0 in the headers and an empty body",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: 2 messages, then a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: unary call received 2nd message"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 8 in the headers, then a trailer frame with grpc-status 9",
+        "outcome": "error ResourceExhausted: RESOURCE_EXHAUSTED"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: HTTP 200 with the content type image/jpeg and an empty body",
+        "outcome": "error Internal: unexpected response content type: image/jpeg"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding foo, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding identity, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
       }
     ],
     "c035-strings": [
