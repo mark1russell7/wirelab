@@ -238,30 +238,52 @@ export const FINDING_CLASSES: string = `${CATALOG_DATA}finding-classes.json`;
  * undefined when a file can read any table. One cause is an import of a value of `@wirelab/catalog` other than
  * `catalog`. A different use of `catalog` or of the type `Catalog` is the other cause. A destructure, a call with `catalog` and a parameter of the
  * type `Catalog` can read a table with no text `catalog.` in the file. The tables come from the code, so a new read
- * of an arm changes them.
+ * of an arm changes them. A caller that examines many closures gives `tablesOf`, so that it scans each file one time.
  */
-export function catalogTables(texts: ReadonlyMap<string, string>, paths: Iterable<string>): Set<string> | undefined {
+export function catalogTables(
+  texts: ReadonlyMap<string, string>,
+  paths: Iterable<string>,
+  tablesOf: (path: string) => ReadonlySet<string> | undefined = (path) => fileTables(path, texts.get(path) ?? ""),
+): Set<string> | undefined {
   const tables = new Set<string>();
   for (const path of paths) {
-    const text = texts.get(path) ?? "";
-    // A read by path or an import of a subpath of the package can read any data file with no `catalog`.
-    if (/catalog\/src\/data|@wirelab\/catalog\//.test(text)) return undefined;
-    // A relative JSON import can resolve into the data of the catalog.
-    for (const match of text.matchAll(/\bfrom\s*["'](\.{1,2}\/[^"']*\.json)["']/g)) {
-      if (posix.join(posix.dirname(path), match[1] ?? "").startsWith(CATALOG_DATA)) return undefined;
-    }
-    if (/\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
-    for (const match of text.matchAll(/\bimport\s*(type\s+)?\{([^}]*)\}\s*from\s*"@wirelab\/catalog"/g)) {
-      if (match[1] !== undefined) continue;
-      const names = (match[2] ?? "").split(",").map((name) => name.trim());
-      if (names.some((name) => name !== "" && name !== "catalog" && !name.startsWith("type "))) return undefined;
-    }
-    const code = codeOf(text);
-    // A name after one dot is a member of another value. A name after the three dots of a spread is the value itself.
-    if (/(?<![\w$])(?<![^.]\.)catalog\b(?!\s*\??\.\s*[A-Za-z_$])/.test(code) || /(?<![\w$])(?<![^.]\.)Catalog\b/.test(code)) return undefined;
-    for (const match of code.matchAll(/(?<![\w$])(?<![^.]\.)catalog\s*\??\.\s*([A-Za-z_$][\w$]*)/g)) if (match[1] !== undefined) tables.add(match[1]);
+    const own = tablesOf(path);
+    if (own === undefined) return undefined;
+    for (const table of own) tables.add(table);
   }
   return tables;
+}
+
+/** This function gives the tables that the source file `path` with the text `text` reads, or undefined when it can read any table. */
+function fileTables(path: string, text: string): Set<string> | undefined {
+  const tables = new Set<string>();
+  // A read by path or an import of a subpath of the package can read any data file with no `catalog`.
+  if (/catalog\/src\/data|@wirelab\/catalog\//.test(text)) return undefined;
+  // A relative JSON import can resolve into the data of the catalog.
+  for (const match of text.matchAll(/\bfrom\s*["'](\.{1,2}\/[^"']*\.json)["']/g)) {
+    if (posix.join(posix.dirname(path), match[1] ?? "").startsWith(CATALOG_DATA)) return undefined;
+  }
+  if (/\bimport\s*\*\s*as\s+[\w$]+\s+from\s*"@wirelab\/catalog"/.test(text)) return undefined;
+  for (const match of text.matchAll(/\bimport\s*(type\s+)?\{([^}]*)\}\s*from\s*"@wirelab\/catalog"/g)) {
+    if (match[1] !== undefined) continue;
+    const names = (match[2] ?? "").split(",").map((name) => name.trim());
+    if (names.some((name) => name !== "" && name !== "catalog" && !name.startsWith("type "))) return undefined;
+  }
+  const code = codeOf(text);
+  // A name after one dot is a member of another value. A name after the three dots of a spread is the value itself.
+  if (/(?<![\w$])(?<![^.]\.)catalog\b(?!\s*\??\.\s*[A-Za-z_$])/.test(code) || /(?<![\w$])(?<![^.]\.)Catalog\b/.test(code)) return undefined;
+  for (const match of code.matchAll(/(?<![\w$])(?<![^.]\.)catalog\s*\??\.\s*([A-Za-z_$][\w$]*)/g)) if (match[1] !== undefined) tables.add(match[1]);
+  return tables;
+}
+
+/** This function gives `work` with a memory: a second call with the same key gives the first result. */
+function remember<T>(work: (key: string) => T): (key: string) => T {
+  const known = new Map<string, { readonly value: T }>();
+  return (key) => {
+    const entry = known.get(key) ?? { value: work(key) };
+    known.set(key, entry);
+    return entry.value;
+  };
 }
 
 /**
@@ -565,18 +587,11 @@ export function armReach(input: ReachInput): Map<string, string[]> {
   const reach = new Map<string, string[]>(arms.map((arm) => [arm.id, []]));
   // The source files whose code names each name, found once for all arms. A path outside the rig counts when the closure
   // of the arm has one of these files (`namesPath`). A search of the code of each closure costs more with each arm.
-  const codes = new Map<string, string>();
-  const codeOfFile = (path: string): string => {
-    const code = codes.get(path) ?? codeOfPaths(texts, [path]);
-    codes.set(path, code);
-    return code;
-  };
-  const namers = new Map<string, string[]>();
-  const namersOf = (name: string): string[] => {
-    const paths = namers.get(name) ?? [...texts.keys()].filter((path) => codeOfFile(path).includes(name));
-    namers.set(name, paths);
-    return paths;
-  };
+  const codeOfFile = remember((path) => codeOfPaths(texts, [path]));
+  const namersOf = remember((name) => [...texts.keys()].filter((path) => codeOfFile(path).includes(name)));
+  // The scan of a file does not change with the arm or with the changed path, so each file and each closure has one scan.
+  const tablesOf = remember((path) => fileTables(path, texts.get(path) ?? ""));
+  const tablesOfArm = remember((id) => catalogTables(texts, closures.get(id) ?? [], tablesOf));
   const add = (arm: Arm, path: string): void => {
     reach.get(arm.id)?.push(path);
   };
@@ -602,7 +617,7 @@ export function armReach(input: ReachInput): Map<string, string[]> {
     } else if (catalog !== undefined && path.startsWith(CATALOG_DATA) && path.endsWith(".json")) {
       const classes = changedClasses(path, catalog);
       for (const arm of arms) {
-        const tables = catalogTables(texts, closures.get(arm.id) ?? []);
+        const tables = tablesOfArm(arm.id);
         if (tables !== undefined && !tables.has(tableOf(path))) continue;
         if (classes === undefined || classes.has(arm.class)) add(arm, path);
       }

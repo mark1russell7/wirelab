@@ -659,6 +659,25 @@ describe("the arm jobs of a change", () => {
     expect([`${RIG}/package.json`, "packages/suite-sockjs/package.json", "packages/suite-mqtt/src/index.ts"].filter((path) => installOnly(path, workspace))).toEqual([]);
   });
 
+  it("read each source file a fixed number of times for each count of catalog files", () => {
+    // A scan of the closure of each arm for each catalog file made the plan slow, so the count must not grow.
+    const readsOf = (files: number): number => {
+      let reads = 0;
+      class CountedTexts extends Map<string, string> {
+        override get(path: string): string | undefined {
+          reads += 1;
+          return super.get(path);
+        }
+      }
+      const paths = [...Array(files).keys()].map((index) => `${CATALOG_DATA}table-${String(index)}.json`);
+      armReach({ arms: ARMS, baseArms: ARMS, changed: paths, texts: new CountedTexts(texts), catalog: { before: new Map(), after: new Map() } });
+      return reads;
+    };
+    expect(readsOf(1)).toBeGreaterThan(0);
+    expect(readsOf(4)).toBe(readsOf(1));
+    expect(readsOf(1)).toBeLessThanOrEqual(2 * texts.size);
+  });
+
   it("come from the plan of the workflow, and a smoke run keeps no stamp of a pass", () => {
     const workflow = readFileSync(`${root}${RIG_WORKFLOW}`, "utf8");
     expect(workflow).toContain('\n          node packages/rig/src/arm-plan.ts "$base" >> "$GITHUB_OUTPUT"\n');
