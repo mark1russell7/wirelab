@@ -116,7 +116,7 @@ describe.skipIf(!!process.env.GITHUB_ACTIONS)("Edge Cases - RetryCount", () => {
 const OTHER_PORTS = `const WIRE_PORT = 50145;
 wss = new WebSocketServer({ port: WIRE_PORT }, () => resolve());
 stallServer.listen(0, () => {});
-server.listen(50170);
+server.listen(50170); // test-ports: the text of a sample, no server starts
 const options = { port: someOption.value };
 `;
 
