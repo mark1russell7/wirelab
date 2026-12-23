@@ -17,7 +17,7 @@ const WAIT_MS = 4_000;
  * The scripts of the native `WebSocket`. Each one is a peer script of a case, and the native events of the script are
  * the reference of the case.
  */
-export type Script = "close-bye" | "close-empty" | "peer-close" | "peer-drop" | "close-connecting" | "close-closing";
+export type Script = "close-bye" | "close-empty" | "close-bare" | "peer-close" | "peer-drop" | "close-connecting" | "close-closing";
 
 /**
  * The events of the native `WebSocket` of Node.js for each script. The test of the probe starts each script on the
@@ -28,6 +28,8 @@ export const NATIVE_EVENTS: Readonly<Record<Script, readonly string[]>> = {
   "close-bye": ["open", 'close 1000 "bye" clean=true'],
   // A close frame with no reason gives the reason "" to the close event.
   "close-empty": ["open", 'close 1000 "" clean=true'],
+  // close() with no code sends a close frame with no body. The reply has no code, so the close event has the code 1005.
+  "close-bare": ["open", 'close 1005 "" clean=true'],
   // The close frame of the peer gives its code and its reason to the close event.
   "peer-close": ["open", 'close 4000 "bye" clean=true'],
   // A connection that ends with no close frame is not clean: an error event, then close 1006 (RFC 6455, section 7.1.5).
@@ -141,6 +143,7 @@ const peerStepOf = (script: Script): PeerStep => (script === "peer-close" ? "clo
 function openStep(script: Script, socket: Scripted, events: string[]): void {
   if (script === "close-bye") socket.close(1000, "bye");
   else if (script === "close-empty") socket.close(1000);
+  else if (script === "close-bare") socket.close();
   else if (script === "close-closing") {
     socket.close();
     if (socket.readyState === 2) events.push("closing");
@@ -167,14 +170,20 @@ export function nativeEvents(script: Script): Promise<readonly string[]> {
   });
 }
 
+/** The `partysocket` scripts that call close() while the client has no inner socket for its next connection. */
+type EarlyScript = "close-first-tick" | "close-url-pending";
+
 /**
  * The scripts of a `partysocket` case. The script `close-first-tick` calls close() after the constructor, and the
- * script `close-url-pending` calls close() while the URL provider is pending. Both scripts compare with `close-connecting`.
+ * script `close-url-pending` calls close() while the URL provider is pending. The script `close-in-wait` calls close()
+ * after the first connection dropped, in the wait before the next connection. The script `close-connecting` calls
+ * close() while the inner socket connects. These four scripts compare with `close-connecting` of the native `WebSocket`.
  */
-export type PartyScript = Exclude<Script, "close-connecting" | "close-closing"> | "close-first-tick" | "close-url-pending";
+export type PartyScript = Exclude<Script, "close-bare" | "close-closing"> | EarlyScript | "close-in-wait";
 
 /** This function gives the native script of a `partysocket` script. */
-export const nativeScriptOf = (script: PartyScript): Script => (script === "close-first-tick" || script === "close-url-pending" ? "close-connecting" : script);
+export const nativeScriptOf = (script: PartyScript): Script =>
+  script === "close-first-tick" || script === "close-url-pending" || script === "close-in-wait" ? "close-connecting" : script;
 
 /** The class `ReconnectingWebSocket` of `partysocket/ws`. A worker gives the class that it loaded with its own globals. */
 export type PartyClass = typeof ReconnectingWebSocket;
@@ -196,7 +205,7 @@ export type TerminalWorkerMessage = { readonly kind: "events"; readonly events: 
  * when the client asks for the URL. After the URL, the connect chain of the client has only promise steps. Thus they
  * all end before the next timer, and the close() cleared each timer of the client. So no event comes after that timer.
  */
-async function closeBeforeSocket(Client: PartyClass, script: "close-first-tick" | "close-url-pending", peer: Peer): Promise<readonly string[]> {
+async function closeBeforeSocket(Client: PartyClass, script: EarlyScript, peer: Peer): Promise<readonly string[]> {
   const events: string[] = [];
   let asked = false;
   let give: (url: string) => void = () => undefined;
@@ -224,14 +233,59 @@ async function closeBeforeSocket(Client: PartyClass, script: "close-first-tick" 
   return events.length === 0 ? ["none"] : [...events];
 }
 
+/** The wait of `partysocket` before its next connection, in milliseconds. The case ends before this wait ends. */
+const RETRY_WAIT_MS = 1_000;
+
+/**
+ * This function calls close() in the wait before the second connection, and gives the events after that close(). The peer
+ * drops the first connection, so the client gives a close event and starts its wait. The client then has no socket for
+ * its next connection. The close() dispatches its event in the same call, or not at all, so one tick is sufficient.
+ */
+function closeInWait(Client: PartyClass): Promise<readonly string[]> {
+  return withPeer("drop", async (peer) => {
+    const events: string[] = [];
+    const socket = new Client(peer.url, [], { minReconnectionDelay: RETRY_WAIT_MS, maxReconnectionDelay: RETRY_WAIT_MS });
+    record(socket, events);
+    socket.addEventListener("open", () => socket.send("ping"));
+    try {
+      await until("the events of the dropped connection", () => events.some(isClose) && events.includes("error"), WAIT_MS);
+      const before = events.length;
+      socket.close();
+      await tick(0);
+      if (peer.connections() !== 1) throw new Error(`The peer got ${String(peer.connections())} connections before the close(), not 1.`);
+      return events.length === before ? ["none"] : events.slice(before);
+    } finally {
+      socket.close();
+    }
+  });
+}
+
+/**
+ * This function calls close() while the inner socket connects, and gives the events. The client puts its URL into the
+ * property `url` when the inner socket exists. The events come in the call of close(), or at the end of the inner socket.
+ */
+async function closeWhileConnecting(Client: PartyClass, peer: Peer): Promise<readonly string[]> {
+  const events: string[] = [];
+  const socket = new Client(peer.url, [], { maxRetries: 0 });
+  record(socket, events);
+  // Each step of the connect chain is a promise step or a timer of 0 ms. Thus a tick is sufficient to see the new socket.
+  for (let ticks = 0; socket.url === "" && ticks < 20; ticks += 1) await tick(0);
+  if (socket.readyState !== 0 || socket.url === "") throw new Error(`The inner socket does not connect. The readyState is ${String(socket.readyState)}.`);
+  socket.close();
+  await until("the close event of the client", () => events.some(isClose), WAIT_MS);
+  return [...events];
+}
+
 /**
  * This function starts `script` on a `ReconnectingWebSocket` of `Client` with `maxRetries` 0, and gives the events of
  * its listeners. The function reads the events after the close event and after the end of the connection at the peer.
  * With `maxRetries` 0, the client then makes no new connection.
  */
 export function partysocketEvents(Client: PartyClass, script: PartyScript): Promise<readonly string[]> {
+  if (script === "close-in-wait") return closeInWait(Client);
   return withPeer(peerStepOf(nativeScriptOf(script)), async (peer) => {
     if (script === "close-first-tick" || script === "close-url-pending") return closeBeforeSocket(Client, script, peer);
+    if (script === "close-connecting") return closeWhileConnecting(Client, peer);
     const events: string[] = [];
     const socket = new Client(peer.url, [], { maxRetries: 0 });
     record(socket, events);

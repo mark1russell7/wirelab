@@ -3,12 +3,16 @@
  * of gRPC-web holds its fields as lines of HTTP/1 headers, and HTTP header names are case-insensitive. Thus a client
  * must read `Grpc-Status` as `grpc-status`, and must give a trailer `X-Trailer` to a caller that asks for `x-trailer`.
  * Each case has a control with the same fields in lower case.
+ *
+ * The second part of the probe is the merge of request headers. A client has headers of its own, and a call adds or
+ * replaces a header. The peer must read the header of the call and each other header of the client.
  */
 import { concatBytes } from "../cuts.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import type { Outcome, Verdict } from "../outcome.ts";
-import type { ReplyTarget } from "../targets/target.ts";
+import type { ReplyTarget, ValueTarget } from "../targets/target.ts";
 import { expectCode, expectTrailer, replyLine, runReplyCases, type ReplyCase, type ReplyResult } from "./replies.ts";
+import { refusedOrExact, runValueCases, valueLines, type ValueResult } from "./values.ts";
 
 /** The id of the class of this probe. */
 export const CLASS_ID = "C041";
@@ -92,4 +96,26 @@ export function knownFailLines(ids: readonly string[]): string[] {
 /** This function starts the probe on `targets` and gives each result. */
 export function runProbe(targets: readonly ReplyTarget[]): Promise<ReplyResult[]> {
   return runReplyCases(cases(), targets);
+}
+
+/**
+ * This function gives the finding of a header merge case that fails on the releases of the rig, by the target of its
+ * line. `rpc()` of `@supabase/postgrest-js` 2.119.2 replaces the header `Prefer` of the client (F0174). `setHeader()`
+ * of `graphql-request` 7.4.0 has an effect only on a plain object (F0180). Its merge of the client headers and the
+ * request headers compares the names with their case (F0181).
+ */
+export const MERGE_FINDINGS: Readonly<Record<string, string>> = {
+  "postgrest-js/prefer-merge": "F0174",
+  "graphql-request/set-header": "F0180",
+  "graphql-request/request-header": "F0181",
+};
+
+/** This function gives the line of each known fail of the header merge targets `targets`: each case that is not a control. */
+export function knownMergeFailLines(targets: readonly ValueTarget[]): string[] {
+  return targets.filter((one) => MERGE_FINDINGS[one.id] !== undefined).flatMap((one) => valueLines([one], (value) => value.control !== true));
+}
+
+/** This function starts the header merge cases of `targets` and gives each result. A refusal of the headers is a pass. */
+export function runMergeProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]> {
+  return runValueCases(CLASS_ID, targets, refusedOrExact);
 }

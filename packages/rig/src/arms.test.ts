@@ -7,24 +7,30 @@ import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
+import { inputWriteTargets } from "./targets/input-writes.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
 import { connectWebTargets } from "./targets/connect-web.ts";
 import { drainTargets } from "./targets/drain-targets.ts";
 import { escapeTargets } from "./targets/escape-targets.ts";
 import { graphqlWsTargets } from "./targets/graphql-ws.ts";
+import { headerMergeTargets } from "./targets/header-merges.ts";
 import { keyTargets } from "./targets/key-targets.ts";
 import { lifecycleTargets } from "./targets/lifecycle-targets.ts";
 import { optionFormTargets } from "./targets/option-forms.ts";
 import { rangeTargets } from "./targets/range-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
 import { roundTripTargets } from "./targets/round-trip.ts";
+import { protoKeyTargets } from "./targets/proto-keys.ts";
+import { reservedFieldTargets } from "./targets/reserved-fields.ts";
 import { bsonEjsonTarget } from "./targets/scalar-bson.ts";
 import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
 import { stompSessionTarget } from "./targets/stompjs-session.ts";
+import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 
@@ -56,6 +62,12 @@ const ids = [
   bsonEjsonTarget,
   ...roundTripTargets,
   ...optionFormTargets,
+  ...inputWriteTargets,
+  ...headerMergeTargets,
+  ...protoKeyTargets("memory"),
+  ...reservedFieldTargets,
+  ...terminalEventTargets,
+  ...utf8DecoderTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {

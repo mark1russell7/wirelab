@@ -926,6 +926,24 @@
       {
         "line": "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK",
         "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "graphql-ws/app-functions | a subscription whose url function rejects",
+        "outcome": "pending (no outcome in 1000 ms)"
+      },
+      {
+        "line": "graphql-ws/app-functions | a new subscription after the url function rejected one time",
+        "outcome": "pending (no outcome in 1000 ms)"
+      }
+    ],
+    "c008-browser": [
+      {
+        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
+        "outcome": "not settled (no outcome in 12000 ms), no escape"
+      },
+      {
+        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
       }
     ],
     "c008-container": [
@@ -988,6 +1006,22 @@
         "outcome": "not settled (no outcome in 3000 ms), unhandledRejection TypeError: terminated"
       },
       {
+        "line": "engine.io-client/webtransport-streams | a session that the peer refuses",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: The peer refused the session."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a session that ends before the client has its stream",
+        "outcome": "settled (error event: webtransport error), unhandledRejection InvalidStateError: The session is closed."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a stream that the peer stops before the open packet",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream. | unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a message on a stream that the peer stopped",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
         "line": "pusher-js/socket | a pusher:error with the code null",
         "outcome": "not settled (no outcome in 3000 ms), no escape"
       },
@@ -1042,16 +1076,6 @@
       {
         "line": "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read",
         "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
-      }
-    ],
-    "c008-browser": [
-      {
-        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
-        "outcome": "not settled (no outcome in 12000 ms), no escape"
-      },
-      {
-        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
-        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
       }
     ],
     "c009-thrown-values": [
@@ -1170,6 +1194,16 @@
       {
         "line": "@microsoft/signalr/ack-timer | ack timer | stop() and start() before the Ack timer",
         "outcome": "value [\"acks on the new socket 1\"]"
+      }
+    ],
+    "c011-late-peer-events": [
+      {
+        "line": "sockjs-client/fallback-timer | transport timeout | the websocket transport fails after 1 s",
+        "outcome": "value [\"close 2000 All transports failed\"]"
+      },
+      {
+        "line": "aws-amplify/realtime-retry | close event | the peer closes the timed-out WebSocket after the retry connects",
+        "outcome": "value [\"state changes 1\",\"sessions 1\"]"
       }
     ],
     "c012-container": [
@@ -1438,6 +1472,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1448,6 +1490,18 @@
       {
         "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
@@ -1480,6 +1534,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1490,6 +1552,18 @@
       {
         "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
@@ -1737,11 +1811,37 @@
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error Error: Cannot decode name (bad label)"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       }
     ],
     "c018-frame-bounds": [
@@ -2252,6 +2352,14 @@
     ],
     "c029-container": [
       {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
+      },
+      {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
       },
@@ -2261,6 +2369,14 @@
       }
     ],
     "c029-reserved-fields": [
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
+      },
       {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
@@ -2630,6 +2746,332 @@
       {
         "line": "connect-web/grpc-web-stream | 2 data frames and no end marker",
         "outcome": "error Unknown: [unknown] missing trailer"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error DataLoss: missing trailers"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-status 0 and no message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 0 in the headers and an empty body",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: 2 messages, then a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: unary call received 2nd message"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 8 in the headers, then a trailer frame with grpc-status 9",
+        "outcome": "error ResourceExhausted: RESOURCE_EXHAUSTED"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: HTTP 200 with the content type image/jpeg and an empty body",
+        "outcome": "error Internal: unexpected response content type: image/jpeg"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding foo, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding identity, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
       }
     ],
     "c035-strings": [
@@ -2878,6 +3320,60 @@
       {
         "line": "protobuf-ts/grpc-web-stream | one message and the trailer frame grpc-status, X-Trailer",
         "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      }
+    ],
+    "c041-header-merges": [
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as Headers instance",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as array",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as function",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request Authorization as Headers instance",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as array",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as Headers instance | request Authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as array | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as function | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
       }
     ],
     "c042-container": [
@@ -3296,6 +3792,26 @@
       {
         "line": "phoenix/presence | state object | syncDiff of a plain state",
         "outcome": "value [\"input changed\",\"result a new object\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | encode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | streamEncode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "mqtt/connect | options object | connect with only options",
+        "outcome": "value [\"one client id\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | the options of a channel",
+        "outcome": "value [\"realtime:room\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | frozen options of a channel",
+        "outcome": "error TypeError: Cannot assign to read only property 'config' of object '#<Object>'"
       }
     ],
     "c053-codecs": [
@@ -3408,6 +3924,16 @@
       {
         "line": "partysocket/test-ports | files in parallel | src/tests at 886022d (partysocket@1.3.0)",
         "outcome": "value [\"port 50136: edge-cases.test.ts, integration.test.ts\"]"
+      }
+    ],
+    "c055-suite-mqtt-release": [
+      {
+        "line": "mqtt/suite-runs | last test of a file | all files | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: the added failure is lost\",\"client_mqtt5.ts: the added failure is lost\",\"secure_client.ts: the added failure is lost\",\"unique_message_id_provider_client.ts: the added failure is lost\",\"websocket_client.ts: the added failure is lost\"]"
+      },
+      {
+        "line": "mqtt/suite-runs | last test of a file | one file | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: exit code 0, the added failure is lost\",\"client_mqtt5.ts: exit code 0, the added failure is lost\",\"secure_client.ts: exit code 0, the added failure is lost\",\"unique_message_id_provider_client.ts: exit code 0, the added failure is lost\",\"websocket_client.ts: exit code 0, the added failure is lost\"]"
       }
     ],
     "c056-strict-layouts": [

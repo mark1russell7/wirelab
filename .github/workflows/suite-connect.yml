@@ -10,7 +10,7 @@ on:
       - .github/workflows/suite-connect.yml
   # A person starts a run: gh workflow run suite-connect.yml
   workflow_dispatch:
-  # Each week, so that a new release of a client in the range of package.json gets a run
+  # Each week, so that a change of the runner or of its Node.js version gets a run
   schedule:
     - cron: "12 6 * * 1"
 

@@ -231,6 +231,8 @@ export interface LifecycleObservation {
   readonly peerSessions: number;
   /** A send of the application after the call reached the peer. Only a cell with a send gives it. */
   readonly delivered?: boolean | undefined;
+  /** The states that the client itself reports, in their order. Only a cell of C011 gives them. */
+  readonly reported?: readonly string[] | undefined;
 }
 
 /**

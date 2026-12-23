@@ -8,10 +8,12 @@ on:
   pull_request:
     paths:
       - packages/suite-sockjs/**
+      # The browser mode and its scripted servers are in this package
+      - packages/suite-engineio/**
       - .github/workflows/suite-sockjs.yml
   # A person starts a run: gh workflow run suite-sockjs.yml
   workflow_dispatch:
-  # Each week, so that a new release of sockjs-client in the range of package.json gets a run
+  # Each week, so that a change of the runner or of its Node.js version gets a run
   schedule:
     - cron: "48 6 * * 1"
 
@@ -55,5 +57,46 @@ jobs:
         with:
           name: suite-sockjs
           path: ${{ runner.temp }}/suite-sockjs-report.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The same checks in a page of each browser. The client uses the transports of the browser.
+  browser:
+    name: browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - name: Set the path of the report
+        run: echo "REPORT=$RUNNER_TEMP/suite-sockjs-browser-report.json" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/setup-playwright@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        with:
+          browsers: ${{ matrix.browser }}
+          command: pnpm --filter @wirelab/suite-sockjs exec playwright
+      - name: Run the suite in the browser
+        working-directory: packages/suite-sockjs
+        env:
+          SUITE_SOCKJS: "1"
+          SUITE_BROWSER: ${{ matrix.browser }}
+        run: pnpm exec vitest run --reporter=default --reporter=json --outputFile.json="$REPORT"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-sockjs-${{ matrix.browser }}
+          path: ${{ runner.temp }}/suite-sockjs-browser-report.json
           if-no-files-found: warn
           retention-days: 30

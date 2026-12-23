@@ -1,0 +1,128 @@
+diff --git a/packages/partysocket/src/ws.ts b/packages/partysocket/src/ws.ts
+index 7df3bcb..bc80f60 100644
+--- a/packages/partysocket/src/ws.ts
++++ b/packages/partysocket/src/ws.ts
+@@ -37,10 +37,11 @@ export class CloseEvent extends Event {
+   public reason: string;
+   public wasClean = true;
+   // oxlint-disable-next-line no-explicit-any
+-  constructor(code = 1000, reason = "", target: any) {
++  constructor(code = 1000, reason = "", target: any, wasClean = true) {
+     super("close", target);
+     this.code = code;
+     this.reason = reason;
++    this.wasClean = wasClean;
+   }
+ }
+ export interface WebSocketEventMap {
+@@ -63,6 +64,11 @@ function assert(condition: unknown, msg?: string): asserts condition {
+ }
+ 
+ function cloneEventBrowser(e: Event) {
++  // the own events of this module do not take the arguments of a DOM event
++  if (e instanceof CloseEvent) {
++    return new CloseEvent(e.code, e.reason, e, e.wasClean);
++  }
++  if (e instanceof ErrorEvent) return new ErrorEvent(e.error, e);
+   // oxlint-disable-next-line no-explicit-any
+   return new (e as any).constructor(e.type, e) as Event;
+ }
+@@ -74,14 +80,8 @@ function cloneEventNode(e: Event) {
+   }
+ 
+   if ("code" in e || "reason" in e) {
+-    const evt = new CloseEvent(
+-      // @ts-expect-error we need to fix event/listener types
+-      (e.code || 1999) as number,
+-      // @ts-expect-error we need to fix event/listener types
+-      (e.reason || "unknown reason") as string,
+-      e
+-    );
+-    return evt;
++    const { code, reason, wasClean } = e as CloseEvent;
++    return new CloseEvent(code ?? 1999, reason ?? "", e, wasClean ?? true);
+   }
+ 
+   if ("error" in e) {
+@@ -338,13 +338,27 @@ export default class ReconnectingWebSocket extends (EventTarget as TypedEventTar
+    * listeners were removed and go unobserved entirely.
+    */
+   public close(code = 1000, reason?: string) {
++    const firstClose = !this._closeCalled;
+     this._closeCalled = true;
+     this._shouldReconnect = false;
+     this._clearTimeouts();
++    if (firstClose && this._connectLock) {
++      // a connection is planned (first tick, URL provider or backoff wait), but its inner socket does not exist yet
++      this._debug("close: a connection is planned");
++      this._failConnection();
++      return;
++    }
+     if (!this._ws) {
+       this._debug("close enqueued: no ws instance");
+       return;
+     }
++    if (this._ws.readyState === this.CONNECTING) {
++      this._debug("close: the connection is not established");
++      this._removeListeners();
++      this._ws.close();
++      this._failConnection();
++      return;
++    }
+     if (
+       this._ws.readyState === this.CLOSED ||
+       this._ws.readyState === this.CLOSING
+@@ -612,6 +626,19 @@ const partysocket = new PartySocket({
+     }
+   }
+ 
++  // The WHATWG steps of a connection that fails: an error event, then a close event with 1006 that is not clean.
++  private _failConnection() {
++    const error = new Events.ErrorEvent(
++      Error("closed before the connection was established"),
++      this
++    );
++    if (this.onerror) {
++      this.onerror(error);
++    }
++    this.dispatchEvent(cloneEvent(error));
++    this._handleClose(new Events.CloseEvent(1006, "", this, false));
++  }
++
+   private _acceptOpen() {
+     this._debug("accept open");
+     this._retryCount = 0;
+@@ -665,6 +692,15 @@ const partysocket = new PartySocket({
+     this._connect();
+   };
+ 
++  // An error event of the inner socket. The close event of that socket follows and starts the next connection.
++  private _handleSocketError = (event: ErrorEvent) => {
++    this._debug("socket error event", event.message);
++    if (this.onerror) {
++      this.onerror(event);
++    }
++    this.dispatchEvent(cloneEvent(event));
++  };
++
+   private _handleClose = (event: CloseEvent) => {
+     this._debug("close event");
+     this._clearTimeouts();
+@@ -695,7 +731,7 @@ const partysocket = new PartySocket({
+     this._ws.removeEventListener("close", this._handleClose);
+     this._ws.removeEventListener("message", this._handleMessage);
+     // @ts-expect-error we need to fix event/listerner types
+-    this._ws.removeEventListener("error", this._handleError);
++    this._ws.removeEventListener("error", this._handleSocketError);
+     // The detached socket can still emit a late error (e.g. "WebSocket was
+     // closed before the connection was established" when it's closed while
+     // CONNECTING). We no longer care about this socket — absorb the event
+@@ -712,7 +748,7 @@ const partysocket = new PartySocket({
+     this._ws.addEventListener("close", this._handleClose);
+     this._ws.addEventListener("message", this._handleMessage);
+     // @ts-expect-error we need to fix event/listener types
+-    this._ws.addEventListener("error", this._handleError);
++    this._ws.addEventListener("error", this._handleSocketError);
+   }
+ 
+   private _clearTimeouts() {

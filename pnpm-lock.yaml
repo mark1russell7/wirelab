@@ -591,6 +591,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      '@wirelab/suite-engineio':
+        specifier: workspace:*
+        version: link:../suite-engineio
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -612,6 +618,12 @@ importers:
       '@grpc/grpc-js':
         specifier: 1.14.7
         version: 1.14.7
+      '@mark1russell7/algebra':
+        specifier: ^0.9.15
+        version: 0.9.18(zod@4.6.7)
+      '@mark1russell7/machines':
+        specifier: ^0.4.11
+        version: 0.4.11(zod@4.6.7)
       '@mark1russell7/text':
         specifier: ^0.0.38
         version: 0.0.38
@@ -643,6 +655,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      '@wirelab/suite-engineio':
+        specifier: workspace:*
+        version: link:../suite-engineio
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -661,6 +679,9 @@ importers:
       '@mark1russell7/rigor-chaos':
         specifier: ^0.3.4
         version: 0.3.6
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.10
+        version: 0.2.10
       '@mark1russell7/rigor-proxy':
         specifier: ^0.4.1
         version: 0.4.3(zod@4.6.7)
@@ -670,6 +691,9 @@ importers:
       engine.io-client:
         specifier: 6.6.8
         version: 6.6.8(bufferutil@4.2.0)(supports-color@7.2.0)(utf-8-validate@5.0.10)
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -704,6 +728,9 @@ importers:
       '@mark1russell7/rigor-testkit':
         specifier: ^0.1.19
         version: 0.1.22(@mark1russell7/rigor-chaos@0.3.6)(@mark1russell7/rigor-generators@0.2.10)(@mark1russell7/rigor-proxy@0.4.3(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(fast-check@4.11.1)
+      '@mark1russell7/text':
+        specifier: ^0.0.38
+        version: 0.0.38
       '@urql/core':
         specifier: 6.0.3
         version: 6.0.3(graphql@16.15.0)
@@ -729,6 +756,12 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      '@wirelab/suite-engineio':
+        specifier: workspace:*
+        version: link:../suite-engineio
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -781,6 +814,9 @@ importers:
       events:
         specifier: 3.3.0
         version: 3.3.0
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -827,6 +863,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -876,6 +915,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.1
       playwright:
         specifier: 1.66.1
         version: 1.66.1
