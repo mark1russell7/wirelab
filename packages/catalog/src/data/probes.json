@@ -63,7 +63,7 @@
     "class": "C011",
     "state": "written",
     "file": "packages/rig/src/probes/c011.ts",
-    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of pusher-js. F0001 and F0110 come again. F0079 does not, because no pod serves during the retry wait (W26-R119). No arm proves it yet (W26-R80)."
+    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of pusher-js. F0001 and F0110 come again. F0079 does not, because no pod serves during the retry wait (W26-R119). At the rung process, the scripted SockJS server and a small AppSync peer add the timer of a failed transport of sockjs-client 1.6.1 (F0096) and the late close of a timed-out WebSocket of aws-amplify 6.22.2 (F0217). The late close passes on aws-amplify 6.22.3 (W26-R128). No arm proves it yet (W26-R80)."
   },
   {
     "class": "C012",

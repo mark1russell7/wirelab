@@ -1172,6 +1172,16 @@
         "outcome": "value [\"acks on the new socket 1\"]"
       }
     ],
+    "c011-late-peer-events": [
+      {
+        "line": "sockjs-client/fallback-timer | transport timeout | the websocket transport fails after 1 s",
+        "outcome": "value [\"close 2000 All transports failed\"]"
+      },
+      {
+        "line": "aws-amplify/realtime-retry | close event | the peer closes the timed-out WebSocket after the retry connects",
+        "outcome": "value [\"state changes 1\",\"sessions 1\"]"
+      }
+    ],
     "c012-container": [
       {
         "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",

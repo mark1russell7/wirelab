@@ -41,10 +41,11 @@ const CONNECTING_STATES = new Set(["Connecting", "ConnectionDisrupted", "Connect
  */
 const stateOf = (state: string): LifecycleState => (OPEN_STATES.has(state) ? "open" : CONNECTING_STATES.has(state) ? "connecting" : "closed");
 
-/** An AppSync peer, its live sessions, and the number of `start_ack` messages that it sent. */
+/** An AppSync peer, its live sessions, its first WebSocket, and the number of `start_ack` messages that it sent. */
 interface Peer {
   readonly peer: ClosablePeer;
   readonly live: Set<WebSocket>;
+  readonly first: () => WebSocket | undefined;
   readonly started: () => number;
 }
 
@@ -58,10 +59,12 @@ const sendTo = (socket: WebSocket, message: object): void => socket.send(JSON.st
 async function startPeer(ackFirst: boolean): Promise<Peer> {
   const live = new Set<WebSocket>();
   let connections = 0;
+  let first: WebSocket | undefined;
   let started = 0;
   const peer = await openWsPeer((socket) => {
     const index = connections;
     connections += 1;
+    first ??= socket;
     live.add(socket);
     socket.on("close", () => live.delete(socket));
     socket.on("message", (data) => {
@@ -73,7 +76,7 @@ async function startPeer(ackFirst: boolean): Promise<Peer> {
       } else if (message.type === "stop") sendTo(socket, { type: "complete", id: message.id });
     });
   });
-  return { peer, live, started: () => started };
+  return { peer, live, first: () => first, started: () => started };
 }
 
 /** A subscription of the client. */
@@ -141,6 +144,40 @@ async function subscribeCell(release: Release, ackFirst: boolean): Promise<Lifec
   }
 }
 
+/** The time in ms for the client to react to the end of its old connection. */
+const LATE_MS = 500;
+
+/**
+ * This function starts one cell of C011: the end of an old WebSocket after the open of the next one. The cell gives the
+ * state that the provider reports before the end of the old WebSocket, and each different state in the time after it.
+ *
+ * When `ackFirst` is false, the first WebSocket gets no `connection_ack` in 15 s, and the provider opens a second one.
+ * Then the peer closes the first WebSocket. When `ackFirst` is true, the peer closes the first WebSocket while it is the
+ * connection in use, and the provider opens a second one. Then the old connection has no late event.
+ */
+async function lateCloseCell(release: Release, ackFirst: boolean): Promise<LifecycleObservation> {
+  const peer = await startPeer(ackFirst);
+  const client = clientOf(release, peer.peer.authority);
+  const subscription = client.subscribe();
+  try {
+    if (ackFirst) {
+      await until("the state Connected on the first WebSocket", () => client.state() === "Connected", 5_000, 20);
+      peer.first()?.close(1001);
+    }
+    await until("the start message on the second WebSocket", () => peer.started() > (ackFirst ? 1 : 0), 25_000, 20);
+    await delay(300);
+    const reported = [client.state()];
+    if (!ackFirst) peer.first()?.close(1001);
+    await waitAtMost(() => client.state() !== reported[0], LATE_MS, 5);
+    if (client.state() !== reported[0]) reported.push(client.state());
+    return { state: stateOf(client.state()), peerSessions: peer.live.size, reported };
+  } finally {
+    subscription.unsubscribe();
+    client.stop();
+    await peer.peer.close();
+  }
+}
+
 /** This function opens a client of `release` with one subscription, and gives its driver. */
 async function openDriver(release: Release): Promise<LifecycleDriver> {
   const peer = await startPeer(true);
@@ -174,6 +211,10 @@ export const cells: Readonly<Record<string, () => Promise<LifecycleObservation>>
   "next-retry": () => subscribeCell("next", false),
   "fixed-ack": () => subscribeCell("fixed", true),
   "fixed-retry": () => subscribeCell("fixed", false),
+  "base-close-in-use": () => lateCloseCell("base", true),
+  "base-close-late": () => lateCloseCell("base", false),
+  "next-close-late": () => lateCloseCell("next", false),
+  "fixed-close-late": () => lateCloseCell("fixed", false),
 };
 
 /** The sequence drivers of the targets, by name. A close unsubscribes each subscription. */
