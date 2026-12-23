@@ -1,0 +1,176 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { catalog } from "@wirelab/catalog";
+import { describe, expect, it } from "vitest";
+import { formatsOfPackage, sweepPairs, sweepRecord, sweepText, type SweepRecord, type SweepRun, type SweepTables } from "./class-sweep.ts";
+import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
+import { replyTargets } from "./targets/reply-targets.ts";
+
+// The record docs/class-sweep.json has the state of each pair of a package and a class. This file makes the record
+// again from the catalog, the targets of the probes and the outcome pins, and compares the two texts.
+// To write the record, start this file with CLASS_SWEEP=update. Then commit the record with the change.
+const recordUrl = new URL("../../../docs/class-sweep.json", import.meta.url);
+const probesUrl = new URL("./probes/", import.meta.url);
+
+/** A target as the sweep reads it. */
+interface NamedTarget {
+  readonly id: string;
+  readonly package: string;
+}
+
+/** The package of the catalog that owns a package of a target. A target can bind a part of its client. */
+const OWNER: Readonly<Record<string, string>> = { "@aws-amplify/api-graphql": "aws-amplify" };
+
+/** The reports of C017 have the name of their package, and `container` has all of them. Each other report starts with the id of its class. */
+const C017_REPORTS: ReadonlySet<string> = new Set(["apache-arrow", "aws-sdk-s3", "connect-web", "container", "grpc-js"]);
+
+/** This function gives the class of the report `name`, or undefined for a report of no class. */
+const classOfReport = (name: string): string | undefined =>
+  C017_REPORTS.has(name) || C017_REPORTS.has(name.replace(/-(container|kind)$/, "")) ? "C017" : /^c\d{3}(?=$|-)/.exec(name)?.[0].toUpperCase();
+
+/** This function tells if `value` is a target: a record with an id and a package. */
+const isTarget = (value: unknown): value is NamedTarget =>
+  typeof value === "object" && value !== null && typeof (value as NamedTarget).id === "string" && typeof (value as NamedTarget).package === "string";
+
+/** An import of targets in a probe test, for example `import { drainTargets } from "../targets/drain-targets.ts"`. */
+const TARGET_IMPORT = /import \{([^}]*)\} from "\.\.\/(targets\/[a-z0-9-]+\.ts)";/g;
+
+/**
+ * This function gives the targets of one export of a target module: a target, a list of targets, or a function that
+ * makes the list for one of its key tables. The function gives the same clients for each table.
+ */
+const targetsOf = (value: unknown): readonly unknown[] =>
+  [typeof value === "function" ? (value as (table: string) => unknown)("memory") : value].flat();
+
+/** This function gives each target that the probe test `file` imports: each imported name with the end `Target` or `Targets`. */
+async function targetsOfTest(file: string): Promise<NamedTarget[]> {
+  const text = await readFile(new URL(file, probesUrl), "utf8");
+  const found: NamedTarget[] = [];
+  for (const [, names = "", module = ""] of text.matchAll(TARGET_IMPORT)) {
+    const wanted = names.split(",").map((name) => name.trim()).filter((name) => /Targets?$/.test(name) && !name.startsWith("type "));
+    if (wanted.length === 0) continue;
+    const loaded = (await import(new URL(`./${module}`, import.meta.url).href)) as Readonly<Record<string, unknown>>;
+    found.push(...wanted.flatMap((name) => targetsOf(loaded[name])).filter(isTarget));
+  }
+  return found;
+}
+
+/** This function gives the targets of the reply cases of a class: the reply target of each case of its probe module. */
+async function replyTargetsOf(file: string): Promise<NamedTarget[]> {
+  const probe = (await import(new URL(file, probesUrl).href)) as { readonly cases?: () => readonly { readonly target: string }[] };
+  const ids = new Set(probe.cases?.().map((one) => one.target));
+  return replyTargets.filter((one) => ids.has(one.id));
+}
+
+/** This function gives each pair that a probe of the rig examines, with the state of its pins. */
+async function runsOfRig(): Promise<SweepRun[]> {
+  const files = await readdir(probesUrl);
+  const failed = new Set(OUTCOME_PINS.pins.map((pin) => `${classOfReport(pin.report) ?? ""} ${pin.line.split(" | ")[0] ?? ""}`));
+  const runs: SweepRun[] = [];
+  for (const { id } of catalog.classes) {
+    const name = id.toLowerCase();
+    const targets = [...(files.includes(`${name}.test.ts`) ? await targetsOfTest(`${name}.test.ts`) : []), ...(await replyTargetsOf(`${name}.ts`))];
+    for (const target of targets) runs.push({ class: id, package: OWNER[target.package] ?? target.package, fails: failed.has(`${id} ${target.id}`) });
+  }
+  return runs;
+}
+
+/**
+ * This function gives the names of the packages that the rig installs, also the names behind an alias of npm. A package
+ * of a run is there too: a suite of the workspace or a different package can bring it.
+ */
+async function installedPackages(): Promise<Set<string>> {
+  const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8")) as { readonly dependencies: Readonly<Record<string, string>> };
+  const names = Object.entries(manifest.dependencies).flatMap(([name, range]) => [name, /^npm:(.+)@/.exec(range)?.[1] ?? name]);
+  return new Set([...names.map((name) => OWNER[name] ?? name), ...runs.map((run) => run.package)]);
+}
+
+const runs = await runsOfRig();
+
+describe("the record of the sweep", () => {
+  it("has the state of each pair of the catalog, the targets and the pins", async () => {
+    const text = sweepText(sweepRecord(catalog, runs, await installedPackages()));
+    if (process.env["CLASS_SWEEP"] === "update") await writeFile(recordUrl, text);
+    expect(await readFile(recordUrl, "utf8")).toBe(text);
+  });
+
+  it("has a target for each class with a written or proven probe, and each pinned fail is a fail of the record", async () => {
+    const record = JSON.parse(await readFile(recordUrl, "utf8")) as SweepRecord;
+    const examined = new Set(sweepPairs(record).filter((pair) => pair.state === "fails" || pair.state === "passes").map((pair) => pair.class));
+    expect(catalog.probes.filter((probe) => probe.state !== "planned" && !examined.has(probe.class)).map((probe) => probe.class)).toEqual([]);
+    const failing = new Set(sweepPairs(record, { state: "fails" }).map((pair) => pair.class));
+    const pinned = new Set(OUTCOME_PINS.pins.flatMap((pin) => classOfReport(pin.report) ?? `no class: ${pin.report}`));
+    expect([...pinned].filter((id) => !failing.has(id))).toEqual([]);
+  });
+});
+
+describe("sweepRecord", () => {
+  const tables: SweepTables = {
+    packages: [
+      { name: "a", family: "f" },
+      { name: "b", family: "f" },
+    ] as SweepTables["packages"],
+    packageProtocols: [
+      { package: "a", protocol: "p" },
+      { package: "b", protocol: "q" },
+    ],
+    protocolFormats: [
+      { protocol: "p", format: "x" },
+      { protocol: "q", format: "y" },
+    ],
+    classes: [
+      { id: "C001", title: "T.", rule: "R.", oracle: "O.", security: "no" },
+      { id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "yes" },
+      { id: "C003", title: "T.", rule: "R.", oracle: "O.", security: "no" },
+    ],
+    classFormats: [
+      { class: "C001", format: "x" },
+      { class: "C002", format: "x" },
+      { class: "C002", format: "y" },
+      { class: "C003", format: "api-surface" },
+    ],
+    findings: [
+      { id: "F0001", package: "b", version: "1.0.0", kind: "correctness", method: "review", found: "2026-12-01", title: "T." },
+      { id: "F0002", package: "b", version: "1.0.0", kind: "correctness", method: "review", found: "2026-12-01", title: "T." },
+    ],
+    findingClasses: [
+      { finding: "F0001", class: "C002", role: "primary" },
+      { finding: "F0002", class: "C001", role: "primary" },
+    ],
+    upstream: [{ finding: "F0001", at: "2026-12-02T00:00:00Z", state: "issue-open", url: "https://example.org/1" }],
+  };
+
+  it("gives the formats of the protocols and the formats of each package", () => {
+    expect([...formatsOfPackage(tables, "a")].sort()).toEqual(["api-surface", "package-files", "x"]);
+  });
+
+  it("holds a security class with no public finding, and opens a pair with a finding or a common format", () => {
+    const record = sweepRecord(tables, [], new Set(["a"]));
+    expect(record.packages).toEqual([
+      { package: "a", installed: true, fails: [], passes: [], open: ["C001", "C003"], held: ["C002"] },
+      { package: "b", installed: false, fails: [], passes: [], open: ["C001", "C002", "C003"], held: [] },
+    ]);
+    expect(record.pairs).toBe(6);
+    expect(record.counts).toEqual({ fails: 0, passes: 0, open: 5, held: 1 });
+  });
+
+  it("keeps a fail of one target when another target of the same package passes, in each order", () => {
+    const pass = { class: "C001", package: "a", fails: false };
+    const fail = { ...pass, fails: true };
+    for (const each of [[pass, fail], [fail, pass]]) expect(sweepRecord(tables, each, new Set()).packages[0]?.fails).toEqual(["C001"]);
+    expect(sweepRecord(tables, [pass], new Set()).packages[0]?.passes).toEqual(["C001"]);
+  });
+
+  it("refuses a run on a package or a class that the catalog does not have", () => {
+    expect(() => sweepRecord(tables, [{ class: "C001", package: "z", fails: false }], new Set())).toThrow("C001 on z");
+    expect(() => sweepRecord(tables, [{ class: "C404", package: "a", fails: false }], new Set())).toThrow("C404 on a");
+  });
+
+  it("selects pairs by package, class, state and install, and gives one line for each package", () => {
+    const record = sweepRecord(tables, [{ class: "C001", package: "a", fails: true }], new Set(["a"]));
+    expect(sweepPairs(record, { state: "fails" })).toEqual([{ package: "a", class: "C001", state: "fails", installed: true }]);
+    expect(sweepPairs(record, { class: "C003", installed: false }).map((pair) => pair.package)).toEqual(["b"]);
+    expect(sweepPairs(record, { package: "a" })).toHaveLength(3);
+    expect(sweepText(record).split("\n").filter((line) => line.includes('"package"'))).toHaveLength(2);
+    expect(JSON.parse(sweepText(record))).toEqual(record);
+  });
+});
