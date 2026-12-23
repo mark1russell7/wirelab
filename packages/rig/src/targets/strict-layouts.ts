@@ -15,7 +15,7 @@ import { outcomeOf } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 10_000;
+export const LIMIT_MS = 10_000;
 
 /** The folder of this module. The lookup from it finds each package that the rig installed. */
 const RIG_DIR = dirname(fileURLToPath(import.meta.url));
@@ -27,30 +27,61 @@ const run = promisify(execFile);
 export type Manager = "pnpm strict" | "npm";
 
 /**
- * This function gives the folder of the package `name`, as `require` finds it from the folder `from`. It reads the
- * folders of the lookup on disk, because the field `exports` of a package can hide its `package.json`. The lookup uses
- * a placeholder name, because `resolve.paths` gives no folders for the name of a built-in module, for example `punycode`.
+ * This function gives the folder of the package `name`, as `require` finds it from the folder `from`, or undefined. It
+ * reads the folders of the lookup on disk, because the field `exports` of a package can hide its `package.json`. The
+ * lookup uses a placeholder name, because `resolve.paths` gives no folders for the name of a built-in module, for
+ * example `punycode`.
  */
-function packageDir(name: string, from: string): string {
+function findPackageDir(name: string, from: string): string | undefined {
   const folders = createRequire(join(from, "noop.js")).resolve.paths("wirelab-lookup") ?? [];
   const found = folders.map((folder) => join(folder, name)).find((dir) => existsSync(join(dir, "package.json")));
+  return found === undefined ? undefined : realpathSync(found);
+}
+
+/** This function gives the folder of the package `name` from the folder `from`. A package with no folder is an error. */
+function packageDir(name: string, from: string): string {
+  const found = findPackageDir(name, from);
   if (found === undefined) throw new Error(`The package ${name} is not in a lookup folder of ${from}.`);
-  return realpathSync(found);
+  return found;
+}
+
+/** The fields of a `package.json` that the cases read. */
+export interface PackageManifest {
+  readonly name: string;
+  readonly version: string;
+  readonly exports?: unknown;
+  readonly dependencies?: Readonly<Record<string, string>>;
+  readonly optionalDependencies?: Readonly<Record<string, string>>;
+  readonly peerDependencies?: Readonly<Record<string, string>>;
+}
+
+/** This function gives the `package.json` in the folder `dir`. */
+export function readManifest(dir: string): PackageManifest {
+  return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as PackageManifest;
 }
 
 /** This function gives the names in the field `dependencies` of the `package.json` in the folder `dir`. */
 function dependencyNames(dir: string): string[] {
-  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { readonly dependencies?: Readonly<Record<string, string>> };
-  return Object.keys(manifest.dependencies ?? {});
+  return Object.keys(readManifest(dir).dependencies ?? {});
+}
+
+/**
+ * This function gives the peer dependencies and the optional dependencies of the package in the folder `dir` that are
+ * on disk. An app that installs them gets them beside the package, in the strict layout too.
+ */
+function presentPeers(dir: string): string[] {
+  const { peerDependencies, optionalDependencies } = readManifest(dir);
+  return Object.keys({ ...peerDependencies, ...optionalDependencies }).filter((name) => findPackageDir(name, dir) !== undefined);
 }
 
 /**
  * This function gives the packages of a layout, each with its folder in the rig. `pnpm strict` gives only the declared
- * dependencies of `root`. `npm` gives each dependency of each package, at the top level, as a flat install makes it.
+ * dependencies of `root`, and its peers on disk. `npm` gives each dependency of each package, at the top level, as a
+ * flat install makes it.
  */
 function layoutPackages(manager: Manager, rootDir: string): Map<string, string> {
   const packages = new Map<string, string>();
-  const queue = dependencyNames(rootDir).map((name) => ({ name, from: rootDir }));
+  const queue = [...dependencyNames(rootDir), ...presentPeers(rootDir)].map((name) => ({ name, from: rootDir }));
   for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
     if (packages.has(next.name)) continue;
     const dir = packageDir(next.name, next.from);
@@ -61,7 +92,7 @@ function layoutPackages(manager: Manager, rootDir: string): Map<string, string> 
 }
 
 /** This function gives the folder of the package `name` of the rig. */
-function rigPackageDir(name: string): string {
+export function rigPackageDir(name: string): string {
   return packageDir(name, RIG_DIR);
 }
 
@@ -79,27 +110,23 @@ export function layoutEnv(): NodeJS.ProcessEnv {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== "NODE_PATH"));
 }
 
-/** The result that the script of a child process writes to its output: no error, or the message of the error. */
-type ChildResult = { readonly error?: string };
-
 /**
- * This function copies the package `name` of the rig into a new folder of the temp folder. It links the packages of the
+ * This function copies the package in the folder `rootDir` into a new folder of the temp folder. It links the packages of the
  * layout `manager` beside it. It starts the CommonJS `script` in a new Node.js process with the arguments `folder` and
- * `args`. It gives the result that the script writes, then it removes the folder.
+ * `args`, and with the options `nodeArgs` of Node.js. It gives the text that the script writes, then it removes the folder.
  */
-async function inLayout(name: string, manager: Manager, script: string, args: readonly string[]): Promise<ChildResult> {
-  const rootDir = rigPackageDir(name);
+export async function inLayout(rootDir: string, manager: Manager, script: string, args: readonly string[], nodeArgs: readonly string[] = []): Promise<string> {
   const folder = mkdtempSync(join(tmpdir(), "wirelab-c056-"));
   try {
     const modules = join(folder, "node_modules");
-    cpSync(rootDir, join(modules, name), { recursive: true, dereference: true, filter: (path) => !relative(rootDir, path).split(sep).includes("node_modules") });
+    cpSync(rootDir, join(modules, readManifest(rootDir).name), { recursive: true, dereference: true, filter: (path) => !relative(rootDir, path).split(sep).includes("node_modules") });
     for (const [dependency, dir] of layoutPackages(manager, rootDir)) {
       const link = join(modules, dependency);
       mkdirSync(dirname(link), { recursive: true });
       symlinkSync(dir, link, "junction");
     }
-    const done = await run(process.execPath, ["-e", script, folder, ...args], { cwd: folder, env: layoutEnv(), timeout: LIMIT_MS, encoding: "utf8" });
-    return JSON.parse(done.stdout) as ChildResult;
+    const done = await run(process.execPath, [...nodeArgs, "-e", script, folder, ...args], { cwd: folder, env: layoutEnv(), timeout: LIMIT_MS, encoding: "utf8" });
+    return done.stdout;
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
@@ -126,7 +153,7 @@ process.stdout.write(JSON.stringify(result));
 
 /** This function loads `@microsoft/signalr` in the layout `manager` and builds a hub connection. It gives the result of the build. */
 async function signalrBuild(manager: Manager): Promise<readonly string[]> {
-  const result = await inLayout("@microsoft/signalr", manager, SIGNALR_SCRIPT, [HUB_URL]);
+  const result = JSON.parse(await inLayout(rigPackageDir("@microsoft/signalr"), manager, SIGNALR_SCRIPT, [HUB_URL])) as { readonly error?: string };
   return result.error === undefined ? ["build gives a connection"] : [`build error ${errorMessage(result.error).split("\n")[0] ?? ""}`];
 }
 
