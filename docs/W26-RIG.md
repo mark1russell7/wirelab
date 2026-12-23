@@ -206,7 +206,7 @@ At the rung `container`, the bytes of each call go across a real container netwo
 - `src/container/records.ts` reads the records. A probe counts the connections and the faults before and after its run, because the files hold the lines of each probe.
 - The files of the records hold the lines of each probe of a run. Thus the job `container` starts the files of the container arms one after the other.
 
-The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
+The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. C034 also takes the targets of `@protobuf-ts/grpcweb-transport`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
 
 The container arms of C008 and C013 take the targets with a peer in the test process on the route. C008 takes `realtime-js/socket`, `engine.io-client/handshake`, `pusher-js/socket` and `ethers/websocket`. C013 takes `partysocket/ws`, `socket.io-client/namespace`, `engine.io-client/socket` and `realtime-js/client`. Their arms also operate at the rung: `realtime-js-c008`, `engine-io-client-c008`, `pusher-js-c008`, `partysocket-c013`, `socket-io-client-c013`, `engine-io-client-c013` and `realtime-js-c013`. The peer of `engine.io-client/webtransport-streams` is a script in the process of the client, so this target stays at the rung `process`.
 
@@ -231,6 +231,8 @@ The container arms of C020 and C021 take the Arrow IPC targets. At the rung `pro
 The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
 
 The container arms of C037 and C046 take the same gRPC-web targets. C037 sends status messages with percent escapes in the trailer frame and in the headers of a trailers-only response. C046 stalls each response before the headers, after the headers or after the first message. The peer and the proxy keep the connection open, so only the control of the caller ends the call. The arms `protobuf-ts-c037` and `protobuf-ts-c046` also operate at the rung.
+
+The arm `protobuf-ts-c034` also operates at the rung. Its patch closes F0241, F0244 and F0245. It uses the HTTP status table of gRPC. A trailer with no `grpc-status` gives `UNKNOWN`. The other protocol faults give the codes of the gRPC table, and a trailer frame replaces an error status of the headers.
 
 The container arms of C028, C029 and C030 (W26-R97) take the targets whose peers listen on the route since their probes started. Each peer reads the packets or the requests that the client sends. The proxy splits and delays the replies, so the client reads each limit and each answer in pieces.
 
