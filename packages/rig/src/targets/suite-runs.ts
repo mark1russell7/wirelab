@@ -159,7 +159,7 @@ export async function runSuite(suite: Suite, checkout: string, names: readonly s
       const args = runArguments(suite, checkout, names.map((name) => join(checkout, suite.folder, name)), mode, report);
       const node = process.env[SUITE_NODE_ENV] ?? "";
       const { code, stdout } = await start(node === "" ? process.execPath : node, args, join(checkout, suite.cwd), limitMs);
-      const failed = suite.runner === "node" ? tapFailures(stdout) : vitestFailures(textOf(report));
+      const failed = suite.runner === "node" ? tapFailures(stdout) : vitestFailures(reportText(report));
       span.setAttributes({ "rig.suite.failed": failed.length, ...(code === null ? {} : { "process.exit.code": code }) });
       if (code === null) reportError(new Error(`The run of ${suite.id} did not stop in ${String(limitMs)} ms.`), { logger: CHECK_SCOPE, attributes });
       return { code, failed };
@@ -170,8 +170,8 @@ export async function runSuite(suite: Suite, checkout: string, names: readonly s
   });
 }
 
-/** This function gives the text of `file`, or an empty text when the runner wrote no file. */
-function textOf(file: string): string {
+/** This function gives the report in `file`, or an empty text when the runner wrote no file. */
+function reportText(file: string): string {
   try {
     return readFileSync(file, "utf8");
   } catch {
