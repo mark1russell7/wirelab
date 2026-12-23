@@ -228,7 +228,9 @@ The container arm of C032 takes the connect-web calls and the wire targets. The 
 
 The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `withBytesPeer` of `src/peer-route.ts` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
 
-The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
+The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. The arm `protobuf-ts-c041` proves the probe on a patch that reads each trailer name in lower case. It also operates at the rung `container`.
+
+The second part of the C041 probe is the merge of request headers. A scripted peer records the request, and each case compares the headers that the peer read. The targets are `rpc()` of `@supabase/postgrest-js` (F0174), and `setHeader()` and the request headers of `graphql-request` (F0180, F0181). The arm `postgrest-js-c041` uses the fix commit upstream. The arm `graphql-request-c041` is a patch. These targets operate only at the rung `process`, because the fault is in the request that the client writes.
 
 The container arms of C037 and C046 take the same gRPC-web targets. C037 sends status messages with percent escapes in the trailer frame and in the headers of a trailers-only response. C046 stalls each response before the headers, after the headers or after the first message. The peer and the proxy keep the connection open, so only the control of the caller ends the call. The arms `protobuf-ts-c037` and `protobuf-ts-c046` also operate at the rung.
 

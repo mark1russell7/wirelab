@@ -13,6 +13,7 @@ import { connectWebTargets } from "./targets/connect-web.ts";
 import { drainTargets } from "./targets/drain-targets.ts";
 import { escapeTargets } from "./targets/escape-targets.ts";
 import { graphqlWsTargets } from "./targets/graphql-ws.ts";
+import { headerMergeTargets } from "./targets/header-merges.ts";
 import { keyTargets } from "./targets/key-targets.ts";
 import { lifecycleTargets } from "./targets/lifecycle-targets.ts";
 import { optionFormTargets } from "./targets/option-forms.ts";
@@ -58,6 +59,7 @@ const ids = [
   ...roundTripTargets,
   ...optionFormTargets,
   ...inputWriteTargets,
+  ...headerMergeTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {

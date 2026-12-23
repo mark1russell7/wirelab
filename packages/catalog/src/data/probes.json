@@ -241,9 +241,9 @@
   },
   {
     "class": "C041",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c041.ts",
-    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport. protobuf-ts reads them as case-sensitive. The header merges of F0174, F0180 and F0181 have no case yet: W34-R1."
+    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport, and the header merges of @supabase/postgrest-js and graphql-request. protobuf-ts reads the trailer names as case-sensitive (F0265). It finds F0174, F0180 and F0181 again. Three arms prove it: postgrest-js-c041 on the fix of F0174 upstream, and the patches graphql-request-c041 and protobuf-ts-c041."
   },
   {
     "class": "C042",

@@ -734,6 +734,47 @@
     "rungs": ["container"]
   },
   {
+    "id": "protobuf-ts-c041",
+    "class": "C041",
+    "targets": ["protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"],
+    "package": "@protobuf-ts/grpcweb-transport",
+    "repository": "timostamm/protobuf-ts",
+    "base": "3f14440c5e52dd8223ac1919ad7f44e31432c667",
+    "patch": "arms/protobuf-ts-c041.patch",
+    "fixLink": "https://github.com/timostamm/protobuf-ts/blob/3f14440c5e52dd8223ac1919ad7f44e31432c667/packages/grpcweb-transport/src/grpc-web-format.ts#L352-L371",
+    "build": "rm package.json package-lock.json && cd packages/grpcweb-transport && npm install --no-save --no-audit --no-fund --ignore-scripts @protobuf-ts/runtime@2.11.1 @protobuf-ts/runtime-rpc@2.11.1 typescript@3.9.10 && npm run build",
+    "folder": "packages/grpcweb-transport",
+    "copy": ["build"],
+    "sparse": ["packages/grpcweb-transport"],
+    "rungs": ["container"]
+  },
+  {
+    "id": "graphql-request-c041",
+    "class": "C041",
+    "targets": ["graphql-request/set-header", "graphql-request/request-header"],
+    "package": "graphql-request",
+    "repository": "graffle-js/graffle",
+    "base": "9b8714cdf0041e148ab9235db553ff8dc7d0bf61",
+    "patch": "arms/graphql-request-c041.patch",
+    "fixLink": "https://github.com/graffle-js/graffle/issues/1504",
+    "build": "npx --yes pnpm@9.4.0 install --ignore-workspace --frozen-lockfile --ignore-scripts && rm -rf build && node_modules/.bin/tsc --project tsconfig.build.json && node_modules/.bin/tsup",
+    "folder": ".",
+    "copy": ["build"]
+  },
+  {
+    "id": "postgrest-js-c041",
+    "class": "C041",
+    "targets": ["postgrest-js/prefer-merge"],
+    "package": "@supabase/postgrest-js",
+    "repository": "supabase/supabase-js",
+    "base": "2a9ce6a5ff114c4e05fe6da4544bdf4c494e8813",
+    "fix": "89a9ba91d9a428db76e763c4b14c0a0991ad6dd4",
+    "fixLink": "https://github.com/supabase/supabase-js/pull/2851",
+    "build": "npx --yes pnpm@11.1.2 install --frozen-lockfile --ignore-scripts --filter @supabase/postgrest-js... && cd packages/core/postgrest-js && node_modules/.bin/tsdown",
+    "folder": "packages/core/postgrest-js",
+    "copy": ["dist"]
+  },
+  {
     "id": "protobuf-ts-c037",
     "class": "C037",
     "targets": ["protobuf-ts/grpc-web-unary", "protobuf-ts/grpc-web-stream"],

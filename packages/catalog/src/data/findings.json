@@ -2643,5 +2643,15 @@
     "kind": "correctness",
     "title": "A url function that rejects leaves each subscription of the client pending",
     "note": "The C007 probe finds it. connect() starts an async function in the executor of the promise connecting, and no code handles a rejection of it. When the url function of the app rejects or throws, connecting stays pending and stays in the client. The subscription gets no error, and each later subscription waits for the same promise, also when url gives a correct address again. Node.js also gets an unhandled rejection. A connectionParams function that rejects gives its error to the subscription. The master branch has the same code."
+  },
+  {
+    "id": "F0265",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-23",
+    "kind": "correctness",
+    "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
+    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
   }
 ]

@@ -2930,6 +2930,60 @@
         "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
       }
     ],
+    "c041-header-merges": [
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as Headers instance",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as array",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as function",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request Authorization as Headers instance",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as array",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as Headers instance | request Authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as array | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as function | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      }
+    ],
     "c042-container": [
       {
         "line": "graphql-request/option-forms | method | request() of a mutation, method GET, excludeOperationName",
