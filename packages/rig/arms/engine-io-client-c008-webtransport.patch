@@ -1,0 +1,53 @@
+diff --git a/packages/engine.io-client/lib/transports/webtransport.ts b/packages/engine.io-client/lib/transports/webtransport.ts
+index ac03c7c..6fc6f53 100644
+--- a/packages/engine.io-client/lib/transports/webtransport.ts
++++ b/packages/engine.io-client/lib/transports/webtransport.ts
+@@ -46,6 +46,9 @@ export class WT extends Transport {
+         this.onError("webtransport error", err);
+       });
+ 
++    // the session can stay open when the stream fails, so the promise "closed" does not report each of these errors
++    const onStreamError = (err) => this.onStreamError(err);
++
+     // note: we could have used async/await, but that would require some additional polyfills
+     this._transport.ready.then(() => {
+       this._transport.createBidirectionalStream().then((stream) => {
+@@ -56,7 +59,7 @@ export class WT extends Transport {
+         const reader = stream.readable.pipeThrough(decoderStream).getReader();
+ 
+         const encoderStream = createPacketEncoderStream();
+-        encoderStream.readable.pipeTo(stream.writable);
++        encoderStream.readable.pipeTo(stream.writable).catch(onStreamError);
+         this._writer = encoderStream.writable.getWriter();
+ 
+         const read = () => {
+@@ -82,9 +85,17 @@ export class WT extends Transport {
+         if (this.query.sid) {
+           packet.data = `{"sid":"${this.query.sid}"}`;
+         }
+-        this._writer.write(packet).then(() => this.onOpen());
+-      });
+-    });
++        this._writer.write(packet).then(() => this.onOpen(), onStreamError);
++      }, onStreamError);
++    }, onStreamError);
++  }
++
++  private onStreamError(err: Error) {
++    // the first error closes the transport, and the other promises of the stream reject with the same cause
++    if (this.readyState !== "closed") {
++      debug("transport failed due to %s", err);
++      this.onError("webtransport error", err);
++    }
+   }
+ 
+   protected write(packets: Packet[]) {
+@@ -101,7 +112,7 @@ export class WT extends Transport {
+             this.emitReserved("drain");
+           }, this.setTimeoutFn);
+         }
+-      });
++      }, (err) => this.onStreamError(err));
+     }
+   }
+ 

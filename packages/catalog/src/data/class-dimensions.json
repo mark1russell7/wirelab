@@ -583,6 +583,12 @@
   },
   {
     "class": "C007",
+    "dimension": "cause",
+    "order": 7,
+    "value": "a function of the app fails"
+  },
+  {
+    "class": "C007",
     "dimension": "phase",
     "order": 1,
     "value": "connecting"
@@ -652,6 +658,12 @@
     "dimension": "input",
     "order": 8,
     "value": "constructor throws"
+  },
+  {
+    "class": "C008",
+    "dimension": "input",
+    "order": 9,
+    "value": "write rejects"
   },
   {
     "class": "C008",
@@ -3448,6 +3460,18 @@
     "dimension": "input",
     "order": 2,
     "value": "options array of objects"
+  },
+  {
+    "class": "C052",
+    "dimension": "input",
+    "order": 3,
+    "value": "options object"
+  },
+  {
+    "class": "C052",
+    "dimension": "input",
+    "order": 4,
+    "value": "packet object"
   },
   {
     "class": "C053",

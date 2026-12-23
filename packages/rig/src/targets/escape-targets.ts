@@ -75,6 +75,20 @@ export const escapeTargets: readonly EscapeTarget[] = [
     ],
   },
   {
+    id: "engine.io-client/webtransport-streams",
+    package: "engine.io-client",
+    version: "6.6.8",
+    module: moduleOf("escape-engine-io-client-webtransport.ts"),
+    cases: [
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", control: true, detail: "a session whose peer gives a valid open packet", scenario: "wt-open-valid" },
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", detail: "a session that the peer refuses", scenario: "wt-session-refused" },
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", detail: "a session that ends before the client has its stream", scenario: "wt-session-lost-before-stream" },
+      { input: "write rejects", phase: "handshake", transport: "webtransport", detail: "a stream that the peer stops before the open packet", scenario: "wt-stream-stopped-at-open" },
+      { input: "write rejects", phase: "open", transport: "webtransport", control: true, detail: "a message on an open stream", scenario: "wt-message-valid" },
+      { input: "write rejects", phase: "open", transport: "webtransport", detail: "a message on a stream that the peer stopped", scenario: "wt-stream-stopped-after-open" },
+    ],
+  },
+  {
     id: "pusher-js/socket",
     package: "pusher-js",
     version: "8.6.0",

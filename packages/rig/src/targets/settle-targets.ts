@@ -80,4 +80,16 @@ export const settleTargets: readonly SettleTarget[] = [
       { call: "invoke", cause: "a second response message", phase: "open", detail: "a unary call that gets 2 messages and the status OK", scenario: "unary-two-messages" },
     ],
   },
+  {
+    id: "graphql-ws/app-functions",
+    package: "graphql-ws",
+    version: "6.4.3",
+    module: moduleOf("settle-graphql-ws.ts"),
+    cases: [
+      { call: "subscribe", cause: "a function of the app fails", phase: "open", control: true, detail: "a subscription whose connectionParams function rejects", scenario: "params-reject" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", control: true, detail: "a subscription whose url function resolves", scenario: "url-resolves" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", detail: "a subscription whose url function rejects", scenario: "url-rejects" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", detail: "a new subscription after the url function rejected one time", scenario: "url-rejects-then-resolves" },
+    ],
+  },
 ];

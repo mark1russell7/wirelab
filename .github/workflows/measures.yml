@@ -1,10 +1,11 @@
 # The measures of use of each package of the catalog. The job starts scripts/measures.ts, which reads the npm downloads
-# API, deps.dev and the jsDelivr data API through polite-crawler. It keeps the new sources.json and usage.json as an
-# artifact. The computer of the campaign is shared, and its memory is often full, so this read runs here.
+# API, deps.dev and the jsDelivr data API through polite-crawler, and the code search of GitHub. It keeps the new
+# sources.json, usage.json and module-imports.json as an artifact. The computer of the campaign is shared, and its
+# memory is often full, so this read runs here.
 #
 # Each week, the scheduled run reads all packages. When the tables change, the job push puts them on a new branch
 # measures/<date>-<run id>. A workflow of this repository cannot open a pull request, so the session of the campaign
-# opens it from that branch. The job push runs no code of the repository: it only copies the two JSON files.
+# opens it from that branch. The job push runs no code of the repository: it only copies the three JSON files.
 name: Measures
 
 on:
@@ -57,12 +58,15 @@ jobs:
           node-version: 26
       - run: pnpm install --frozen-lockfile
       - name: Read the measures
+        env:
+          # The code search of GitHub gives an answer only to a request with a token.
+          GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/measures.ts --summary="$GITHUB_STEP_SUMMARY" ${ONLY:+--only="$ONLY"}
       - name: Show the change
         id: change
         run: |
           git diff --stat -- packages/catalog/src/data
-          if git diff --quiet -- packages/catalog/src/data/sources.json packages/catalog/src/data/usage.json; then
+          if git diff --quiet -- packages/catalog/src/data/sources.json packages/catalog/src/data/usage.json packages/catalog/src/data/module-imports.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -74,6 +78,7 @@ jobs:
           path: |
             packages/catalog/src/data/sources.json
             packages/catalog/src/data/usage.json
+            packages/catalog/src/data/module-imports.json
           retention-days: 7
 
   push:
@@ -98,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TABLES: ${{ runner.temp }}/measures
         run: |
-          for file in sources.json usage.json; do
+          for file in sources.json usage.json module-imports.json; do
             jq empty "$TABLES/$file"
             cp "$TABLES/$file" "packages/catalog/src/data/$file"
           done
@@ -106,7 +111,7 @@ jobs:
           branch="measures/${day}-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packages/catalog/src/data/sources.json packages/catalog/src/data/usage.json
+          git add packages/catalog/src/data/sources.json packages/catalog/src/data/usage.json packages/catalog/src/data/module-imports.json
           git commit -m "data(catalog): the measures of use of ${day}" -m "The Measures run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} read them."
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
           {

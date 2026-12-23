@@ -7,6 +7,7 @@ import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
+import { inputWriteTargets } from "./targets/input-writes.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
 import { connectWebTargets } from "./targets/connect-web.ts";
 import { drainTargets } from "./targets/drain-targets.ts";
@@ -56,6 +57,7 @@ const ids = [
   bsonEjsonTarget,
   ...roundTripTargets,
   ...optionFormTargets,
+  ...inputWriteTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {

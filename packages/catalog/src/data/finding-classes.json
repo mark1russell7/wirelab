@@ -1453,5 +1453,35 @@
     "finding": "F0259",
     "class": "C008",
     "role": "primary"
+  },
+  {
+    "finding": "F0260",
+    "class": "C046",
+    "role": "primary"
+  },
+  {
+    "finding": "F0261",
+    "class": "C052",
+    "role": "primary"
+  },
+  {
+    "finding": "F0262",
+    "class": "C052",
+    "role": "primary"
+  },
+  {
+    "finding": "F0263",
+    "class": "C052",
+    "role": "primary"
+  },
+  {
+    "finding": "F0264",
+    "class": "C007",
+    "role": "primary"
+  },
+  {
+    "finding": "F0264",
+    "class": "C008",
+    "role": "secondary"
   }
 ]
