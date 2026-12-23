@@ -1116,5 +1116,18 @@
     "build": "corepack enable && yarn install --immutable && yarn build",
     "folder": ".",
     "copy": ["dist"]
+  },
+  {
+    "id": "js-bson-970",
+    "class": "C002",
+    "targets": ["bson/proto-keys"],
+    "package": "bson",
+    "repository": "mark1russell7/js-bson",
+    "base": "c9922e971af774d260bb529cf2c405def8036633",
+    "fix": "35603cf0eb5286831686684f7fcb0fd1d065aba4",
+    "fixLink": "https://github.com/mongodb/js-bson/pull/970",
+    "build": "npm ci --ignore-scripts && npm run build",
+    "folder": ".",
+    "copy": ["lib"]
   }
 ]

@@ -336,7 +336,8 @@ The probe of C002 (W26-R116) decodes documents of a peer with `bson` 7.3.4. C002
 - Each target has a switch `via`. Over the wire, a TCP peer of `startRouteTcpPeer` writes the document and ends the connection.
 - The reader decodes after the end of the stream. Thus a split of the proxy does not change the verdict.
 - The rig job also starts the wire targets at the rung `process`, with the peer on the loopback address.
-- The tests pin the text of each outcome. No arm of C002 exists.
+- The tests pin the text of each outcome.
+- The arm `js-bson-970` proves the probe. Its base commit gives the two known fails, from memory and over the wire. The commit of js-bson#970 gives no fail.
 
 The session targets of C016 now include six more clients with JSON or text frames. Each peer sends one item, the end and one late item.
 
