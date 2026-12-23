@@ -52,9 +52,10 @@ describe("the check", () => {
     runs: [],
     findings: [],
     upstream: [],
-    formats: [],
+    formats: [{ id: "x", title: "X", what: "X." }],
     classes: [],
     classFormats: [],
+    protocolFormats: [{ protocol: "p", format: "x" }],
     classDimensions: [],
     findingClasses: [],
     probes: [],
@@ -100,16 +101,21 @@ describe("the check", () => {
   it("finds a library protocol that no package speaks", () => {
     const raw = base();
     raw.protocols.push({ id: "q", name: "Q", family: "f", kind: "protocol", client: "library" });
+    raw.protocolFormats.push({ protocol: "q", format: "x" });
     expect(catalogProblems(raw)).toEqual(["protocols q has the client kind library, and no package speaks it."]);
   });
 });
 
 describe("the check of the ledger", () => {
   const RUN = { id: "r1", suite: "t", package: "a", version: "1.0.0", at: "2026-11-14T10:00:00Z", url: "https://example.org/run/1", passed: 9, failed: 1 };
-  const classTables = (): Pick<Record<keyof Catalog, unknown[]>, "formats" | "classes" | "classFormats" | "classDimensions" | "findingClasses" | "probes"> => ({
+  const classTables = (): Pick<Record<keyof Catalog, unknown[]>, "formats" | "classes" | "classFormats" | "protocolFormats" | "classDimensions" | "findingClasses" | "probes"> => ({
     formats: [{ id: "x", title: "X", what: "X." }],
     classes: [{ id: "C001", title: "T.", rule: "R.", oracle: "O.", security: "no" }],
     classFormats: [{ class: "C001", format: "x" }],
+    protocolFormats: [
+      { protocol: "p", format: "x" },
+      { protocol: "q", format: "x" },
+    ],
     classDimensions: [
       { class: "C001", dimension: "d", order: 1, value: "v" },
       { class: "C001", dimension: "d", order: 2, value: " " },
@@ -242,6 +248,22 @@ describe("the check of the ledger", () => {
     ]);
   });
 
+  it("finds a protocol with no format, a row with a bad key, and a format that each package has", () => {
+    const raw = ledger();
+    raw.formats.push({ id: "api-surface", title: "A", what: "A." });
+    raw.protocolFormats = [
+      { protocol: "p", format: "api-surface" },
+      { protocol: "p", format: "y" },
+      { protocol: "z", format: "x" },
+    ];
+    expect(catalogProblems(raw)).toEqual([
+      "protocolFormats p: each package has the format api-surface, so no protocol has it.",
+      "protocolFormats p names y, and that row is not in the catalog.",
+      "protocolFormats z names z, and that row is not in the catalog.",
+      "protocols q has no format.",
+    ]);
+  });
+
   it("finds a class layer that is not wire or in-process", () => {
     const raw = ledger();
     raw.classes.push({ id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "no", layer: "memory" });
@@ -309,9 +331,10 @@ describe("the priority order", () => {
     runs: [],
     findings: [],
     upstream: [],
-    formats: [],
+    formats: [{ id: "x", title: "X", what: "X." }],
     classes: [],
     classFormats: [],
+    protocolFormats: [{ protocol: "p", format: "x" }],
     classDimensions: [],
     findingClasses: [],
     probes: [],
