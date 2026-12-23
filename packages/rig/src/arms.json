@@ -1142,5 +1142,71 @@
     "build": "npm ci --ignore-scripts && npm run build:ts",
     "folder": ".",
     "copy": ["build"]
+  },
+  {
+    "id": "partysocket-c014",
+    "class": "C014",
+    "targets": ["partysocket/ws-node", "partysocket/ws-browser", "partysocket/ws-react-native"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "patch": "arms/partysocket-c014.patch",
+    "fixLink": "https://github.com/cloudflare/partykit/issues/438",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
+  },
+  {
+    "id": "sockjs-client-c014",
+    "class": "C014",
+    "targets": ["sockjs-client/close-events"],
+    "package": "sockjs-client",
+    "repository": "sockjs/sockjs-client",
+    "base": "bdec828fe39827c6df5801244246193aae5b0b11",
+    "patch": "arms/sockjs-client-c014.patch",
+    "fixLink": "https://github.com/sockjs/sockjs-client/blob/bdec828fe39827c6df5801244246193aae5b0b11/lib/main.js#L134-L152",
+    "build": "true",
+    "folder": ".",
+    "copy": ["lib"]
+  },
+  {
+    "id": "rxjs-c014",
+    "class": "C014",
+    "targets": ["rxjs/websocket-close"],
+    "package": "rxjs",
+    "repository": "ReactiveX/rxjs",
+    "base": "e5351d02e225e275ac0e497c7b66eaa5f0c88791",
+    "patch": "arms/rxjs-c014.patch",
+    "fixLink": "https://github.com/ReactiveX/rxjs/blob/e5351d02e225e275ac0e497c7b66eaa5f0c88791/src/internal/observable/dom/WebSocketSubject.ts#L377-L385",
+    "build": "npm ci --ignore-scripts && npx tsc -p src/tsconfig.cjs.json",
+    "folder": ".",
+    "copy": ["dist/cjs"]
+  },
+  {
+    "id": "ethers-c036",
+    "class": "C036",
+    "targets": ["ethers/to-utf8-string"],
+    "package": "ethers",
+    "repository": "ethers-io/ethers.js",
+    "base": "3ea4c226dd0b3a074abf90748de9d11192027f4f",
+    "patch": "arms/ethers-c036.patch",
+    "fixLink": "https://github.com/ethers-io/ethers.js/issues/5225",
+    "build": "true",
+    "folder": ".",
+    "copy": ["lib.esm", "lib.commonjs"]
+  },
+  {
+    "id": "signalr-c036",
+    "class": "C036",
+    "targets": ["@microsoft/signalr/handshake"],
+    "package": "@microsoft/signalr",
+    "repository": "dotnet/aspnetcore",
+    "base": "1def4cdc07dc10fc267136060e3ef5c1a96d4a99",
+    "patch": "arms/signalr-c036.patch",
+    "fixLink": "https://github.com/dotnet/aspnetcore/issues/70648",
+    "build": "mkdir -p src/SignalR/clients/node_modules && cd src/SignalR/clients && npm install --prefix . --workspaces=false --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@4.9.5 @types/node@14.18.63 @types/jest@26.0.24 @types/jasmine@2.8.24 @types/tough-cookie@4.0.5 && cd ts/signalr && echo \"export const VERSION = '11.0.0-dev';\" > src/pkg-version.ts && ../../node_modules/.bin/tsc --project ./tsconfig.json --module es2015 --outDir ./dist/esm -d && ../../node_modules/.bin/tsc --project ./tsconfig.json --module commonjs --outDir ./dist/cjs",
+    "folder": "src/SignalR/clients/ts/signalr",
+    "copy": ["dist/cjs", "dist/esm"],
+    "sparse": ["src/SignalR/clients/ts"]
   }
 ]

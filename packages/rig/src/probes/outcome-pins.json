@@ -1196,6 +1196,16 @@
         "outcome": "value [\"acks on the new socket 1\"]"
       }
     ],
+    "c011-late-peer-events": [
+      {
+        "line": "sockjs-client/fallback-timer | transport timeout | the websocket transport fails after 1 s",
+        "outcome": "value [\"close 2000 All transports failed\"]"
+      },
+      {
+        "line": "aws-amplify/realtime-retry | close event | the peer closes the timed-out WebSocket after the retry connects",
+        "outcome": "value [\"state changes 1\",\"sessions 1\"]"
+      }
+    ],
     "c012-container": [
       {
         "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
@@ -1462,6 +1472,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1472,6 +1490,18 @@
       {
         "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
@@ -1504,6 +1534,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1514,6 +1552,18 @@
       {
         "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",

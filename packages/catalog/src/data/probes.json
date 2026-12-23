@@ -63,7 +63,7 @@
     "class": "C011",
     "state": "written",
     "file": "packages/rig/src/probes/c011.ts",
-    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of pusher-js. F0001 and F0110 come again. F0079 does not, because no pod serves during the retry wait (W26-R119). No arm proves it yet (W26-R80)."
+    "note": "A late error event of rxjs 7.8.2, the retry timer of pusher-js 8.6.0 and the Ack timer of @microsoft/signalr 11.0.0 act on a second connection, each on sockets in memory. At the rung container, a WebSocket peer on the route and a connection ledger end the first connection. It finds F0001, F0079 and F0110. At the rung kind, a deletion of the pod of the fault proxy ends the first connection of pusher-js. F0001 and F0110 come again. F0079 does not, because no pod serves during the retry wait (W26-R119). At the rung process, the scripted SockJS server and a small AppSync peer add the timer of a failed transport of sockjs-client 1.6.1 (F0096) and the late close of a timed-out WebSocket of aws-amplify 6.22.2 (F0217). The late close passes on aws-amplify 6.22.3 (W26-R128). No arm proves it yet (W26-R80)."
   },
   {
     "class": "C012",
@@ -79,9 +79,9 @@
   },
   {
     "class": "C014",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c014.ts",
-    "note": "A close of a webSocket subject of rxjs 7.8.2, partysocket 1.3.0 in the runtimes node, browser and react-native, and a close() of sockjs-client 1.6.1 while it connects, each against the events of the native WebSocket of Node.js for the same peer script. It finds F0005, F0037, F0044, F0045 and F0094. No arm proves it yet (W26-R82)."
+    "note": "A close of a webSocket subject of rxjs 7.8.2, partysocket 1.3.0 in the runtimes node, browser and react-native, and a close() of sockjs-client 1.6.1 while it connects and after its open, each against the events of the native WebSocket of Node.js for the same peer script. It finds F0005, F0037, F0044, F0045, F0094, F0267 and F0268. The patch arms partysocket-c014, sockjs-client-c014 and rxjs-c014 prove it (W26-R126)."
   },
   {
     "class": "C015",
@@ -211,9 +211,9 @@
   },
   {
     "class": "C036",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c036.ts",
-    "note": "It gives bytes in memory to the UTF-8 decoders of ethers 6.17.0 and of the handshake of @microsoft/signalr 11.0.0, and compares each text with a WHATWG TextDecoder. It finds F0134 and F0107. No arm proves it yet (W26-R67)."
+    "note": "It gives bytes in memory to the UTF-8 decoders of ethers 6.17.0 and of the handshake of @microsoft/signalr 11.0.0, and compares each text with a WHATWG TextDecoder. It finds F0134 and F0107. The patch arms ethers-c036 and signalr-c036 prove it (W26-R127). An overlong form and an encoded surrogate give a different text in ethers with Utf8ErrorFuncs.replace. The docs of ethers name the two rules, so they are not findings."
   },
   {
     "class": "C037",

@@ -27,8 +27,10 @@ import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
 import { sockjsClientTargets } from "./targets/sockjs-client.ts";
 import { stompSessionTarget } from "./targets/stompjs-session.ts";
+import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 
@@ -64,6 +66,8 @@ const ids = [
   ...headerMergeTargets,
   ...protoKeyTargets("memory"),
   ...reservedFieldTargets,
+  ...terminalEventTargets,
+  ...utf8DecoderTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {
