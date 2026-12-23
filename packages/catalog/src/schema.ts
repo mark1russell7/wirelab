@@ -349,6 +349,12 @@ export interface ClassFormat {
   readonly format: string;
 }
 
+/** One wire format of a protocol. The clients of the protocol read or write this format. */
+export interface ProtocolFormat {
+  readonly protocol: string;
+  readonly format: string;
+}
+
 /** One value of one dimension of a class. `order` gives the order of the values in the dimension. */
 export interface ClassDimension {
   readonly class: string;
@@ -398,6 +404,9 @@ export interface UpstreamRow {
   readonly note?: string;
 }
 
+/** The formats that each package has: its published API and its published files. They do not depend on a protocol. */
+export const PACKAGE_FORMATS: ReadonlySet<string> = new Set(["api-surface", "package-files"]);
+
 /** All tables of the catalog. */
 export interface Catalog {
   readonly families: readonly Family[];
@@ -424,6 +433,7 @@ export interface Catalog {
   readonly formats: readonly Format[];
   readonly classes: readonly BugClass[];
   readonly classFormats: readonly ClassFormat[];
+  readonly protocolFormats: readonly ProtocolFormat[];
   readonly classDimensions: readonly ClassDimension[];
   readonly findingClasses: readonly FindingClass[];
   readonly probes: readonly Probe[];
@@ -455,6 +465,7 @@ export const TABLE_FILES: Readonly<Record<keyof Catalog, string>> = {
   formats: "formats.json",
   classes: "classes.json",
   classFormats: "class-formats.json",
+  protocolFormats: "protocol-formats.json",
   classDimensions: "class-dimensions.json",
   findingClasses: "finding-classes.json",
   probes: "probes.json",
@@ -530,6 +541,7 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
     optional: { cwe: "text", layer: CLASS_LAYERS, layerReason: "text", note: "text" },
   },
   classFormats: { key: ["class", "format"], required: { class: "text", format: "text" } },
+  protocolFormats: { key: ["protocol", "format"], required: { protocol: "text", format: "text" } },
   classDimensions: { key: ["class", "dimension", "order"], required: { class: "text", dimension: "text", order: "order", value: "value" } },
   findingClasses: { key: ["finding", "class"], required: { finding: "text", class: "text", role: CLASS_ROLES } },
   probes: { key: ["class"], required: { class: "text", state: PROBE_STATES }, optional: { file: "text", note: "text" } },
@@ -786,6 +798,14 @@ function classProblems(c: Catalog): string[] {
     need(formats, f.format, `classFormats ${f.class}`);
     withFormat.add(f.class);
   }
+  const protocols = new Set(c.protocols.map((p) => p.id));
+  for (const f of c.protocolFormats) {
+    need(protocols, f.protocol, `protocolFormats ${f.protocol}`);
+    need(formats, f.format, `protocolFormats ${f.protocol}`);
+    if (PACKAGE_FORMATS.has(f.format)) problems.push(`protocolFormats ${f.protocol}: each package has the format ${f.format}, so no protocol has it.`);
+  }
+  const formatted = new Set(c.protocolFormats.map((f) => f.protocol));
+  for (const p of c.protocols) if (!formatted.has(p.id)) problems.push(`protocols ${p.id} has no format.`);
   const withDimension = new Set<string>();
   for (const d of c.classDimensions) {
     need(classes, d.class, `classDimensions ${d.class}`);
