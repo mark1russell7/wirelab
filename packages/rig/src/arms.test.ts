@@ -21,6 +21,7 @@ import { rangeTargets } from "./targets/range-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
 import { roundTripTargets } from "./targets/round-trip.ts";
 import { protoKeyTargets } from "./targets/proto-keys.ts";
+import { reservedFieldTargets } from "./targets/reserved-fields.ts";
 import { bsonEjsonTarget } from "./targets/scalar-bson.ts";
 import { settleTargets } from "./targets/settle-targets.ts";
 import { signalrTarget } from "./targets/signalr.ts";
@@ -62,6 +63,7 @@ const ids = [
   ...inputWriteTargets,
   ...headerMergeTargets,
   ...protoKeyTargets("memory"),
+  ...reservedFieldTargets,
 ].map((one) => one.id);
 
 describe("the arms", () => {

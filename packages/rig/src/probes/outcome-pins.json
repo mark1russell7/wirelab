@@ -2302,6 +2302,14 @@
     ],
     "c029-container": [
       {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
+      },
+      {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"
       },
@@ -2311,6 +2319,14 @@
       }
     ],
     "c029-reserved-fields": [
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
+      },
+      {
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
+      },
       {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
         "outcome": "value [\"pid \\\"pid-1\\\"\",\"offset \\\"hello\\\"\"]"

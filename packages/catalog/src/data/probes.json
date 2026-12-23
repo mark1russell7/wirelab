@@ -169,9 +169,9 @@
   },
   {
     "class": "C029",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c029.ts",
-    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.17.0, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. It finds F0066. mqtt 5.17.0 passes the cases of F0084, F0088 and F0089. No arm proves it yet (W26-R88)."
+    "note": "A value from the app fills a protocol field that the spec reserves or forbids: DUP 1 at QoS 0, a Subscription Identifier and a Topic Alias of 0 in a PUBLISH of mqtt 5.17.0, and a string event argument as the recovery offset of socket.io-client 4.8.4. A peer checks each packet. A topic with a wildcard is the Topic Name of a PUBLISH. It finds F0066 and F0266. mqtt 5.17.0 passes the cases of F0084, F0088 and F0089. The arm mqtt-c029 proves it: the base commit gives the two fails of F0266, and the patch gives no fail."
   },
   {
     "class": "C030",

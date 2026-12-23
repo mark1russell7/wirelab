@@ -1129,5 +1129,18 @@
     "build": "npm ci --ignore-scripts && npm run build",
     "folder": ".",
     "copy": ["lib"]
+  },
+  {
+    "id": "mqtt-c029",
+    "class": "C029",
+    "targets": ["mqtt/publish-fields"],
+    "package": "mqtt",
+    "repository": "mqttjs/MQTT.js",
+    "base": "5394fe486a61e896a9cbfb9069472b08e40eb2dc",
+    "patch": "arms/mqtt-c029.patch",
+    "fixLink": "https://github.com/mqttjs/MQTT.js/blob/5394fe486a61e896a9cbfb9069472b08e40eb2dc/src/lib/client.ts#L1458",
+    "build": "npm ci --ignore-scripts && npm run build:ts",
+    "folder": ".",
+    "copy": ["build"]
   }
 ]

@@ -2653,5 +2653,15 @@
     "kind": "correctness",
     "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
     "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
+  },
+  {
+    "id": "F0266",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-23",
+    "kind": "conformance",
+    "title": "publish() sends a topic with a wildcard as the Topic Name of a PUBLISH",
+    "note": "The C029 probe finds it. publish(\"c029/+\") and publish(\"c029/#\") give a PUBLISH with that Topic Name, at QoS 0 and at QoS 1. MQTT 5.0 and MQTT 3.1.1 tell that the Topic Name must not contain wildcard characters (MQTT-3.3.2-2). A server that finds the fault closes the connection, so one bad topic of the app stops each other subscription and publish of the client. subscribe() and unsubscribe() examine their topics with validateTopics and give the error Invalid topic. publish() examines nothing, and a topic from user input can hold a + or a #."
   }
 ]

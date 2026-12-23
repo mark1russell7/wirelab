@@ -2071,6 +2071,12 @@
   },
   {
     "class": "C029",
+    "dimension": "field",
+    "order": 5,
+    "value": "wildcard in Topic Name"
+  },
+  {
+    "class": "C029",
     "dimension": "source",
     "order": 1,
     "value": "publish options"
@@ -2080,6 +2086,12 @@
     "dimension": "source",
     "order": 2,
     "value": "event arguments"
+  },
+  {
+    "class": "C029",
+    "dimension": "source",
+    "order": 3,
+    "value": "publish topic"
   },
   {
     "class": "C030",

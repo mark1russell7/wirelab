@@ -25,11 +25,13 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 }
 
 /**
- * The finding of each case that fails on the versions of the rig. `mqtt` 5.17.0 passes each of its
- * cases, so `FIXED_FAILS` has the lines of F0084, F0088 and F0089. With a pid,
+ * The finding of each case that fails on the versions of the rig. `mqtt` 5.17.0 sends a topic with a wildcard (F0266).
+ * It passes each other case, so `FIXED_FAILS` has the lines of F0084, F0088 and F0089. With a pid,
  * `socket.io-client` 4.8.4 takes a string as the last argument of an event as the offset (F0066).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
+  'mqtt/publish-fields | publish topic | wildcard in Topic Name | publish("c029/+", "c029", {"qos":0})': "F0266",
+  'mqtt/publish-fields | publish topic | wildcard in Topic Name | publish("c029/#", "c029", {"qos":1})': "F0266",
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ticker","hello"]': "F0066",
   'socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is ["ping"]': "F0066",
 };
