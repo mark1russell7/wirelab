@@ -6,11 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { MEASURED_MARK, type PinsFile } from "@mark1russell7/rigor-testkit/outcome-pins";
 import type { Print } from "@procedures/cli-kit";
 import { callerOf } from "@procedures/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks } from "./check-capture.ts";
-import { MEASURED_MARK, OUTCOME_PINS, type PinsFile } from "./probes/outcome-pins.ts";
+import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
 import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
@@ -116,11 +117,11 @@ describe("rig.pins.update", () => {
 
   it("writes no file when the new pins have a problem, and gives the problem with its record", () => {
     const file = join(folder, "pins.json");
-    const bad: PinsFile = { sources: [], skip: [], reports: { kept: [{ line: "a", outcome: "x" }, { line: "a", outcome: "y" }] } };
+    const bad: PinsFile = { sources: [], skip: [], reports: { kept: [{ line: "a", oneOf: ["x"], reason: "a race" }] } };
     writeFileSync(file, JSON.stringify(bad));
     const { check, written } = rebuildPins([writeRun("47000000004", {})], { file });
     expect(written).toBe(false);
-    expect(check.problems).toEqual(["kept: a: the line has 2 pins."]);
+    expect(check.problems).toEqual(["kept: a: the rule one-of needs 2 different texts or more."]);
     expect(check.failure?.record.name).toBe("PinSetError");
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(bad);
     expect(checkPinSet(OUTCOME_PINS).failure).toBeUndefined();

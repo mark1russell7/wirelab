@@ -9,12 +9,13 @@
  * of the catalog (`arm-reach.ts`).
  */
 import { readFile } from "node:fs/promises";
+import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
 import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
 import { catalog } from "@wirelab/catalog";
 import { z } from "zod";
 import type { CheckResult } from "./check-telemetry.ts";
 import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
-import { checkOutcomePins, type PinProblem, type PinProblemKind, type PinRule } from "./probes/outcome-pins.ts";
+import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
 import { reasonOf } from "./sweep-reasons.ts";

@@ -20,6 +20,9 @@ export const CHECK_SIGNALS = {
   duration: "rig.check.duration",
 } as const;
 
+/** The limits of the buckets of the duration, in seconds. The default limits are for milliseconds, and a check takes less than one second. */
+export const DURATION_LIMITS: readonly number[] = [0.0001, 0.001, 0.01, 0.1, 1, 10];
+
 /** The names of the attributes of the signals. */
 export const CHECK_ATTRIBUTES = {
   name: "rig.check.name",
@@ -65,7 +68,7 @@ function countProblems(name: string, kinds: readonly string[]): void {
 function recordDuration(name: string, outcome: CheckOutcome, start: number): void {
   metrics
     .getMeter(CHECK_SCOPE)
-    .createHistogram(CHECK_SIGNALS.duration, { description: "The duration of a check of the rig.", unit: "s" })
+    .createHistogram(CHECK_SIGNALS.duration, { description: "The duration of a check of the rig.", unit: "s", advice: { explicitBucketBoundaries: [...DURATION_LIMITS] } })
     .record((performance.now() - start) / 1000, { [CHECK_ATTRIBUTES.name]: name, [CHECK_ATTRIBUTES.outcome]: outcome });
 }
 

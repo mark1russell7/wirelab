@@ -1442,6 +1442,10 @@
       {
         "line": "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it",
         "outcome": "state open, 2 sessions on the peer"
+      },
+      {
+        "line": "connect-node/session | abort() while the manager checks its session with a PING before a request",
+        "outcome": "state open, 1 session on the peer"
       }
     ],
     "c013-sequences": [

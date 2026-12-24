@@ -116,7 +116,7 @@ A proven probe passes on the fixed version of each instance. When no fixed versi
 
 - `pnpm test` examines the adapter, and compares its values with the dimensions of the catalog.
 - The probes start only when the environment variable `RIG` is `1`. The workflow `rig.yml` sets it, and writes the report of each probe to an artifact.
-- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). The rules of the pins are in `@mark1russell7/rigor-testkit/outcome-pins`. A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
 
 ### The checks as procedures
 

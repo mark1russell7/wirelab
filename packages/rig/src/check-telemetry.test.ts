@@ -1,11 +1,12 @@
 import { seedOf } from "@mark1russell7/rigor-generators";
+import type { OutcomePins } from "@mark1russell7/rigor-testkit/outcome-pins";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { catalog } from "@wirelab/catalog";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks, type CheckCapture } from "./check-capture.ts";
-import { CHECK_SCOPE, observeCheck } from "./check-telemetry.ts";
-import { checkOutcomePins, holdOutcomePins, OutcomePinError, type OutcomePins } from "./probes/outcome-pins.ts";
+import { CHECK_SCOPE, DURATION_LIMITS, observeCheck } from "./check-telemetry.ts";
+import { checkOutcomePins, holdOutcomePins, OutcomePinError } from "./probes/outcome-pins.ts";
 import { writeReport } from "./probes/report.ts";
 import { checkPublicRun, publicRunProblems } from "./security-gate.ts";
 import { exportsTelemetry } from "./telemetry.ts";
@@ -22,6 +23,13 @@ const pins: OutcomePins = {
 
 /** A failed result with the line `line` and the outcome `outcome`. */
 const fail = (line: string, outcome: string) => ({ target: line, outcome, verdict: "fail" });
+
+/** The point of the duration of one check. Its buckets have limits in seconds, so a check of some milliseconds has its own bucket. */
+const durationPoint = (name: string, outcome: string) => ({
+  name: "rig.check.duration",
+  attributes: { "rig.check.name": name, "rig.check.outcome": outcome },
+  value: { count: 1, buckets: { boundaries: [...DURATION_LIMITS] } },
+});
 
 /** This function gives the error that `call` throws. */
 function thrown(call: () => void): unknown {
@@ -47,7 +55,7 @@ describe("the telemetry of a check", () => {
     expect(spans[0]?.attributes).toEqual({ "rig.check.name": "outcome-pins", "rig.report": "r", "rig.check.problem_count": 0, "rig.check.outcome": "ok" });
     expect(spans[0]?.status.code).toBe(SpanStatusCode.UNSET);
     expect(await capture.telemetry.logRecords()).toEqual([]);
-    expect(await capture.telemetry.metricPoints()).toEqual([{ name: "rig.check.duration", attributes: { "rig.check.name": "outcome-pins", "rig.check.outcome": "ok" } }]);
+    expect(await capture.telemetry.metricPoints()).toMatchObject([durationPoint("outcome-pins", "ok")]);
   });
 
   it("gives a failed span, a count for each kind and one error record with the trace for a report that breaks its pins", async () => {
@@ -99,7 +107,7 @@ describe("the telemetry of a check", () => {
     const [span] = await capture.telemetry.spans();
     expect([span?.status.code, span?.attributes["rig.check.outcome"]]).toEqual([SpanStatusCode.ERROR, "error"]);
     expect((await capture.telemetry.logRecords()).map((one) => one.attributes["exception.type"])).toEqual(["TypeError"]);
-    expect(await capture.telemetry.metricPoints()).toEqual([{ name: "rig.check.duration", attributes: { "rig.check.name": "broken", "rig.check.outcome": "error" } }]);
+    expect(await capture.telemetry.metricPoints()).toMatchObject([durationPoint("broken", "error")]);
   });
 
   it("counts each problem one time, with its kind (property)", async () => {
