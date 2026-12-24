@@ -50,7 +50,7 @@ The ledger records the tests of the campaign, the faults that they find, and the
 | `suiteProtocols` | `suite-protocols.json` | `suite`, `protocol` | A suite tests a protocol. |
 | `runs` | `runs.json` | `at`, `id` | One run of a suite on one version of a package, in CI, with its counts. |
 | `findings` | `findings.json` | `id` | One fault of one version of a package, with its kind and how the campaign found it. |
-| `upstream` | `upstream.json` | `finding`, `at`, `state` | One change of the state of a finding upstream. The latest row is the current state. |
+| `upstream` | `upstream.json` | `finding`, `at`, `state` | One change of the state of a finding upstream. The latest row is the current state. Each finding has a row. The states `report-waits` and `no-report` give their reason in `note`. |
 
 - A run tests a package that speaks a protocol of its suite.
 - A finding of a suite names its run. The run tested the same package.

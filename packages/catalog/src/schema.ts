@@ -244,6 +244,9 @@ export interface Finding {
 /**
  * The states of a finding upstream. A held fix is in a private repository: the project needs a CLA, or it refuses
  * contributions that an AI made. A security fault goes only through the private channel of the project.
+ *
+ * `report-waits` and `no-report` tell that nothing is upstream. A waiting report has the thing that it waits for in its
+ * note. A finding with no report has the reason in its note, for example a behavior that the project chose.
  */
 export const UPSTREAM_STATES = [
   "issue-open",
@@ -256,6 +259,8 @@ export const UPSTREAM_STATES = [
   "fixed-by-others",
   "declined",
   "closed",
+  "report-waits",
+  "no-report",
 ] as const;
 export type UpstreamState = (typeof UPSTREAM_STATES)[number];
 
@@ -553,6 +558,9 @@ const PUBLIC_STATES: ReadonlySet<UpstreamState> = new Set(["issue-open", "pr-ope
 /** The upstream states that must not have a URL: the place is private. */
 const PRIVATE_STATES: ReadonlySet<UpstreamState> = new Set(["held-cla", "held-ai-policy", "reported-privately"]);
 
+/** The upstream states of a finding that is not upstream. Such a row has no URL, and its note gives the reason. */
+export const UNSENT_STATES: ReadonlySet<UpstreamState> = new Set<UpstreamState>(["report-waits", "no-report"]);
+
 const FINDING_ID = /^F\d{4,}$/;
 const CLASS_ID = /^C\d{3,}$/;
 const CWE_ID = /^CWE-\d+$/;
@@ -767,9 +775,12 @@ function ledgerProblems(c: Catalog, known: { readonly packages: Set<string>; rea
     if (u.at.slice(0, 10) < f.found) problems.push(`upstream ${u.finding}: the state ${u.state} at ${u.at} is before the day of the finding.`);
     if (PUBLIC_STATES.has(u.state) && u.url === undefined) problems.push(`upstream ${u.finding}: the state ${u.state} needs its URL.`);
     if (PRIVATE_STATES.has(u.state) && u.url !== undefined) problems.push(`upstream ${u.finding}: the state ${u.state} is private, so it has no URL.`);
+    if (UNSENT_STATES.has(u.state) && (u.note === undefined || u.url !== undefined)) problems.push(`upstream ${u.finding}: the state ${u.state} gives its reason in the note, and it has no URL.`);
     if (f.kind === "security" && u.state === "issue-open") problems.push(`upstream ${u.finding}: a security finding never has a public issue.`);
     if (f.kind !== "security" && u.state === "reported-privately") problems.push(`upstream ${u.finding}: only a security finding goes through the private channel.`);
   }
+  const answered = new Set(c.upstream.map((u) => u.finding));
+  for (const f of c.findings) if (!answered.has(f.id)) problems.push(`findings ${f.id} has no upstream row. Add its report, or the state report-waits or no-report with the reason.`);
   return problems;
 }
 

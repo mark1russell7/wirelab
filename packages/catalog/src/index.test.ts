@@ -180,6 +180,8 @@ describe("the check of the ledger", () => {
       "findings bug-1 is not an id of the form F0001.",
       "findings bug-1: a finding of a suite names its run, and only such a finding.",
       "findings F0002: the run r1 tested a, not b.",
+      "findings bug-1 has no upstream row. Add its report, or the state report-waits or no-report with the reason.",
+      "findings F0002 has no upstream row. Add its report, or the state report-waits or no-report with the reason.",
       "findings bug-1 has no primary class.",
       "findings F0002 has no primary class.",
     ]);
@@ -210,6 +212,22 @@ describe("the check of the ledger", () => {
       "upstream F0001: only a security finding goes through the private channel.",
       "upstream F0009 names F0009, and that row is not in the catalog.",
     ]);
+  });
+
+  it("accepts a finding that is not upstream only with a reason and no URL", () => {
+    const raw = ledger();
+    raw.upstream = [{ finding: "F0001", at: "2026-11-14T11:00:00Z", state: "no-report", note: "An upstream test pins the behavior." }];
+    expect(catalogProblems(raw)).toEqual([]);
+    raw.upstream = [
+      { finding: "F0001", at: "2026-11-14T11:00:00Z", state: "report-waits" },
+      { finding: "F0001", at: "2026-11-14T12:00:00Z", state: "no-report", note: "N.", url: "https://example.org/1" },
+    ];
+    expect(catalogProblems(raw)).toEqual([
+      "upstream F0001: the state report-waits gives its reason in the note, and it has no URL.",
+      "upstream F0001: the state no-report gives its reason in the note, and it has no URL.",
+    ]);
+    raw.upstream = [];
+    expect(catalogProblems(raw)).toEqual(["findings F0001 has no upstream row. Add its report, or the state report-waits or no-report with the reason."]);
   });
 
   it("finds a class with no format, no dimension or no probe, and a class row with a bad key", () => {
@@ -291,7 +309,7 @@ describe("the check of the ledger", () => {
   it("accepts a finding of the gate day only when the probe of its primary class is proven", () => {
     const raw = ledger();
     raw.findings = [{ ...FINDING, found: RIG_GATE_DAY }];
-    raw.upstream = [];
+    raw.upstream = [{ finding: "F0001", at: `${RIG_GATE_DAY}T01:00:00Z`, state: "report-waits", note: "A person sends it." }];
     expect(catalogProblems(raw)).toEqual(["findings F0001: the probe of its class C001 is not proven."]);
     raw.probes = [{ class: "C001", state: "written", file: "rig/c001.ts" }];
     expect(catalogProblems(raw)).toEqual(["findings F0001: the probe of its class C001 is not proven."]);

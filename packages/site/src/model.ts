@@ -14,6 +14,7 @@ import {
   type Repository,
   type UpstreamRow,
   type UpstreamState,
+  UNSENT_STATES,
   UPSTREAM_STATES,
 } from "@wirelab/catalog";
 
@@ -51,6 +52,8 @@ export const STATE_WORDS: Readonly<Record<UpstreamState, string>> = {
   "fixed-by-others": "fixed by others",
   declined: "declined",
   closed: "closed",
+  "report-waits": "report not sent yet",
+  "no-report": "no report, with a reason",
 };
 
 /** The states of a fix that is in the code upstream. */
@@ -144,25 +147,26 @@ export interface Counts {
   readonly newest: string;
 }
 
-/** The key of the bar of the faults that have no upstream row. */
-export const NOT_SENT = "not-sent";
-
 /** This function gives the counts of the campaign. Each chart has its bars with a count above 0, the largest first. */
 export function campaignCounts(catalog: Catalog): Counts {
   const latest = latestUpstream(catalog.upstream);
   const kinds = new Map<FindingKind, number>(FINDING_KINDS.map((k) => [k, 0]));
-  const states = new Map<string, number>([...UPSTREAM_STATES, NOT_SENT].map((s) => [s, 0]));
+  const states = new Map<UpstreamState, number>(UPSTREAM_STATES.map((s) => [s, 0]));
   for (const finding of catalog.findings) {
     kinds.set(finding.kind, (kinds.get(finding.kind) ?? 0) + 1);
-    const state = latest.get(finding.id)?.state ?? NOT_SENT;
-    states.set(state, (states.get(state) ?? 0) + 1);
+    // The catalog has an upstream row for each finding.
+    const state = latest.get(finding.id)?.state;
+    if (state !== undefined) states.set(state, (states.get(state) ?? 0) + 1);
   }
-  const bars = (counts: Map<string, number>, label: (key: string) => string): Bar[] =>
+  const bars = <Key extends string>(counts: Map<Key, number>, label: (key: Key) => string): Bar[] =>
     [...counts]
       .filter(([, count]) => count > 0)
       .map(([key, count]) => ({ key, label: label(key), count }))
       .sort((a, b) => b.count - a.count);
-  const sent = catalog.findings.filter((f) => latest.has(f.id)).length;
+  const sent = catalog.findings.filter((f) => {
+    const state = latest.get(f.id)?.state;
+    return state !== undefined && !UNSENT_STATES.has(state);
+  }).length;
   const landed = catalog.findings.filter((f) => {
     const state = latest.get(f.id)?.state;
     return state !== undefined && LANDED.has(state);
@@ -175,7 +179,7 @@ export function campaignCounts(catalog: Catalog): Counts {
     sent,
     landed,
     byKind: bars(kinds, (k) => k),
-    byState: bars(states, (s) => (s === NOT_SENT ? "no upstream report yet" : STATE_WORDS[s as UpstreamState])),
+    byState: bars(states, (s) => STATE_WORDS[s]),
     newest: catalog.sources.reduce((day, s) => (s.at > day ? s.at : day), "").slice(0, 10),
   };
 }

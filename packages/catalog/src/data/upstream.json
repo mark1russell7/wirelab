@@ -20,6 +20,54 @@
     "note": "Closed as not planned in the triage of 2026-07. The maintainer agreed that it is a bug. PR #7114 closed unmerged. Also #5624."
   },
   {
+    "finding": "F0003",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0004",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0005",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0006",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0007",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0008",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0009",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The confidence is low: the text or the type can be the fault, and not the code. A person decides if a report goes out."
+  },
+  {
+    "finding": "F0010",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0011",
     "at": "2026-11-13T05:26:12Z",
     "state": "closed",
@@ -32,6 +80,12 @@
     "state": "closed",
     "url": "https://github.com/ReactiveX/rxjs/issues/3942",
     "note": "Closed. #3692 and PR #3694 fixed only the case with a constructor."
+  },
+  {
+    "finding": "F0013",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0014",
@@ -104,6 +158,12 @@
     "note": "An open pull request of another author."
   },
   {
+    "finding": "F0023",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The confidence is low: the text or the type can be the fault, and not the code. A person decides if a report goes out."
+  },
+  {
     "finding": "F0024",
     "at": "2026-11-13T07:39:09Z",
     "state": "issue-open",
@@ -156,6 +216,18 @@
     "note": "The maintainer named the release: engine.io-client 6.6.9."
   },
   {
+    "finding": "F0026",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0027",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0028",
     "at": "2026-11-13T07:39:25Z",
     "state": "issue-open",
@@ -180,6 +252,12 @@
     "state": "released",
     "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
     "note": "The maintainer named the release: engine.io-client 6.6.9."
+  },
+  {
+    "finding": "F0029",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0030",
@@ -368,6 +446,12 @@
     "note": "The repro ran in CI (repro.yml, run 43622933168). cloudflare/partykit accepts pull requests only from collaborators, so the fix stays on the fork branch mark1russell7/partykit fix/partysocket-random-default-delay (8c74423), and the issue links it. Its tests ran in CI (repro.yml, run 43622567098)."
   },
   {
+    "finding": "F0048",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0049",
     "at": "2026-11-14T17:52:05Z",
     "state": "issue-open",
@@ -387,6 +471,12 @@
     "state": "issue-open",
     "url": "https://github.com/cloudflare/partykit/issues/444",
     "note": "The repro ran in CI (repro.yml, run 43622974470). cloudflare/partykit accepts pull requests only from collaborators, so the fix stays on the fork branch mark1russell7/partykit fix/partysocket-no-global-crypto (5a52347), and the issue links it. Its tests ran in CI (repro.yml, run 43622644200)."
+  },
+  {
+    "finding": "F0052",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0053",
@@ -1443,6 +1533,12 @@
     "note": "The issue has the repro and the output of repro run 44240950212. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
   },
   {
+    "finding": "F0149",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The fix pull requests of this campaign have no answer, and the package is dormant. A person decides if a report goes out."
+  },
+  {
     "finding": "F0150",
     "at": "2026-11-18T12:14:53Z",
     "state": "issue-open",
@@ -1583,11 +1679,35 @@
     "note": "The fix is viem #5578, by another contributor. It closed the issue viem #5570 on 2026-11-18."
   },
   {
+    "finding": "F0160",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
+  },
+  {
+    "finding": "F0161",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
+  },
+  {
     "finding": "F0162",
     "at": "2026-11-18T14:31:45Z",
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/966",
     "note": "The fix accepts only own keys of fieldsAsRaw. The PR has a test and the repro. js-bson takes PRs with no issue first."
+  },
+  {
+    "finding": "F0163",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The behavior is intended. The upstream test test/node/bigint.test.ts pins the wrap of a bigint."
+  },
+  {
+    "finding": "F0164",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
   },
   {
     "finding": "F0165",
@@ -1616,6 +1736,12 @@
     "state": "declined",
     "url": "https://github.com/mongodb/js-bson/pull/968",
     "note": "The maintainers declined the check: no specification of the drivers asks for it, and it can break callers that use the behavior of today."
+  },
+  {
+    "finding": "F0167",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
   },
   {
     "finding": "F0168",
@@ -2133,6 +2259,18 @@
     "note": "Another contributor fixed it. The merge closed the issue #161, so the held fix is not necessary."
   },
   {
+    "finding": "F0211",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The rule of GraphQL over HTTP is a recommendation, and an upstream test pins the default Accept field. The caller can set its own field."
+  },
+  {
+    "finding": "F0212",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The rule of GraphQL over HTTP is a recommendation. The client chose its default Accept field, and the caller can set its own field."
+  },
+  {
     "finding": "F0213",
     "at": "2026-11-24T08:10:00Z",
     "state": "held-ai-policy",
@@ -2517,6 +2655,40 @@
     "note": "The issue has the repro and its output. The project rates the faults of C020 regular bugs, so the issue is public. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
   },
   {
+    "finding": "F0241",
+    "at": "2026-12-02T17:21:24Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/761",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
+  },
+  {
+    "finding": "F0242",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0243",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/502",
+    "note": "Another author reported it in 2023. The issue is open. This campaign adds no second issue."
+  },
+  {
+    "finding": "F0244",
+    "at": "2026-12-02T17:21:25Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/762",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
+  },
+  {
+    "finding": "F0245",
+    "at": "2026-12-02T17:21:27Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/763",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
+  },
+  {
     "finding": "F0246",
     "at": "2026-12-02T17:18:31Z",
     "state": "issue-open",
@@ -2559,6 +2731,12 @@
     "note": "The issue has a standalone repro and its output. It names the closed issue #2768. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
   },
   {
+    "finding": "F0251",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0252",
     "at": "2026-12-03T12:28:38Z",
     "state": "issue-open",
@@ -2578,5 +2756,138 @@
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/970",
     "note": "A maintainer asks for more unit tests: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize with the fields db and __proto__. The tests are not written yet."
+  },
+  {
+    "finding": "F0254",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0255",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/2764",
+    "note": "Another author reported the same loss in 2024. The issue is open. This campaign adds no second issue."
+  },
+  {
+    "finding": "F0256",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0257",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0258",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0259",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0260",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0261",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0262",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0263",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0264",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0265",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0266",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0267",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0268",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The fix pull requests of this campaign have no answer, and the package is dormant. A person decides if a report goes out."
+  },
+  {
+    "finding": "F0269",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0270",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0271",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0272",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0273",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0274",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0275",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   }
 ]
