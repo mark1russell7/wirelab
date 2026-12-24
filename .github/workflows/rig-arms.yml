@@ -88,20 +88,20 @@ jobs:
       # in the nightly. The lockfile and this file are not in the patterns: the step smoke has them. When the step
       # inputs has a fault, each file is a match.
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/changes@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
         with:
           paths: ${{ steps.inputs.outputs.start || '**' }}
       # The two files that are not in the patterns of the step changes. They also start the plan. A dispatch gives a match
       # of the step changes.
       - id: smoke
-        uses: mark1russell7/template/.github/actions/changes@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/changes@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
         with:
           paths: |
             pnpm-lock.yaml
             .github/workflows/rig-arms.yml
       - id: pass
         if: github.event_name == 'pull_request'
-        uses: mark1russell7/template/.github/actions/pass-stamp@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/pass-stamp@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
         with:
           mode: check
           name: rig-arms
@@ -171,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
       # No cache: this job builds the code of another repository, so it does not write a cache of this repository.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -318,7 +318,7 @@ jobs:
         run: |
           echo "::error title=Rig arms OK::The pull request is a draft, so no arm ran. Mark it ready to start the arms on its head."
           exit 1
-      - uses: mark1russell7/template/.github/actions/gate-summary@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
         with:
           needs: ${{ toJSON(needs) }}
           # The job arms skips when the plan reaches no arm. A failure of the plan still fails the gate.
@@ -327,7 +327,7 @@ jobs:
       # plan. The smoke run keeps no stamp. This job keeps the stamp, not the job arms: the arms start the code of other
       # repositories.
       - if: needs.changes.outputs.match == 'true' && needs.plan.outputs.smoke == 'false' && needs.changes.outputs.stamp != ''
-        uses: mark1russell7/template/.github/actions/pass-stamp@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/pass-stamp@8bbc0b200d4b11936f795e6bd9a972eeac422fd2 # main
         with:
           mode: save
           name: rig-arms
