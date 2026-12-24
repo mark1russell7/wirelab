@@ -128,6 +128,7 @@ The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@
 | `rig run check <folder>/<id>` | It checks each report of a downloaded run. |
 | `rig pins update <folder>/<id>...` | It makes `outcome-pins.json` again from one or more runs. `--dry-run` writes no file. |
 | `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
+| `rig arms reach <base>` | It tells which arms the change from the commit `<base>` to `HEAD` can alter, with the paths that reach each arm. The plan job of `rig-arms.yml` starts the same function. The environment variable `LOCK_READER` names the reader of the lockfile. |
 | `rig sweep list [<package>]` | It lists the pairs of a package and a class, with the state of each pair. The flags `--class`, `--state` and `--installed` select pairs. Write a scoped name with `@@`, because the command line reads `@<file>` as a file. |
 
 ### The telemetry of the checks

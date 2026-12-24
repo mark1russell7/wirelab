@@ -9,11 +9,14 @@
  * of the catalog (`arm-reach.ts`).
  */
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
+import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
 import { catalog } from "@wirelab/catalog";
 import { z } from "zod";
-import type { CheckResult } from "./check-telemetry.ts";
+import { gitIn, reachOfChange, type Git } from "./arm-change.ts";
+import { CHECK_SCOPE, observeWork, type CheckResult } from "./check-telemetry.ts";
 import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
 import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
@@ -106,6 +109,23 @@ export interface PublicRunCheck extends CheckFields {
 export interface SweepList {
   readonly counts: Readonly<Record<SweepState, number>>;
   readonly pairs: (SweepPair & { readonly why?: string | undefined })[];
+}
+
+/** The input of `rig.arms.reach`. */
+export interface ArmsReachInput {
+  readonly base: string;
+  readonly root?: string | undefined;
+}
+
+/** The result of `rig.arms.reach`: the arms that the change can alter, and the arm jobs of the plan. */
+export interface ArmsReach {
+  /** The count of all arms. */
+  readonly total: number;
+  readonly arms: { readonly id: string; readonly paths: string[] }[];
+  /** The id of the arm of each job of the plan. */
+  readonly jobs: string[];
+  readonly smoke: boolean;
+  readonly notes: string[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -327,5 +347,63 @@ export const sweepListProcedure: Procedure<SweepFilter, SweepList> = defineProce
   },
 });
 
+const armsReachInput = z.object({
+  base: z.string().min(1).describe("The commit before the change, for example origin/main. The change goes from it to HEAD"),
+  root: z.string().min(1).optional().describe("The root of the checkout. The default is the checkout of the rig"),
+});
+
+const armsReachOutput = z.object({
+  total: z.number().int().describe("The count of all arms"),
+  arms: z.array(z.object({ id: z.string(), paths: z.array(z.string()).describe("The paths of the change that reach the arm") })),
+  jobs: z.array(z.string()).describe("The id of the arm of each job that rig-arms.yml starts for the change"),
+  smoke: z.boolean().describe("True when only inputs of the install reach the arms, so one job is the smoke run"),
+  notes: z.array(z.string()).describe("The lines about the change of the lockfile"),
+});
+
+/** The root of the checkout that has this file. */
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
+
+/** This function gives a start of `git` in `root` that makes a span for each start. */
+function tracedGit(root: string): Git {
+  const git = gitIn(root);
+  return (args) =>
+    trace.getTracer(CHECK_SCOPE).startActiveSpan(`git ${args[0] ?? ""}`, { attributes: { "process.executable.name": "git" } }, (span) => {
+      try {
+        const output = git(args);
+        span.setAttribute("process.exit.code", 0);
+        return output;
+      } catch (error) {
+        const { status } = error as { readonly status?: unknown };
+        if (typeof status === "number") span.setAttribute("process.exit.code", status);
+        span.setStatus({ code: SpanStatusCode.ERROR });
+        throw error;
+      } finally {
+        span.end();
+      }
+    });
+}
+
+/**
+ * The procedure `rig.arms.reach` tells which arms the change from a commit to `HEAD` can alter, before a person or an
+ * agent opens a pull request. The plan job of `rig-arms.yml` starts the same function.
+ */
+export const armsReachProcedure: Procedure<ArmsReachInput, ArmsReach> = defineProcedure({
+  path: ["rig", "arms", "reach"],
+  input: armsReachInput,
+  output: armsReachOutput,
+  metadata: {
+    description: "Tell which arms the change from a commit to HEAD can alter",
+    args: ["base"],
+    effects: { reads: ["fs", "process"], writes: [], idempotent: true, destructive: false },
+    fsRoot: { paths: ["root"] },
+  },
+  handler: ({ base, root = ROOT }) =>
+    observeWork("arms-reach", { "rig.arms.base": base }, async (span) => {
+      const { total, reach, plan, notes } = await reachOfChange({ root, base, git: tracedGit(root), lockReader: process.env["LOCK_READER"] ?? "" });
+      span.setAttribute("rig.arms.reached", reach.size);
+      return { total, arms: [...reach].map(([id, paths]) => ({ id, paths: [...paths] })), jobs: plan.rows.map((row) => row.id), smoke: plan.smoke, notes: [...notes] };
+    }),
+});
+
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure]);

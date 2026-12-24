@@ -10,6 +10,7 @@ import { MEASURED_MARK, type PinsFile } from "@mark1russell7/rigor-testkit/outco
 import type { Print } from "@procedures/cli-kit";
 import { callerOf } from "@procedures/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ARMS } from "./arms.ts";
 import { captureChecks } from "./check-capture.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
@@ -183,6 +184,12 @@ describe("the command line", () => {
 
   it("lists the pairs of the sweep, one line for each package and state", async () => {
     expect(await command("rig", "sweep", "list", "@@microsoft/signalr", "--class", "C056")).toEqual({ code: 0, out: ["1 pairs: 1 fails, 0 passes, 0 open, 0 excluded, 0 waits, 0 held.", "@microsoft/signalr fails: C056"], err: [] });
+  });
+
+  it("tells the arms that a change reaches", async () => {
+    expect(await command("rig", "arms", "reach", "HEAD")).toEqual({ code: 0, out: [`The change reaches 0 of ${String(ARMS.length)} arms.`], err: [] });
+    const refused = await command("rig", "arms", "reach", "no-such-commit");
+    expect([refused.code, refused.err.join("\n")]).toEqual([1, expect.stringContaining('The checkout has no commit "no-such-commit".')]);
   });
 
   it("rebuilds the pins in a dry run, and gives the exit code 1 for a folder that is not a run", async () => {

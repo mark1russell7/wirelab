@@ -105,3 +105,27 @@ export function observeCheck<Problem, Failure extends Error>(check: Check<Proble
     }
   });
 }
+
+/**
+ * This function starts work that gives a result and no list of problems, in a span with the name and the attributes of
+ * a check. It records the duration. An error of the work gets one error record, and then the function throws it again.
+ */
+export async function observeWork<Result>(name: string, attributes: Readonly<Record<string, string | number | boolean>>, work: (span: Span) => Promise<Result>): Promise<Result> {
+  const facts = { [CHECK_ATTRIBUTES.name]: name, ...attributes };
+  return trace.getTracer(CHECK_SCOPE).startActiveSpan(`${CHECK_SIGNALS.span} ${name}`, { attributes: facts }, async (span: Span) => {
+    const start = performance.now();
+    let outcome: CheckOutcome = "error";
+    try {
+      const result = await work(span);
+      outcome = "ok";
+      return result;
+    } catch (error) {
+      reportError(error, { logger: CHECK_SCOPE, attributes: facts });
+      throw error;
+    } finally {
+      span.setAttribute(CHECK_ATTRIBUTES.outcome, outcome);
+      recordDuration(name, outcome, start);
+      span.end();
+    }
+  });
+}
