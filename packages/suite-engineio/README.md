@@ -13,6 +13,7 @@ The suite tests the client. The server is a list of replies and WebSocket steps 
 | `src/findings.test.ts` | The checks that show known faults of `engine.io-client` 6.6.8. Each check is `it.fails`. |
 | `src/generated.ts` | The generated inputs that each suite uses: texts, bytes, the cuts of a stream, and a seed from a name. |
 | `src/generated.test.ts` | The generated packets of Engine.IO in the two directions, and the checks of `src/generated.ts`. |
+| `src/broken.test.ts` | The generated packets that break Engine.IO, and the outcome of each. The function `brokenOutcome` of `src/generated.ts` calculates it for each suite. |
 | `src/faults.test.ts` | The checks behind a fault proxy. The plan of each check is data with a seed. |
 | `src/load.test.ts` | The checks under a load schedule: many sessions, and many messages of one session. |
 | `src/index.test.ts` | A check with no server: each check of `src/index.ts` has a test, and each test names its rules. |

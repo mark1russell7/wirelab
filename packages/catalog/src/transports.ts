@@ -172,8 +172,8 @@ export async function readInParts<T>(items: readonly T[], size: number, read: (p
 }
 
 /**
- * This function gives a short reason for a command that failed: the signal or the exit code, and the line of the error
- * output that names a panic, or its last line. The message of Node.js holds only the full command line.
+ * This function gives a short reason for a command that failed: the signal or the exit code, and one line of the error
+ * output. That line names a panic, or it is the last line. The message of Node.js holds only the full command line.
  */
 export function commandFailure(error: unknown): string {
   if (!isRecord(error)) return String(error);

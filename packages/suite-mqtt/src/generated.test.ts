@@ -1,79 +1,16 @@
-// The generated frames and sequences of W12 for MQTT. This file has its own small server and its own codec from the
-// documents of MQTT 3.1.1 and 5.0. Thus these tests need no broker, and they do not depend on `mqtt-packet`.
+// The generated frames and sequences of W12 for MQTT. This file has its own small server, and
+// `packets.test-kit.ts` has its codec. Thus these tests need no broker, and they do not depend on `mqtt-packet`.
 import { createServer, type AddressInfo, type Server, type Socket } from "node:net";
 import { cutBytes, generatedRuns, wireBytes, wireCuts, wireText, writePieces } from "@wirelab/suite-engineio/generated";
 import fc from "fast-check";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { closeAll, open, uniqueName } from "./harness.ts";
-
-/** One application message. */
-interface Sent {
-  readonly topic: string;
-  readonly payload: Uint8Array;
-  readonly qos: 0 | 1 | 2;
-  readonly retain: boolean;
-}
+import { connack, idOf, packet, publishPacket, reader, TYPES, uint16, type Read, type Sent } from "./packets.test-kit.ts";
 
 // A topic name has no wildcard and no U+0000 (MQTT-3.3.2-2 and MQTT-1.5.4-2), and one character or more (MQTT-4.7.3-1).
 const topic = wireText.map((text) => text.replace(/[+#\0]/g, "")).filter((text) => text !== "");
 const publish: fc.Arbitrary<Sent> = fc.record({ topic, payload: wireBytes, qos: fc.constantFrom(0, 1, 2), retain: fc.boolean() });
 const sequence = fc.array(publish, { minLength: 1, maxLength: 6 });
-
-/** The numbers of the packet types that this file writes and reads. */
-const TYPES = { connect: 1, connack: 2, publish: 3, puback: 4, pubrec: 5, pubrel: 6, pubcomp: 7 } as const;
-
-/** This function gives one packet: the type, the flags, the remaining length as a variable byte integer, and the body. */
-function packet(type: number, flags: number, body: readonly number[]): Uint8Array {
-  const length: number[] = [];
-  let rest = body.length;
-  do {
-    length.push((rest & 127) | (rest > 127 ? 128 : 0));
-    rest >>= 7;
-  } while (rest > 0);
-  return Uint8Array.from([(type << 4) | flags, ...length, ...body]);
-}
-
-const uint16 = (value: number): number[] => [value >> 8, value & 255];
-
-/** This function gives the PUBLISH packet of a message. MQTT 5.0 has a property length before the payload. */
-function publishPacket(message: Sent, id: number, version: 4 | 5): Uint8Array {
-  const name = new TextEncoder().encode(message.topic);
-  const body = [...uint16(name.byteLength), ...name, ...(message.qos === 0 ? [] : uint16(id)), ...(version === 5 ? [0] : []), ...message.payload];
-  return packet(TYPES.publish, (message.qos << 1) | (message.retain ? 1 : 0), body);
-}
-
-/** One packet of the client. */
-interface Read {
-  readonly type: number;
-  readonly flags: number;
-  readonly body: Uint8Array;
-}
-
-/** This function gives a reader that joins the chunks of a connection, and calls `take` for each full packet. */
-function reader(take: (packet: Read) => void): (chunk: Uint8Array) => void {
-  let bytes: number[] = [];
-  return (chunk) => {
-    bytes.push(...chunk);
-    for (;;) {
-      let length = 0;
-      let at = 1;
-      for (; ; at += 1) {
-        const byte = bytes[at];
-        if (byte === undefined) return;
-        length += (byte & 127) * 128 ** (at - 1);
-        if (byte < 128) break;
-      }
-      const end = at + 1 + length;
-      if (bytes.length < end) return;
-      const first = bytes[0] ?? 0;
-      const body = Uint8Array.from(bytes.slice(at + 1, end));
-      bytes = bytes.slice(end);
-      take({ type: first >> 4, flags: first & 15, body });
-    }
-  };
-}
-
-const idOf = (body: Uint8Array, at = 0): number => ((body[at] ?? 0) << 8) | (body[at + 1] ?? 0);
 
 /** This function gives the message and the packet identifier of a PUBLISH packet of the client. */
 function publishOf({ flags, body }: Read, version: 4 | 5): Sent & { readonly id: number } {
@@ -114,8 +51,6 @@ afterAll(async () => {
 function connect(version: 4 | 5): ReturnType<typeof open> {
   return open({ clientId: uniqueName("gen"), protocolVersion: version, clean: true, connectTimeout: 3_000 }, `mqtt://127.0.0.1:${String((server.address() as AddressInfo).port)}`);
 }
-
-const connack = (version: 4 | 5): Uint8Array => packet(TYPES.connack, 0, version === 5 ? [0, 0, 0] : [0, 0]);
 
 /** This function gives the plain form of a message, for a comparison. */
 const plain = ({ topic: name, payload, qos, retain }: Sent): unknown => ({ topic: name, payload: [...payload], qos, retain });
