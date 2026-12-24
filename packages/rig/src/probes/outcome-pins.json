@@ -3780,6 +3780,40 @@
         "outcome": "value [\"throws ReferenceError\",\"message crypto is not defined\"]"
       }
     ],
+    "c052-input-options": [
+      {
+        "line": "engine.io-client/input | options object | new Socket | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.hostname: string 127.0.0.1, added input.secure: boolean false, added input.port: string 9\"]"
+      },
+      {
+        "line": "engine.io-client/input | options object | new Socket | a frozen input",
+        "outcome": "error TypeError: Cannot add property hostname, object is not extensible"
+      },
+      {
+        "line": "msgpackr/input | options object | new Packr | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.mapsAsObjects: boolean true\"]"
+      },
+      {
+        "line": "msgpackr/input | options object | new Packr | a frozen input",
+        "outcome": "error TypeError: Cannot add property mapsAsObjects, object is not extensible"
+      },
+      {
+        "line": "pusher-js/input | options object | new Pusher | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.nacl: an object\"]"
+      },
+      {
+        "line": "pusher-js/input | options object | new Pusher | a frozen input",
+        "outcome": "error TypeError: Cannot add property nacl, object is not extensible"
+      },
+      {
+        "line": "socket.io-client/input | options object | io | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.path: string /socket.io\"]"
+      },
+      {
+        "line": "socket.io-client/input | options object | io | a frozen input",
+        "outcome": "error TypeError: Cannot add property path, object is not extensible"
+      }
+    ],
     "c052-input-writes": [
       {
         "line": "tus-js-client/parallel-boundaries | options array of objects | a resumed parallel upload",
@@ -3846,6 +3880,20 @@
       {
         "line": "dns-packet/codec | compression pointer base | offset message after another | decode of a message with a pointer after another message",
         "outcome": "value [\"id 7\",\"question A a.example.com\",\"answer A first.example 1.2.3.4\"]"
+      }
+    ],
+    "c054-declarations": [
+      {
+        "line": "@aws-sdk/client-s3/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/@aws-sdk+client-s3@3.1175.0/node_modules/@aws-sdk/client-s3/dist-types/S3Client.d.ts(12,31): error TS2591: Cannot find name 'node:stream'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/@smithy+core@3.41.0/node_modules/@smithy/core/dist-types/submodules/event-streams/eventstream-serde/EventStreamMarshaller.d.ts(1,26): error TS2591: Cannot find name 'node:stream'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/@smithy+core@3.41.0/node_modules/@smithy/core/dist-types/submodules/serde/util-buffer-from/buffer-from.d.ts(4,97): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | 33 more"
+      },
+      {
+        "line": "msgpackr/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(44,21): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(45,23): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(52,22): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | 23 more"
+      },
+      {
+        "line": "tus-js-client/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/tus-js-client@4.3.1/node_modules/tus-js-client/lib/index.d.ts(11,25): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/tus-js-client@4.3.1/node_modules/tus-js-client/lib/index.d.ts(15,23): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
       }
     ],
     "c054-types": [

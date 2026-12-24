@@ -2683,5 +2683,75 @@
     "kind": "conformance",
     "title": "close() of an open client with no reason gives the reason \"Normal closure\", and close() with no code gives 1000, not 1005",
     "note": "The C014 probe finds it. SockJS.prototype.close calls _close(code || 1000, reason || \"Normal closure\"). The native WebSocket of Node.js gives an empty reason for close(1000). For close() with no code, it gives the code 1005 and an empty reason. No frame carries the text \"Normal closure\". Thus an app cannot tell it from a reason that a caller gave. The README tells that the API is as near as possible to the HTML5 WebSocket API. F0094 is a close() while the client connects. No upstream issue has it. The severity is low."
+  },
+  {
+    "id": "F0269",
+    "package": "tus-js-client",
+    "version": "4.3.1",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "types",
+    "title": "The declarations name Buffer, so a browser project with no types of Node.js does not compile",
+    "note": "The C054 probe finds it. lib/index.d.ts names the type Buffer two times, and no field of the manifest declares @types/node. An app of a browser does not install that package, so tsc gives TS2591 with skipLibCheck off. The release 5.0.0-pre3 declares @types/node as a dependency, but a project must still name it in the option types. The severity is low."
+  },
+  {
+    "id": "F0270",
+    "package": "msgpackr",
+    "version": "2.1.4",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "types",
+    "title": "The declarations name Buffer, so a browser project with no types of Node.js does not compile",
+    "note": "The C054 probe finds it. index.d.ts names the type Buffer, and @types/node is only a dev dependency. The package has a browser build, and an app of a browser does not install the types of Node.js. tsc then gives 26 errors with skipLibCheck off. A search upstream on 2026-12-24 found no issue. The severity is low."
+  },
+  {
+    "id": "F0271",
+    "package": "@aws-sdk/client-s3",
+    "version": "3.1175.0",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "types",
+    "title": "The declarations import node:stream, so a browser project with no types of Node.js does not compile",
+    "note": "The C054 probe finds it. The declarations of the client and of @smithy/core and @smithy/types import node:stream and name Buffer. @types/node is only a dev dependency. The package has a browser build, and an app of a browser does not install the types of Node.js. tsc then gives 36 errors with skipLibCheck off. A search upstream on 2026-12-24 found no issue. The severity is low."
+  },
+  {
+    "id": "F0272",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "correctness",
+    "title": "The constructor of Socket writes the host, the port and the secure flag into the options of the app",
+    "note": "The C052 probe finds it. With a URL, the constructor sets hostname, secure and port on the options object that the app gives, before it makes its own copy. Thus the object of the app changes. Frozen options give a TypeError, so the app gets no socket."
+  },
+  {
+    "id": "F0273",
+    "package": "msgpackr",
+    "version": "2.1.4",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "correctness",
+    "title": "With useRecords: false, the constructor writes mapsAsObjects into the options of the app",
+    "note": "The C052 probe finds it. The constructor of Unpackr, which Packr also uses, sets options.mapsAsObjects to true when useRecords is false and mapsAsObjects is not set. A later copy of the options with useRecords: true keeps that value. Frozen options give a TypeError."
+  },
+  {
+    "id": "F0274",
+    "package": "pusher-js",
+    "version": "8.6.0",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "correctness",
+    "title": "The Node.js build writes the nacl library into the options of the app",
+    "note": "The C052 probe finds it. The build with encryption sets options.nacl on the object that the app gives to new Pusher. Thus the app cannot give frozen options, and a copy or a log of the options has the functions of the library. Frozen options give a TypeError."
+  },
+  {
+    "id": "F0275",
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "method": "probe",
+    "found": "2026-12-24",
+    "kind": "correctness",
+    "title": "io(url, options) writes the default path into the options of the app",
+    "note": "The C052 probe finds it. The constructor of Manager sets opts.path to /socket.io on the object that the app gives, and keeps that object as its own options. Thus the object of the app changes, and a later change by the app changes the manager. Frozen options with no path give a TypeError, so io() gives no socket."
   }
 ]

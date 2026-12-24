@@ -9,19 +9,23 @@
  */
 import { PACKAGE_FORMATS, type Catalog } from "@wirelab/catalog";
 import { findPublicRunProblems } from "./security-gate.ts";
+import { reasonOf, SWEEP_REASONS, type ReasonState, type SweepReason } from "./sweep-reasons.ts";
 
 /** The id of the format of the record. */
-export const SWEEP_FORMAT = "wirelab-class-sweep/1";
+export const SWEEP_FORMAT = "wirelab-class-sweep/2";
 
 /**
  * The state of an applicable pair. `fails`: a target of the package gives a fail that a pin holds. `passes`: the
- * package has a target, and no pin holds a fail. `open`: the package has no target for the class. `held`: the package
- * has no target, and the class is a security class with no public finding in the package. Its run is not public.
+ * package has a target, and no pin holds a fail. `open`: the package has no target for the class, and no reason. `held`:
+ * the package has no target, and the class is a security class with no public finding in the package. Its run is not
+ * public.
+ *
+ * `excluded` and `waits`: the package has no target, and `sweep-reasons.ts` gives the reason.
  */
-export type SweepState = "fails" | "passes" | "open" | "held";
+export type SweepState = "fails" | "passes" | "open" | ReasonState | "held";
 
 /** The states of a pair, in the order of the record. */
-export const SWEEP_STATES: readonly SweepState[] = ["fails", "passes", "open", "held"];
+export const SWEEP_STATES: readonly SweepState[] = ["fails", "passes", "open", "excluded", "waits", "held"];
 
 /** One pair that a probe examines: a class, and the package of a target of its probe. */
 export interface SweepRun {
@@ -66,9 +70,10 @@ function findingPairs(tables: SweepTables): Set<string> {
 
 /**
  * This function gives the record of the sweep. `runs` has each pair that a probe examines, and `installed` has the
- * packages of the rig. A run on a package or a class that the catalog does not have is an error.
+ * packages of the rig. `reasons` tells why a pair has no target. A run on a package or a class that the catalog does not
+ * have is an error.
  */
-export function sweepRecord(tables: SweepTables, runs: readonly SweepRun[], installed: ReadonlySet<string>): SweepRecord {
+export function sweepRecord(tables: SweepTables, runs: readonly SweepRun[], installed: ReadonlySet<string>, reasons: readonly SweepReason[] = SWEEP_REASONS): SweepRecord {
   const packages = new Set(tables.packages.map((row) => row.name));
   const classes = new Set(tables.classes.map((row) => row.id));
   const missing = runs.filter((run) => !packages.has(run.package) || !classes.has(run.class)).map((run) => `${run.class} on ${run.package}`);
@@ -79,21 +84,22 @@ export function sweepRecord(tables: SweepTables, runs: readonly SweepRun[], inst
   const formatsOfClass = new Map(tables.classes.map((row) => [row.id, tables.classFormats.filter((one) => one.class === row.id).map((one) => one.format)]));
   const rows = tables.packages.map(({ name }): SweepRow => {
     const formats = formatsOfPackage(tables, name);
+    const protocols = tables.packageProtocols.filter((row) => row.package === name).map((row) => row.protocol);
     const stateOf = (id: string): SweepState | undefined => {
       const fails = failed.get(`${name} ${id}`);
       if (fails !== undefined) return fails ? "fails" : "passes";
       if (!found.has(`${name} ${id}`) && formatsOfClass.get(id)?.some((format) => formats.has(format)) !== true) return undefined;
-      return findPublicRunProblems(tables, id, [name]).length > 0 ? "held" : "open";
+      return findPublicRunProblems(tables, id, [name]).length > 0 ? "held" : (reasonOf({ package: name, class: id, protocols, installed: installed.has(name) }, reasons)?.state ?? "open");
     };
     const states = tables.classes.map((row) => [row.id, stateOf(row.id)] as const);
     const inState = (state: SweepState): string[] => states.filter(([, one]) => one === state).map(([id]) => id);
-    return { package: name, installed: installed.has(name), fails: inState("fails"), passes: inState("passes"), open: inState("open"), held: inState("held") };
+    return { package: name, installed: installed.has(name), fails: inState("fails"), passes: inState("passes"), open: inState("open"), excluded: inState("excluded"), waits: inState("waits"), held: inState("held") };
   });
   const count = (state: SweepState): number => rows.reduce((sum, row) => sum + row[state].length, 0);
   return {
     format: SWEEP_FORMAT,
     pairs: tables.packages.length * tables.classes.length,
-    counts: { fails: count("fails"), passes: count("passes"), open: count("open"), held: count("held") },
+    counts: { fails: count("fails"), passes: count("passes"), open: count("open"), excluded: count("excluded"), waits: count("waits"), held: count("held") },
     packages: rows,
   };
 }

@@ -196,18 +196,27 @@ To add a rung to a class:
 | --- | --- |
 | `fails` | A target of the package gives a fail that an outcome pin holds. |
 | `passes` | The package has a target for the class, and no pin holds a fail. |
-| `open` | The package has no target for the class. |
+| `open` | The package has no target for the class, and no reason. A new target closes the pair. |
+| `excluded` | The class cannot occur in the package. `src/sweep-reasons.ts` tells why. |
+| `waits` | The class can occur, but the probe needs a thing that the rig does not have. The same file tells what it is. This state is not a result. |
 | `held` | The package has no target. The class is a security class, and the package has no public finding of it. |
 
 - A class applies to a package when a protocol of the package has a format of the class. The table `protocolFormats` of the catalog has the formats of each protocol.
 - A pass covers only the cases of the target. It does not tell that the package has no fault of the class.
 - The test `class-sweep.test.ts` makes the record again and compares it. Start it with `CLASS_SWEEP=update` to write the record.
 - `node src/cli.ts rig sweep list --state open --installed` lists the pairs that a new target can close with no new package.
+- `rig sweep list --state excluded` gives the reason of each pair. A test refuses a reason that covers no pair.
+- The test refuses an `open` pair on a package that the rig does not install.
 
 W26-R129 gives C051 and C056 a target on each client that the rig installs by its own name:
 
 - C056 loads each entry of the package with `import()` and `require`, in the strict layout and in the flat layout. A missing peer dependency is not a fault, because the package declares it.
 - C051 loads the main entry with `WebSocket`, `crypto`, `fetch` or `EventSource` absent. It does not examine the calls of the client.
+
+Two more classes have a target on almost each installed client:
+
+- C052 gives the options or the value of an app to one call of each client (`src/targets/input-options.ts`). It compares the shape of the input before and after the call. Then it gives a frozen input. The targets find F0272 to F0275.
+- C054 compiles the declarations of each client that publishes types (`src/targets/declaration-targets.ts`). A client with a browser build also compiles in a project with no types of Node.js. The targets find F0269 to F0271.
 
 ### The rung `container`
 

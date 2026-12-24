@@ -13,10 +13,11 @@ import { defineModule, defineProcedure, type Procedure, type ProcedureModule } f
 import { catalog } from "@wirelab/catalog";
 import { z } from "zod";
 import type { CheckResult } from "./check-telemetry.ts";
-import { sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
+import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
 import { checkOutcomePins, type PinProblem, type PinProblemKind, type PinRule } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
+import { reasonOf } from "./sweep-reasons.ts";
 
 /** The error record of a check, as plain data. It has the ids of the trace when an SDK is active. */
 export interface CheckRecord {
@@ -103,7 +104,7 @@ export interface PublicRunCheck extends CheckFields {
 /** The result of `rig.sweep.list`: the pairs that the filter selects, with the count of each state. */
 export interface SweepList {
   readonly counts: Readonly<Record<SweepState, number>>;
-  readonly pairs: SweepPair[];
+  readonly pairs: (SweepPair & { readonly why?: string | undefined })[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -285,19 +286,27 @@ export const publicRunProcedure: Procedure<PublicRunInput, PublicRunCheck> = def
 /** The record of the sweep. `class-sweep.test.ts` writes it. */
 const SWEEP_URL = new URL("../../../docs/class-sweep.json", import.meta.url);
 
-const sweepState = z.enum(["fails", "passes", "open", "held"]);
+const sweepState = z.enum(SWEEP_STATES as readonly [SweepState, ...SweepState[]]);
 
 const sweepListInput = z.object({
   package: z.string().optional().describe("The npm name of a package of the catalog"),
   class: z.string().optional().describe("The id of a class, for example C056"),
-  state: sweepState.optional().describe("The state of the pairs: fails, passes, open (no target) or held (a security class with no public finding)"),
+  state: sweepState.optional().describe("The state of the pairs: fails, passes, open (no target and no reason), excluded or waits (a reason tells why there is no target) or held (a security class with no public finding)"),
   installed: z.boolean().optional().describe("Only the packages that the rig installs, or only the other packages"),
 });
 
 const sweepListOutput = z.object({
   counts: z.record(sweepState, z.number().int()).describe("The count of the pairs of each state"),
-  pairs: z.array(z.object({ package: z.string(), class: z.string(), state: sweepState, installed: z.boolean() })),
+  pairs: z.array(z.object({ package: z.string(), class: z.string(), state: sweepState, installed: z.boolean(), why: z.string().optional().describe("The reason of a pair with the state excluded or waits") })),
 });
+
+/** This function gives the reason of a pair with the state `excluded` or `waits`, and nothing for a different pair. */
+function whyOf(pair: SweepPair): { readonly why?: string } {
+  if (pair.state !== "excluded" && pair.state !== "waits") return {};
+  const protocols = catalog.packageProtocols.filter((row) => row.package === pair.package).map((row) => row.protocol);
+  const why = reasonOf({ ...pair, protocols })?.why;
+  return why === undefined ? {} : { why };
+}
 
 /** The procedure `rig.sweep.list` gives the pairs of a package and a class, with the state of each pair in the rig. */
 export const sweepListProcedure: Procedure<SweepFilter, SweepList> = defineProcedure({
@@ -312,7 +321,8 @@ export const sweepListProcedure: Procedure<SweepFilter, SweepList> = defineProce
   handler: async (filter) => {
     const pairs = sweepPairs(JSON.parse(await readFile(SWEEP_URL, "utf8")) as SweepRecord, filter);
     const count = (state: SweepState): number => pairs.filter((pair) => pair.state === state).length;
-    return { counts: { fails: count("fails"), passes: count("passes"), open: count("open"), held: count("held") }, pairs };
+    const counts = Object.fromEntries(SWEEP_STATES.map((state) => [state, count(state)])) as Record<SweepState, number>;
+    return { counts, pairs: pairs.map((pair) => ({ ...pair, ...whyOf(pair) })) };
   },
 });
 

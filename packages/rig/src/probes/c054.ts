@@ -107,8 +107,16 @@ async function observedLiteral(one: TypeCase): Promise<{ readonly literal: strin
   }
 }
 
-/** This function checks each case of each target, one case at a time, and gives each result. */
-export async function runTypeProbe(targets: readonly TypeTarget[]): Promise<TypeResult[]> {
+/** This function gives the text of the errors of a check: each error, or the first `limit` errors and the count of the others. */
+export function errorsText(errors: readonly string[], limit: number = errors.length): string {
+  return [...errors.slice(0, limit), ...(errors.length > limit ? [`${String(errors.length - limit)} more`] : [])].join(" | ");
+}
+
+/**
+ * This function checks each case of each target, one case at a time, and gives each result. The outcome of a fail has
+ * each error of `tsc`, or only the first `limit` errors with the count of the others.
+ */
+export async function runTypeProbe(targets: readonly TypeTarget[], limit?: number): Promise<TypeResult[]> {
   const results: TypeResult[] = [];
   for (const target of targets) {
     for (const one of target.cases) {
@@ -121,7 +129,7 @@ export async function runTypeProbe(targets: readonly TypeTarget[]): Promise<Type
       const check = checkTypes(one.source(observed.literal), one);
       const runtime = one.observe === undefined ? "" : `the runtime gives ${observed.literal}: `;
       if (check.kind === "compiles") results.push({ ...base, verdict: "pass", outcome: `${runtime}the module compiles` });
-      else if (check.kind === "errors") results.push({ ...base, verdict: "fail", outcome: `${runtime}${check.errors.join(" | ")}` });
+      else if (check.kind === "errors") results.push({ ...base, verdict: "fail", outcome: `${runtime}${errorsText(check.errors, limit)}` });
       else results.push({ ...base, verdict: "inconclusive", outcome: `the check failed: ${check.text}` });
     }
   }
