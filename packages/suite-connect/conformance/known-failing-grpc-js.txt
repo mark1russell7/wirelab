@@ -9,7 +9,6 @@ Basic/**/TLS:true/**
 Deadline Propagation/**/TLS:true/**
 Duplicate Metadata/**/TLS:true/**
 Errors/**/TLS:true/**
-Timeouts/**/TLS:true/**
 Unexpected Responses/**/TLS:true/**
 gRPC Empty Responses/**/TLS:true/**
 gRPC Proto Sub-Format Responses/**/TLS:true/**

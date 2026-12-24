@@ -13,6 +13,10 @@ HTTP to RPC Code Mapping/**/TLS:true/gateway-timeout
 HTTP to RPC Code Mapping/**/TLS:true/service-unavailable
 HTTP to RPC Code Mapping/**/TLS:true/too-many-requests
 
+# grpc/grpc-node#3127: no TLS connection opens. These cases expect DEADLINE_EXCEEDED. On a loaded runner, the deadline
+# can come before the client reports the failed connection. Thus they pass by chance.
+Timeouts/**/TLS:true/**
+
 # F0257: at the deadline, the gRPC server of the suite resets the stream with CANCEL. The reset can come before the timer
 # of the client, and then the client gives canceled, not deadline_exceeded. connect-node has the same race.
 Timeouts/**/TLS:false/(grpc server impl)/**
