@@ -85,6 +85,8 @@ Each finding is an instance of a bug class. A probe of the class finds the same 
 
 `catalogProblems` gives one text for each problem, and `parseCatalog` throws an error that lists them. The import of the package checks the tables.
 
+The fields, the keys and the references are data in `TABLE_SPECS`. `@mark1russell7/sqlite/tables` checks them first. The rules of the catalog run only when the tables have no such problem.
+
 - Each field has a kind: a text, a value, an https URL, a day, a UTC time, a count, or a value of a set.
 - A value is any text that is not empty. A space is also a value.
 - A row with an unknown field is a problem. So is a duplicate key or a key that names a missing row.

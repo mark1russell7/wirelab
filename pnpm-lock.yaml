@@ -245,6 +245,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.12
         version: 0.2.43
+      '@mark1russell7/sqlite':
+        specifier: ^0.10.8
+        version: 0.10.8(@mark1russell7/otel-ts@0.18.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-logs-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0))(@opentelemetry/api@1.10.0)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -1859,6 +1862,18 @@ packages:
       '@types/react':
         optional: true
       react:
+        optional: true
+
+  '@mark1russell7/sqlite@0.10.8':
+    resolution: {integrity: sha512-L/i00z08ugGZqxOrpxznsPCfe0CDyS7pFG475omt4UpuojxkK0pR4LUAFTucQBRWrEjpxwECk8ATG2S3EJsIXA==}
+    engines: {node: '>=22.13'}
+    peerDependencies:
+      '@mark1russell7/otel-ts': '>=0.16.9 <0.22.0'
+      '@opentelemetry/api': ^1.9.0
+    peerDependenciesMeta:
+      '@mark1russell7/otel-ts':
+        optional: true
+      '@opentelemetry/api':
         optional: true
 
   '@mark1russell7/sqlite@0.3.12':
@@ -5182,6 +5197,11 @@ snapshots:
       '@mark1russell7/optional': 1.10.1
       '@mark1russell7/rigor-statistics': 0.2.43
       '@mark1russell7/text': 0.0.38
+
+  '@mark1russell7/sqlite@0.10.8(@mark1russell7/otel-ts@0.18.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-logs-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0))(@opentelemetry/api@1.10.0)':
+    optionalDependencies:
+      '@mark1russell7/otel-ts': 0.18.0(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-logs-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-metrics-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/exporter-trace-otlp-proto@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)
+      '@opentelemetry/api': 1.10.0
 
   '@mark1russell7/sqlite@0.3.12': {}
 

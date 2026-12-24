@@ -1,8 +1,9 @@
 /**
  * The tables of the catalog and their check. Each table is one JSON file in `src/data`. A row refers to a row of
- * another table by its key, as a foreign key does in SQL. `checkCatalog` finds each broken key, each duplicate key,
- * each unknown field and each value outside its set.
+ * another table by its key, as a foreign key does in SQL. `TABLE_SPECS` has the fields, the keys and the references as
+ * data for `@mark1russell7/sqlite/tables`, which checks them. `catalogProblems` adds the rules of the catalog.
  */
+import { tableProblems, tableText as textOf, type TableSpec } from "@mark1russell7/sqlite/tables";
 
 /** A family groups the protocols as the catalog shows them. */
 export interface Family {
@@ -476,68 +477,88 @@ export const TABLE_FILES: Readonly<Record<keyof Catalog, string>> = {
   probes: "probes.json",
 };
 
-type FieldKind = "text" | "value" | "url" | "day" | "time" | "count" | "order" | readonly string[];
+/** The fields that a reference names: the id or the name of a row. */
+const TO = {
+  family: { table: "families", field: "id" },
+  transport: { table: "transports", field: "id" },
+  protocol: { table: "protocols", field: "id" },
+  package: { table: "packages", field: "name" },
+  source: { table: "sources", field: "id" },
+  repository: { table: "repositories", field: "id" },
+  suite: { table: "suites", field: "id" },
+  run: { table: "runs", field: "id" },
+  finding: { table: "findings", field: "id" },
+  format: { table: "formats", field: "id" },
+  class: { table: "classes", field: "id" },
+} as const;
 
-interface TableSpec {
-  readonly key: readonly string[];
-  readonly required: Readonly<Record<string, FieldKind>>;
-  readonly optional?: Readonly<Record<string, FieldKind>>;
-}
-
-/** The fields of each table, and the fields of its key. The order of the rows in a file is the order of the key. */
+/**
+ * The fields of each table, the fields of its key, and the references to other tables. The order of the rows in a file is
+ * the order of the key.
+ */
 export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
-  families: { key: ["order"], required: { id: "text", order: "order", title: "text", what: "text" } },
+  families: { key: ["order"], required: { id: "text", order: "order", title: "text", what: "text" }, unique: ["id"] },
   transports: { key: ["id"], required: { id: "text", name: "text" }, optional: { spec: "url", note: "text" } },
-  transportGlobals: { key: ["transport", "global"], required: { transport: "text", global: "text" }, optional: { note: "text" } },
+  transportGlobals: { key: ["transport", "global"], required: { transport: "text", global: "text" }, optional: { note: "text" }, unique: ["global"], references: { transport: TO.transport } },
   protocols: {
     key: ["id"],
     required: { id: "text", name: "text", family: "text", kind: PROTOCOL_KINDS, client: CLIENT_KINDS },
     optional: { spec: "url", gateway: "text", note: "text" },
+    references: { family: TO.family },
   },
-  packages: { key: ["name"], required: { name: "text", family: "text" }, optional: { entry: "text", note: "text", runtime: PACKAGE_RUNTIMES } },
-  packageProtocols: { key: ["package", "protocol"], required: { package: "text", protocol: "text" } },
-  packageLinks: { key: ["from", "relation", "to"], required: { from: "text", relation: LINK_RELATIONS, to: "text" } },
-  sources: { key: ["at", "id"], required: { id: "text", at: "time", what: "text" }, optional: { note: "text" } },
+  packages: { key: ["name"], required: { name: "text", family: "text" }, optional: { entry: "text", note: "text", runtime: PACKAGE_RUNTIMES }, references: { family: TO.family } },
+  packageProtocols: { key: ["package", "protocol"], required: { package: "text", protocol: "text" }, references: { package: TO.package, protocol: TO.protocol } },
+  packageLinks: { key: ["from", "relation", "to"], required: { from: "text", relation: LINK_RELATIONS, to: "text" }, references: { from: TO.package, to: TO.package } },
+  sources: { key: ["at", "id"], required: { id: "text", at: "time", what: "text" }, optional: { note: "text" }, unique: ["id"] },
   registry: {
     key: ["package", "source"],
     required: { package: "text", source: "text", version: "text", packumentModified: "day" },
     optional: { deprecated: "text" },
+    references: { package: TO.package, source: TO.source },
   },
   usage: {
     key: ["package", "source", "metric"],
     required: { package: "text", source: "text", metric: METRICS, value: "count" },
+    references: { package: TO.package, source: TO.source },
   },
   moduleImports: {
     key: ["package", "source"],
     required: { package: "text", source: "text", module: "text", moduleFiles: "count", packageFiles: "order" },
+    references: { package: TO.package, source: TO.source },
   },
   repositories: { key: ["id"], required: { id: "text", url: "url" }, optional: { note: "text" } },
-  packageRepositories: { key: ["package"], required: { package: "text", repository: "text" }, optional: { directory: "text" } },
+  packageRepositories: { key: ["package"], required: { package: "text", repository: "text" }, optional: { directory: "text" }, references: { package: TO.package, repository: TO.repository } },
   policies: {
     key: ["repository", "topic", "checked"],
     required: { repository: "text", topic: POLICY_TOPICS, checked: "day", value: "text", evidence: "url" },
     optional: { note: "text" },
+    references: { repository: TO.repository },
   },
   suites: { key: ["id"], required: { id: "text", name: "text", subject: SUITE_SUBJECTS, url: "url" }, optional: { note: "text" } },
-  suiteProtocols: { key: ["suite", "protocol"], required: { suite: "text", protocol: "text" } },
+  suiteProtocols: { key: ["suite", "protocol"], required: { suite: "text", protocol: "text" }, references: { suite: TO.suite, protocol: TO.protocol } },
   runs: {
     key: ["at", "id"],
     required: { id: "text", suite: "text", package: "text", version: "text", at: "time", url: "url", passed: "count", failed: "count" },
     optional: { skipped: "count", browser: "text", note: "text" },
+    unique: ["id"],
+    references: { suite: TO.suite, package: TO.package },
   },
   findings: {
     key: ["id"],
     required: { id: "text", package: "text", version: "text", kind: FINDING_KINDS, method: FINDING_METHODS, found: "day", title: "text" },
     optional: { run: "text", advisory: "url", note: "text" },
+    references: { package: TO.package, run: TO.run },
   },
-  upstream: { key: ["finding", "at", "state"], required: { finding: "text", at: "time", state: UPSTREAM_STATES }, optional: { url: "url", note: "text" } },
+  upstream: { key: ["finding", "at", "state"], required: { finding: "text", at: "time", state: UPSTREAM_STATES }, optional: { url: "url", note: "text" }, references: { finding: TO.finding } },
   packageTransports: {
     key: ["package", "transport", "file", "global", "use"],
     required: { package: "text", version: "text", transport: "text", global: "text", use: GLOBAL_USES, file: "text", line: "order", count: "order", source: "text" },
+    references: { package: TO.package, transport: TO.transport, source: TO.source, global: { table: "transportGlobals", field: "global" } },
   },
   dependencyTransports: {
     key: ["package", "dependency", "transport"],
     required: { package: "text", version: "text", dependency: "text", dependencyVersion: "text", transport: "text", source: "text" },
+    references: { package: TO.package, transport: TO.transport, source: TO.source },
   },
   formats: { key: ["id"], required: { id: "text", title: "text", what: "text" } },
   classes: {
@@ -545,11 +566,11 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
     required: { id: "text", title: "text", rule: "text", oracle: "text", security: SECURITY_FLAGS },
     optional: { cwe: "text", layer: CLASS_LAYERS, layerReason: "text", note: "text" },
   },
-  classFormats: { key: ["class", "format"], required: { class: "text", format: "text" } },
-  protocolFormats: { key: ["protocol", "format"], required: { protocol: "text", format: "text" } },
-  classDimensions: { key: ["class", "dimension", "order"], required: { class: "text", dimension: "text", order: "order", value: "value" } },
-  findingClasses: { key: ["finding", "class"], required: { finding: "text", class: "text", role: CLASS_ROLES } },
-  probes: { key: ["class"], required: { class: "text", state: PROBE_STATES }, optional: { file: "text", note: "text" } },
+  classFormats: { key: ["class", "format"], required: { class: "text", format: "text" }, references: { class: TO.class, format: TO.format } },
+  protocolFormats: { key: ["protocol", "format"], required: { protocol: "text", format: "text" }, references: { protocol: TO.protocol, format: TO.format } },
+  classDimensions: { key: ["class", "dimension", "order"], required: { class: "text", dimension: "text", order: "order", value: "value" }, references: { class: TO.class } },
+  findingClasses: { key: ["finding", "class"], required: { finding: "text", class: "text", role: CLASS_ROLES }, references: { finding: TO.finding, class: TO.class } },
+  probes: { key: ["class"], required: { class: "text", state: PROBE_STATES }, optional: { file: "text", note: "text" }, references: { class: TO.class } },
 };
 
 /** The upstream states that need the URL of a public issue, pull request or release. */
@@ -566,100 +587,28 @@ const CLASS_ID = /^C\d{3,}$/;
 const CWE_ID = /^CWE-\d+$/;
 
 const NPM_NAME = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
-
-function fieldProblem(value: unknown, kind: FieldKind): string | null {
-  if (Array.isArray(kind)) return kind.includes(value as string) ? null : `is not one of ${kind.join(", ")}`;
-  switch (kind) {
-    case "text":
-      return typeof value === "string" && value.trim() !== "" ? null : "is not a text";
-    case "value":
-      return typeof value === "string" && value !== "" ? null : "is not a value";
-    case "url":
-      return typeof value === "string" && value.startsWith("https://") ? null : "is not an https URL";
-    case "day":
-      return typeof value === "string" && DAY.test(value) ? null : "is not a day YYYY-MM-DD";
-    case "time":
-      return typeof value === "string" && TIME.test(value) ? null : "is not a UTC time";
-    case "count":
-      return Number.isInteger(value) && (value as number) >= 0 ? null : "is not a count";
-    case "order":
-      return Number.isInteger(value) && (value as number) >= 1 ? null : "is not an order from 1";
-    default:
-      return "has an unknown kind";
-  }
-}
-
-/** The key of a row, as one text. */
-export function rowKey(table: keyof Catalog, row: object): string {
-  const fields = TABLE_SPECS[table].key;
-  return fields.map((field) => String((row as Record<string, unknown>)[field])).join(" | ");
-}
 
 /** The tables as they come from the files, before the check. */
 export type RawTables = Readonly<Record<keyof Catalog, readonly unknown[]>>;
 
 /**
- * This function checks each table and the keys between the tables. It gives one text for each problem. An empty
- * list means that the tables are a valid catalog.
+ * This function checks each table, the keys between the tables, and the rules of the catalog. It gives one text for each
+ * problem. An empty list means that the tables are a valid catalog. The rules get only tables with valid fields and keys.
  */
 export function catalogProblems(raw: RawTables): string[] {
-  const problems: string[] = [];
-  for (const table of Object.keys(TABLE_SPECS) as (keyof Catalog)[]) {
-    const spec = TABLE_SPECS[table];
-    const seen = new Set<string>();
-    raw[table].forEach((row, index) => {
-      const where = `${table}[${index}]`;
-      if (typeof row !== "object" || row === null || Array.isArray(row)) {
-        problems.push(`${where} is not an object.`);
-        return;
-      }
-      const record = row as Record<string, unknown>;
-      for (const [field, kind] of Object.entries(spec.required)) {
-        if (!(field in record)) problems.push(`${where} has no ${field}.`);
-        else {
-          const problem = fieldProblem(record[field], kind);
-          if (problem) problems.push(`${where}.${field} ${problem}.`);
-        }
-      }
-      for (const [field, value] of Object.entries(record)) {
-        if (field in spec.required) continue;
-        const kind = spec.optional?.[field];
-        if (kind === undefined) problems.push(`${where} has the unknown field ${field}.`);
-        else {
-          const problem = fieldProblem(value, kind);
-          if (problem) problems.push(`${where}.${field} ${problem}.`);
-        }
-      }
-      const key = rowKey(table, record);
-      if (seen.has(key)) problems.push(`${where} repeats the key ${key}.`);
-      seen.add(key);
-    });
-  }
+  const problems = tableProblems(TABLE_SPECS, raw);
   if (problems.length > 0) return problems;
-  return problems.concat(keyProblems(raw as unknown as Catalog));
+  const c = raw as unknown as Catalog;
+  return [...ruleProblems(c), ...ledgerProblems(c), ...classProblems(c)];
 }
 
-function keyProblems(c: Catalog): string[] {
+/** This function checks the rules between the protocols, the packages and their measures. */
+function ruleProblems(c: Catalog): string[] {
   const problems: string[] = [];
-  const ids = (rows: readonly { readonly id: string }[]): Set<string> => new Set(rows.map((r) => r.id));
-  const families = ids(c.families);
-  const protocols = ids(c.protocols);
-  const sources = ids(c.sources);
-  const packages = new Set(c.packages.map((p) => p.name));
-  const need = (set: Set<string>, value: string, what: string): void => {
-    if (!set.has(value)) problems.push(`${what} names ${value}, and that row is not in the catalog.`);
-  };
-  if (families.size !== c.families.length) problems.push("families repeats an id.");
-  if (protocols.size !== c.protocols.length) problems.push("protocols repeats an id.");
-  if (sources.size !== c.sources.length) problems.push("sources repeats an id.");
   for (const p of c.protocols) {
-    need(families, p.family, `protocols ${p.id}`);
     if ((p.kind === "codec") !== (p.family === "codecs")) problems.push(`protocols ${p.id}: a codec is in the family codecs, and only a codec.`);
   }
   for (const p of c.packages) {
-    need(families, p.family, `packages ${p.name}`);
     if (!NPM_NAME.test(p.name)) problems.push(`packages ${p.name} is not a valid npm name.`);
     if (p.entry !== undefined && p.entry !== p.name && !p.entry.startsWith(`${p.name}/`)) problems.push(`packages ${p.name}: the entry ${p.entry} is not a module of the package.`);
   }
@@ -667,8 +616,6 @@ function keyProblems(c: Catalog): string[] {
   const speakers = new Map<string, number>();
   const nodeOnly = new Set(c.packages.filter((p) => p.runtime !== undefined).map((p) => p.name));
   for (const s of c.packageProtocols) {
-    need(packages, s.package, `packageProtocols ${s.package}`);
-    need(protocols, s.protocol, `packageProtocols ${s.package}`);
     spoken.set(s.package, (spoken.get(s.package) ?? 0) + 1);
     if (!nodeOnly.has(s.package)) speakers.set(s.protocol, (speakers.get(s.protocol) ?? 0) + 1);
   }
@@ -679,99 +626,54 @@ function keyProblems(c: Catalog): string[] {
     if (p.client !== "library" && count > 0) problems.push(`protocols ${p.id} has the client kind ${p.client}, and ${count} packages speak it.`);
   }
   for (const l of c.packageLinks) {
-    need(packages, l.from, `packageLinks ${l.from}`);
-    need(packages, l.to, `packageLinks ${l.from}`);
     if (l.from === l.to) problems.push(`packageLinks ${l.from} links the package to itself.`);
-  }
-  for (const r of c.registry) {
-    need(packages, r.package, `registry ${r.package}`);
-    need(sources, r.source, `registry ${r.package}`);
-  }
-  for (const u of c.usage) {
-    need(packages, u.package, `usage ${u.package}`);
-    need(sources, u.source, `usage ${u.package}`);
   }
   const entries = new Map(c.packages.map((p) => [p.name, p.entry]));
   for (const m of c.moduleImports) {
-    need(packages, m.package, `moduleImports ${m.package}`);
-    need(sources, m.source, `moduleImports ${m.package}`);
     if (entries.get(m.package) !== m.module) problems.push(`moduleImports ${m.package}: the module ${m.module} is not the entry of the package.`);
   }
-  const repositories = ids(c.repositories);
-  if (repositories.size !== c.repositories.length) problems.push("repositories repeats an id.");
-  for (const r of c.packageRepositories) {
-    need(packages, r.package, `packageRepositories ${r.package}`);
-    need(repositories, r.repository, `packageRepositories ${r.package}`);
-  }
   for (const p of c.policies) {
-    need(repositories, p.repository, `policies ${p.repository}`);
     const values = POLICY_VALUES[p.topic];
     if (!values.includes(p.value)) problems.push(`policies ${p.repository} ${p.topic}: ${p.value} is not one of ${values.join(", ")}.`);
   }
-  const transports = ids(c.transports);
-  if (transports.size !== c.transports.length) problems.push("transports repeats an id.");
-  const globals = new Map<string, string>();
-  for (const g of c.transportGlobals) {
-    need(transports, g.transport, `transportGlobals ${g.global}`);
-    if (globals.has(g.global)) problems.push(`transportGlobals: the global ${g.global} shows more than one transport.`);
-    globals.set(g.global, g.transport);
-  }
+  const globals = new Map(c.transportGlobals.map((g) => [g.global, g.transport]));
   for (const t of c.packageTransports) {
     const what = `packageTransports ${t.package} ${t.file}`;
-    need(packages, t.package, what);
-    need(sources, t.source, what);
     if (globals.get(t.global) !== t.transport) problems.push(`${what}: transportGlobals does not give the global ${t.global} to the transport ${t.transport}.`);
   }
   for (const t of c.dependencyTransports) {
     const what = `dependencyTransports ${t.package} ${t.dependency}`;
-    need(packages, t.package, what);
-    need(transports, t.transport, what);
-    need(sources, t.source, what);
     if (t.package === t.dependency) problems.push(`${what}: a package is not its own dependency.`);
   }
-  return problems.concat(ledgerProblems(c, { packages, protocols }), classProblems(c));
+  return problems;
 }
 
 /** This function checks the ledger: the suites, the runs, the findings and their states upstream. */
-function ledgerProblems(c: Catalog, known: { readonly packages: Set<string>; readonly protocols: Set<string> }): string[] {
+function ledgerProblems(c: Catalog): string[] {
   const problems: string[] = [];
-  const need = (set: ReadonlySet<string>, value: string, what: string): void => {
-    if (!set.has(value)) problems.push(`${what} names ${value}, and that row is not in the catalog.`);
-  };
-  const suites = new Set(c.suites.map((s) => s.id));
   const runs = new Map(c.runs.map((r) => [r.id, r]));
   const findings = new Map(c.findings.map((f) => [f.id, f]));
-  if (runs.size !== c.runs.length) problems.push("runs repeats an id.");
   const tested = new Map<string, Set<string>>();
   for (const t of c.suiteProtocols) {
-    need(suites, t.suite, `suiteProtocols ${t.suite}`);
-    need(known.protocols, t.protocol, `suiteProtocols ${t.suite}`);
     tested.set(t.suite, (tested.get(t.suite) ?? new Set()).add(t.protocol));
   }
   for (const s of c.suites) if (!tested.has(s.id)) problems.push(`suites ${s.id} tests no protocol.`);
   const speaks = new Map<string, Set<string>>();
   for (const s of c.packageProtocols) speaks.set(s.package, (speaks.get(s.package) ?? new Set()).add(s.protocol));
   for (const r of c.runs) {
-    need(suites, r.suite, `runs ${r.id}`);
-    need(known.packages, r.package, `runs ${r.id}`);
     const shared = [...(tested.get(r.suite) ?? [])].some((protocol) => speaks.get(r.package)?.has(protocol) === true);
-    if (suites.has(r.suite) && known.packages.has(r.package) && !shared) problems.push(`runs ${r.id}: the package ${r.package} speaks no protocol of the suite ${r.suite}.`);
+    if (!shared) problems.push(`runs ${r.id}: the package ${r.package} speaks no protocol of the suite ${r.suite}.`);
   }
   for (const f of c.findings) {
     if (!FINDING_ID.test(f.id)) problems.push(`findings ${f.id} is not an id of the form F0001.`);
-    need(known.packages, f.package, `findings ${f.id}`);
     if ((f.method === "suite") !== (f.run !== undefined)) problems.push(`findings ${f.id}: a finding of a suite names its run, and only such a finding.`);
     const run = f.run === undefined ? undefined : runs.get(f.run);
-    if (f.run !== undefined) need(new Set(runs.keys()), f.run, `findings ${f.id}`);
     if (run !== undefined && run.package !== f.package) problems.push(`findings ${f.id}: the run ${run.id} tested ${run.package}, not ${f.package}.`);
     if ((f.kind === "security") !== (f.advisory !== undefined)) problems.push(`findings ${f.id}: a security finding has its public advisory, and only a security finding.`);
   }
   for (const u of c.upstream) {
     const f = findings.get(u.finding);
-    if (f === undefined) {
-      problems.push(`upstream ${u.finding} names ${u.finding}, and that row is not in the catalog.`);
-      continue;
-    }
+    if (f === undefined) continue;
     if (u.at.slice(0, 10) < f.found) problems.push(`upstream ${u.finding}: the state ${u.state} at ${u.at} is before the day of the finding.`);
     if (PUBLIC_STATES.has(u.state) && u.url === undefined) problems.push(`upstream ${u.finding}: the state ${u.state} needs its URL.`);
     if (PRIVATE_STATES.has(u.state) && u.url !== undefined) problems.push(`upstream ${u.finding}: the state ${u.state} is private, so it has no URL.`);
@@ -790,49 +692,26 @@ function ledgerProblems(c: Catalog, known: { readonly packages: Set<string>; rea
  */
 function classProblems(c: Catalog): string[] {
   const problems: string[] = [];
-  const need = (set: ReadonlySet<string>, value: string, what: string): void => {
-    if (!set.has(value)) problems.push(`${what} names ${value}, and that row is not in the catalog.`);
-  };
-  const formats = new Set(c.formats.map((f) => f.id));
-  const classes = new Set(c.classes.map((k) => k.id));
-  const findings = new Set(c.findings.map((f) => f.id));
-  if (formats.size !== c.formats.length) problems.push("formats repeats an id.");
-  if (classes.size !== c.classes.length) problems.push("classes repeats an id.");
   for (const k of c.classes) {
     if (!CLASS_ID.test(k.id)) problems.push(`classes ${k.id} is not an id of the form C001.`);
     if (k.cwe !== undefined && !CWE_ID.test(k.cwe)) problems.push(`classes ${k.id}: ${k.cwe} is not an id of the form CWE-20.`);
     if ((k.layer === "in-process") !== (k.layerReason !== undefined)) problems.push(`classes ${k.id}: a class with the layer in-process gives its layerReason, and only such a class.`);
   }
-  const withFormat = new Set<string>();
-  for (const f of c.classFormats) {
-    need(classes, f.class, `classFormats ${f.class}`);
-    need(formats, f.format, `classFormats ${f.class}`);
-    withFormat.add(f.class);
-  }
-  const protocols = new Set(c.protocols.map((p) => p.id));
+  const withFormat = new Set(c.classFormats.map((f) => f.class));
   for (const f of c.protocolFormats) {
-    need(protocols, f.protocol, `protocolFormats ${f.protocol}`);
-    need(formats, f.format, `protocolFormats ${f.protocol}`);
     if (PACKAGE_FORMATS.has(f.format)) problems.push(`protocolFormats ${f.protocol}: each package has the format ${f.format}, so no protocol has it.`);
   }
   const formatted = new Set(c.protocolFormats.map((f) => f.protocol));
   for (const p of c.protocols) if (!formatted.has(p.id)) problems.push(`protocols ${p.id} has no format.`);
-  const withDimension = new Set<string>();
-  for (const d of c.classDimensions) {
-    need(classes, d.class, `classDimensions ${d.class}`);
-    withDimension.add(d.class);
-  }
+  const withDimension = new Set(c.classDimensions.map((d) => d.class));
   const primary = new Map<string, string>();
   for (const f of c.findingClasses) {
-    need(findings, f.finding, `findingClasses ${f.finding}`);
-    need(classes, f.class, `findingClasses ${f.finding}`);
     if (f.role !== "primary") continue;
     if (primary.has(f.finding)) problems.push(`findingClasses ${f.finding} has more than one primary class.`);
     primary.set(f.finding, f.class);
   }
   const probes = new Map(c.probes.map((p) => [p.class, p]));
   for (const p of c.probes) {
-    need(classes, p.class, `probes ${p.class}`);
     if ((p.state === "planned") !== (p.file === undefined)) problems.push(`probes ${p.class}: a written or proven probe names its file, and only such a probe.`);
   }
   for (const k of c.classes) {
@@ -858,23 +737,10 @@ export function parseCatalog(raw: RawTables): Catalog {
   return raw as unknown as Catalog;
 }
 
-function compareKeys(table: keyof Catalog, a: object, b: object): number {
-  for (const field of TABLE_SPECS[table].key) {
-    const x = (a as Record<string, unknown>)[field];
-    const y = (b as Record<string, unknown>)[field];
-    if (typeof x === "number" && typeof y === "number" && x !== y) return x - y;
-    const sx = String(x);
-    const sy = String(y);
-    if (sx !== sy) return sx < sy ? -1 : 1;
-  }
-  return 0;
-}
-
 /**
  * This function gives the canonical text of a table file. The rows are in the order of the key. The indent is two
  * spaces, and a newline ends the text. A file in this form gives small diffs.
  */
 export function tableText(table: keyof Catalog, rows: readonly object[]): string {
-  const sorted = [...rows].sort((a, b) => compareKeys(table, a, b));
-  return `${JSON.stringify(sorted, null, 2)}\n`;
+  return textOf(TABLE_SPECS[table], rows);
 }

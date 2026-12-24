@@ -203,16 +203,14 @@ describe("the checks of the transport tables", () => {
     const source = (rawTables.sources[0] as Source).id;
     const pkg = (rawTables.packages[0] as { name: string }).name;
     const bad = { package: pkg, version: "1", dependency: pkg, dependencyVersion: "1", transport: "pigeon", source };
-    const problems = catalogProblems({ ...rawTables, dependencyTransports: [bad] });
-    expect(problems).toEqual([
-      `dependencyTransports ${pkg} ${pkg} names pigeon, and that row is not in the catalog.`,
-      `dependencyTransports ${pkg} ${pkg}: a package is not its own dependency.`,
-    ]);
+    const problems = (row: object): string[] => catalogProblems({ ...rawTables, dependencyTransports: [row] });
+    expect(problems(bad)).toEqual(["dependencyTransports[0].transport names pigeon, and no row of transports has it."]);
+    expect(problems({ ...bad, transport: "xhr" })).toEqual([`dependencyTransports ${pkg} ${pkg}: a package is not its own dependency.`]);
   });
 
   it("refuse a global that shows two transports", () => {
     const problems = catalogProblems({ ...rawTables, transportGlobals: [...rawTables.transportGlobals, { transport: "xhr", global: "fetch" }] });
-    expect(problems).toContain("transportGlobals: the global fetch shows more than one transport.");
+    expect(problems).toEqual([`transportGlobals[${rawTables.transportGlobals.length}].global repeats fetch.`]);
   });
 
   it("refuse a row whose global does not show its transport", () => {
