@@ -7,6 +7,9 @@
  * The script also gets each package that a manifest names in `dependencies`, in the newest version of its range. It gets
  * no dependency of a dependency.
  *
+ * One file can end the process of codeatlas. Thus the script reads the packages in parts, and it divides a part that
+ * fails. A package that fails alone is a failure of the summary, and its old rows stay in the tables.
+ *
  * The script keeps the names that the table `transportGlobals` gives to a transport. It adds one source and its rows to
  * the files `sources.json`, `package-transports.json` and `dependency-transports.json` of the catalog, in their
  * canonical form. The new rows replace the old rows of each scanned package. It writes a summary in Markdown to
@@ -19,7 +22,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { appendFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { join, resolve } from "node:path";
 import { errorMessage } from "@mark1russell7/text";
@@ -27,9 +30,11 @@ import {
   TABLE_FILES,
   addTransportScan,
   catalog,
+  commandFailure,
   dependencyTransports,
   parseCatalog,
   rawTables,
+  readInParts,
   registryDependencies,
   tableText,
   transportUses,
@@ -58,8 +63,11 @@ const root = resolve(work);
 const tarballs = join(root, "tarballs");
 await mkdir(tarballs, { recursive: true });
 
+/** The number of packages in one start of codeatlas. */
+const PART_SIZE = 40;
+
 /** The packages that the scan read, and the reason of each package that it did not read. */
-const scanned: ScannedPackage[] = [];
+let scanned: ScannedPackage[] = [];
 const failures: string[] = [];
 
 /** The unpacked packages, by the name and the range of the request, and by the name and the version of the tarball. */
@@ -110,7 +118,7 @@ for (const name of names) {
 
 /** The dependencies that the scan read, and the packages whose dependencies it read without a failure. */
 const dependencies: ScannedDependency[] = [];
-const dependents: string[] = [];
+let dependents: string[] = [];
 const outside: string[] = [];
 for (const one of scanned) {
   let complete = true;
@@ -127,24 +135,46 @@ for (const one of scanned) {
   if (complete) dependents.push(one.package);
 }
 
-if (scanned.length === 0) {
-  console.error("The scan read no package, so the script writes no file.");
-  process.exit(1);
-}
-
-const factsFile = join(root, "facts.jsonl");
-run("node", [join(resolve(atlas), "packages", "atlas", "src", "cli.ts"), "facts", "--files", "published", "--out", factsFile, "--repos-dir", join(root, "packages")], resolve(atlas));
 /**
  * The facts of all packages are longer than the longest string of Node.js, so the script reads them one line at a time.
  * It keeps the file records, and only the global names of each blob record.
  */
 const records: unknown[] = [];
-for await (const line of createInterface({ input: createReadStream(factsFile, "utf8"), crlfDelay: Infinity })) {
-  if (line.trim() === "") continue;
-  const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: unknown } } };
-  if (record.kind === "file") records.push(record);
-  else if (record.kind === "blob") records.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: record.facts?.facts?.globals } } });
+let starts = 0;
+
+/** This function reads the facts of the packages of one part. The records of a part that fails do not go into `records`. */
+async function readFacts(part: readonly ScannedPackage[]): Promise<void> {
+  const factsFile = join(root, `facts-${String(starts++)}.jsonl`);
+  const folders = part.map((one) => `${one.repo}=${join(root, "packages", one.repo)}`);
+  run("node", [join(resolve(atlas ?? ""), "packages", "atlas", "src", "cli.ts"), "facts", "--files", "published", "--out", factsFile, ...folders], resolve(atlas ?? ""));
+  const found: unknown[] = [];
+  for await (const line of createInterface({ input: createReadStream(factsFile, "utf8"), crlfDelay: Infinity })) {
+    if (line.trim() === "") continue;
+    const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: unknown } } };
+    if (record.kind === "file") found.push(record);
+    else if (record.kind === "blob") found.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: record.facts?.facts?.globals } } });
+  }
+  for (const record of found) records.push(record);
+  await rm(factsFile);
 }
+
+/** The repositories: one for each package and each dependency. Two requests can give one repository. */
+const repositoriesToRead = [...new Map([...unpacked.values()].map((one) => [one.repo, one])).values()];
+const unread = await readInParts(repositoriesToRead, PART_SIZE, readFacts);
+log(`codeatlas read ${String(repositoriesToRead.length - unread.length)} of ${String(repositoriesToRead.length)} package folders in ${String(starts)} starts`);
+for (const { item, error } of unread) failures.push(`${item.package}@${item.version}: codeatlas ended with ${commandFailure(error)}`);
+/** A package with no facts keeps its old rows, and so does a package with a dependency that has no facts. */
+const noFacts = new Set(unread.map(({ item }) => item.repo));
+scanned = scanned.filter((one) => !noFacts.has(one.repo));
+const incomplete = new Set(dependencies.filter((one) => noFacts.has(one.unpacked.repo)).map((one) => one.package));
+dependents = dependents.filter((name) => !incomplete.has(name));
+
+if (scanned.length === 0) {
+  console.error("The scan read no package, so the script writes no file.");
+  for (const failure of failures.slice(0, 20)) console.error(failure);
+  process.exit(1);
+}
+
 const atlasCommit = run("git", ["rev-parse", "HEAD"], resolve(atlas)).trim();
 
 const at = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");

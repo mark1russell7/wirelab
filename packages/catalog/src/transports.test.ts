@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   addTransportScan,
   catalogProblems,
+  commandFailure,
   dependencyTransports,
   rawTables,
+  readInParts,
   registryDependencies,
   transportUses,
   type DependencyTransport,
@@ -136,6 +138,63 @@ describe("addTransportScan", () => {
   it("throws for a row of a package that the scan did not read", () => {
     const empty = { sources: [], packageTransports: [], dependencyTransports: [] };
     expect(() => addTransportScan(empty, NEW, { packages: ["a"], rows: [row("b", "new")], dependents: [], dependencyRows: [] })).toThrow(/not a row of the scan new/);
+  });
+});
+
+describe("readInParts", () => {
+  /** This function reads the items in parts. The read of a part with an item of `bad` fails, as an abort of codeatlas does. */
+  async function readAll(items: readonly number[], size: number, bad: ReadonlySet<number>): Promise<{ read: number[]; failed: number[]; parts: number[][] }> {
+    const read: number[] = [];
+    const parts: number[][] = [];
+    const failures = await readInParts(items, size, async (part) => {
+      await Promise.resolve();
+      parts.push([...part]);
+      if (part.some((one) => bad.has(one))) throw new Error(`abort in ${part.join(",")}`);
+      read.push(...part);
+    });
+    return { read, failed: failures.map((one) => one.item), parts };
+  }
+
+  it("divides a part that fails until the bad item is alone", async () => {
+    const { read, failed, parts } = await readAll([1, 2, 3, 4, 5, 6], 4, new Set([3]));
+    expect(parts).toEqual([[1, 2, 3, 4], [1, 2], [3, 4], [3], [4], [5, 6]]);
+    expect(read).toEqual([1, 2, 4, 5, 6]);
+    expect(failed).toEqual([3]);
+  });
+
+  it("gives the error of the read of the item alone", async () => {
+    const failures = await readInParts(["a", "b"], 2, (part) => Promise.reject(new Error(part.join("+"))));
+    expect(failures.map(({ item, error }) => [item, (error as Error).message])).toEqual([["a", "a"], ["b", "b"]]);
+  });
+
+  it("reads each good item one time and in order, for each set of bad items among 6 and each size", async () => {
+    const items = [1, 2, 3, 4, 5, 6];
+    for (let size = 1; size <= 7; size += 1) {
+      for (let mask = 0; mask < 2 ** items.length; mask += 1) {
+        const bad = new Set(items.filter((_one, index) => (mask >> index) % 2 === 1));
+        const { read, failed } = await readAll(items, size, bad);
+        expect(read).toEqual(items.filter((one) => !bad.has(one)));
+        expect(failed).toEqual(items.filter((one) => bad.has(one)));
+      }
+    }
+  });
+
+  it("refuses a size that is not a whole number of 1 or more", async () => {
+    await expect(readInParts([1], 0, () => Promise.resolve())).rejects.toThrow("The size of a part is 0");
+  });
+});
+
+describe("commandFailure", () => {
+  it("names the signal and the line of a panic", () => {
+    const stderr = "note: a line\nthread '<unnamed>' panicked at miette-7.6.0/src/handlers/graphical.rs:1159:36:\nfailed to initiate panic, error 5\n";
+    expect(commandFailure({ signal: "SIGABRT", status: null, stderr })).toBe("the signal SIGABRT, thread '<unnamed>' panicked at miette-7.6.0/src/handlers/graphical.rs:1159:36:");
+  });
+
+  it("names the exit code and the last line, or only the end", () => {
+    expect(commandFailure({ status: 2, stderr: "one\ntwo\n\n" })).toBe("the exit code 2, two");
+    expect(commandFailure({ status: 1, stderr: "" })).toBe("the exit code 1");
+    expect(commandFailure(new Error("no such file"))).toBe("no exit code");
+    expect(commandFailure("text")).toBe("text");
   });
 });
 

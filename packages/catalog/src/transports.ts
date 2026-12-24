@@ -140,6 +140,51 @@ export function dependencyTransports(records: readonly unknown[], scanned: reado
   return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 }
 
+/** One item that no read of a part could read, and the error of its read. */
+export interface PartFailure<T> {
+  readonly item: T;
+  readonly error: unknown;
+}
+
+/**
+ * This function starts `read` on the items in parts of `size` items. When a read fails, the function divides the part
+ * into two halves and reads each half. Thus one item that stops the reader does not stop the read of the others. The
+ * result has each item that fails alone. The parts come in the order of the items, one at a time.
+ *
+ * codeatlas needs it: one file of one package can end its process, and then the facts of all packages are gone.
+ */
+export async function readInParts<T>(items: readonly T[], size: number, read: (part: readonly T[]) => Promise<void>): Promise<PartFailure<T>[]> {
+  if (!Number.isInteger(size) || size < 1) throw new Error(`The size of a part is ${String(size)}, and it must be a whole number of 1 or more.`);
+  const parts: (readonly T[])[] = [];
+  for (let start = 0; start < items.length; start += size) parts.push(items.slice(start, start + size));
+  const failures: PartFailure<T>[] = [];
+  for (let part = parts.shift(); part !== undefined; part = parts.shift()) {
+    try {
+      await read(part);
+    } catch (error) {
+      const [first] = part;
+      const half = Math.ceil(part.length / 2);
+      if (part.length > 1) parts.unshift(part.slice(0, half), part.slice(half));
+      else if (first !== undefined) failures.push({ item: first, error });
+    }
+  }
+  return failures;
+}
+
+/**
+ * This function gives a short reason for a command that failed: the signal or the exit code, and the line of the error
+ * output that names a panic, or its last line. The message of Node.js holds only the full command line.
+ */
+export function commandFailure(error: unknown): string {
+  if (!isRecord(error)) return String(error);
+  const signal = error["signal"];
+  const status = error["status"];
+  const end = typeof signal === "string" ? `the signal ${signal}` : typeof status === "number" ? `the exit code ${String(status)}` : "no exit code";
+  const output = typeof error["stderr"] === "string" ? error["stderr"].split("\n").map((line) => line.trim()).filter((line) => line !== "") : [];
+  const line = output.find((one) => one.includes("panicked at")) ?? output.at(-1);
+  return line === undefined ? end : `${end}, ${line.slice(0, 200)}`;
+}
+
 /** The rows of one scan, and the packages whose old rows they replace. */
 export interface TransportScan {
   readonly packages: readonly string[];
