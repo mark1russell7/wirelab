@@ -47,14 +47,14 @@ The runner is a fixed reference: the release v1.0.7 at the checksum in the workf
 
 The clients `grpc-js` and `protobuf-ts-grpc` make their connections with `@grpc/grpc-js`. A trace records the states of each connection: the TCP connect, the first SETTINGS, the calls in flight and the end. After each test file, the gate replays each trace against the document. A step that the document does not have fails the file.
 
-The document 0.4.11 does not have three steps of the client. They are a cancel of the application, a close of the client, and a ready transport with no call. `ADDED_STEPS` of `src/trace.ts` holds them. Remove a step when a new version of the document has it: a test tells you.
+The replay found three steps that the document did not have. They are a cancel of the application, a close of the client, and a ready transport with no call. The document of `@mark1russell7/machines` 0.4.15 has them.
 
-The client `connect-node` makes its HTTP/2 connections with the class `Http2SessionManager`. A second trace records the states that the function `state()` gives. The package `@mark1russell7/machines` has no document of this class. Thus `SESSION_MANAGER` of `src/trace-session.ts` holds the machine, and a test fails when the package has the document.
+The client `connect-node` makes its HTTP/2 connections with the class `Http2SessionManager`. A second trace records the states that the function `state()` gives. The gate replays them against the document `connect-node-session` of `@mark1russell7/machines`.
 
 The replay found two faults of `@connectrpc/connect-node` 2.3.2. Each one comes after a call of `abort()`:
 
-- During a connect, a new request in the same task has no end. The end of the first connect clears the second connect.
-- During the check of a session, the manager opens a new connection for the request that it aborted.
+- During a connect, a new request in the same task has no end. The end of the first connect clears the second connect. This is F0276, and the C007 probe of the rig finds it again.
+- During the check of a session, the manager opens a new connection for the request that it aborted. This is F0277, and the C013 probe of the rig finds it again.
 
 ## Start the suite on your computer
 

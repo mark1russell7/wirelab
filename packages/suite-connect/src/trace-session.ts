@@ -1,46 +1,8 @@
 // The traces of the HTTP/2 session managers of @connectrpc/connect-node for the replay gate of W11 (replay-gate.test-setup.ts).
 import type { ClientHttp2Session, ClientHttp2Stream } from "node:http2";
 import { Http2SessionManager } from "@connectrpc/connect-node";
-import { recordTrace, replay, type Replayable, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
-
-/** The states in which a request finds the manager. Each one is a value of `state()` of the manager. */
-const STATES = ["closed", "connecting", "idle", "open", "verifying", "error"] as const;
-
-/** The states with a ready session. */
-const READY = ["idle", "open", "verifying"] as const;
-
-/**
- * The machine of one `Http2SessionManager` of `@connectrpc/connect-node` 2.3.2, from its source `http2-session-manager.js`.
- * The states are the values of `state()`. `@mark1russell7/machines` 0.4.11 has no document of this client. A test of this
- * suite fails when a new version has one. The gate then replays against that document.
- */
-export const SESSION_MANAGER: Replayable = {
-  id: "connect-node-session",
-  states: Object.fromEntries(STATES.map((state) => [state, state === "closed" ? { initial: true } : {}])),
-  transitions: [
-    { id: "cn.connect", from: ["closed", "error"], on: "app.request", to: "connecting", note: "a request or connect() opens a connection" },
-    { id: "cn.reconnect", from: ["idle", "open"], on: "app.request", to: "connecting", note: "after a GOAWAY, or after an end of the session that has no event yet" },
-    { id: "cn.verify", from: ["idle", "open"], on: "app.request", to: "verifying", note: "no byte came for longer than pingIntervalMs, thus a PING goes out first" },
-    ...(["connecting", ...READY] as const).map((state) => ({ id: `cn.request.${state}`, from: state, on: "app.request", to: state, note: "the request uses the connection of the manager" })),
-    { id: "cn.connected", from: "connecting", on: "socket.connect", to: "idle", note: "the session is ready with no stream" },
-    { id: "cn.connect-failed", from: "connecting", on: ["connect.error", "timer.connect"], to: "error", note: "an error of the connect, or no connection in connectTimeoutMs" },
-    { id: "cn.stream", from: ["idle", "open"], on: "stream.open", to: "open" },
-    { id: "cn.stream-end", from: "open", on: "stream.close", to: "open", note: "a different stream is open" },
-    { id: "cn.last-stream-end", from: "open", on: "stream.close", to: "idle", note: "the idle timer starts" },
-    { id: "cn.stream-verifying", from: "verifying", on: ["stream.open", "stream.close"], to: "verifying" },
-    ...READY.map((state) => ({ id: `cn.goaway.${state}`, from: state, on: "rx.goaway", to: state, note: "the streams end on the old connection, and the next request opens a new one" })),
-    { id: "cn.goaway-idle", from: ["idle", "verifying"], on: "rx.goaway", to: "closed", note: "a GOAWAY with NO_ERROR and no open stream ends the connection" },
-    { id: "cn.verified", from: "verifying", on: "rx.ping-ack", to: "idle" },
-    { id: "cn.verified-open", from: "verifying", on: "rx.ping-ack", to: "open" },
-    { id: "cn.verify-failed", from: ["closed", "error"], on: "verify.failed", to: "connecting", note: "the session ended during the verification, and the manager opens a new one" },
-    { id: "cn.idle", from: ["idle", "verifying"], on: "timer.idle", to: "closed", note: "no stream for idleConnectionTimeoutMs" },
-    { id: "cn.ended", from: [...READY], on: "socket.close", to: "closed" },
-    { id: "cn.failed", from: [...READY], on: ["socket.error", "timer.ping-timeout"], to: "error" },
-    { id: "cn.abort", from: [...STATES], on: "app.abort", to: "closed", note: "abort() with no reason, or with a reason of the code canceled" },
-    { id: "cn.abort-reason", from: [...STATES], on: "app.abort", to: "error", note: "abort() with a different reason" },
-    ...(["closed", "error"] as const).map((state) => ({ id: `cn.connect-aborted.${state}`, from: state, on: "connect.aborted", to: state, note: "the connect that abort() stopped ends" })),
-  ],
-};
+import { recordTrace, replay, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { CONNECT_NODE_SESSION } from "@mark1russell7/machines";
 
 /** The fields of a state of the manager that the trace reads or wraps. Each one is internal to connect-node 2.3.2. */
 type ManagerState =
@@ -90,7 +52,7 @@ export function traceSessionManagers(): () => void {
   const traceOf = (of: ManagerInternals): ManagerTrace => {
     const old = byManager.get(of);
     if (old !== undefined) return old;
-    const recorder = recordTrace({ instance: `connect-node ${String(traces.length + 1)}`, machine: SESSION_MANAGER.id, view: {}, start: of.state() });
+    const recorder = recordTrace({ instance: `connect-node ${String(traces.length + 1)}`, machine: CONNECT_NODE_SESSION.id, view: {}, start: of.state() });
     const trace: ManagerTrace = { recorder, known: false, aborted: false };
     byManager.set(of, trace);
     traces.push(trace);
@@ -186,7 +148,7 @@ export function traceSessionManagers(): () => void {
 /** This function gives the transitions of each manager of this test file, in the order of the first requests. */
 export const sessionTransitions = (): Transition[] => traces.flatMap(({ recorder }) => recorder.transitions());
 
-/** This function replays the trace of each manager of this test file against its machine, and gives each disagreement. Then it forgets the traces. */
+/** This function replays the trace of each manager of this test file against the document `connect-node-session` of `@mark1russell7/machines`, and gives each disagreement. Then it forgets the traces. */
 export function sessionProblems(): string[] {
-  return replay(SESSION_MANAGER, traces.splice(0).flatMap(({ recorder }) => recorder.transitions()));
+  return replay(CONNECT_NODE_SESSION, traces.splice(0).flatMap(({ recorder }) => recorder.transitions()));
 }

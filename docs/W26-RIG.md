@@ -242,7 +242,7 @@ The container arms are C001, C003, C016, C017, C033 and C034. Their targets are 
 
 The container arms of C008 and C013 take the targets with a peer in the test process on the route. C008 takes `realtime-js/socket`, `engine.io-client/handshake`, `pusher-js/socket` and `ethers/websocket`. C013 takes `partysocket/ws`, `socket.io-client/namespace`, `engine.io-client/socket` and `realtime-js/client`. Their arms also operate at the rung: `realtime-js-c008`, `engine-io-client-c008`, `pusher-js-c008`, `partysocket-c013`, `socket-io-client-c013`, `engine-io-client-c013` and `realtime-js-c013`. The peer of `engine.io-client/webtransport-streams` is a script in the process of the client, so this target stays at the rung `process`.
 
-The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client` and `aws-amplify` stay at the rung `process`, and the random sequences of C013 stay there too.
+The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client`, `aws-amplify` and `@connectrpc/connect-node` stay at the rung `process`, and the random sequences of C013 stay there too.
 
 The container arm of C004 takes each drain target. The two `httpSend` cases of `realtime-js/timers` call a stub fetch with no socket, so they stay at the rung `process`. The `sockjs-client` targets start the scripted SockJS server with `startPeer`, from the options of `sockServerOptions` of `@wirelab/suite-sockjs`. No arm of C004 exists.
 
@@ -252,7 +252,7 @@ The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket case
 - `mqtt/topic-alias` and `mqtt/unset-topic-alias` refuse the alias in the client, before it sends a byte.
 - `birpc/on-request` connects its two ends with a channel in the process, with no socket. Thus its one arm, `birpc-39`, stays at the rung `process` too.
 - The IPC cases of `viem/subscribe` use an IPC socket.
-- `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
+- `grpc-js/unary-messages` and `connect-node/session` start a server of `node:http2` in the scenario. The route has no HTTP/2 peer.
 - The target `graphql-ws/app-functions` (W26-R125). A function of the app fails before the connection opens, so its fault is not on the wire.
 - The arms `realtime-js-c007`, `socket-io-client-5622` and `mqtt-2119` (W36-R1) operate at the rung `process`.
 

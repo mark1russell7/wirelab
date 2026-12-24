@@ -62,6 +62,7 @@ export const KNOWN_SETTLE_FAILS: Readonly<Record<string, string>> = {
   "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK": "F0250",
   "graphql-ws/app-functions | a subscription whose url function rejects": "F0264",
   "graphql-ws/app-functions | a new subscription after the url function rejected one time": "F0264",
+  "connect-node/session | a request in the same task after abort() stopped the connect of the first request": "F0276",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */

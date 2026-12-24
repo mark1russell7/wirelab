@@ -92,4 +92,14 @@ export const settleTargets: readonly SettleTarget[] = [
       { call: "subscribe", cause: "a function of the app fails", phase: "connecting", detail: "a new subscription after the url function rejected one time", scenario: "url-rejects-then-resolves" },
     ],
   },
+  {
+    id: "connect-node/session",
+    package: "@connectrpc/connect-node",
+    version: "2.3.0",
+    module: moduleOf("settle-connect-node.ts"),
+    cases: [
+      { call: "invoke", cause: "an abort of the connect before it", phase: "connecting", control: true, detail: "a request 100 ms after abort() stopped the connect of the first request", scenario: "request-after-abort" },
+      { call: "invoke", cause: "an abort of the connect before it", phase: "connecting", detail: "a request in the same task after abort() stopped the connect of the first request", scenario: "request-in-task-of-abort" },
+    ],
+  },
 ];

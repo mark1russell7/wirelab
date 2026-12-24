@@ -2889,5 +2889,17 @@
     "at": "2026-12-24T21:00:00Z",
     "state": "report-waits",
     "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0276",
+    "at": "2026-12-24T22:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0277",
+    "at": "2026-12-24T22:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   }
 ]

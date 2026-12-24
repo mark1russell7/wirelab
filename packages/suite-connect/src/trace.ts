@@ -1,25 +1,12 @@
 // The traces of the transports of @grpc/grpc-js for the replay gate of W11 (replay-gate.test-setup.ts).
 import type { ClientHttp2Session } from "node:http2";
-import { recordTrace, replay, type Replayable, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
+import { recordTrace, replay, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
 import { GRPC_JS } from "@mark1russell7/machines";
 import grpc from "@grpc/grpc-js";
 import { Http2SubchannelConnector } from "@grpc/grpc-js/build/src/transport.js";
 
 /** This map gives the state of the document `grpc-js` for each value that a trace records. The value is the state. */
 const view: Readonly<Record<string, string>> = Object.fromEntries(Object.keys(GRPC_JS.states).map((state) => [state, state]));
-
-/**
- * The steps of grpc-js that the document of `@mark1russell7/machines` 0.4.11 does not have. The replay found each of
- * them. The document has no cancel of a call and no close of the client. A test of this file fails when a new version of the document has a step of this list.
- */
-export const ADDED_STEPS: Replayable["transitions"] = [
-  { id: "gj.cancel", from: "waiting", on: "app.cancel", to: "idle", note: "The application cancels the last call in flight: RST_STREAM, and the transport stays" },
-  { id: "gj.close", from: "idle", on: "app.close", to: "ended", note: "The application closes the last client of the connection: transport.shutdown() closes the session" },
-  { id: "gj.ready-idle", from: "opening", on: "rx.settings", to: "idle", note: "The queued call ended before the transport was ready, thus the transport is ready with no call" },
-];
-
-/** The document that the gate replays against: `grpc-js` of `@mark1russell7/machines` with the steps of `ADDED_STEPS`. */
-const DOCUMENT: Replayable = { id: GRPC_JS.id, states: GRPC_JS.states, transitions: [...GRPC_JS.transitions, ...ADDED_STEPS] };
 
 /** The fields and methods of a subchannel call that the trace reads or wraps. */
 interface CallInternals {
@@ -185,5 +172,5 @@ export const tracedTransitions = (): Transition[] => recorders.flatMap((recorder
 
 /** This function replays the trace of each connection of this test file against the document, and gives each disagreement. Then it forgets the traces. */
 export function replayProblems(): string[] {
-  return replay(DOCUMENT, recorders.splice(0).flatMap((recorder) => recorder.transitions()));
+  return replay(GRPC_JS, recorders.splice(0).flatMap((recorder) => recorder.transitions()));
 }

@@ -934,6 +934,10 @@
       {
         "line": "graphql-ws/app-functions | a new subscription after the url function rejected one time",
         "outcome": "pending (no outcome in 1000 ms)"
+      },
+      {
+        "line": "connect-node/session | a request in the same task after abort() stopped the connect of the first request",
+        "outcome": "pending (no outcome in 2000 ms)"
       }
     ],
     "c008-browser": [
