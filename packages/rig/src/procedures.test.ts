@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks } from "./check-capture.ts";
 import { MEASURED_MARK, OUTCOME_PINS, type PinsFile } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
-import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck } from "./procedures.ts";
+import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
 
 const rig = callerOf(rigModule);
@@ -136,6 +136,21 @@ describe("rig.security.check", () => {
   });
 });
 
+describe("rig.sweep.list", () => {
+  it("gives the pairs of a package and a class with their state, and the count of each state", async () => {
+    const signalr = await rig<SweepList>(["rig", "sweep", "list"], { package: "@microsoft/signalr", class: "C056" });
+    expect(signalr).toEqual({ counts: { fails: 1, passes: 0, open: 0, held: 0 }, pairs: [{ package: "@microsoft/signalr", class: "C056", state: "fails", installed: true }] });
+    const open = await rig<SweepList>(["rig", "sweep", "list"], { state: "open", installed: true });
+    expect(open.pairs.length).toBe(open.counts.open);
+    expect(open.pairs.every((pair) => pair.state === "open" && pair.installed)).toBe(true);
+    expect(open.pairs.length).toBeGreaterThan(0);
+  });
+
+  it("refuses a state that the record does not have", async () => {
+    await expect(rig(["rig", "sweep", "list"], { state: "unknown" })).rejects.toThrow(/state/);
+  });
+});
+
 describe("the command line", () => {
   it("has one command for each procedure", async () => {
     const { code, out } = await command("--help");
@@ -153,6 +168,10 @@ describe("the command line", () => {
     expect(failed.code).toBe(1);
     expect(failed.out[0]).toBe(`${REPORT}: ${String(agreeing.length - 1)} fails, 1 problems.`);
     expect(failed.err.join("\n")).toContain("gone: ");
+  });
+
+  it("lists the pairs of the sweep, one line for each package and state", async () => {
+    expect(await command("rig", "sweep", "list", "@@microsoft/signalr", "--class", "C056")).toEqual({ code: 0, out: ["1 pairs: 1 fails, 0 passes, 0 open, 0 held.", "@microsoft/signalr fails: C056"], err: [] });
   });
 
   it("rebuilds the pins in a dry run, and gives the exit code 1 for a folder that is not a run", async () => {

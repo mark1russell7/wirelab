@@ -1771,10 +1771,24 @@
     "note": "The contribution guide of birpc asks that a person writes each issue and pull request text in their own words, and understands each change. The issue text is ready, and it waits for that person."
   },
   {
+    "finding": "F0186",
+    "at": "2026-11-24T15:02:20Z",
+    "state": "pr-open",
+    "url": "https://github.com/antfu-collective/birpc/pull/38",
+    "note": "The pull request rejects the call when a function throws a falsy value. It has no comment and no review on 2026-12-23."
+  },
+  {
     "finding": "F0187",
     "at": "2026-11-18T17:38:22Z",
     "state": "held-ai-policy",
     "note": "The contribution guide of birpc asks that a person writes each issue and pull request text in their own words, and understands each change. The issue text is ready, and it waits for that person."
+  },
+  {
+    "finding": "F0187",
+    "at": "2026-11-24T15:02:22Z",
+    "state": "pr-open",
+    "url": "https://github.com/antfu-collective/birpc/pull/39",
+    "note": "The pull request keeps the pending call when onRequest does not await next(). It has no comment and no review on 2026-12-23."
   },
   {
     "finding": "F0188",

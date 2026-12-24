@@ -8,10 +8,12 @@
  * No probe imports this file, because this file reads the catalog. An arm whose probe imports it starts on each change
  * of the catalog (`arm-reach.ts`).
  */
+import { readFile } from "node:fs/promises";
 import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
 import { catalog } from "@wirelab/catalog";
 import { z } from "zod";
 import type { CheckResult } from "./check-telemetry.ts";
+import { sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
 import { checkOutcomePins, type PinProblem, type PinProblemKind, type PinRule } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
@@ -96,6 +98,12 @@ export interface PublicRunInput {
 /** The result of the gate of the public runs. */
 export interface PublicRunCheck extends CheckFields {
   readonly problems: { readonly kind: PublicRunProblemKind; readonly package?: string | undefined; readonly text: string }[];
+}
+
+/** The result of `rig.sweep.list`: the pairs that the filter selects, with the count of each state. */
+export interface SweepList {
+  readonly counts: Readonly<Record<SweepState, number>>;
+  readonly pairs: SweepPair[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -274,5 +282,39 @@ export const publicRunProcedure: Procedure<PublicRunInput, PublicRunCheck> = def
   },
 });
 
+/** The record of the sweep. `class-sweep.test.ts` writes it. */
+const SWEEP_URL = new URL("../../../docs/class-sweep.json", import.meta.url);
+
+const sweepState = z.enum(["fails", "passes", "open", "held"]);
+
+const sweepListInput = z.object({
+  package: z.string().optional().describe("The npm name of a package of the catalog"),
+  class: z.string().optional().describe("The id of a class, for example C056"),
+  state: sweepState.optional().describe("The state of the pairs: fails, passes, open (no target) or held (a security class with no public finding)"),
+  installed: z.boolean().optional().describe("Only the packages that the rig installs, or only the other packages"),
+});
+
+const sweepListOutput = z.object({
+  counts: z.record(sweepState, z.number().int()).describe("The count of the pairs of each state"),
+  pairs: z.array(z.object({ package: z.string(), class: z.string(), state: sweepState, installed: z.boolean() })),
+});
+
+/** The procedure `rig.sweep.list` gives the pairs of a package and a class, with the state of each pair in the rig. */
+export const sweepListProcedure: Procedure<SweepFilter, SweepList> = defineProcedure({
+  path: ["rig", "sweep", "list"],
+  input: sweepListInput,
+  output: sweepListOutput,
+  metadata: {
+    description: "List the pairs of a package and a bug class, with the state of each pair in the rig",
+    args: ["package"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+  },
+  handler: async (filter) => {
+    const pairs = sweepPairs(JSON.parse(await readFile(SWEEP_URL, "utf8")) as SweepRecord, filter);
+    const count = (state: SweepState): number => pairs.filter((pair) => pair.state === state).length;
+    return { counts: { fails: count("fails"), passes: count("passes"), open: count("open"), held: count("held") }, pairs };
+  },
+});
+
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure]);

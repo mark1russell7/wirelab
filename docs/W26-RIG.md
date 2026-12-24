@@ -188,6 +188,27 @@ To add a rung to a class:
 3. In `packages/rig`, start `PROBE_BASELINE=update pnpm exec vitest run src/probe-map.test.ts`.
 4. Commit the new baseline with the change. Thus the baseline holds the gain.
 
+### The record of the sweep
+
+`docs/class-sweep.json` has one line for each package of the catalog. The line gives the state of each class that applies to the package:
+
+| State | What it means |
+| --- | --- |
+| `fails` | A target of the package gives a fail that an outcome pin holds. |
+| `passes` | The package has a target for the class, and no pin holds a fail. |
+| `open` | The package has no target for the class. |
+| `held` | The package has no target. The class is a security class, and the package has no public finding of it. |
+
+- A class applies to a package when a protocol of the package has a format of the class. The table `protocolFormats` of the catalog has the formats of each protocol.
+- A pass covers only the cases of the target. It does not tell that the package has no fault of the class.
+- The test `class-sweep.test.ts` makes the record again and compares it. Start it with `CLASS_SWEEP=update` to write the record.
+- `node src/cli.ts rig sweep list --state open --installed` lists the pairs that a new target can close with no new package.
+
+W26-R129 gives C051 and C056 a target on each client that the rig installs by its own name:
+
+- C056 loads each entry of the package with `import()` and `require`, in the strict layout and in the flat layout. A missing peer dependency is not a fault, because the package declares it.
+- C051 loads the main entry with `WebSocket`, `crypto`, `fetch` or `EventSource` absent. It does not examine the calls of the client.
+
 ### The rung `container`
 
 At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.

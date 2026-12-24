@@ -3,7 +3,8 @@
  * schemas and the metadata of the procedures. `cli.ts` starts it.
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
-import { rigModule } from "./procedures.ts";
+import { SWEEP_STATES } from "./class-sweep.ts";
+import { rigModule, type SweepList } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -38,6 +39,13 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
   "rig.security.check": (result) => {
     const one = result as Shown;
     return [`The public run has ${String(one.problems.length)} problems.`, ...traceLines(one)];
+  },
+  "rig.sweep.list": (result) => {
+    const { counts, pairs } = result as SweepList;
+    // One line for each package and state, so a list of all pairs stays readable.
+    const lines = new Map<string, string[]>();
+    for (const one of pairs) lines.set(`${one.package} ${one.state}`, [...(lines.get(`${one.package} ${one.state}`) ?? []), one.class]);
+    return [`${String(pairs.length)} pairs: ${SWEEP_STATES.map((state) => `${String(counts[state])} ${state}`).join(", ")}.`, ...[...lines].map(([name, ids]) => `${name}: ${ids.join(" ")}`)];
   },
 };
 

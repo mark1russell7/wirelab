@@ -35,8 +35,14 @@ export class PublicRunError extends Error {
 /** The name of the gate of the public runs in the telemetry. */
 export const PUBLIC_RUN_CHECK = "public-run";
 
-/** This function finds the problems of the gate for the class `classId` and the packages `packages`. */
-function findPublicRunProblems(catalog: Catalog, classId: string, packages: readonly string[]): PublicRunProblem[] {
+/** The tables of the catalog that the gate reads. */
+export type PublicRunTables = Pick<Catalog, "classes" | "findings" | "findingClasses" | "upstream">;
+
+/**
+ * This function finds the problems of the gate for the class `classId` and the packages `packages`, with no span. A
+ * caller that examines many pairs uses it, for example the sweep of the classes. A gate uses `checkPublicRun`.
+ */
+export function findPublicRunProblems(catalog: PublicRunTables, classId: string, packages: readonly string[]): PublicRunProblem[] {
   const bugClass = catalog.classes.find((one) => one.id === classId);
   if (bugClass === undefined) return [{ kind: "unknown-class", text: `The catalog has no class ${classId}.` }];
   if (bugClass.security !== "yes") return [];

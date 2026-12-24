@@ -15,7 +15,7 @@ import { holdOutcomePins } from "./outcome-pins.ts";
 export function writeReport(results: readonly unknown[], name: string): void {
   const report = process.env["RIG_REPORT"];
   if (report !== undefined) {
-    const file = report.replace(/.json$/, `-${name}.json`);
+    const file = report.replace(/.json$/, () => `-${name}.json`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
   }
