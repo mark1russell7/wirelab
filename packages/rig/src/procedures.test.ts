@@ -6,11 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { MEASURED_MARK, type PinsFile } from "@mark1russell7/rigor-testkit/outcome-pins";
 import type { Print } from "@procedures/cli-kit";
 import { callerOf } from "@procedures/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ARMS } from "./arms.ts";
 import { captureChecks } from "./check-capture.ts";
-import { MEASURED_MARK, OUTCOME_PINS, type PinsFile } from "./probes/outcome-pins.ts";
+import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
 import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
@@ -116,11 +118,11 @@ describe("rig.pins.update", () => {
 
   it("writes no file when the new pins have a problem, and gives the problem with its record", () => {
     const file = join(folder, "pins.json");
-    const bad: PinsFile = { sources: [], skip: [], reports: { kept: [{ line: "a", outcome: "x" }, { line: "a", outcome: "y" }] } };
+    const bad: PinsFile = { sources: [], skip: [], reports: { kept: [{ line: "a", oneOf: ["x"], reason: "a race" }] } };
     writeFileSync(file, JSON.stringify(bad));
     const { check, written } = rebuildPins([writeRun("47000000004", {})], { file });
     expect(written).toBe(false);
-    expect(check.problems).toEqual(["kept: a: the line has 2 pins."]);
+    expect(check.problems).toEqual(["kept: a: the rule one-of needs 2 different texts or more."]);
     expect(check.failure?.record.name).toBe("PinSetError");
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(bad);
     expect(checkPinSet(OUTCOME_PINS).failure).toBeUndefined();
@@ -139,11 +141,21 @@ describe("rig.security.check", () => {
 describe("rig.sweep.list", () => {
   it("gives the pairs of a package and a class with their state, and the count of each state", async () => {
     const signalr = await rig<SweepList>(["rig", "sweep", "list"], { package: "@microsoft/signalr", class: "C056" });
-    expect(signalr).toEqual({ counts: { fails: 1, passes: 0, open: 0, held: 0 }, pairs: [{ package: "@microsoft/signalr", class: "C056", state: "fails", installed: true }] });
+    expect(signalr).toEqual({ counts: { fails: 1, passes: 0, open: 0, excluded: 0, waits: 0, held: 0 }, pairs: [{ package: "@microsoft/signalr", class: "C056", state: "fails", installed: true }] });
     const open = await rig<SweepList>(["rig", "sweep", "list"], { state: "open", installed: true });
     expect(open.pairs.length).toBe(open.counts.open);
     expect(open.pairs.every((pair) => pair.state === "open" && pair.installed)).toBe(true);
     expect(open.pairs.length).toBeGreaterThan(0);
+  });
+
+  it("gives the reason of each pair that has no target because of a reason", async () => {
+    const excluded = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "excluded" });
+    expect(excluded.pairs.map((pair) => [pair.class, pair.why])).toContainEqual(["C054", "The package publishes no types."]);
+    const waits = await rig<SweepList>(["rig", "sweep", "list"], { state: "waits" });
+    expect(waits.pairs.length).toBeGreaterThan(0);
+    expect(waits.pairs.filter((pair) => pair.why === undefined)).toEqual([]);
+    const open = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "open" });
+    expect(open.pairs.filter((pair) => pair.why !== undefined)).toEqual([]);
   });
 
   it("refuses a state that the record does not have", async () => {
@@ -171,7 +183,13 @@ describe("the command line", () => {
   });
 
   it("lists the pairs of the sweep, one line for each package and state", async () => {
-    expect(await command("rig", "sweep", "list", "@@microsoft/signalr", "--class", "C056")).toEqual({ code: 0, out: ["1 pairs: 1 fails, 0 passes, 0 open, 0 held.", "@microsoft/signalr fails: C056"], err: [] });
+    expect(await command("rig", "sweep", "list", "@@microsoft/signalr", "--class", "C056")).toEqual({ code: 0, out: ["1 pairs: 1 fails, 0 passes, 0 open, 0 excluded, 0 waits, 0 held.", "@microsoft/signalr fails: C056"], err: [] });
+  });
+
+  it("tells the arms that a change reaches", async () => {
+    expect(await command("rig", "arms", "reach", "HEAD")).toEqual({ code: 0, out: [`The change reaches 0 of ${String(ARMS.length)} arms.`], err: [] });
+    const refused = await command("rig", "arms", "reach", "no-such-commit");
+    expect([refused.code, refused.err.join("\n")]).toEqual([1, expect.stringContaining('The checkout has no commit "no-such-commit".')]);
   });
 
   it("rebuilds the pins in a dry run, and gives the exit code 1 for a folder that is not a run", async () => {

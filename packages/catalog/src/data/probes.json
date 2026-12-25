@@ -309,7 +309,7 @@
     "class": "C052",
     "state": "proven",
     "file": "packages/rig/src/probes/c052.ts",
-    "note": "It starts tus-js-client, phoenix, dns-packet, mqtt and @supabase/realtime-js in memory, and compares the input of the app before and after the call. It finds F0192, F0206, F0261, F0262 and F0263. tus-js-client 5.0.0-pre3 has the fix of F0192 and passes. Each other finding has an arm with a fix patch: phoenix-c052, dns-packet-c052, mqtt-c052 and realtime-js-c052 (W26-R124)."
+    "note": "It starts tus-js-client, phoenix, dns-packet, mqtt and @supabase/realtime-js in memory, and compares the input of the app before and after the call. It finds F0192, F0206, F0261, F0262 and F0263. tus-js-client 5.0.0-pre3 has the fix of F0192 and passes. Each other finding has an arm with a fix patch: phoenix-c052, dns-packet-c052, mqtt-c052 and realtime-js-c052 (W26-R124). One call of each other client compares the shape of its options or value and then freezes them. It finds F0272, F0273, F0274 and F0275, which have no arm."
   },
   {
     "class": "C053",
@@ -321,7 +321,7 @@
     "class": "C054",
     "state": "proven",
     "file": "packages/rig/src/probes/c054.ts",
-    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). Type targets of rxjs, realtime-js, signalr and postgrest-js, and new cases of partysocket and socket.io-client, give F0006, F0023, F0053, F0062, F0112 and F0175 again (W26-R30). The target of @supabase/phoenix gives F0237 (W26-R37). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R29, W26-R38, W26-R37)."
+    "note": "Type targets of partysocket, pusher-js, engine.io-client and socket.io-client give F0033, F0052, F0054, F0060, F0080 and F0081 again (W26-R22). Type targets of rxjs, realtime-js, signalr and postgrest-js, and new cases of partysocket and socket.io-client, give F0006, F0023, F0053, F0062, F0112 and F0175 again (W26-R30). The target of @supabase/phoenix gives F0237 (W26-R37). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R29, W26-R38, W26-R37). The declaration targets compile all the types of each client that publishes them, and find F0269, F0270 and F0271, which have no arm."
   },
   {
     "class": "C055",

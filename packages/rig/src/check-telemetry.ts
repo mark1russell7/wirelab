@@ -20,6 +20,9 @@ export const CHECK_SIGNALS = {
   duration: "rig.check.duration",
 } as const;
 
+/** The limits of the buckets of the duration, in seconds. The default limits are for milliseconds, and a check takes less than one second. */
+export const DURATION_LIMITS: readonly number[] = [0.0001, 0.001, 0.01, 0.1, 1, 10];
+
 /** The names of the attributes of the signals. */
 export const CHECK_ATTRIBUTES = {
   name: "rig.check.name",
@@ -65,7 +68,7 @@ function countProblems(name: string, kinds: readonly string[]): void {
 function recordDuration(name: string, outcome: CheckOutcome, start: number): void {
   metrics
     .getMeter(CHECK_SCOPE)
-    .createHistogram(CHECK_SIGNALS.duration, { description: "The duration of a check of the rig.", unit: "s" })
+    .createHistogram(CHECK_SIGNALS.duration, { description: "The duration of a check of the rig.", unit: "s", advice: { explicitBucketBoundaries: [...DURATION_LIMITS] } })
     .record((performance.now() - start) / 1000, { [CHECK_ATTRIBUTES.name]: name, [CHECK_ATTRIBUTES.outcome]: outcome });
 }
 
@@ -98,6 +101,30 @@ export function observeCheck<Problem, Failure extends Error>(check: Check<Proble
     } finally {
       span.setAttribute(CHECK_ATTRIBUTES.outcome, outcome);
       recordDuration(check.name, outcome, start);
+      span.end();
+    }
+  });
+}
+
+/**
+ * This function starts work that gives a result and no list of problems, in a span with the name and the attributes of
+ * a check. It records the duration. An error of the work gets one error record, and then the function throws it again.
+ */
+export async function observeWork<Result>(name: string, attributes: Readonly<Record<string, string | number | boolean>>, work: (span: Span) => Promise<Result>): Promise<Result> {
+  const facts = { [CHECK_ATTRIBUTES.name]: name, ...attributes };
+  return trace.getTracer(CHECK_SCOPE).startActiveSpan(`${CHECK_SIGNALS.span} ${name}`, { attributes: facts }, async (span: Span) => {
+    const start = performance.now();
+    let outcome: CheckOutcome = "error";
+    try {
+      const result = await work(span);
+      outcome = "ok";
+      return result;
+    } catch (error) {
+      reportError(error, { logger: CHECK_SCOPE, attributes: facts });
+      throw error;
+    } finally {
+      span.setAttribute(CHECK_ATTRIBUTES.outcome, outcome);
+      recordDuration(name, outcome, start);
       span.end();
     }
   });

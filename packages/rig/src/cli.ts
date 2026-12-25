@@ -8,6 +8,7 @@
  * - `node src/cli.ts rig run check <folder of a run>`
  * - `node src/cli.ts rig pins update <folder of a run>...`
  * - `node src/cli.ts rig security check <class> <package>...`
+ * - `node src/cli.ts rig arms reach <commit>`
  * - `node src/cli.ts rig sweep list [<package>] [--class <class>] [--state <state>]`
  */
 import { rigCli } from "./rig-cli.ts";

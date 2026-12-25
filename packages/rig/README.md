@@ -116,7 +116,7 @@ A proven probe passes on the fixed version of each instance. When no fixed versi
 
 - `pnpm test` examines the adapter, and compares its values with the dimensions of the catalog.
 - The probes start only when the environment variable `RIG` is `1`. The workflow `rig.yml` sets it, and writes the report of each probe to an artifact.
-- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
+- Each report goes through the gate of the outcome pins (`src/probes/outcome-pins.ts`). The rules of the pins are in `@mark1russell7/rigor-testkit/outcome-pins`. A pin holds the outcome of one known fail of one report. A fail with another outcome, a fail with no pin and a pin with no fail stop the test. When the outcome of a known fail changes on purpose, download the reports of the run with `gh run download <id> --dir <folder>/<id>`. Then start `node src/cli.ts rig pins update <folder>/<id>` in `packages/rig`, and examine the change of `outcome-pins.json`.
 
 ### The checks as procedures
 
@@ -128,6 +128,7 @@ The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@
 | `rig run check <folder>/<id>` | It checks each report of a downloaded run. |
 | `rig pins update <folder>/<id>...` | It makes `outcome-pins.json` again from one or more runs. `--dry-run` writes no file. |
 | `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
+| `rig arms reach <base>` | It tells which arms the change from the commit `<base>` to `HEAD` can alter, with the paths that reach each arm. The plan job of `rig-arms.yml` starts the same function. The environment variable `LOCK_READER` names the reader of the lockfile. |
 | `rig sweep list [<package>]` | It lists the pairs of a package and a class, with the state of each pair. The flags `--class`, `--state` and `--installed` select pairs. Write a scoped name with `@@`, because the command line reads `@<file>` as a file. |
 
 ### The telemetry of the checks

@@ -6,7 +6,7 @@ import grpc from "@grpc/grpc-js";
 import { replay } from "@mark1russell7/algebra/replay";
 import { GRPC_JS } from "@mark1russell7/machines";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ADDED_STEPS, replayGateArmed, tracedTransitions } from "./trace.ts";
+import { replayGateArmed, tracedTransitions } from "./trace.ts";
 
 let server: Http2Server;
 let port: number;
@@ -142,9 +142,18 @@ describe("the trace of a connection of grpc-js", () => {
   });
 });
 
-describe("the steps that the document does not have", () => {
-  it.each(ADDED_STEPS.map((step) => [step.id, step] as const))("%s: the installed document refuses the step", (_id, { from, on, to }) => {
-    const step = { instance: "one", from: String(from), on: String(on), to: String(to) };
-    expect(replay(GRPC_JS, [step]), "The document has this step now. Remove it from ADDED_STEPS.").not.toEqual([]);
+describe("the document of grpc-js", () => {
+  const problems = (from: string, on: string, to: string): string[] => replay(GRPC_JS, [{ instance: "one", from, on, to }]);
+
+  it.each([
+    ["a cancel of the last call", "waiting", "app.cancel", "idle"],
+    ["a close of the client", "idle", "app.close", "ended"],
+    ["a ready transport with no call", "opening", "rx.settings", "idle"],
+  ])("has the step of %s, which the replay found", (_name, from, on, to) => {
+    expect(problems(from, on, to)).toEqual([]);
+  });
+
+  it("refuses a step that the client does not make", () => {
+    expect(problems("waiting", "app.cancel", "ended")).toHaveLength(1);
   });
 });

@@ -8,7 +8,6 @@ import {
   filterRows,
   latestUpstream,
   NO_FILTER,
-  NOT_SENT,
 } from "./model.ts";
 
 const rows = catalogRows(catalog);
@@ -109,8 +108,9 @@ describe("the counts of the campaign", () => {
     }
   });
 
-  it("count the faults with no upstream row as not sent", () => {
-    const notSent = counts.byState.find((b) => b.key === NOT_SENT)?.count ?? 0;
+  it("do not count a fault as sent when its report waits or when it gets no report", () => {
+    const notSent = counts.byState.filter((b) => b.key === "report-waits" || b.key === "no-report").reduce((sum, b) => sum + b.count, 0);
+    expect(notSent).toBeGreaterThan(0);
     expect(counts.sent + notSent).toBe(catalog.findings.length);
     expect(counts.landed).toBeLessThanOrEqual(counts.sent);
   });

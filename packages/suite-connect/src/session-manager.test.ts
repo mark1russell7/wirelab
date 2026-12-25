@@ -4,9 +4,9 @@ import { createServer as createTcpServer, type AddressInfo, type Server } from "
 import { setTimeout as sleep } from "node:timers/promises";
 import { Http2SessionManager } from "@connectrpc/connect-node";
 import { replay, type Transition } from "@mark1russell7/algebra/replay";
-import { MACHINES } from "@mark1russell7/machines";
+import { CONNECT_NODE_SESSION } from "@mark1russell7/machines";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { SESSION_MANAGER, sessionProblems, sessionTransitions } from "./trace-session.ts";
+import { sessionProblems, sessionTransitions } from "./trace-session.ts";
 
 /** The options of the keepalive of a manager. */
 type PingOptions = ConstructorParameters<typeof Http2SessionManager>[1];
@@ -179,8 +179,9 @@ describe("an abort of the connect of connect-node", () => {
     void request(manager, "/echo");
     manager.abort();
     expect(await request(manager, "/echo"), "a correct manager gives a stream").toBe("no end");
-    // The end of the first connect sets the state closed after the start of the second connect. The gate of this file forgets this trace.
-    expect(sessionProblems()).toEqual([expect.stringMatching(/connect\.aborted/)]);
+    // The end of the first connect sets the state closed after the start of the second connect. The document has this step as a fault.
+    expect((await steps()).slice(0, 4)).toEqual(["closed app.request connecting", "connecting app.abort closed", "closed app.request connecting", "connecting connect.aborted closed"]);
+    expect(sessionProblems()).toEqual([]);
   });
 
   it("known fault: opens a new connection for a request that it aborted in a check of the session", async () => {
@@ -196,12 +197,13 @@ describe("an abort of the connect of connect-node", () => {
 });
 
 describe("the machine of the session manager", () => {
-  it("has no document in the installed version of @mark1russell7/machines", () => {
-    expect(Object.keys(MACHINES), "The package has the document now. Replay against it, and remove SESSION_MANAGER.").not.toContain(SESSION_MANAGER.id);
+  it("names the two faults of abort() in steps of their own", () => {
+    const faults = CONNECT_NODE_SESSION.transitions.filter(({ note }) => note?.includes("fault") === true);
+    expect(faults.map(({ id }) => id)).toEqual(["cn.verify-failed", "cn.stale-connect"]);
   });
 
   it("refuses a change with no event and a state that does not exist", () => {
-    const step = (from: string, on: string, to: string) => replay(SESSION_MANAGER, [{ instance: "one", from, on, to }]);
+    const step = (from: string, on: string, to: string) => replay(CONNECT_NODE_SESSION, [{ instance: "one", from, on, to }]);
     expect(step("idle", "(no event)", "closed")).toHaveLength(1);
     expect(step("open", "timer.idle", "closed")).toHaveLength(1);
     expect(step("idle", "timer.idle", "closed")).toEqual([]);

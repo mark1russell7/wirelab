@@ -50,7 +50,7 @@ The ledger records the tests of the campaign, the faults that they find, and the
 | `suiteProtocols` | `suite-protocols.json` | `suite`, `protocol` | A suite tests a protocol. |
 | `runs` | `runs.json` | `at`, `id` | One run of a suite on one version of a package, in CI, with its counts. |
 | `findings` | `findings.json` | `id` | One fault of one version of a package, with its kind and how the campaign found it. |
-| `upstream` | `upstream.json` | `finding`, `at`, `state` | One change of the state of a finding upstream. The latest row is the current state. |
+| `upstream` | `upstream.json` | `finding`, `at`, `state` | One change of the state of a finding upstream. The latest row is the current state. Each finding has a row. The states `report-waits` and `no-report` give their reason in `note`. |
 
 - A run tests a package that speaks a protocol of its suite.
 - A finding of a suite names its run. The run tested the same package.
@@ -84,6 +84,8 @@ Each finding is an instance of a bug class. A probe of the class finds the same 
 ## The check
 
 `catalogProblems` gives one text for each problem, and `parseCatalog` throws an error that lists them. The import of the package checks the tables.
+
+The fields, the keys and the references are data in `TABLE_SPECS`. `@mark1russell7/sqlite/tables` checks them first. The rules of the catalog run only when the tables have no such problem.
 
 - Each field has a kind: a text, a value, an https URL, a day, a UTC time, a count, or a value of a set.
 - A value is any text that is not empty. A space is also a value.

@@ -7,6 +7,7 @@ import fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import { clients } from "./clients.ts";
+import { frame, OPCODES } from "./frames.test-kit.ts";
 
 /** One message of the server, with the places where it is cut into fragments and the pings before its fragments. */
 interface Sent {
@@ -15,15 +16,6 @@ interface Sent {
   readonly fragments: readonly number[];
   /** The bytes of a ping before the fragment with the same index. */
   readonly pings: readonly (Uint8Array | undefined)[];
-}
-
-const OPCODES = { continuation: 0, text: 1, binary: 2, close: 8, ping: 9 } as const;
-
-/** This function gives one frame of a server, thus with no mask (RFC 6455, section 5.2). */
-function frame(opcode: number, payload: Uint8Array, fin = true): number[] {
-  const size = payload.byteLength;
-  const length = size < 126 ? [size] : size < 65_536 ? [126, size >> 8, size & 255] : [127, 0, 0, 0, 0, size >>> 24, (size >> 16) & 255, (size >> 8) & 255, size & 255];
-  return [(fin ? 0x80 : 0) | opcode, ...length, ...payload];
 }
 
 /** This function gives the frames of a message. An empty message is one frame. */

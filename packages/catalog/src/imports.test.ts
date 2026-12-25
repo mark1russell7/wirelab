@@ -70,8 +70,8 @@ describe("the check of the import counts", () => {
 
   it("refuses a different module, a missing package, a missing source and a count of no manifest", () => {
     expect(problems({ ...good, module: "rxjs/ajax" })).toEqual(["moduleImports rxjs: the module rxjs/ajax is not the entry of the package."]);
-    expect(problems({ ...good, package: "missing" })).toContain("moduleImports missing names missing, and that row is not in the catalog.");
-    expect(problems({ ...good, source: "missing" })).toEqual(["moduleImports rxjs names missing, and that row is not in the catalog."]);
+    expect(problems({ ...good, package: "missing" })).toEqual(["moduleImports[0].package names missing, and no row of packages has it."]);
+    expect(problems({ ...good, source: "missing" })).toEqual(["moduleImports[0].source names missing, and no row of sources has it."]);
     expect(problems({ ...good, packageFiles: 0 })).toEqual(["moduleImports[0].packageFiles is not an order from 1."]);
   });
 });

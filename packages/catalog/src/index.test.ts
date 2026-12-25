@@ -68,7 +68,47 @@ describe("the check", () => {
   it("finds a broken key", () => {
     const raw = base();
     raw.packageProtocols.push({ package: "a", protocol: "missing" });
-    expect(catalogProblems(raw)).toEqual(["packageProtocols a names missing, and that row is not in the catalog."]);
+    expect(catalogProblems(raw)).toEqual(["packageProtocols[1].protocol names missing, and no row of protocols has it."]);
+  });
+
+  it("finds each row that names no row, and it does not start the other rules then", () => {
+    const raw = base();
+    raw.packageRepositories.push({ package: "a", repository: "o/missing" });
+    raw.policies.push({ repository: "o/gone", topic: "security", checked: "2026-11-13", value: "dco", evidence: "https://example.org/o/gone/SECURITY.md" });
+    raw.protocolFormats.push({ protocol: "z", format: "y" });
+    raw.classFormats.push({ class: "C404", format: "x" });
+    raw.findingClasses.push({ finding: "F0404", class: "C404", role: "secondary" });
+    raw.upstream.push({ finding: "F0009", at: "2026-11-14T14:00:00Z", state: "closed" });
+    expect(catalogProblems(raw)).toEqual([
+      "packageRepositories[0].repository names o/missing, and no row of repositories has it.",
+      "policies[0].repository names o/gone, and no row of repositories has it.",
+      "upstream[0].finding names F0009, and no row of findings has it.",
+      "classFormats[0].class names C404, and no row of classes has it.",
+      "protocolFormats[1].protocol names z, and no row of protocols has it.",
+      "protocolFormats[1].format names y, and no row of formats has it.",
+      "findingClasses[0].finding names F0404, and no row of findings has it.",
+      "findingClasses[0].class names C404, and no row of classes has it.",
+    ]);
+  });
+
+  it("finds a second row with the id of a family, a source or a run, because the key of these tables is not the id", () => {
+    const raw = base();
+    raw.families.push({ id: "f", order: 2, title: "F", what: "F." });
+    raw.sources.push({ id: "s", at: "2026-11-14T00:00:00Z", what: "S." });
+    const run = { id: "r1", suite: "t", package: "a", version: "1.0.0", at: "2026-11-14T10:00:00Z", url: "https://example.org/run/1", passed: 9, failed: 1 };
+    raw.runs.push(run, { ...run, at: "2026-11-15T10:00:00Z" });
+    expect(catalogProblems(raw)).toEqual(["families[1].id repeats f.", "sources[1].id repeats s.", "runs[1].id repeats r1."]);
+  });
+
+  it("finds a day and a time that are not in the calendar", () => {
+    const raw = base();
+    raw.repositories.push({ id: "o/r", url: "https://example.org/o/r" });
+    raw.policies.push({ repository: "o/r", topic: "cla", checked: "2026-02-30", value: "dco", evidence: "https://example.org/o/r/CONTRIBUTING.md" });
+    raw.sources.push({ id: "s2", at: "2026-13-01T00:00:00Z", what: "S." });
+    const problems = catalogProblems(raw);
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toMatch(/^sources\[1\]\.at is not a UTC time/);
+    expect(problems[1]).toMatch(/^policies\[0\]\.checked is not a day/);
   });
 
   it("finds an unknown field, a value outside its set and a duplicate key", () => {
@@ -82,20 +122,14 @@ describe("the check", () => {
     ]);
   });
 
-  it("finds a policy of a missing repository, a value outside its topic and a package of a missing repository", () => {
+  it("finds a policy with a value outside its topic", () => {
     const raw = base();
     raw.repositories.push({ id: "o/r", url: "https://example.org/o/r" });
-    raw.packageRepositories.push({ package: "a", repository: "o/missing" });
     raw.policies.push(
       { repository: "o/r", topic: "cla", checked: "2026-11-13", value: "dco", evidence: "https://example.org/o/r/CONTRIBUTING.md" },
       { repository: "o/r", topic: "ai", checked: "2026-11-13", value: "dco", evidence: "https://example.org/o/r/CONTRIBUTING.md" },
-      { repository: "o/gone", topic: "security", checked: "2026-11-13", value: "email", evidence: "https://example.org/o/gone/SECURITY.md" },
     );
-    expect(catalogProblems(raw)).toEqual([
-      "packageRepositories a names o/missing, and that row is not in the catalog.",
-      "policies o/r ai: dco is not one of none-stated, allowed, disclosure, refused.",
-      "policies o/gone names o/gone, and that row is not in the catalog.",
-    ]);
+    expect(catalogProblems(raw)).toEqual(["policies o/r ai: dco is not one of none-stated, allowed, disclosure, refused."]);
   });
 
   it("finds a library protocol that no package speaks", () => {
@@ -180,6 +214,8 @@ describe("the check of the ledger", () => {
       "findings bug-1 is not an id of the form F0001.",
       "findings bug-1: a finding of a suite names its run, and only such a finding.",
       "findings F0002: the run r1 tested a, not b.",
+      "findings bug-1 has no upstream row. Add its report, or the state report-waits or no-report with the reason.",
+      "findings F0002 has no upstream row. Add its report, or the state report-waits or no-report with the reason.",
       "findings bug-1 has no primary class.",
       "findings F0002 has no primary class.",
     ]);
@@ -201,28 +237,39 @@ describe("the check of the ledger", () => {
       { finding: "F0001", at: "2026-11-14T12:00:00Z", state: "merged" },
       { finding: "F0001", at: "2026-11-14T13:00:00Z", state: "held-cla", url: "https://example.org/held" },
       { finding: "F0001", at: "2026-11-14T14:00:00Z", state: "reported-privately" },
-      { finding: "F0009", at: "2026-11-14T14:00:00Z", state: "closed" },
     ];
     expect(catalogProblems(raw)).toEqual([
       "upstream F0001: the state pr-open at 2026-11-13T23:00:00Z is before the day of the finding.",
       "upstream F0001: the state merged needs its URL.",
       "upstream F0001: the state held-cla is private, so it has no URL.",
       "upstream F0001: only a security finding goes through the private channel.",
-      "upstream F0009 names F0009, and that row is not in the catalog.",
     ]);
   });
 
-  it("finds a class with no format, no dimension or no probe, and a class row with a bad key", () => {
+  it("accepts a finding that is not upstream only with a reason and no URL", () => {
+    const raw = ledger();
+    raw.upstream = [{ finding: "F0001", at: "2026-11-14T11:00:00Z", state: "no-report", note: "An upstream test pins the behavior." }];
+    expect(catalogProblems(raw)).toEqual([]);
+    raw.upstream = [
+      { finding: "F0001", at: "2026-11-14T11:00:00Z", state: "report-waits" },
+      { finding: "F0001", at: "2026-11-14T12:00:00Z", state: "no-report", note: "N.", url: "https://example.org/1" },
+    ];
+    expect(catalogProblems(raw)).toEqual([
+      "upstream F0001: the state report-waits gives its reason in the note, and it has no URL.",
+      "upstream F0001: the state no-report gives its reason in the note, and it has no URL.",
+    ]);
+    raw.upstream = [];
+    expect(catalogProblems(raw)).toEqual(["findings F0001 has no upstream row. Add its report, or the state report-waits or no-report with the reason."]);
+  });
+
+  it("finds a class with no format, no dimension or no probe, and a bad id", () => {
     const raw = ledger();
     raw.classes.push({ id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "yes", cwe: "CWE-1321" }, { id: "K9", title: "T.", rule: "R.", oracle: "O.", security: "no", cwe: "1321" });
-    raw.classFormats.push({ class: "K9", format: "y" });
-    raw.classDimensions.push({ class: "C404", dimension: "d", order: 1, value: "v" });
+    raw.classFormats.push({ class: "K9", format: "x" });
     raw.probes.push({ class: "K9", state: "planned" });
     expect(catalogProblems(raw)).toEqual([
       "classes K9 is not an id of the form C001.",
       "classes K9: 1321 is not an id of the form CWE-20.",
-      "classFormats K9 names y, and that row is not in the catalog.",
-      "classDimensions C404 names C404, and that row is not in the catalog.",
       "classes C002 has no format.",
       "classes C002 has no dimension.",
       "classes C002 has no probe.",
@@ -248,18 +295,12 @@ describe("the check of the ledger", () => {
     ]);
   });
 
-  it("finds a protocol with no format, a row with a bad key, and a format that each package has", () => {
+  it("finds a protocol with no format, and a format that each package has", () => {
     const raw = ledger();
     raw.formats.push({ id: "api-surface", title: "A", what: "A." });
-    raw.protocolFormats = [
-      { protocol: "p", format: "api-surface" },
-      { protocol: "p", format: "y" },
-      { protocol: "z", format: "x" },
-    ];
+    raw.protocolFormats = [{ protocol: "p", format: "api-surface" }];
     expect(catalogProblems(raw)).toEqual([
       "protocolFormats p: each package has the format api-surface, so no protocol has it.",
-      "protocolFormats p names y, and that row is not in the catalog.",
-      "protocolFormats z names z, and that row is not in the catalog.",
       "protocols q has no format.",
     ]);
   });
@@ -275,14 +316,13 @@ describe("the check of the ledger", () => {
     raw.classes.push({ id: "C002", title: "T.", rule: "R.", oracle: "O.", security: "no" });
     raw.classFormats.push({ class: "C002", format: "x" });
     raw.classDimensions.push({ class: "C002", dimension: "d", order: 1, value: "v" });
-    raw.findingClasses.push({ finding: "F0001", class: "C002", role: "primary" }, { finding: "F0404", class: "C001", role: "secondary" });
+    raw.findingClasses.push({ finding: "F0001", class: "C002", role: "primary" });
     raw.probes = [
       { class: "C001", state: "planned", file: "rig/c001.ts" },
       { class: "C002", state: "written" },
     ];
     expect(catalogProblems(raw)).toEqual([
       "findingClasses F0001 has more than one primary class.",
-      "findingClasses F0404 names F0404, and that row is not in the catalog.",
       "probes C001: a written or proven probe names its file, and only such a probe.",
       "probes C002: a written or proven probe names its file, and only such a probe.",
     ]);
@@ -291,7 +331,7 @@ describe("the check of the ledger", () => {
   it("accepts a finding of the gate day only when the probe of its primary class is proven", () => {
     const raw = ledger();
     raw.findings = [{ ...FINDING, found: RIG_GATE_DAY }];
-    raw.upstream = [];
+    raw.upstream = [{ finding: "F0001", at: `${RIG_GATE_DAY}T01:00:00Z`, state: "report-waits", note: "A person sends it." }];
     expect(catalogProblems(raw)).toEqual(["findings F0001: the probe of its class C001 is not proven."]);
     raw.probes = [{ class: "C001", state: "written", file: "rig/c001.ts" }];
     expect(catalogProblems(raw)).toEqual(["findings F0001: the probe of its class C001 is not proven."]);

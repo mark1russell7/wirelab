@@ -10,8 +10,9 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pinSetProblems, pinsFromRuns, pinsOf, type OutcomePins, type PinSource, type PinsFile, type RunReports } from "@mark1russell7/rigor-testkit/outcome-pins";
 import { observeCheck, type CheckResult } from "../check-telemetry.ts";
-import { pinSetProblems, pinsFromRuns, pinsOf, type OutcomePins, type PinsFile, type RunReports } from "./outcome-pins.ts";
+import { PIN_READER } from "./outcome-pins.ts";
 
 /** The path of `outcome-pins.json`. */
 export const PINS_PATH: string = fileURLToPath(new URL("./outcome-pins.json", import.meta.url));
@@ -22,8 +23,13 @@ const PREFIX: Readonly<Record<string, string>> = { rig: "rig-c017-" };
 /** This function gives the objects of `content`. A report is a list of results, and each result is an object. */
 export const resultsOf = (content: readonly unknown[]): object[] => content.filter((one): one is object => typeof one === "object" && one !== null);
 
+/** The reports of one run of `rig.yml`. The id of such a run is a number. */
+export interface RigRun extends RunReports<object> {
+  readonly source: PinSource & { readonly run: number };
+}
+
 /** This function gives the reports and the source of the run in the folder `folder`. */
-export function readRunReports(folder: string): RunReports {
+export function readRunReports(folder: string): RigRun {
   const run = Number(basename(resolve(folder)));
   if (!Number.isSafeInteger(run)) throw new Error(`The name of the folder ${folder} is not the id of a run.`);
   const reports = new Map<string, readonly object[]>();
@@ -94,7 +100,7 @@ export interface Rebuild {
 export function rebuildPins(folders: readonly string[], { file = PINS_PATH, dryRun = false }: RebuildOptions = {}): Rebuild {
   if (folders.length === 0) throw new Error("Give the folder of one or more runs.");
   const before = pinsOf(JSON.parse(readFileSync(file, "utf8")) as PinsFile);
-  const pins = pinsFromRuns(folders.map(readRunReports), before.skip, before);
+  const pins = pinsFromRuns({ runs: folders.map(readRunReports), reader: PIN_READER, before });
   const check = checkPinSet(pinsOf(pins));
   const written = !dryRun && check.failure === undefined;
   if (written) writeFileSync(file, `${JSON.stringify(pins, null, 2)}\n`);

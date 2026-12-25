@@ -276,6 +276,20 @@ const MARK_FIELDS = ["readyState", "_ir", "_transport"];
 /** The event of the document for the type of each frame, from its first character. */
 const FRAME_EVENTS: Readonly<Record<string, string>> = { o: "rx.open", h: "rx.heartbeat", a: "rx.message", m: "rx.message", c: "rx.close" };
 
+/**
+ * This function gives the event of a frame. The client reads a close frame only when it is a list of two values. It
+ * ignores each other close frame, so such a frame is no event of the document.
+ */
+function frameEventOf(message: string): string | undefined {
+  if (!message.startsWith("c")) return FRAME_EVENTS[message.slice(0, 1)];
+  try {
+    const value: unknown = JSON.parse(message.slice(1));
+    return Array.isArray(value) && value.length === 2 ? "rx.close" : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The receiver of `/info` of a client. Its method `_cleanup` gets `true` at a reply and `false` at its timer. */
 interface InfoReceiver {
   _cleanup(wasClean: boolean): void;
@@ -347,7 +361,7 @@ function traceOf(socket: SockClient, instance: string, now: () => number): Trace
     if (!timing) event("transport-close", "cause");
   });
   before("_transportMessage", (message) => {
-    const on = FRAME_EVENTS[String(message).slice(0, 1)];
+    const on = frameEventOf(String(message));
     if (on !== undefined) event(on, "cause");
   });
   // close() in CLOSING or CLOSED returns at once. Thus it is no event.

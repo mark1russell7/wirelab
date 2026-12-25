@@ -1,9 +1,13 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { formatsOfPackage, sweepPairs, sweepRecord, sweepText, type SweepRecord, type SweepRun, type SweepTables } from "./class-sweep.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
+import { NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, type SweepReason } from "./sweep-reasons.ts";
+import { UNTYPED_CLIENTS } from "./targets/declaration-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
+import { rigPackageDir } from "./targets/strict-layouts.ts";
 
 // The record docs/class-sweep.json has the state of each pair of a package and a class. This file makes the record
 // again from the catalog, the targets of the probes and the outcome pins, and compares the two texts.
@@ -103,6 +107,61 @@ describe("the record of the sweep", () => {
   });
 });
 
+describe("the reasons of the sweep", () => {
+  /** The pairs of the record that have the state of a reason, with the facts that a reason reads. */
+  const reasoned = async (): Promise<{ package: string; class: string; state: string; installed: boolean; protocols: string[] }[]> => {
+    const record = JSON.parse(await readFile(recordUrl, "utf8")) as SweepRecord;
+    return [...sweepPairs(record, { state: "excluded" }), ...sweepPairs(record, { state: "waits" })].map((pair) => ({
+      ...pair,
+      protocols: catalog.packageProtocols.filter((row) => row.package === pair.package).map((row) => row.protocol),
+    }));
+  };
+
+  it("leave no open pair on a package that the rig does not install", async () => {
+    const record = JSON.parse(await readFile(recordUrl, "utf8")) as SweepRecord;
+    expect(sweepPairs(record, { state: "open", installed: false })).toEqual([]);
+  });
+
+  it("each cover a pair for each of their classes, packages and protocols, so an old reason goes away", async () => {
+    const pairs = await reasoned();
+    const unused = SWEEP_REASONS.flatMap((reason) => {
+      const covered = pairs.filter((pair) => pair.state === reason.state && reasonCovers(reason, pair));
+      return [
+        ...(covered.length === 0 ? [reason.why] : []),
+        ...(reason.classes ?? []).filter((id) => !covered.some((pair) => pair.class === id)),
+        ...(reason.packages ?? []).filter((name) => !covered.some((pair) => pair.package === name)),
+        ...(reason.protocols ?? []).filter((name) => !covered.some((pair) => pair.protocols.includes(name))),
+      ];
+    });
+    expect(unused).toEqual([]);
+  });
+
+  it("exclude C054 for exactly the clients that publish no types", () => {
+    expect(SWEEP_REASONS.find((one) => one.state === "excluded" && one.classes?.includes("C054") === true)?.packages).toEqual(UNTYPED_CLIENTS);
+  });
+
+  it("exclude the retry classes only for clients with no word of a retry in their code", async () => {
+    for (const name of NO_RETRY_CLIENTS) {
+      const dir = rigPackageDir(name);
+      const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !file.includes("node_modules"));
+      expect(files.length, name).toBeGreaterThan(0);
+      const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
+      expect(texts.filter((one) => /retr(?:y|ies)|backoff|reconnect/i.test(one.text)).map((one) => one.file), name).toEqual([]);
+    }
+  });
+
+  it("cover a pair by class, package, each protocol and install", () => {
+    const pair = { package: "a", class: "C001", protocols: ["p", "q"], installed: true };
+    const covers = (fields: Partial<SweepReason>): boolean => reasonCovers({ state: "waits", why: "W.", ...fields }, pair);
+    expect(covers({})).toBe(true);
+    expect([covers({ classes: ["C001"] }), covers({ classes: ["C002"] })]).toEqual([true, false]);
+    expect([covers({ packages: ["a"] }), covers({ packages: ["b"] })]).toEqual([true, false]);
+    expect([covers({ protocols: ["p", "q"] }), covers({ protocols: ["p"] })]).toEqual([true, false]);
+    expect(covers({ installed: false })).toBe(false);
+    expect(reasonCovers({ state: "waits", why: "W.", protocols: ["p"] }, { ...pair, protocols: [] })).toBe(false);
+  });
+});
+
 describe("sweepRecord", () => {
   const tables: SweepTables = {
     packages: [
@@ -144,13 +203,25 @@ describe("sweepRecord", () => {
   });
 
   it("holds a security class with no public finding, and opens a pair with a finding or a common format", () => {
-    const record = sweepRecord(tables, [], new Set(["a"]));
+    const record = sweepRecord(tables, [], new Set(["a"]), []);
     expect(record.packages).toEqual([
-      { package: "a", installed: true, fails: [], passes: [], open: ["C001", "C003"], held: ["C002"] },
-      { package: "b", installed: false, fails: [], passes: [], open: ["C001", "C002", "C003"], held: [] },
+      { package: "a", installed: true, fails: [], passes: [], open: ["C001", "C003"], excluded: [], waits: [], held: ["C002"] },
+      { package: "b", installed: false, fails: [], passes: [], open: ["C001", "C002", "C003"], excluded: [], waits: [], held: [] },
     ]);
     expect(record.pairs).toBe(6);
-    expect(record.counts).toEqual({ fails: 0, passes: 0, open: 5, held: 1 });
+    expect(record.counts).toEqual({ fails: 0, passes: 0, open: 5, excluded: 0, waits: 0, held: 1 });
+  });
+
+  it("gives a pair with no target the state of its first reason, and keeps the results and the held pairs", () => {
+    const reasons: SweepReason[] = [
+      { state: "excluded", classes: ["C003"], why: "The package has no such part." },
+      { state: "waits", installed: false, why: "The rig does not install the package." },
+    ];
+    const record = sweepRecord(tables, [{ class: "C003", package: "b", fails: false }], new Set(["a"]), reasons);
+    expect(record.packages).toEqual([
+      { package: "a", installed: true, fails: [], passes: [], open: ["C001"], excluded: ["C003"], waits: [], held: ["C002"] },
+      { package: "b", installed: false, fails: [], passes: ["C003"], open: [], excluded: [], waits: ["C001", "C002"], held: [] },
+    ]);
   });
 
   it("keeps a fail of one target when another target of the same package passes, in each order", () => {
