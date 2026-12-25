@@ -5,11 +5,10 @@
  * `ws`, the route and the waits of the rig. The targets of C015 also use the peer, and read its messages and the end of
  * each connection.
  */
-import { setImmediate as turn } from "node:timers/promises";
 import type ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
-import { tick, until } from "./until.ts";
+import { tick, until, untilTurn } from "./until.ts";
 
 /** The limit in ms of each wait for an event of a script. */
 const WAIT_MS = 4_000;
@@ -271,9 +270,8 @@ async function closeWhileConnecting(Client: PartyClass, peer: Peer): Promise<rea
   record(socket, events);
   // The handshake needs more than one turn of the event loop. Thus a look at each turn sees the new socket before it opens.
   // A look at each timer is too slow: on a fast loopback, the socket can open before the next timer.
-  const end = Date.now() + WAIT_MS;
-  while (socket.url === "" && Date.now() < end) await turn();
-  if (socket.readyState !== 0 || socket.url === "") throw new Error(`The inner socket does not connect. The readyState is ${String(socket.readyState)}.`);
+  await untilTurn("the inner socket of the client", () => socket.url !== "", WAIT_MS);
+  if (socket.readyState !== 0) throw new Error(`The inner socket does not connect. The readyState is ${String(socket.readyState)}.`);
   socket.close();
   await until("the close event of the client", () => events.some(isClose), WAIT_MS);
   return [...events];
