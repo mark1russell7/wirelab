@@ -2773,5 +2773,105 @@
     "kind": "correctness",
     "title": "Http2SessionManager.abort() during the check of a session opens a new connection for the request that it aborts",
     "note": "The replay gate of the Connect suite found it, and the C013 probe finds it again. With pingIntervalMs, a request after a pause first sends a PING. abort() destroys the session, so the check fails. The manager then opens a new connection with no look at the present state, and the aborted request goes out on it. At the end the manager is ready with one session. The versions 2.3.0 and 2.3.2 and the main branch have the same code. A search upstream on 2026-12-24 found no issue. The severity is low."
+  },
+  {
+    "id": "F0278",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "An empty text message gives undefined to the listener, not an empty string",
+    "note": "The sweep of C043 over the socket clients found it. decodePacket of engine.io-parser gives a packet of one character no field data, and the client gives that missing field to the listeners of message. The peer sends the packet 4 with no text, which the protocol permits. The Engine.IO suite saw the same difference before. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0279",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "W3CWebSocket gives no message event for an empty text message",
+    "note": "The sweep of C043 over the socket clients found it. The handler of a message in lib/W3CWebSocket.js tests the text of the message as a condition, so an empty text goes to the branch of the binary messages, which has no data. The message is lost with no error. A search upstream on 2026-12-25 found no issue. The severity is medium."
+  },
+  {
+    "id": "F0280",
+    "package": "tus-js-client",
+    "version": "4.3.1",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "In Node.js, a response whose connection ends before the end of its body never settles the upload",
+    "note": "The sweep of C046 over the HTTP clients found it. The HTTP stack of Node.js listens for the events data and end of the response. A connection that ends in the body gives the events aborted, error and close, and no end. Thus the upload calls no callback and starts no retry. A search upstream on 2026-12-25 found no issue. The severity is medium."
+  },
+  {
+    "id": "F0281",
+    "package": "graphql-http",
+    "version": "1.23.1",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "A header Content-Type of the app goes on the wire beside the content-type of the client",
+    "note": "The sweep of C041 over the HTTP clients found it. The client joins the headers of the app and its own field content-type with Object.assign, which keeps two names that differ only in case. fetch then joins the two values, so the server reads a list of two media types. With the name in lower case, the client replaces the value. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0282",
+    "package": "@urql/core",
+    "version": "6.0.3",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "The client replaces fetchOptions.signal of the app, so an abort of the app does not end a stalled query",
+    "note": "The sweep of C046 over the HTTP clients found it again. The documentation tells that the client merges fetchOptions into the options of fetch. makeFetchSource then writes the signal of its own controller over the signal of the app. The severity is medium."
+  },
+  {
+    "id": "F0283",
+    "package": "@microsoft/signalr",
+    "version": "11.0.0",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "The error of a failed negotiation drops the cause of the failure",
+    "note": "The sweep of C003 over the HTTP clients found it. The client puts the text of the error of fetch into a new error, with no field cause. In Node.js, that text is TypeError: fetch failed for each network fault. The code of the fault, for example ECONNREFUSED, is only in the cause, so the app does not get it. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0284",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "The RpcError of a failed fetch drops the cause of the failure",
+    "note": "The sweep of C003 over the HTTP clients found it. The transport makes an RpcError with the code INTERNAL from the message of the error of fetch, with no field cause. In Node.js, that message is fetch failed for each network fault. The code of the fault is only in the cause, so the app does not get it. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0285",
+    "package": "graphql-http",
+    "version": "1.23.1",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "correctness",
+    "title": "The NetworkError of a failed fetch drops the cause of the failure",
+    "note": "The sweep of C003 over the HTTP clients found it. The constructor of NetworkError keeps only the message of the error of fetch. In Node.js, that message is fetch failed for each network fault. The code of the fault is only in the cause, so the app and the function shouldRetry do not get it. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0286",
+    "package": "phoenix",
+    "version": "1.8.17",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "resource",
+    "title": "A join before the socket opens keeps its timeout timer after disconnect()",
+    "note": "The sweep of C004 over the socket clients found it. The method startTimeout of the class Push starts it. A join starts the timer of its push also when the socket is not open. disconnect() stops the reconnect and the heartbeat, but it does not stop the timer of the join. With the default timeout, the timer keeps a Node.js process alive for 10 s. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0287",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "method": "probe",
+    "found": "2026-12-25",
+    "kind": "resource",
+    "title": "A join before the socket opens keeps its timeout timer after disconnect()",
+    "note": "The sweep of C004 over the socket clients found it. The package is a fork of phoenix, and it has the fault of F0286 in its own copy of the class Push. A join starts the timer of its push also when the socket is not open. disconnect() stops the reconnect and the heartbeat, but it does not stop the timer of the join. With the default timeout, the timer keeps a Node.js process alive for 10 s. A search upstream on 2026-12-25 found no issue. The severity is low."
   }
 ]

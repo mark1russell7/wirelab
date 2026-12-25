@@ -70,9 +70,9 @@ async function reportOf(run: Promise<ChildReport>): Promise<ChildReport | undefi
 }
 
 describe("engine.io-client with an empty text", () => {
-  // client bug: no identifier yet. The generated packets of W12 found it. decodePacket of engine.io-parser 5.2.3 gives a
-  // packet of one character no data, thus the message event of an empty text has the value undefined. The client sends
-  // an empty text correctly. The class is C043, and its probe is not proven, thus the catalog has no finding of it.
+  // client bug: F0278. The generated packets of W12 found it. decodePacket of engine.io-parser 5.2.3 gives a packet of one
+  // character no data, thus the message event of an empty text has the value undefined. The client sends an empty text
+  // correctly. The C043 probe of the rig finds it again.
   it.fails.each([...transports, webSocketTransport])("empty-message: over $name, an empty text arrives as an empty text", async (transport) => {
     const script = transport === webSocketTransport ? { webSockets: [{ steps: [openFrame(), frame(message(""))] }] } : { polls: [payload([message("")])] };
     const s = await session(transport, script);

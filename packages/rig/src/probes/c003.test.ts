@@ -4,9 +4,11 @@ import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
 import { causeTargets } from "../targets/cause-targets.ts";
 import { DEADLINE_MS, RACE_CLIENTS, RACE_ORDERS, runRace, type RaceOrder, type RaceRun } from "../targets/deadline-race.ts";
+import { refusedCauseTargets } from "../targets/http-sweeps.ts";
 import { causeCases, causeShape, runCauseProbe, sameCause } from "./c003.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
 const arm = currentArm(process.env);
@@ -125,3 +127,6 @@ describe.runIf(process.env["RIG"] === "1" && causeArm)("the cause probe of C003 
     expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets) : []);
   }, 120_000);
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep("C003", "refused-cause", refusedCauseTargets);

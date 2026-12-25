@@ -730,6 +730,20 @@
         "outcome": "error Unknown: [unknown] URI malformed"
       }
     ],
+    "c003-refused-cause": [
+      {
+        "line": "@microsoft/signalr/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: Error Failed to complete negotiation with the server: TypeError: fetch failed\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: RpcError fetch failed INTERNAL\"]"
+      },
+      {
+        "line": "graphql-http/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: NetworkError fetch failed\"]"
+      }
+    ],
     "c004-container": [
       {
         "line": "realtime-js/timers | disconnect() after an open socket",
@@ -808,6 +822,28 @@
         "reason": "The probe measures the end of the worker after the report, so the time changes from run to run."
       }
     ],
+    "c004-session-timers": [
+      {
+        "line": "@supabase/phoenix/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 2\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/session-timers | open | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "phoenix/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "viem/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 2\"]"
+      }
+    ],
     "c005-container": [
       {
         "line": "engine.io-client/fetch-close | open | the peer holds the long poll",
@@ -852,6 +888,12 @@
       {
         "line": "engine.io-client/fetch-close | connecting | the peer holds the handshake",
         "outcome": "value [\"connections open 1\",\"connections later 0\"]"
+      }
+    ],
+    "c005-session-close": [
+      {
+        "line": "viem/session-close | connecting | the app closes the client",
+        "outcome": "value [\"connections open 1\",\"connections later 1\"]"
       }
     ],
     "c006-container": [
@@ -2552,6 +2594,24 @@
         "outcome": "value [] trailers []"
       }
     ],
+    "c033-failed-replies": [
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body 0",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body null",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body false",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body \"\"",
+        "outcome": "value [\"resolves\"]"
+      }
+    ],
     "c034": [
       {
         "line": "connect-web/connect-unary | unary HTTP 400, application/json, body \"Too Many Requests\"",
@@ -3384,6 +3444,12 @@
         "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
       }
     ],
+    "c041-header-names": [
+      {
+        "line": "graphql-http/header-names | Content-Type gives the fields of content-type",
+        "outcome": "value [\"fields application/rig, application/json; charset=utf-8\",\"application/json; charset=utf-8 in lower case\"]"
+      }
+    ],
     "c042-container": [
       {
         "line": "graphql-request/option-forms | method | request() of a mutation, method GET, excludeOperationName",
@@ -3524,6 +3590,16 @@
       {
         "line": "@microsoft/signalr/client-results | result | false | two handlers give true and false",
         "outcome": "value [\"result false\"]"
+      }
+    ],
+    "c043-falsy-messages": [
+      {
+        "line": "engine.io-client/falsy-messages | the message ''",
+        "outcome": "value [\"undefined\",\"\\\"end\\\"\"]"
+      },
+      {
+        "line": "websocket/falsy-messages | the message ''",
+        "outcome": "value [\"\\\"end\\\"\"]"
       }
     ],
     "c043-falsy-values": [
@@ -3680,6 +3756,20 @@
       {
         "line": "protobuf-ts/grpc-web-stream | timeout option 300 ms, stall mid-body",
         "outcome": "timeout after 5000 ms"
+      }
+    ],
+    "c046-stalled-calls": [
+      {
+        "line": "@urql/core/stalled-calls | abort signal | stall before headers",
+        "outcome": "value [\"never settles\"]"
+      },
+      {
+        "line": "@urql/core/stalled-calls | abort signal | stall mid-body",
+        "outcome": "value [\"never settles\"]"
+      },
+      {
+        "line": "tus-js-client/stalled-calls | cut mid-body",
+        "outcome": "value [\"never settles\"]"
       }
     ],
     "c047-container": [

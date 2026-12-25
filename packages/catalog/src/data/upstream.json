@@ -2901,5 +2901,66 @@
     "at": "2026-12-24T22:00:00Z",
     "state": "report-waits",
     "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0278",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0279",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0280",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0281",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0282",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/urql-graphql/urql/pull/3937",
+    "note": "An open pull request of another author, for issue #3801."
+  },
+  {
+    "finding": "F0283",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0284",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0285",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0286",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0287",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   }
 ]
