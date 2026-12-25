@@ -28,7 +28,7 @@
     "@grpc/grpc-js": "1.14.7",
     "@mark1russell7/algebra": "^0.9.22",
     "@mark1russell7/machines": "^0.4.15",
-    "@mark1russell7/text": "^0.0.38",
+    "@mark1russell7/text": "^0.0.51",
     "@protobuf-ts/grpc-transport": "2.11.1",
     "@protobuf-ts/grpcweb-transport": "2.11.1",
     "@protobuf-ts/runtime": "2.11.1",
