@@ -32,6 +32,11 @@ allowBuilds:
 overrides:
   # @mark1russell7/kind needs archiver-utils through testcontainers. glob 10.5.0 has GHSA-3g3m-2fjr-6pw4 and GHSA-g3hv-75wg-m249.
   "archiver-utils>glob": "^15.0.0"
+  # linkedom 0.18.15 is the last linkedom. It asks for htmlparser2 ^10, which asks for domutils ^3. That domutils has
+  # GHSA-67qx-9g9r-35qr, GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and
+  # GHSA-pvqx-4ghw-x6gp. linkedom uses only the class Parser, which does not call domutils.
+  # End: a linkedom that accepts htmlparser2 12. Look again on 2027-01-24, or earlier when the end comes.
+  "htmlparser2>domutils": "^4.1.0"
 
 # Our own packages: the release train updates them, so the release age check of pnpm does not apply to them.
 minimumReleaseAgeExclude:
