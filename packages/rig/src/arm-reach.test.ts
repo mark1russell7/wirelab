@@ -351,6 +351,16 @@ describe("the check of the catalog reads of an arm", () => {
     expect(check(c017, "findings", []).outside).toHaveLength(1);
   });
 
+  it("does not count a read that a setup file of other tests started through a shared function", () => {
+    // The stack of a sweep has no test file, because the setup file defines the tests.
+    const files = [src("security-gate.ts"), src("check-telemetry.ts"), src("probes/sweep.test-setup.ts")];
+    const arrow = ARMS.find((arm) => arm.id === "arrow-js-535") as Arm;
+    const result = check(arrow, "classes", files);
+    expect(result.scanned?.has("classes")).toBe(false);
+    expect(result.outside).toEqual([]);
+    expect(result.others).toBe(1);
+  });
+
   it("does not count a read of another test file of the run", () => {
     const result = check(c017, "findings", [src("probes/c005.test.ts")]);
     expect(result.outside).toEqual([]);

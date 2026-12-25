@@ -197,6 +197,9 @@ function graphOf(texts: ReadonlyMap<string, string>, arms: readonly Arm[]): Grap
 /** This function tells if `path` only picks targets by id: a test file or a target list. */
 const picksTargets = (path: string): boolean => path.endsWith(".test.ts") || path.endsWith("-targets.ts");
 
+/** This function tells if `path` starts tests: a test file, or a setup file that defines tests for the test files that import it. */
+const startsTests = (path: string): boolean => /\.test(-setup)?\.ts$/.test(path);
+
 /** This function gives the probe module of the class of `arm`. */
 const probeOf = (arm: Arm): string => `${RIG}/src/probes/${arm.class.toLowerCase()}.ts`;
 
@@ -658,9 +661,9 @@ export interface ReadCheck {
  * has the reads of other arms. A read counts for the arm when its stack has no file of the rig. It also counts when the
  * stack has a file of the closure, or a file that no source of the rig imports. A worker starts such an entry by its URL.
  *
- * There is one exception: a read that a test file outside the closure started. It counts only when the file that read the
- * table is in the closure. A different file of the closure on the stack is only a shared function, for example
- * `observeCheck`. A test of the arm has no test file outside the closure on its stack, so the check loses no read of the arm.
+ * There is one exception: a read that a test file or a test setup file outside the closure started. It counts only when the
+ * file that read the table is in the closure. A different file of the closure on the stack is only a shared function, for example
+ * `observeCheck`. A test of the arm has no such file outside the closure on its stack, so the check loses no read of the arm.
  */
 export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: ReadonlyMap<string, string>, reads: Iterable<TableRead>): ReadCheck {
   const graph = graphOf(texts, arms);
@@ -673,7 +676,7 @@ export function readsOutsideScan(arm: Arm, arms: readonly Arm[], texts: Readonly
   for (const one of reads) {
     const rig = one.files.filter((path) => path.startsWith(`${RIG}/src/`));
     const entry = (path: string): boolean => !imported.has(path) && !path.endsWith(".test.ts");
-    const otherTest = rig.some((path) => path.endsWith(".test.ts") && !closure.has(path));
+    const otherTest = rig.some((path) => startsTests(path) && !closure.has(path));
     // The stack has the innermost file first, so the first file of the rig is the file that read the table.
     const reader = rig[0];
     const ofArm = otherTest ? reader !== undefined && closure.has(reader) : rig.some((path) => closure.has(path));

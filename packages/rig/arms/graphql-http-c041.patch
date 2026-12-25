@@ -17,9 +17,9 @@ index d9366c0..71e85d6 100644
  }
 +
 +/** Header names have no case, so a field of the app with a name that the client sets goes away in each case. */
-+function withoutOwnNames(headers: object) {
++function withoutOwnNames(headers: unknown) {
 +  const rest: Record<string, string> = {};
-+  for (const [name, value] of Object.entries(headers))
++  for (const [name, value] of Object.entries<string>(Object(headers)))
 +    if (!['content-type', 'accept'].includes(name.toLowerCase()))
 +      rest[name] = value;
 +  return rest;
