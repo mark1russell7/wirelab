@@ -108,7 +108,7 @@ export function sweepRecord(tables: SweepTables, runs: readonly SweepRun[], inst
 export function sweepText(record: SweepRecord): string {
   const { packages, ...head } = record;
   const lines = packages.map((row) => `    ${JSON.stringify(row)}`);
-  return `${JSON.stringify({ ...head, packages: [] }, null, 2).replace(/\[\]\n\}$/, `[\n${lines.join(",\n")}\n  ]\n}`)}\n`;
+  return `${JSON.stringify({ ...head, packages: [] }, null, 2).replace(/\[\]\n\}$/, () => `[\n${lines.join(",\n")}\n  ]\n}`)}\n`;
 }
 
 /** One pair of the record, with its state. */
