@@ -8,7 +8,7 @@ import { createBirpc } from "birpc";
 import { deserialize, serialize } from "bson";
 import { pack, unpack } from "msgpackr";
 import protobuf from "protobufjs";
-import { falsyName, sweepTarget, textOf, type SweepCase } from "./sweep-cases.ts";
+import { falsyName, sweepTarget, jsonText, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 
 /** A falsy value of a record. */
@@ -84,7 +84,7 @@ async function birpcEcho(value: unknown): Promise<readonly string[]> {
   );
   const client = createBirpc<PeerFunctions, object>({}, side(1));
   const result = await client.echo(value);
-  return [`argument ${textOf(argument)}`, `result ${textOf(result)}`];
+  return [`argument ${jsonText(argument)}`, `result ${jsonText(result)}`];
 }
 
 /** This function gives the cases of `call`: a control with a text, and one case for each falsy value. */
@@ -95,6 +95,6 @@ const casesOf = (slot: string, values: readonly Falsy[], call: (value: unknown) 
 
 /** The codec targets of C043. */
 export const falsyCodecTargets: readonly ValueTarget[] = [
-  ...codecs.map((codec) => sweepTarget(codec.package, "falsy-fields", casesOf("serializer", codec.values, async (value) => [`value ${textOf(codec.roundTrip(value))}`], (value) => [`value ${textOf(value)}`]))),
-  sweepTarget("birpc", "falsy-results", casesOf("result", EACH, birpcEcho, (value) => [`argument ${textOf(value)}`, `result ${textOf(value)}`])),
+  ...codecs.map((codec) => sweepTarget(codec.package, "falsy-fields", casesOf("serializer", codec.values, async (value) => [`value ${jsonText(codec.roundTrip(value))}`], (value) => [`value ${jsonText(value)}`]))),
+  sweepTarget("birpc", "falsy-results", casesOf("result", EACH, birpcEcho, (value) => [`argument ${jsonText(value)}`, `result ${jsonText(value)}`])),
 ];

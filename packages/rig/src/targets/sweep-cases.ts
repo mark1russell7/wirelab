@@ -48,7 +48,7 @@ export function sweepTarget(name: string, topic: string, cases: readonly SweepCa
 }
 
 /** This function gives the text of a value: its JSON text, or `undefined` for a missing value. */
-export const textOf = (value: unknown): string => JSON.stringify(value) ?? "undefined";
+export const jsonText = (value: unknown): string => JSON.stringify(value) ?? "undefined";
 
 /** This function gives the name of a falsy value in the catalog. */
 export const falsyName = (value: "" | 0 | false | null): string => (value === "" ? "''" : String(value));

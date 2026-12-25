@@ -5,7 +5,7 @@
  */
 import { createHook } from "node:async_hooks";
 import { socketCallers, startSocketPeer, type SocketCaller, type SocketPeer } from "./socket-callers.ts";
-import { falsyName, sweepTarget, textOf, type SweepCase } from "./sweep-cases.ts";
+import { falsyName, sweepTarget, jsonText, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 import { tick, until, waitAtMost } from "./until.ts";
 
@@ -32,7 +32,7 @@ export async function receivedTexts(caller: SocketCaller, values: readonly unkno
   try {
     await peer.sendAll([...values, END]);
     await until("the last message", () => items.includes(END), OPEN_MS);
-    return items.map(textOf);
+    return items.map(jsonText);
   } finally {
     await close();
     await peer.close();
@@ -45,12 +45,12 @@ const FALSY = { text: [""], json: ["", 0, false, null] } as const;
 /** The targets of C043: each client gives each falsy message to the app. */
 export const falsyMessageTargets: readonly ValueTarget[] = socketCallers.map((caller) =>
   sweepTarget(caller.package, "falsy-messages", [
-    { dims: { slot: "event data" }, detail: "control: the message a", control: true, expected: [textOf("a"), textOf(END)], call: () => receivedTexts(caller, ["a"]) },
+    { dims: { slot: "event data" }, detail: "control: the message a", control: true, expected: [jsonText("a"), jsonText(END)], call: () => receivedTexts(caller, ["a"]) },
     ...FALSY[caller.carries].map(
       (value): SweepCase => ({
         dims: { slot: "event data", value: falsyName(value) },
         detail: `the message ${falsyName(value)}`,
-        expected: [textOf(value), textOf(END)],
+        expected: [jsonText(value), jsonText(END)],
         call: () => receivedTexts(caller, [value]),
       }),
     ),
@@ -209,7 +209,7 @@ async function requestTarget(caller: SocketCaller, query: string): Promise<reado
 /** This function gives the path of the request target `target`, and its parameter `a` when `query` is true. */
 export function targetValues(target: string, query: boolean): readonly string[] {
   const { pathname, searchParams } = new URL(target, "http://peer.invalid");
-  return [`path ${pathname}`, ...(query ? [`a ${textOf(searchParams.get("a"))}`] : [])];
+  return [`path ${pathname}`, ...(query ? [`a ${jsonText(searchParams.get("a"))}`] : [])];
 }
 
 /** The targets of C048: the WebSocket request has the path and the query of the URL of the app. */
@@ -224,8 +224,8 @@ export const socketUrlTargets: readonly ValueTarget[] = socketCallers.flatMap((c
       { detail: "a URL with a path", expected: plain, control: query, call: () => requestTarget(caller, "") },
       ...(query
         ? [
-            { dims: { derived: "query" }, detail: "a query with an escape", expected: [...plain, `a ${textOf("1 2")}`], call: () => requestTarget(caller, "?a=1%202") },
-            { dims: { derived: "query", url: "second ? in query" }, detail: "a query with a second ?", expected: [...plain, `a ${textOf("1?b=2")}`], call: () => requestTarget(caller, "?a=1?b=2") },
+            { dims: { derived: "query" }, detail: "a query with an escape", expected: [...plain, `a ${jsonText("1 2")}`], call: () => requestTarget(caller, "?a=1%202") },
+            { dims: { derived: "query", url: "second ? in query" }, detail: "a query with a second ?", expected: [...plain, `a ${jsonText("1?b=2")}`], call: () => requestTarget(caller, "?a=1?b=2") },
           ]
         : []),
     ]),

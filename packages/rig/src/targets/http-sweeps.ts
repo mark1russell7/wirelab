@@ -7,7 +7,7 @@
 import { concatBytes } from "../cuts.ts";
 import { envelope, grpcWebTrailer } from "./connect-web.ts";
 import { fieldValues, httpCallers, startRecorder, type CallInput, type CallPart, type HttpCaller, type PeerMode, type PeerReply, type RecordedRequest } from "./http-callers.ts";
-import { falsyName, sweepTarget, textOf, type SweepCase } from "./sweep-cases.ts";
+import { falsyName, sweepTarget, jsonText, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 import { tick } from "./until.ts";
 
@@ -83,7 +83,7 @@ const NO_SLASH_RULE = ["@supabase/postgrest-js"];
 export const httpUrlTargets: readonly ValueTarget[] = httpCallers.map((caller) => {
   const parts = async (query: string, base: string = PATH): Promise<readonly string[]> => {
     const { pathname, searchParams } = new URL((await requestsOf(caller, {}, `${base}${query}`))[0]?.url ?? "", "http://peer.invalid");
-    return [`path ${pathname}`, ...(query === "" ? [] : [`a ${textOf(searchParams.get("a"))}`])];
+    return [`path ${pathname}`, ...(query === "" ? [] : [`a ${jsonText(searchParams.get("a"))}`])];
   };
   const path = `path ${new URL(caller.path(PATH), "http://peer.invalid").pathname}`;
   if (!takesQuery(caller)) {
@@ -95,8 +95,8 @@ export const httpUrlTargets: readonly ValueTarget[] = httpCallers.map((caller) =
   }
   return sweepTarget(caller.package, "request-url", [
     { detail: "a URL with a path", control: true, expected: [path], call: () => parts("") },
-    { dims: { derived: "query" }, detail: "a query with an escape", expected: [path, `a ${textOf("1 2")}`], call: () => parts("?a=1%202") },
-    { dims: { derived: "query", url: "second ? in query" }, detail: "a query with a second ?", expected: [path, `a ${textOf("1?b=2")}`], call: () => parts("?a=1?b=2") },
+    { dims: { derived: "query" }, detail: "a query with an escape", expected: [path, `a ${jsonText("1 2")}`], call: () => parts("?a=1%202") },
+    { dims: { derived: "query", url: "second ? in query" }, detail: "a query with a second ?", expected: [path, `a ${jsonText("1?b=2")}`], call: () => parts("?a=1?b=2") },
   ]);
 });
 
@@ -123,7 +123,7 @@ export const headerCaseTargets: readonly ValueTarget[] = callersOf(["headers"]).
               const [lower, title] = [await field("content-type", MEDIA_TYPE)(), await field("Content-Type", MEDIA_TYPE)()];
               // One field with a list of two media types is the join of two fields.
               const one = title.length === 1 && title[0]?.includes(",") === false;
-              return [one ? "one field" : `fields ${title.join(" + ")}`, textOf(lower) === textOf(title) ? "the same value" : `${lower.join(" + ")} in lower case`];
+              return [one ? "one field" : `fields ${title.join(" + ")}`, jsonText(lower) === jsonText(title) ? "the same value" : `${lower.join(" + ")} in lower case`];
             },
           },
         ]),
@@ -284,11 +284,11 @@ export const rejectedFetchTargets: readonly ValueTarget[] = callersOf(["fetch"],
 export const falsyVariableTargets: readonly ValueTarget[] = callersOf(["variables"]).map((caller) => {
   const variable = (value: unknown) => async (): Promise<readonly string[]> => {
     const body = JSON.parse((await requestsOf(caller, { variables: { v: value } }))[0]?.body ?? "{}") as { readonly variables?: Readonly<Record<string, unknown>> };
-    return [`v ${textOf(body.variables?.["v"])}`];
+    return [`v ${jsonText(body.variables?.["v"])}`];
   };
   return sweepTarget(caller.package, "falsy-variables", [
-    { dims: { slot: "option" }, detail: "control: the variable a", control: true, expected: [`v ${textOf("a")}`], call: variable("a") },
-    ...(["", 0, false, null] as const).map((value): SweepCase => ({ dims: { slot: "option", value: falsyName(value) }, detail: `the variable ${falsyName(value)}`, expected: [`v ${textOf(value)}`], call: variable(value) })),
+    { dims: { slot: "option" }, detail: "control: the variable a", control: true, expected: [`v ${jsonText("a")}`], call: variable("a") },
+    ...(["", 0, false, null] as const).map((value): SweepCase => ({ dims: { slot: "option", value: falsyName(value) }, detail: `the variable ${falsyName(value)}`, expected: [`v ${jsonText(value)}`], call: variable(value) })),
   ]);
 });
 
@@ -306,15 +306,15 @@ export const emptyReplyTargets: readonly ValueTarget[] = httpCallers.flatMap((ca
   const result = (reply: PeerReply) => async (): Promise<readonly string[]> => {
     const peer = await startRecorder(reply);
     try {
-      return [`value ${textOf(await caller.call({ base: `${peer.origin}${PATH}` }))}`];
+      return [`value ${jsonText(await caller.call({ base: `${peer.origin}${PATH}` }))}`];
     } finally {
       await peer.close();
     }
   };
   return [
     sweepTarget(caller.package, "empty-replies", [
-      { dims: { slot: "result" }, detail: "control: the value a", control: true, expected: [`value ${textOf("a")}`], call: result(caller.reply) },
-      { dims: { slot: "result", value: "''" }, detail: "a message with no field", expected: [`value ${textOf("")}`], call: result({ ...caller.reply, body }) },
+      { dims: { slot: "result" }, detail: "control: the value a", control: true, expected: [`value ${jsonText("a")}`], call: result(caller.reply) },
+      { dims: { slot: "result", value: "''" }, detail: "a message with no field", expected: [`value ${jsonText("")}`], call: result({ ...caller.reply, body }) },
     ]),
   ];
 });
