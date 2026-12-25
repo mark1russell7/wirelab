@@ -1364,7 +1364,7 @@
     "base": "2c70d95b64a3533d492498f51255f00992d8ad74",
     "patch": "arms/graphql-http-c003.patch",
     "fixLink": "https://github.com/graphql/graphql-http/blob/2c70d95b64a3533d492498f51255f00992d8ad74/src/client.ts#L300-L330",
-    "build": "rm -f package.json yarn.lock && npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.3.3 tsx@4.19.2 glob@10.4.5 graphql@16.11.0 @types/node@20.17.10 && printf '%s' '{\"extends\":\"./tsconfig.esm.json\",\"compilerOptions\":{\"types\":[\"node\"]},\"include\":[\"src/index.ts\"]}' > tsconfig.arm-esm.json && printf '%s' '{\"extends\":\"./tsconfig.arm-esm.json\",\"compilerOptions\":{\"module\":\"commonjs\"}}' > tsconfig.arm-cjs.json && node_modules/.bin/tsc -p tsconfig.arm-esm.json && node_modules/.bin/tsx scripts/esm-post-process.ts && node_modules/.bin/tsc -p tsconfig.arm-cjs.json",
+    "build": "rm -f package.json yarn.lock && npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.3.3 tsx@4.19.2 glob@10.4.5 graphql@16.11.0 @types/node@20.17.10 && printf '%s' '{\"extends\":\"./tsconfig.esm.json\",\"compilerOptions\":{\"types\":[\"node\"]},\"include\":[\"src/index.ts\"]}' > tsconfig.arm-esm.json && printf '%s' '{\"extends\":\"./tsconfig.arm-esm.json\",\"compilerOptions\":{\"module\":\"commonjs\"}}' > tsconfig.arm-cjs.json && node_modules/.bin/tsc -p tsconfig.arm-esm.json && node_modules/.bin/tsx scripts/esm-post-process.ts && node_modules/.bin/tsc -p tsconfig.arm-cjs.json",
     "folder": ".",
     "copy": ["lib"]
   },
@@ -1377,7 +1377,7 @@
     "base": "2c70d95b64a3533d492498f51255f00992d8ad74",
     "patch": "arms/graphql-http-c041.patch",
     "fixLink": "https://github.com/graphql/graphql-http/blob/2c70d95b64a3533d492498f51255f00992d8ad74/src/client.ts#L240",
-    "build": "rm -f package.json yarn.lock && npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.3.3 tsx@4.19.2 glob@10.4.5 graphql@16.11.0 @types/node@20.17.10 && printf '%s' '{\"extends\":\"./tsconfig.esm.json\",\"compilerOptions\":{\"types\":[\"node\"]},\"include\":[\"src/index.ts\"]}' > tsconfig.arm-esm.json && printf '%s' '{\"extends\":\"./tsconfig.arm-esm.json\",\"compilerOptions\":{\"module\":\"commonjs\"}}' > tsconfig.arm-cjs.json && node_modules/.bin/tsc -p tsconfig.arm-esm.json && node_modules/.bin/tsx scripts/esm-post-process.ts && node_modules/.bin/tsc -p tsconfig.arm-cjs.json",
+    "build": "rm -f package.json yarn.lock && npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.3.3 tsx@4.19.2 glob@10.4.5 graphql@16.11.0 @types/node@20.17.10 && printf '%s' '{\"extends\":\"./tsconfig.esm.json\",\"compilerOptions\":{\"types\":[\"node\"]},\"include\":[\"src/index.ts\"]}' > tsconfig.arm-esm.json && printf '%s' '{\"extends\":\"./tsconfig.arm-esm.json\",\"compilerOptions\":{\"module\":\"commonjs\"}}' > tsconfig.arm-cjs.json && node_modules/.bin/tsc -p tsconfig.arm-esm.json && node_modules/.bin/tsx scripts/esm-post-process.ts && node_modules/.bin/tsc -p tsconfig.arm-cjs.json",
     "folder": ".",
     "copy": ["lib"]
   },
