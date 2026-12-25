@@ -1,0 +1,12 @@
+diff --git a/packages/engine.io-client/lib/socket.ts b/packages/engine.io-client/lib/socket.ts
+--- a/packages/engine.io-client/lib/socket.ts
++++ b/packages/engine.io-client/lib/socket.ts
+@@ -785,5 +785,6 @@ export class Socket extends Emitter<
+         case "message":
+-          this.emitReserved("data", packet.data);
+-          this.emitReserved("message", packet.data);
++          // a message packet with no payload is an empty text: the parser gives no data for it
++          this.emitReserved("data", packet.data ?? "");
++          this.emitReserved("message", packet.data ?? "");
+           break;
+       }

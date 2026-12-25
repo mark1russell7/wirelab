@@ -1,0 +1,64 @@
+diff --git a/src/client.ts b/src/client.ts
+index 0289e48..2e75672 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -849,10 +849,7 @@ export class Client {
+ 
+       onConnect: frame => {
+         // Successfully connected, stop the connection watcher
+-        if (this._connectionWatcher) {
+-          clearTimeout(this._connectionWatcher);
+-          this._connectionWatcher = undefined;
+-        }
++        this._clearConnectionWatcher();
+ 
+         // Reset reconnect delay after successful connection
+         this._nextReconnectDelay = this.reconnectDelay;
+@@ -875,6 +872,9 @@ export class Client {
+       onWebSocketClose: evt => {
+         this._stompHandler = undefined; // a new one will be created in case of a reconnect
+ 
++        // This connection attempt is over, stop its connection watcher
++        this._clearConnectionWatcher();
++
+         if (this.state === ActivationState.DEACTIVATING) {
+           // Mark deactivation complete
+           this._changeState(ActivationState.INACTIVE);
+@@ -1010,6 +1010,9 @@ export class Client {
+       this._reconnector = undefined;
+     }
+ 
++    // Stop the connection watcher, so that it does not fire after deactivation
++    this._clearConnectionWatcher();
++
+     const handler = this._stompHandler;
+     if (handler && handler._webSocket.readyState !== StompSocketState.CLOSED) {
+       const origOnWebSocketClose = handler.onWebSocketClose;
+@@ -1055,6 +1058,13 @@ export class Client {
+     }
+   }
+ 
++  private _clearConnectionWatcher() {
++    if (this._connectionWatcher) {
++      clearTimeout(this._connectionWatcher);
++      this._connectionWatcher = undefined;
++    }
++  }
++
+   private _disposeStompHandler() {
+     // Dispose STOMP Handler
+     if (this._stompHandler) {
+diff --git a/src/stomp-handler.ts b/src/stomp-handler.ts
+index 4c3a57e..bfd9f8d 100644
+--- a/src/stomp-handler.ts
++++ b/src/stomp-handler.ts
+@@ -340,6 +340,9 @@ export class StompHandler {
+         // We wait multiple grace periods to be flexible on window's setInterval calls
+         if (delta > ttl * this.heartbeatToleranceMultiplier) {
+           this.debug(`did not receive server activity for the last ${delta}ms`);
++          // Report the loss once: stop the check before the socket close event arrives.
++          clearInterval(this._ponger);
++          this._ponger = undefined;
+           this.onHeartbeatLost();
+           this._closeOrDiscardWebsocket();
+         }

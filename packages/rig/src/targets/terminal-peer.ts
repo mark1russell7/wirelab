@@ -8,7 +8,7 @@
 import type ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
-import { tick, until } from "./until.ts";
+import { tick, until, untilTurn } from "./until.ts";
 
 /** The limit in ms of each wait for an event of a script. */
 const WAIT_MS = 4_000;
@@ -268,9 +268,10 @@ async function closeWhileConnecting(Client: PartyClass, peer: Peer): Promise<rea
   const events: string[] = [];
   const socket = new Client(peer.url, [], { maxRetries: 0 });
   record(socket, events);
-  // Each step of the connect chain is a promise step or a timer of 0 ms. Thus a tick is sufficient to see the new socket.
-  for (let ticks = 0; socket.url === "" && ticks < 20; ticks += 1) await tick(0);
-  if (socket.readyState !== 0 || socket.url === "") throw new Error(`The inner socket does not connect. The readyState is ${String(socket.readyState)}.`);
+  // The handshake needs more than one turn of the event loop. Thus a look at each turn sees the new socket before it opens.
+  // A look at each timer is too slow: on a fast loopback, the socket can open before the next timer.
+  await untilTurn("the inner socket of the client", () => socket.url !== "", WAIT_MS);
+  if (socket.readyState !== 0) throw new Error(`The inner socket does not connect. The readyState is ${String(socket.readyState)}.`);
   socket.close();
   await until("the close event of the client", () => events.some(isClose), WAIT_MS);
   return [...events];

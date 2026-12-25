@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { until, waitAtMost } from "./until.ts";
+import { until, untilTurn, waitAtMost } from "./until.ts";
 
 /** The folder `src` of the rig. */
 const SRC = fileURLToPath(new URL("..", import.meta.url));
@@ -50,6 +50,21 @@ describe("until", () => {
 
   it("throws with its subject at its limit", async () => {
     await expect(until("a state that never comes", () => false, 30)).rejects.toThrow("The wait for a state that never comes passed its limit of 30 ms.");
+  });
+
+  it("untilTurn sees a state that ends before the next timer", async () => {
+    let turns = 0;
+    const count = (): void => {
+      turns += 1;
+      if (turns < 10) setImmediate(count);
+    };
+    setImmediate(count);
+    await untilTurn("the first turn", () => turns > 0);
+    expect(turns).toBeLessThan(3);
+  });
+
+  it("untilTurn throws with its subject at its limit", async () => {
+    await expect(untilTurn("a state that never comes", () => false, 30)).rejects.toThrow("The wait for a state that never comes passed its limit of 30 ms.");
   });
 
   it("waitAtMost gives false at its limit and true for the state", async () => {

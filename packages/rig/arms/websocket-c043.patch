@@ -1,0 +1,14 @@
+diff --git a/lib/W3CWebSocket.js b/lib/W3CWebSocket.js
+index 44a4ac9..ea90309 100644
+--- a/lib/W3CWebSocket.js
++++ b/lib/W3CWebSocket.js
+@@ -230,7 +230,8 @@ function onClose(code, reason) {
+ 
+ 
+ function onMessage(message) {
+-    if (message.utf8Data) {
++    // An empty text has the utf8Data '', so the type tells the kind of the message.
++    if (message.type === 'utf8') {
+         this.dispatchEvent(createMessageEvent(message.utf8Data));
+     }
+     else if (message.binaryData) {

@@ -13,21 +13,21 @@
   },
   {
     "class": "C003",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c003.ts",
-    "note": "It examines the error responses of connect-web (the candidate c5 of W16). The cause targets give the known instances F0002, F0020, F0038, F0117, F0122, F0165 and F0182 of other packages (W26-R11 and W26-R17). The race of a deadline and a reset of the server gives F0256 and F0257. The probe starts it in 5 fixed orders. The patch arm grpc-js-c003 builds a fix of F0257. F0256 has no arm."
+    "note": "It examines the error responses of connect-web (the candidate c5 of W16). The cause targets give the known instances F0002, F0020, F0038, F0117, F0122, F0165 and F0182 of other packages (W26-R11 and W26-R17). The race of a deadline and a reset of the server gives F0256 and F0257. The probe starts it in 5 fixed orders. The patch arms grpc-js-c003 and connect-node-c003 build the fixes of F0257 and F0256. A sweep gives a refused connection to each HTTP client of the rig, and reads the code of the refusal from the error or its cause. It finds F0283, F0284 and F0285, and the arms signalr-c003, protobuf-ts-c003 and graphql-http-c003 have the fixes (W26-R130)."
   },
   {
     "class": "C004",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c004.ts",
-    "note": "Each case runs in a new worker that does not stop itself, and the case passes only when the worker ends in 1.5 s. Drain targets of realtime-js, partysocket, sockjs-client, pusher-js and stompjs give F0015, F0019, F0049, F0078, F0098 and F0226 again (W26-R24). Stompjs and sockjs-client scenarios count the late runs of a timer callback after a failure, and give F0224 and F0096 (W26-R33). A sockjs-client scenario counts the requests of `/info` after close(), and gives F0068 (W26-R42)."
+    "note": "Each case runs in a new worker that does not stop itself, and the case passes only when the worker ends in 1.5 s. Drain targets of realtime-js, partysocket, sockjs-client, pusher-js and stompjs give F0015, F0019, F0049, F0078, F0098 and F0226 again (W26-R24). Stompjs and sockjs-client scenarios count the late runs of a timer callback after a failure, and give F0224 and F0096 (W26-R33). A sockjs-client scenario counts the requests of `/info` after close(), and gives F0068 (W26-R42). The arms realtime-js-c004, partysocket-c004, sockjs-client-c004, pusher-js-c004 and stompjs-c004 have the public fix of each finding, and no case fails on them. A sweep counts the timers that keep the process alive after the app closes each socket client. It gives F0286 in phoenix and F0287 in @supabase/phoenix. The timer of viem is of a second socket, which is a fault of C005 (W26-R131)."
   },
   {
     "class": "C005",
     "state": "written",
     "file": "packages/rig/src/probes/c005.ts",
-    "note": "It closes engine.io-client 6.6.8 with the transport Fetch while a peer in memory holds one request, and lets an EventSource of @microsoft/signalr 11.0.0 fail before its open. At the rung container, a peer on the route holds the request, and a connection ledger gives each connection that stays open. It finds F0031 and F0104. No arm proves it yet (W26-R76)."
+    "note": "It closes engine.io-client 6.6.8 with the transport Fetch while a peer in memory holds one request, and lets an EventSource of @microsoft/signalr 11.0.0 fail before its open. At the rung container, a peer on the route holds the request, and a connection ledger gives each connection that stays open. It finds F0031 and F0104. No arm proves it yet (W26-R76). A sweep closes each socket client in each state and counts the connections that stay at the peer. viem leaves one, and W26-R131 has it."
   },
   {
     "class": "C006",
@@ -39,7 +39,7 @@
     "class": "C007",
     "state": "proven",
     "file": "packages/rig/src/probes/c007.ts",
-    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). mqtt 5.17.0 has that fix, and F0090 stays for a Topic Alias that the client did not set. The target grpc-js/unary-messages found F0250. The target graphql-ws/app-functions found F0264, and the arm graphql-ws-c007 has a fix patch (W26-R125)."
+    "note": "Each case starts in a new worker, and the scenario waits for the call until its limit. Settle targets of realtime-js, socket.io-client, mqtt and viem give F0018, F0056, F0090, F0153 and F0157 again, and the fixed viem 2.58.1 passes (W26-R25). An onRequest target of birpc gives F0187 again, and the arm of birpc#39 passes (W26-R34). The arms realtime-js-c007, socket-io-client-5622 and mqtt-2119 give F0018, F0056 and F0090 on the base and pass with the fix (W36-R1). mqtt 5.17.0 has that fix, and F0090 stays for a Topic Alias that the client did not set. The target grpc-js/unary-messages found F0250. The target graphql-ws/app-functions found F0264, and the arm graphql-ws-c007 has a fix patch (W26-R125). A sweep drops the connection of each HTTP client before the reply, and each call settles (W26-R130)."
   },
   {
     "class": "C008",
@@ -51,7 +51,7 @@
     "class": "C009",
     "state": "written",
     "file": "packages/rig/src/probes/c009.ts",
-    "note": "A remote function of birpc 4.2.0 throws each falsy value, and a hub connection of @microsoft/signalr 11.0.0 calls invoke() and send() while its socket in memory closes. It finds F0186 and F0106. No arm proves it yet (W26-R78)."
+    "note": "A remote function of birpc 4.2.0 throws each falsy value, and a hub connection of @microsoft/signalr 11.0.0 calls invoke() and send() while its socket in memory closes. It finds F0186 and F0106. No arm proves it yet (W26-R78). A sweep gives each HTTP client a fetch that rejects with a value that is not an Error, and each caller gets a failure (W26-R130)."
   },
   {
     "class": "C010",
@@ -75,7 +75,7 @@
     "class": "C013",
     "state": "proven",
     "file": "packages/rig/src/probes/c013.ts",
-    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R28 adds the random sequences. The targets of sockjs-client, tus-js-client and aws-amplify give F0095, F0190, F0217 and F0218 again. Two of them run their client in a worker with its own globals: a page that loads, and a WebSocket class (W26-R36). The target of @aws-amplify/api-graphql 4.10.3, the first release with the fixes of F0217 and F0218, has no known fail. At the rung kind, the targets of the rung container give their known fails again. The backoff cell of partysocket cuts its connection with a deletion of the pod of the fault proxy, and calls reconnect() when a new pod serves (W26-R119)."
+    "note": "Lifecycle targets of partysocket and socket.io-client give F0039, F0048, F0057 and F0058 again (W26-R21). The targets of engine.io-client and realtime-js give F0034, F0035, F0036 and F0016 again (W26-R27). The cells of a failed probe of an upgrade give F0238 (W26-R41). In CI, each base arm gives the known fails, and each fixed arm gives none (W26-R26). W26-R28 adds the random sequences. The targets of sockjs-client, tus-js-client and aws-amplify give F0095, F0190, F0217 and F0218 again. Two of them run their client in a worker with its own globals: a page that loads, and a WebSocket class (W26-R36). The target of @aws-amplify/api-graphql 4.10.3, the first release with the fixes of F0217 and F0218, has no known fail. At the rung kind, the targets of the rung container give their known fails again. The backoff cell of partysocket cuts its connection with a deletion of the pod of the fault proxy, and calls reconnect() when a new pod serves (W26-R119). A sweep closes each socket client before its connection opens. No client gives a late open, and no client keeps its connection (W26-R130)."
   },
   {
     "class": "C014",
@@ -127,9 +127,9 @@
   },
   {
     "class": "C022",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c022.ts",
-    "note": "It gives Arrow IPC with Schema.endianness = Big and a big-endian body to apache-arrow 21.2.0, as a stream and as a file. It finds F0200 on both paths. The project has no fix commit, so no arm proves it (W26-R58)."
+    "note": "It gives Arrow IPC with Schema.endianness = Big and a big-endian body to apache-arrow 21.2.0, as a stream and as a file. It finds F0200 on both paths. The project has no fix commit. The patch arm arrow-js-c022 refuses the byte order that the reader does not swap, and it proves the probe (W26-R130)."
   },
   {
     "class": "C023",
@@ -195,7 +195,7 @@
     "class": "C033",
     "state": "proven",
     "file": "packages/rig/src/probes/c033.ts",
-    "note": "It examines connect-web (the candidate c6 of W16), the GraphQL clients, viem and postgrest-js. It finds F0159 on viem 2.58.0, and it passes on 2.58.1, the first release with the fix. It finds F0168 and F0169 on postgrest-js 2.119.2. Their fixed arms are W26-R12."
+    "note": "It examines connect-web (the candidate c6 of W16), the GraphQL clients, viem and postgrest-js. It finds F0159 on viem 2.58.0, and it passes on 2.58.1, the first release with the fix. It finds F0168 and F0169 on postgrest-js 2.119.2. Their fixed arms are W26-R12. A sweep gives a failed reply with each falsy JSON body to each HTTP client, and only postgrest-js fails, with F0169 (W26-R130)."
   },
   {
     "class": "C034",
@@ -243,7 +243,7 @@
     "class": "C041",
     "state": "proven",
     "file": "packages/rig/src/probes/c041.ts",
-    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport, and the header merges of @supabase/postgrest-js and graphql-request. protobuf-ts reads the trailer names as case-sensitive (F0265). It finds F0174, F0180 and F0181 again. Three arms prove it: postgrest-js-c041 on the fix of F0174 upstream, and the patches graphql-request-c041 and protobuf-ts-c041."
+    "note": "It examines the names of the gRPC-web trailer frame on connect-web and @protobuf-ts/grpcweb-transport, and the header merges of @supabase/postgrest-js and graphql-request. protobuf-ts reads the trailer names as case-sensitive (F0265). It finds F0174, F0180 and F0181 again. Three arms prove it: postgrest-js-c041 on the fix of F0174 upstream, and the patches graphql-request-c041 and protobuf-ts-c041. A sweep gives a Content-Type in capitals to each HTTP client. It finds F0281, and the patch arm graphql-http-c041 has the fix (W26-R130)."
   },
   {
     "class": "C042",
@@ -253,9 +253,9 @@
   },
   {
     "class": "C043",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c043.ts",
-    "note": "It starts socket.io-client 4.8.4, @supabase/postgrest-js 2.119.2, rxjs 7.8.2, pusher-js 8.6.0 and @microsoft/signalr 11.0.0 in memory with one falsy value, and compares the result with the documented meaning of that value. It finds F0059, F0169, F0007, F0075 and F0111. No arm proves it yet (W26-R70, W26-R75)."
+    "note": "It starts socket.io-client 4.8.4, @supabase/postgrest-js 2.119.2, rxjs 7.8.2, pusher-js 8.6.0 and @microsoft/signalr 11.0.0 in memory with one falsy value, and compares the result with the documented meaning of that value. It finds F0059, F0169, F0007, F0075 and F0111. The arms socket-io-client-5624, pusher-js-1025, rxjs-c043, signalr-c043 and postgrest-js-c043 have the fixes. Sweeps give falsy messages to each socket client, falsy variables and empty replies to each HTTP client, and falsy fields to each codec. They find F0278 and F0279, with the arms engine-io-client-c043 and websocket-c043 (W26-R130)."
   },
   {
     "class": "C044",
@@ -273,7 +273,7 @@
     "class": "C046",
     "state": "proven",
     "file": "packages/rig/src/probes/c046.ts",
-    "note": "It examines the timeout option and the abort signal on the gRPC-web targets of connect-web and @protobuf-ts/grpcweb-transport, with a response that stalls before the headers, after the headers or mid-body. It finds F0243 on @protobuf-ts/grpcweb-transport 2.11.1 and on the base build of the arm protobuf-ts-c046, and it passes on the fixed build (W34). A cut mid-body is not in it yet."
+    "note": "It examines the timeout option and the abort signal on the gRPC-web targets of connect-web and @protobuf-ts/grpcweb-transport, with a response that stalls before the headers, after the headers or mid-body. It finds F0243 on @protobuf-ts/grpcweb-transport 2.11.1 and on the base build of the arm protobuf-ts-c046, and it passes on the fixed build (W34). A sweep gives a stall and a cut before the headers and mid-body to each HTTP client. It finds F0280 and F0282 (W26-R130)."
   },
   {
     "class": "C047",
@@ -285,13 +285,13 @@
     "class": "C048",
     "state": "written",
     "file": "packages/rig/src/probes/c048.ts",
-    "note": "It gives URLs in memory to aws4fetch 1.0.20, sockjs-client 1.6.1 and socket.io-client 4.8.4, and compares each derived value with the WHATWG parse. It finds F0195, F0196, F0099 and F0061. F0116 needs a TLS connection, so it waits for a later rung. No arm proves it yet (W26-R66)."
+    "note": "It gives URLs in memory to aws4fetch 1.0.20, sockjs-client 1.6.1 and socket.io-client 4.8.4, and compares each derived value with the WHATWG parse. It finds F0195, F0196, F0099 and F0061. F0116 needs a TLS connection, so it waits for a later rung. No arm proves it yet (W26-R66). Sweeps give URLs with a path, an escape, a slash at the end, a query and a query with a second ? to the HTTP and socket clients of the rig. Each request has the path and the query of the WHATWG parse (W26-R130)."
   },
   {
     "class": "C049",
     "state": "written",
     "file": "packages/rig/src/probes/c049.ts",
-    "note": "A client does not send its credentials on a path that needs them. With an accessToken callback, the first phx_join of @supabase/realtime-js 2.119.2 has no token (F0017). With withCredentials false, the Fetch transport of engine.io-client 6.6.8 sends no same-origin cookie (F0025). No arm proves it yet (W26-R92)."
+    "note": "A client does not send its credentials on a path that needs them. With an accessToken callback, the first phx_join of @supabase/realtime-js 2.119.2 has no token (F0017). With withCredentials false, the Fetch transport of engine.io-client 6.6.8 sends no same-origin cookie (F0025). No arm proves it yet (W26-R92). A sweep gives a credential to each HTTP client, and each request has it (W26-R130)."
   },
   {
     "class": "C050",

@@ -4,9 +4,13 @@ import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { falsyTargets, falsyValueTargets } from "../targets/falsy-values.ts";
 import type { ValueTarget } from "../targets/target.ts";
+import { falsyCodecTargets } from "../targets/falsy-codecs.ts";
+import { emptyReplyTargets, falsyVariableTargets } from "../targets/http-sweeps.ts";
+import { falsyMessageTargets } from "../targets/socket-sweeps.ts";
 import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c043.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -108,7 +112,10 @@ describe.runIf(rigEnabled)("C043 on each target with a falsy value", () => {
 
 });
 
-describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C043 on an arm", () => {
+/** The arm of this run is an arm of these targets. The arms of the sweeps have their test in `sweep.test-setup.ts`. */
+const falsyArm = arm?.arm.class === CLASS_ID && falsyValueTargets.some((one) => arm.arm.targets.includes(one.id));
+
+describe.runIf(process.env["RIG"] === "1" && falsyArm)("C043 on an arm", () => {
   it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
     const armTargets = falsyValueTargets.filter((one) => arm.arm.targets.includes(one.id));
@@ -124,3 +131,9 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C043 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep(CLASS_ID, "empty-replies", emptyReplyTargets);
+describeSweep(CLASS_ID, "falsy-variables", falsyVariableTargets);
+describeSweep(CLASS_ID, "falsy-codecs", falsyCodecTargets);
+describeSweep(CLASS_ID, "falsy-messages", falsyMessageTargets);

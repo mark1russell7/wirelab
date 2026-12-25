@@ -218,6 +218,15 @@ Two more classes have a target on almost each installed client:
 - C052 gives the options or the value of an app to one call of each client (`src/targets/input-options.ts`). It compares the shape of the input before and after the call. Then it gives a frozen input. The targets find F0272 to F0275.
 - C054 compiles the declarations of each client that publishes types (`src/targets/declaration-targets.ts`). A client with a browser build also compiles in a project with no types of Node.js. The targets find F0269 to F0271.
 
+W26-R130 gives twelve classes one case on each client of a table:
+
+- `src/targets/http-callers.ts` has one call of each HTTP client, and `src/targets/socket-callers.ts` has one session of each socket client. A new client needs one row.
+- `http-sweeps.ts`, `socket-sweeps.ts` and `falsy-codecs.ts` make the targets of each class from the tables. A comment gives the reason for each client that a sweep leaves out.
+- `src/probes/sweeps.ts` runs the targets in four lanes, and it has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
+- `describeSweep` declares the same tests for each sweep: the gate of the security classes, one control and one case for each target, the run and the arm.
+- The arms `connect-node-c003`, `signalr-c003`, `protobuf-ts-c003` and `graphql-http-c003` complete the proof of C003. The seven arms of C043 and the arm `arrow-js-c022` prove C043 and C022.
+- Five arms prove C004, one for each package with a known finding of the class. Each patch is the public fix, on the source of the release.
+
 ### The rung `container`
 
 At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
@@ -244,7 +253,7 @@ The container arms of C008 and C013 take the targets with a peer in the test pro
 
 The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client`, `aws-amplify` and `@connectrpc/connect-node` stay at the rung `process`, and the random sequences of C013 stay there too.
 
-The container arm of C004 takes each drain target. The two `httpSend` cases of `realtime-js/timers` call a stub fetch with no socket, so they stay at the rung `process`. The `sockjs-client` targets start the scripted SockJS server with `startPeer`, from the options of `sockServerOptions` of `@wirelab/suite-sockjs`. No arm of C004 exists.
+The container arm of C004 takes each drain target. The two `httpSend` cases of `realtime-js/timers` call a stub fetch with no socket, so they stay at the rung `process`. The `sockjs-client` targets start the scripted SockJS server with `startPeer`, from the options of `sockServerOptions` of `@wirelab/suite-sockjs`. The arms `realtime-js-c004`, `partysocket-c004`, `sockjs-client-c004`, `pusher-js-c004` and `stompjs-c004` prove C004 at the rung `process`. Each patch is the public fix of the findings.
 
 The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket cases of `viem/subscribe`. These targets stay at the rung `process`:
 

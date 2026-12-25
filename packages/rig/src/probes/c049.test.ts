@@ -4,9 +4,11 @@ import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { ACCESS_TOKEN, PAGE_COOKIE, cookieLine, credentialPathTargets, pageFetch, tokenLine } from "../targets/credential-paths.ts";
 import type { ValueTarget } from "../targets/target.ts";
+import { authorizationTargets } from "../targets/http-sweeps.ts";
 import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c049.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -159,3 +161,6 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C049 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 180_000);
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep(CLASS_ID, "authorization", authorizationTargets);

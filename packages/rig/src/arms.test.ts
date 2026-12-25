@@ -33,6 +33,10 @@ import { typeTargets } from "./targets/type-targets.ts";
 import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
+import { falsyValueTargets } from "./targets/falsy-values.ts";
+import { apacheArrowEndiannessTarget } from "./targets/flag-apache-arrow.ts";
+import { headerCaseTargets, refusedCauseTargets } from "./targets/http-sweeps.ts";
+import { falsyMessageTargets } from "./targets/socket-sweeps.ts";
 
 /** Each target of the rig, from each list of targets. An arm of each class can name a target of these lists. */
 const ids = [
@@ -68,6 +72,11 @@ const ids = [
   ...reservedFieldTargets,
   ...terminalEventTargets,
   ...utf8DecoderTargets,
+  ...falsyValueTargets,
+  ...falsyMessageTargets,
+  ...refusedCauseTargets,
+  ...headerCaseTargets,
+  apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 
 describe("the arms", () => {

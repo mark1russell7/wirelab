@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
 import type { LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
+import { earlyCloseTargets } from "../targets/socket-sweeps.ts";
 import {
   CLASS_ID,
   KNOWN_LIFECYCLE_FAILS,
@@ -25,6 +26,7 @@ import {
   type SequenceTrace,
 } from "./c013.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
 const arm = currentArm(process.env);
@@ -341,3 +343,6 @@ describe.runIf(rigEnabled)("the traces of the sequences of C013 that failed in C
     expect(traces.filter((one) => one.error !== undefined).map((one) => `${one.target}: ${String(one.error)}`)).toEqual([]);
   }, 600_000);
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep(CLASS_ID, "early-close", earlyCloseTargets);

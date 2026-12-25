@@ -351,6 +351,16 @@ describe("the check of the catalog reads of an arm", () => {
     expect(check(c017, "findings", []).outside).toHaveLength(1);
   });
 
+  it("does not count a read that a setup file of other tests started through a shared function", () => {
+    // The stack of a sweep has no test file, because the setup file defines the tests.
+    const files = [src("security-gate.ts"), src("check-telemetry.ts"), src("probes/sweep.test-setup.ts")];
+    const arrow = ARMS.find((arm) => arm.id === "arrow-js-535") as Arm;
+    const result = check(arrow, "classes", files);
+    expect(result.scanned?.has("classes")).toBe(false);
+    expect(result.outside).toEqual([]);
+    expect(result.others).toBe(1);
+  });
+
   it("does not count a read of another test file of the run", () => {
     const result = check(c017, "findings", [src("probes/c005.test.ts")]);
     expect(result.outside).toEqual([]);
@@ -564,7 +574,17 @@ describe("the closure of each arm", () => {
   it("leaves out the files of other targets only when each target has one home", () => {
     expect([...homes].filter(([, paths]) => paths.length > 1)).toEqual([]);
     // The ids of the sockjs-client targets come from the transports of the suite, so the arm has no cut.
-    expect(ARMS.filter((arm) => !cutsTargets(arm, homes)).map((arm) => arm.id)).toEqual(["sockjs-client-c016"]);
+    // `sweepTarget` makes the ids of the sweeps from a package and a topic, so these arms have no cut. Each such arm
+    // starts for more changes than it needs, and it does not miss a change.
+    expect(ARMS.filter((arm) => !cutsTargets(arm, homes)).map((arm) => arm.id)).toEqual([
+      "sockjs-client-c016",
+      "engine-io-client-c043",
+      "websocket-c043",
+      "signalr-c003",
+      "protobuf-ts-c003",
+      "graphql-http-c003",
+      "graphql-http-c041",
+    ]);
   });
 
   it("agrees with the modules: each module that gives an arm target is its home or imports its home", async () => {

@@ -1,0 +1,13 @@
+diff --git a/src/client.ts b/src/client.ts
+index d9366c0..d1c892e 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -326,6 +326,8 @@ export class NetworkError<
+ 
+     this.name = this.constructor.name;
+     this.response = response;
++    if (msgOrErrOrResponse instanceof Error)
++      Object.assign(this, { cause: msgOrErrOrResponse });
+   }
+ }
+ 
