@@ -1,0 +1,26 @@
+diff --git a/src/client.ts b/src/client.ts
+index d9366c0..71e85d6 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -236,7 +236,7 @@ export function createClient(options: ClientOptions): Client {
+                 signal: control.signal,
+                 method: 'POST',
+                 headers: {
+-                  ...headers,
++                  ...withoutOwnNames(headers),
+                   'content-type': 'application/json; charset=utf-8',
+                   accept: 'application/graphql-response+json, application/json',
+                 },
+@@ -348,3 +348,12 @@ function isResponseLike(val: unknown): val is ResponseLike {
+     typeof val['statusText'] === 'string'
+   );
+ }
++
++/** Header names have no case, so a field of the app with a name that the client sets goes away in each case. */
++function withoutOwnNames(headers: object) {
++  const rest: Record<string, string> = {};
++  for (const [name, value] of Object.entries(headers))
++    if (!['content-type', 'accept'].includes(name.toLowerCase()))
++      rest[name] = value;
++  return rest;
++}

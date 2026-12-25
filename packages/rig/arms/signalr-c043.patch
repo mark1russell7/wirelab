@@ -1,0 +1,14 @@
+diff --git a/src/SignalR/clients/ts/signalr/src/HubConnection.ts b/src/SignalR/clients/ts/signalr/src/HubConnection.ts
+index 05fc011..f6ad2ec 100644
+--- a/src/SignalR/clients/ts/signalr/src/HubConnection.ts
++++ b/src/SignalR/clients/ts/signalr/src/HubConnection.ts
+@@ -858,7 +858,8 @@ export class HubConnection {
+             try {
+                 const prevRes = res;
+                 res = await m.apply(this, invocationMessage.arguments);
+-                if (expectsResponse && res && prevRes) {
++                // A falsy result is a result too: only undefined tells that a handler gave none.
++                if (expectsResponse && res !== undefined && prevRes !== undefined) {
+                     this._logger.log(LogLevel.Error, `Multiple results provided for '${methodName}'. Sending error to server.`);
+                     completionMessage = this._createCompletionMessage(invocationMessage.invocationId!, `Client provided multiple results.`, null);
+                 }

@@ -1,0 +1,43 @@
+diff --git a/packages/core/realtime-js/src/RealtimeChannel.ts b/packages/core/realtime-js/src/RealtimeChannel.ts
+index 6c01c12..41ce786 100644
+--- a/packages/core/realtime-js/src/RealtimeChannel.ts
++++ b/packages/core/realtime-js/src/RealtimeChannel.ts
+@@ -1231,14 +1231,14 @@ export default class RealtimeChannel {
+     const controller = new AbortController()
+     const id = setTimeout(() => controller.abort(), timeout)
+ 
+-    const response = await this.socket.fetch(url, {
+-      ...options,
+-      signal: controller.signal,
+-    })
+-
+-    clearTimeout(id)
+-
+-    return response
++    try {
++      return await this.socket.fetch(url, {
++        ...options,
++        signal: controller.signal,
++      })
++    } finally {
++      clearTimeout(id)
++    }
+   }
+ 
+   /** @internal */
+diff --git a/packages/core/realtime-js/src/phoenix/socketAdapter.ts b/packages/core/realtime-js/src/phoenix/socketAdapter.ts
+index bf18b95..c001ab1 100644
+--- a/packages/core/realtime-js/src/phoenix/socketAdapter.ts
++++ b/packages/core/realtime-js/src/phoenix/socketAdapter.ts
+@@ -94,9 +94,10 @@ export default class SocketAdapter {
+     timeout: number = 10000
+   ): Promise<'ok' | 'timeout'> {
+     return new Promise((resolve) => {
+-      setTimeout(() => resolve('timeout'), timeout)
++      const timer = setTimeout(() => resolve('timeout'), timeout)
+       this.socket.disconnect(
+         () => {
++          clearTimeout(timer)
+           callback()
+           resolve('ok')
+         },
