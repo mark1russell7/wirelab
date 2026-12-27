@@ -74,10 +74,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - name: Install codeatlas
-        working-directory: .atlas
-        run: pnpm install --frozen-lockfile --ignore-scripts
+        uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
+        with:
+          args: --frozen-lockfile --ignore-scripts
+          working-directory: .atlas
       - name: Scan the packages
         run: node scripts/transports.ts --atlas=.atlas --work="$RUNNER_TEMP/scan" --summary="$GITHUB_STEP_SUMMARY" ${ONLY:+--only="$ONLY"}
       - name: Show the change

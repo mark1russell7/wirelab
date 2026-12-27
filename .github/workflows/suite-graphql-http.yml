@@ -43,7 +43,7 @@ jobs:
           # The suite uses the global fetch of Node 24.
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@de98e2dd929b496b1feee16b4b6af58faf970670 # main
       - name: Run the suite
         working-directory: packages/suite-graphql-http
         env:
