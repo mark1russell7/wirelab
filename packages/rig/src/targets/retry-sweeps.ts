@@ -96,12 +96,15 @@ const viemRpc = (origin: string): Reopened => {
   };
 };
 
+/** The bodies of the peer, by the path of the request. */
+const BODIES: ReadonlyMap<string, string> = new Map(["/a", "/b", "/c"].map((path) => [path, `the body of ${path}`]));
+
 /** This function runs `use` on the origin of a peer that ends each connection of `cut` paths after the headers, or before them. */
 async function onCuttingPeer<T>(cut: "before headers" | "mid-body", use: (origin: string, paths: readonly string[]) => Promise<T>): Promise<T> {
   const paths: string[] = [];
   const server = createHttpServer((incoming, response) => {
     paths.push(incoming.url ?? "");
-    if (incoming.url !== "/cut") return void response.end(`the body of ${String(incoming.url)}`);
+    if (incoming.url !== "/cut") return void response.end(BODIES.get(incoming.url ?? "") ?? "no body");
     if (cut === "before headers") return void incoming.socket.destroy();
     response.writeHead(200, { "content-length": "100" });
     response.write("a part");

@@ -8,8 +8,11 @@ import { outcomeOf } from "../outcome.ts";
 import { readManifest, rigPackageDir } from "./strict-layouts.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
-/** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 8_000;
+/**
+ * The time limit of each case, in milliseconds. It only ends a case that hangs. A case can start two workers.
+ * On a slow runner each worker loads the clients, and then it waits for a signal that does not come.
+ */
+const LIMIT_MS = 30_000;
 
 /** The entry of the GraphQL suite. The suite installs `@apollo/client`, and the rig does not. */
 export const suiteEntry: string = createRequire(import.meta.url).resolve("@wirelab/suite-graphql-http");
