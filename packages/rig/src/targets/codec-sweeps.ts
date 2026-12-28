@@ -94,7 +94,8 @@ const msgpackValue = (value: unknown) => (): unknown => msgpackDecode(msgpackEnc
 export const fieldRangeTargets: readonly ValueTarget[] = [
   sweepTarget("@msgpack/msgpack", "field-range", [
     { detail: "control: the number 1", control: true, expected: ["kept or refused"], call: () => Promise.resolve([kept(1, msgpackValue(1))]) },
-    { dims: { badValue: "2^53+1", field: "int64" }, detail: "an integer above the range of a uint64", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 65, msgpackValue(2 ** 65))]) },
+    { dims: { badValue: "2^53+1", field: "int64" }, detail: "2^53+1 as a bigint, with the option useBigInt64", expected: ["the value 9007199254740993"], call: () => Promise.resolve([decodeText(() => String(msgpackDecode(msgpackEncode(2n ** 53n + 1n, { useBigInt64: true }), { useBigInt64: true }))).replaceAll('"', "")]) },
+    { dims: { field: "int64" }, detail: "an integer above the range of a uint64", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 65, msgpackValue(2 ** 65))]) },
     { dims: { badValue: "NaN date", field: "datetime" }, detail: "a Date with no time", expected: ["kept or refused"], call: () => Promise.resolve([kept(new Date(Number.NaN), msgpackValue(new Date(Number.NaN)))]) },
   ]),
   sweepTarget("protobufjs", "field-range", [

@@ -87,9 +87,9 @@ const GRPC_CODES: readonly (readonly [string, string])[] = [["1", codeName(1)], 
 
 /** The cases of C032 of a gRPC client. */
 const grpcResults = (one: GrpcUnary): readonly SweepCase[] => [
-  { dims: { call: "server stream", reply: "positive ack" }, detail: "control: a message and the status 0", control: true, expected: ["resolves with a"], call: () => grpcEnd(one, { body: MESSAGE }) },
-  { dims: { call: "server stream", reply: "trailers-only response" }, detail: "a response with only trailers and the status 5", expected: [`rejects ${codeName(5)}`], call: () => grpcEnd(one, { headers: { "grpc-status": "5" }, trailers: { "grpc-status": "5" } }) },
-  { dims: { call: "server stream", reply: "one failure code among grants" }, detail: "a message and the status 13", expected: [`rejects ${codeName(13)}`], call: () => grpcEnd(one, { body: MESSAGE, trailers: { "grpc-status": "13" } }) },
+  { dims: { reply: "positive ack" }, detail: "control: a message and the status 0", control: true, expected: ["resolves with a"], call: () => grpcEnd(one, { body: MESSAGE }) },
+  { dims: { reply: "trailers-only response" }, detail: "a response with only trailers and the status 5", expected: [`rejects ${codeName(5)}`], call: () => grpcEnd(one, { headers: { "grpc-status": "5" }, trailers: null }) },
+  { dims: { reply: "one failure code among grants" }, detail: "a message and the status 13", expected: [`rejects ${codeName(13)}`], call: () => grpcEnd(one, { body: MESSAGE, trailers: { "grpc-status": "13" } }) },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -510,8 +510,8 @@ export const wireResultTargets: readonly ValueTarget[] = [
   ...grpcUnaries.map((one) => sweepTarget(one.package, "wire-results", grpcResults(one))),
   sweepTarget("@protobuf-ts/grpcweb-transport", "wire-results", [
     { detail: "control: a message and the status 0", control: true, expected: ["resolves with a"], call: () => grpcWebEnd({}) },
-    { dims: { call: "server stream", reply: "trailers-only response" }, detail: "a response with only headers and the status 5", expected: ["rejects NOT_FOUND"], call: () => grpcWebEnd({ headers: { "grpc-status": "5" }, body: "" }) },
-    { dims: { call: "server stream", reply: "one failure code among grants" }, detail: "a message and the status 13", expected: ["rejects INTERNAL"], call: () => grpcWebEnd({ body: concatBytes([MESSAGE, grpcWebTrailer({ "grpc-status": "13" })]) }) },
+    { dims: { reply: "trailers-only response" }, detail: "a response with only headers and the status 5", expected: ["rejects NOT_FOUND"], call: () => grpcWebEnd({ headers: { "grpc-status": "5" }, body: "" }) },
+    { dims: { reply: "one failure code among grants" }, detail: "a message and the status 13", expected: ["rejects INTERNAL"], call: () => grpcWebEnd({ body: concatBytes([MESSAGE, grpcWebTrailer({ "grpc-status": "13" })]) }) },
   ]),
   sweepTarget("@microsoft/signalr", "wire-results", [
     { detail: "control: a completion with a result", control: true, expected: ["resolves with a"], call: () => signalrEnd({ result: "a" }) },

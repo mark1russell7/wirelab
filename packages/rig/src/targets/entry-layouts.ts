@@ -87,29 +87,41 @@ export function undeclaredImports(manifest: PackageManifest, loads: readonly Ent
   return missing.length === 0 ? [ALL_DECLARED] : [...new Set(missing)];
 }
 
-/** This function loads each entry of the package in the folder `dir` in the layout `manager`, and gives the undeclared imports. */
-export async function loadEntries(dir: string, manager: Manager, set: EntrySet): Promise<readonly string[]> {
+/**
+ * This function loads each entry of the package in the folder `dir` in the layout `manager`, and gives the undeclared
+ * imports. It does not load the entries of `without`.
+ */
+export async function loadEntries(dir: string, manager: Manager, set: EntrySet, without: readonly string[] = []): Promise<readonly string[]> {
   const manifest = readManifest(dir);
-  const output = await inLayout(dir, manager, LOAD_SCRIPT, [JSON.stringify(entriesOf(manifest))], set === "browser" ? ["--conditions=browser"] : []);
+  const output = await inLayout(dir, manager, LOAD_SCRIPT, [JSON.stringify(entriesOf(manifest).filter((entry) => !without.includes(entry)))], set === "browser" ? ["--conditions=browser"] : []);
   return undeclaredImports(manifest, JSON.parse(output.slice(output.lastIndexOf("\n") + 1)) as EntryLoad[]);
 }
 
 /**
- * The clients with an entry that also fails in the flat layout, because no package of the layout has the module. For them,
- * the flat layout is a case and not a control.
+ * The entries of a client that also fail in the flat layout, because no package of the layout has the module. For such a
+ * client, the flat layout is a case, and the control loads the other entries.
  */
-export const FLAT_FAULTS: readonly string[] = ["@apollo/client"];
+export const FLAT_FAULTS: Readonly<Record<string, readonly string[]>> = { "@apollo/client": ["@apollo/client/utilities/subscriptions/relay"] };
 
 /** This function gives the case of the package `name` in the folder `dir` for one package manager and one set of entries. The flat layout is the control. */
 function entryCase(name: string, dir: string, manager: Manager, entry: EntrySet): ValueCase {
   return {
     dims: { manager, entry },
     detail: `${manager} | ${entry} | import and require of each entry`,
-    ...(manager === "npm" && !FLAT_FAULTS.includes(name) ? { control: true } : {}),
+    ...(manager === "npm" && FLAT_FAULTS[name] === undefined ? { control: true } : {}),
     expected: [ALL_DECLARED],
     run: () => outcomeOf(() => loadEntries(dir, manager, entry), CASE_MS),
   };
 }
+
+/** This function gives the control of a client of `FLAT_FAULTS`: the flat layout with no entry of `faults`. */
+const otherEntries = (dir: string, faults: readonly string[]): ValueCase => ({
+  dims: { manager: "npm", entry: "each export" },
+  detail: "npm | each export | import and require of each entry with declared imports",
+  control: true,
+  expected: [ALL_DECLARED],
+  run: () => outcomeOf(() => loadEntries(dir, "npm", "each export", faults), CASE_MS),
+});
 
 /** The clients of the rig with a target of the entries and a target of the load (`load-globals.ts`). Each one is a dependency of the rig, or of a package of the rig. */
 export const CLIENTS: readonly string[] = [
@@ -166,7 +178,7 @@ function entryTarget(name: string): ValueTarget {
     id: `${name}/entries`,
     package: name,
     version: manifest.version,
-    cases: sets.flatMap((set) => [entryCase(name, dir, "npm", set), entryCase(name, dir, "pnpm strict", set)]),
+    cases: [...(FLAT_FAULTS[name] === undefined ? [] : [otherEntries(dir, FLAT_FAULTS[name])]), ...sets.flatMap((set) => [entryCase(name, dir, "npm", set), entryCase(name, dir, "pnpm strict", set)])],
   };
 }
 

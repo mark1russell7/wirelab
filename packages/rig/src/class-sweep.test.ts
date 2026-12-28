@@ -172,13 +172,19 @@ describe("the reasons of the sweep", () => {
     ethers: { files: /./, words: /cannot reconnect JsonRpcSigner/g },
   };
 
+  /** This function removes the comments of `text`. A string on one line stays, so the text `"*\/*"` does not start a comment. */
+  const code = (text: string): string => text.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\\n])*`)|\/\*[\s\S]*?\*\/|(?<=^|[^:\\])\/\/.*$/gm, (_all, string: string | undefined) => string ?? "");
+
+  it("reads the code out of the comments, and a string with the mark of a comment stays", () => {
+    expect(code('a("*/*"); retry(); /* gone */ b("https://x"); // gone\nc(); /* gone\ngone */ d();')).toBe('a("*/*"); retry();  b("https://x"); \nc();  d();');
+  });
+
   /** This function gives the files of the published code of a package that have a word of `words` out of a comment. */
   const filesWith = async (name: string, words: RegExp): Promise<string[]> => {
     const dir = rigPackageDir(name);
     const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !/node_modules|\.min\./.test(file));
     expect(files.length, name).toBeGreaterThan(0);
     const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
-    const code = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
     const other = OTHER_WORDS[name];
     const read = (one: { readonly file: string; readonly text: string }): string => (other?.files.test(one.file) === true ? code(one.text).replace(other.words, "") : code(one.text));
     return texts.filter((one) => words.test(read(one))).map((one) => one.file);
@@ -201,15 +207,23 @@ describe("the reasons of the sweep", () => {
     expect(await codecs("@msgpack/msgpack"), "the check finds a codec").toContain("encode");
   });
 
-  it("exclude the structured values only for clients whose types refuse them", () => {
+  it("exclude the structured values only for clients whose types refuse them", async () => {
     const value = { a: 1 };
-    const refused: Readonly<Record<string, () => unknown>> = {
+    const refused: Readonly<Record<string, unknown>> = {
       // @ts-expect-error The key of an object is a string.
       "@aws-sdk/client-s3": () => new GetObjectCommand({ Bucket: "a", Key: value }),
-      // @ts-expect-error The generated type of a text field is a string.
-      "@connectrpc/connect-node": () => create(StringValueSchema, { value }),
-      // @ts-expect-error The generated type of a text field is a string.
-      "@connectrpc/connect-web": () => create(StringValueSchema, { value }),
+      "@connectrpc/connect-node": [
+        // @ts-expect-error The generated type of a text field is a string.
+        () => create(StringValueSchema, { value }),
+        // @ts-expect-error The option headers takes the input of the class Headers, whose values are strings.
+        () => new Headers({ a: value }),
+      ],
+      "@connectrpc/connect-web": [
+        // @ts-expect-error The generated type of a text field is a string.
+        () => create(StringValueSchema, { value }),
+        // @ts-expect-error The option headers takes the input of the class Headers, whose values are strings.
+        () => new Headers({ a: value }),
+      ],
       // @ts-expect-error A value of the metadata is a string or a buffer.
       "@grpc/grpc-js": () => new Metadata().set("a", value),
       // @ts-expect-error A value of the metadata is a string.
@@ -217,6 +231,9 @@ describe("the reasons of the sweep", () => {
       // @ts-expect-error A value of the metadata is a string.
       "tus-js-client": () => new Upload(Buffer.from("a"), { metadata: { a: value } }),
     };
+    // The rig has no types of the DOM, so the test reads the type of the option headers of Connect in its declarations.
+    const options = await readFile(join(rigPackageDir("@connectrpc/connect"), "dist/esm/call-options.d.ts"), "utf8");
+    expect(options).toMatch(/headers\?: HeadersInit;/);
     // The type check refuses each line. The test holds that each client of the reason has one.
     expect(Object.keys(refused)).toEqual(TYPED_TEXT_CLIENTS);
   });

@@ -113,7 +113,7 @@ describe("the entries of each client in each layout", () => {
     expect(new Set(lines).size).toBe(lines.length);
     for (const target of entryLayoutTargets) {
       const controls = target.cases.filter((one) => one.control === true);
-      expect(controls, target.id).toHaveLength(FLAT_FAULTS.includes(target.package) ? 0 : target.cases.length / 2);
+      expect(controls, target.id).toHaveLength(FLAT_FAULTS[target.package] === undefined ? target.cases.length / 2 : 1);
     }
   });
 
