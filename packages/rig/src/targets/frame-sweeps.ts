@@ -169,7 +169,7 @@ interface Pushes {
 }
 
 /** This function runs `use` on an echo peer, with the function that sends a message at any time. */
-async function withPushes<T>(protocol: EchoProtocol, use: (peer: EchoPeer, pushes: Pushes) => Promise<T>): Promise<T> {
+export async function withPushes<T>(protocol: EchoProtocol, use: (peer: EchoPeer, pushes: Pushes) => Promise<T>): Promise<T> {
   let send: ((data: string | Uint8Array) => void) | undefined;
   const peer = await startEchoPeer(() => ({
     greet: (out) => {

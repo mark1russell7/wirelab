@@ -306,8 +306,8 @@ export const httpCallers: readonly HttpCaller[] = [
     takes: ["headers"],
     path: (base) => base,
     reply: { status: 200, headers: { "content-type": "application/x-protobuf" }, body: "" },
-    call: async ({ base, headers, value }) => {
-      const exporter = new OTLPTraceExporter({ url: base, timeoutMillis: 1_000, ...(headers === undefined ? {} : { headers: { ...headers } }) });
+    call: async ({ attempts = 1, base, headers, value }) => {
+      const exporter = new OTLPTraceExporter({ url: base, timeoutMillis: attempts * 2_000, ...(headers === undefined ? {} : { headers: { ...headers } }) });
       try {
         return await new Promise<string>((resolve, reject) => {
           exporter.export([oneSpan(value === undefined ? "rig" : (value as string))], ({ code, error }) => (code === 0 ? resolve("exported") : reject(error ?? new Error("The exporter gave no error."))));

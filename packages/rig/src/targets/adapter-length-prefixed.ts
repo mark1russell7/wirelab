@@ -22,7 +22,7 @@ export interface GrpcCall {
 export interface GrpcAnswer {
   readonly headers?: Readonly<Record<string, string | readonly string[]>>;
   readonly body?: Uint8Array;
-  readonly trailers?: Readonly<Record<string, string>>;
+  readonly trailers?: Readonly<Record<string, string>> | null;
 }
 
 /** A started gRPC peer. */
@@ -43,6 +43,11 @@ export interface GrpcPeer {
 /** This function writes the reply `answer` on `stream`. */
 function write(stream: http2.ServerHttp2Stream, { headers = {}, body, trailers = {} }: GrpcAnswer): void {
   if (stream.destroyed) return;
+  if (trailers === null) {
+    stream.respond({ ":status": 200, ...headers } as http2.OutgoingHttpHeaders);
+    stream.end();
+    return;
+  }
   stream.respond({ ":status": 200, "content-type": "application/grpc+proto", ...headers } as http2.OutgoingHttpHeaders, { waitForTrailers: true });
   stream.on("wantTrailers", () => stream.sendTrailers({ "grpc-status": "0", ...trailers }));
   stream.end(body === undefined ? undefined : Buffer.from(body));
