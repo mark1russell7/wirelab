@@ -1,0 +1,61 @@
+diff --git a/src/SignalR/clients/ts/signalr/src/HubConnection.ts b/src/SignalR/clients/ts/signalr/src/HubConnection.ts
+index 05fc011..3abfa46 100644
+--- a/src/SignalR/clients/ts/signalr/src/HubConnection.ts
++++ b/src/SignalR/clients/ts/signalr/src/HubConnection.ts
+@@ -937,11 +937,13 @@ export class HubConnection {
+                 window.document.removeEventListener("freeze", this._freezeEventListener);
+             }
+ 
+-            try {
+-                this._closedCallbacks.forEach((c) => c.apply(this, [error]));
+-            } catch (e) {
+-                this._logger.log(LogLevel.Error, `An onclose callback called with error '${error}' threw error '${e}'.`);
+-            }
++            this._closedCallbacks.forEach((c) => {
++                try {
++                    c.apply(this, [error]);
++                } catch (e) {
++                    this._logger.log(LogLevel.Error, `An onclose callback called with error '${error}' threw error '${e}'.`);
++                }
++            });
+         }
+     }
+ 
+@@ -967,11 +969,13 @@ export class HubConnection {
+         }
+ 
+         if (this._reconnectingCallbacks.length !== 0) {
+-            try {
+-                this._reconnectingCallbacks.forEach((c) => c.apply(this, [error]));
+-            } catch (e) {
+-                this._logger.log(LogLevel.Error, `An onreconnecting callback called with error '${error}' threw error '${e}'.`);
+-            }
++            this._reconnectingCallbacks.forEach((c) => {
++                try {
++                    c.apply(this, [error]);
++                } catch (e) {
++                    this._logger.log(LogLevel.Error, `An onreconnecting callback called with error '${error}' threw error '${e}'.`);
++                }
++            });
+ 
+             // Exit early if an onreconnecting callback called connection.stop().
+             if (this._connectionState !== HubConnectionState.Reconnecting) {
+@@ -1000,11 +1004,13 @@ export class HubConnection {
+                 this._logger.log(LogLevel.Information, "HubConnection reconnected successfully.");
+ 
+                 if (this._reconnectedCallbacks.length !== 0) {
+-                    try {
+-                        this._reconnectedCallbacks.forEach((c) => c.apply(this, [this.connection.connectionId]));
+-                    } catch (e) {
+-                        this._logger.log(LogLevel.Error, `An onreconnected callback called with connectionId '${this.connection.connectionId}; threw error '${e}'.`);
+-                    }
++                    this._reconnectedCallbacks.forEach((c) => {
++                        try {
++                            c.apply(this, [this.connection.connectionId]);
++                        } catch (e) {
++                            this._logger.log(LogLevel.Error, `An onreconnected callback called with connectionId '${this.connection.connectionId}; threw error '${e}'.`);
++                        }
++                    });
+                 }
+ 
+                 return;

@@ -7,6 +7,7 @@ import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
+import { callbackThrowTargets } from "./targets/callback-throws.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
 import { inputWriteTargets } from "./targets/input-writes.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
@@ -83,6 +84,7 @@ const ids = [
   ...valueFormTargets,
   ...grpcWebFormTargets,
   ...fieldRangeTargets,
+  ...callbackThrowTargets,
   apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 

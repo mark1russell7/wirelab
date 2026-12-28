@@ -1511,5 +1511,44 @@
     "build": "true",
     "folder": ".",
     "copy": ["src"]
+  },
+  {
+    "id": "partysocket-440",
+    "class": "C010",
+    "targets": ["partysocket/handler-throws"],
+    "package": "partysocket",
+    "repository": "mark1russell7/partykit",
+    "base": "f0a2e97d233f24545b2648aec2ed6a191e11074e",
+    "fix": "8bf19c58b6ed04738721c153ebe7b0b7d84bfa33",
+    "fixLink": "https://github.com/cloudflare/partykit/issues/440",
+    "build": "npm ci --ignore-scripts && npm run build -w partysocket",
+    "folder": "packages/partysocket",
+    "copy": ["dist"]
+  },
+  {
+    "id": "sockjs-client-c010",
+    "class": "C010",
+    "targets": ["sockjs-client/listener-throws"],
+    "package": "sockjs-client",
+    "repository": "sockjs/sockjs-client",
+    "base": "bdec828fe39827c6df5801244246193aae5b0b11",
+    "patch": "arms/sockjs-client-c010.patch",
+    "fixLink": "https://github.com/sockjs/sockjs-client/pull/722",
+    "build": "true",
+    "folder": ".",
+    "copy": ["lib"]
+  },
+  {
+    "id": "signalr-c010",
+    "class": "C010",
+    "targets": ["@microsoft/signalr/onclose-throws"],
+    "package": "@microsoft/signalr",
+    "repository": "dotnet/aspnetcore",
+    "base": "1def4cdc07dc10fc267136060e3ef5c1a96d4a99",
+    "patch": "arms/signalr-c010.patch",
+    "fixLink": "https://github.com/dotnet/aspnetcore/issues/70642",
+    "build": "npm ci --ignore-scripts && cd src/SignalR/clients/ts/signalr && node -e \"require('fs').writeFileSync('src/pkg-version.ts', 'export const VERSION = ' + JSON.stringify(require('./package.json').version) + ';')\" && npx tsc --project ./tsconfig.json --module commonjs --outDir ./dist/cjs",
+    "folder": "src/SignalR/clients/ts/signalr",
+    "copy": ["dist/cjs"]
   }
 ]

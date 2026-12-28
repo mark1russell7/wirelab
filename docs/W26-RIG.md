@@ -353,7 +353,7 @@ The container arm of C010 (W26-R112) starts a new target, `sockjs-client/listene
 - The value of a bad case depends on the pieces of the response. In one piece, the receiver gives the message 1 again at the end of the response.
 - In several pieces, a local run shows that the response does not end. The verdict is a fail in the two values.
 - `partysocket/handler-throws` and `@microsoft/signalr/onclose-throws` stay at the rung `process`. Their fault is in the dispatch of one complete event.
-- No arm of C010 exists.
+- The arms `partysocket-440`, `sockjs-client-c010` and `signalr-c010` prove C010 (W26-R133). The case of `partysocket` also runs in a worker, because the fix reports the exception as an uncaught exception.
 
 The container arm of C005 (W26-R113) reads the connections of the peer from a connection ledger of `@mark1russell7/rigor-testkit/http`.
 

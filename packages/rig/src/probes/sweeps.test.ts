@@ -59,8 +59,8 @@ describe("the run of a sweep", () => {
 
 describe("the known fails of the sweeps", () => {
   it("give a problem for a finding of a different class, and for an instance whose class is proven", () => {
-    const lines = { "a/x | one": "F0001", "a/x | two": "F0002", "a/x | three": "W26-R133" };
+    const lines = { "a/x | one": "F0001", "a/x | two": "F0002", "a/x | three": "W26-R134" };
     expect(knownFailProblems(lines, new Set(["F0001"]), new Set())).toEqual(["a/x | two: F0002 is not a finding of the class."]);
-    expect(knownFailProblems(lines, new Set(["F0001", "F0002"]), new Set(["C010"]))).toEqual(["a/x | three: the class C010 is proven, so the instance of W26-R133 needs its finding."]);
+    expect(knownFailProblems(lines, new Set(["F0001", "F0002"]), new Set(["C011"]))).toEqual(["a/x | three: the class C011 is proven, so the instance of W26-R134 needs its finding."]);
   });
 });

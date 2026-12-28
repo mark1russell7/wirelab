@@ -3126,5 +3126,59 @@
     "at": "2026-12-28T17:45:00Z",
     "state": "report-waits",
     "note": "No report is upstream. The text of the report is in repros/protobufjs/F0313/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0314",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/phoenix/F0314/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0315",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@supabase/phoenix/F0315/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0316",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/websocket/F0316/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0317",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/graphql-ws/F0317/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0318",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/faye-websocket/F0318/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0319",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/ws/F0319/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0320",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/mqtt/F0320/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0321",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/viem/F0321/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0322",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/pusher-js/F0322/issue.md. A person reads it and sends it."
   }
 ]
