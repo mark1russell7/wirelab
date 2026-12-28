@@ -1,10 +1,16 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { create } from "@bufbuild/protobuf";
+import { StringValueSchema } from "@bufbuild/protobuf/wkt";
+import { Metadata } from "@grpc/grpc-js";
+import { GrpcWebFetchTransport } from "@protobuf-ts/grpcweb-transport";
 import { catalog } from "@wirelab/catalog";
+import { Upload } from "tus-js-client";
 import { describe, expect, it } from "vitest";
 import { formatsOfPackage, sweepPairs, sweepRecord, sweepText, type SweepRecord, type SweepRun, type SweepTables } from "./class-sweep.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
-import { NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, type SweepReason } from "./sweep-reasons.ts";
+import { NO_CODEC_CLIENTS, NO_RECONNECT_CLIENTS, NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, TYPED_TEXT_CLIENTS, type SweepReason } from "./sweep-reasons.ts";
 import { UNTYPED_CLIENTS } from "./targets/declaration-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
 import { rigPackageDir } from "./targets/strict-layouts.ts";
@@ -140,14 +146,61 @@ describe("the reasons of the sweep", () => {
     expect(SWEEP_REASONS.find((one) => one.state === "excluded" && one.classes?.includes("C054") === true)?.packages).toEqual(UNTYPED_CLIENTS);
   });
 
+  /** Words of the published code that have a different meaning. Each entry is a word and the reason that permits it. */
+  const OTHER_WORDS: Readonly<Record<string, RegExp>> = {
+    // The class EventSource is a server. It tells a browser the wait before the next connection.
+    "faye-websocket": /_retry|DEFAULT_RETRY|\bretry\b/g,
+    // The package has a runner of extensions, and it exports none that sends a request again.
+    "graphql-request": /\w*[Rr]etry(?:ing)?\w*/g,
+    // The text of the error of a signer, which stays with its provider.
+    ethers: /cannot reconnect JsonRpcSigner/g,
+  };
+
+  /** This function gives the files of the published code of a package that have a word of `words` out of a comment. */
+  const filesWith = async (name: string, words: RegExp): Promise<string[]> => {
+    const dir = rigPackageDir(name);
+    const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !/node_modules|\.min\./.test(file));
+    expect(files.length, name).toBeGreaterThan(0);
+    const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
+    const code = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+    return texts.filter((one) => words.test(code(one.text).replace(OTHER_WORDS[name] ?? /$^/, ""))).map((one) => one.file);
+  };
+
   it("exclude the retry classes only for clients with no word of a retry in their code", async () => {
-    for (const name of NO_RETRY_CLIENTS) {
-      const dir = rigPackageDir(name);
-      const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !file.includes("node_modules"));
-      expect(files.length, name).toBeGreaterThan(0);
-      const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
-      expect(texts.filter((one) => /retr(?:y|ies)|backoff|reconnect/i.test(one.text)).map((one) => one.file), name).toEqual([]);
-    }
+    for (const name of NO_RETRY_CLIENTS) expect(await filesWith(name, /retr(?:y|ies)|backoff|reconnect/i), name).toEqual([]);
+    expect((await filesWith("graphql-ws", /retr(?:y|ies)|backoff|reconnect/i)).length, "the check finds a retry").toBeGreaterThan(0);
+  });
+
+  it("exclude the replay of operations only for clients with no word of a reconnect in their code", async () => {
+    for (const name of NO_RECONNECT_CLIENTS) expect(await filesWith(name, /reconnect|resubscri/i), name).toEqual([]);
+  });
+
+  it("exclude the contract of a codec only for clients that export no codec", async () => {
+    const codecs = async (name: string): Promise<string[]> =>
+      Object.keys((await import(name)) as object).filter((one) => /encod|decod|codec|serializ|pars/i.test(one) && !/\$$|Type$|Error$/.test(one));
+    // The parser of `hls.js` reads the text of a playlist, so it has no offset of bytes.
+    for (const name of NO_CODEC_CLIENTS) expect((await codecs(name)).filter((one) => one !== "M3U8Parser"), name).toEqual([]);
+    expect(await codecs("@msgpack/msgpack"), "the check finds a codec").toContain("encode");
+  });
+
+  it("exclude the structured values only for clients whose types refuse them", () => {
+    const value = { a: 1 };
+    const refused: Readonly<Record<string, () => unknown>> = {
+      // @ts-expect-error The key of an object is a string.
+      "@aws-sdk/client-s3": () => new GetObjectCommand({ Bucket: "a", Key: value }),
+      // @ts-expect-error The generated type of a text field is a string.
+      "@connectrpc/connect-node": () => create(StringValueSchema, { value }),
+      // @ts-expect-error The generated type of a text field is a string.
+      "@connectrpc/connect-web": () => create(StringValueSchema, { value }),
+      // @ts-expect-error A value of the metadata is a string or a buffer.
+      "@grpc/grpc-js": () => new Metadata().set("a", value),
+      // @ts-expect-error A value of the metadata is a string.
+      "@protobuf-ts/grpcweb-transport": () => new GrpcWebFetchTransport({ baseUrl: "a", meta: { a: value } }),
+      // @ts-expect-error A value of the metadata is a string.
+      "tus-js-client": () => new Upload(Buffer.from("a"), { metadata: { a: value } }),
+    };
+    // The type check refuses each line. The test holds that each client of the reason has one.
+    expect(Object.keys(refused)).toEqual(TYPED_TEXT_CLIENTS);
   });
 
   it("cover a pair by class, package, each protocol and install", () => {
