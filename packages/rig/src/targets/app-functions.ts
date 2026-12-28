@@ -34,6 +34,7 @@ import { WebSocket as WsSocket } from "ws";
 import { runScenario } from "../scenario-run.ts";
 import { supabasePhoenix } from "./adapter-json-ws.ts";
 import { SockJS } from "./adapter-text-frames.ts";
+import { clientOf } from "./client-of.ts";
 import { unaryClient } from "./connect-web.ts";
 import { httpCallers, oneSpan, startRecorder } from "./http-callers.ts";
 import { causeText } from "./http-sweeps.ts";
@@ -76,16 +77,12 @@ const NOWHERE = "127.0.0.1:9";
 
 /** This function starts the peer of the session client `name`. */
 async function sessionOrigin(name: string): Promise<string> {
-  const client = sessionClients.find((one) => one.package === name);
-  if (client === undefined) throw new Error(`The table of the session clients has no client "${name}".`);
-  return (await startSessionPeer(client)).origin;
+  return (await startSessionPeer(clientOf(sessionClients, name))).origin;
 }
 
 /** This function gives the origin of a peer with the replies of the HTTP client `name`. */
 async function httpOrigin(name: string): Promise<string> {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
-  return (await startRecorder(caller.reply)).origin;
+  return (await startRecorder(clientOf(httpCallers, name).reply)).origin;
 }
 
 /** This function gives the text of a function of a codec that the app gives. */
@@ -396,8 +393,7 @@ const appFunctions: readonly AppFunction[] = [
     source: "remote function",
     classes: ["C009"],
     call: async (hook, app) => {
-      const client = sessionClients.find((one) => one.package === "rxjs");
-      if (client === undefined) throw new Error("The table of the session clients has no rxjs.");
+      const client = clientOf(sessionClients, "rxjs");
       const peer = await startSessionPeer(client);
       webSocket({
         url: peer.origin.replace(/^http/, "ws"),

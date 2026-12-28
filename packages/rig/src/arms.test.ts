@@ -86,7 +86,8 @@ describe("the arms", () => {
     expect(armProblems(ARMS, ids, patchExists)).toEqual([]);
   });
 
-  it("give each proven class a run on a version with its fault and a run on the fixed version", () => {
+  // The arm shows one known fault of the class on the two versions. A finding with no published fix has no arm.
+  it("give each proven class at least one known fault with a run on its base version and a run on its fixed version", () => {
     const withArm = new Set(ARMS.map((arm) => arm.class));
     const proven = catalog.probes.filter((probe) => probe.state === "proven").map((probe) => probe.class);
     expect(proven.length).toBeGreaterThan(0);

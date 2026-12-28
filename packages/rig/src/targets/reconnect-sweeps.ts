@@ -204,8 +204,7 @@ async function resumedUpload(stored: number | undefined): Promise<readonly strin
 
 /** This function makes one call of `name` on a peer whose first replies are 503. It gives the count of the requests, and tells if they are equal. */
 async function retriedRequest(name: string, failures: number): Promise<readonly string[]> {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
+  const caller = clientOf(httpCallers, name);
   let count = 0;
   const peer = await startRecorder(() => ((count += 1) <= failures ? { status: 503, headers: {}, body: "" } : caller.reply));
   try {

@@ -3034,7 +3034,7 @@
     "at": "2026-12-28T11:00:00Z",
     "state": "released",
     "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
-    "note": "Release 4.10.3 of @aws-amplify/api-graphql clears the timer at the ack and at each failure of the handshake. aws-amplify 6.22.3 uses it."
+    "note": "The code of release 4.10.3 of @aws-amplify/api-graphql clears the timer at the ack and at each failure of the handshake. aws-amplify 6.22.3 uses it. A review of the code shows this, and no arm runs it."
   },
   {
     "finding": "F0300",

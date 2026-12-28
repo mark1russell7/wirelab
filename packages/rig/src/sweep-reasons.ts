@@ -77,7 +77,7 @@ export const SWEEP_REASONS: readonly SweepReason[] = [
   {
     state: "excluded",
     classes: ["C011"],
-    packages: ["engine.io-client", "ethers", "faye-websocket", "websocket", "ws"],
+    packages: ["ethers", "faye-websocket", "websocket", "ws"],
     why: "One object of the client has one connection in its life, so there is no old connection.",
   },
   {

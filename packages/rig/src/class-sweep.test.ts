@@ -162,14 +162,14 @@ describe("the reasons of the sweep", () => {
     expect(SWEEP_REASONS.find((one) => one.state === "excluded" && one.classes?.includes("C054") === true)?.packages).toEqual(UNTYPED_CLIENTS);
   });
 
-  /** Words of the published code that have a different meaning. Each entry is a word and the reason that permits it. */
-  const OTHER_WORDS: Readonly<Record<string, RegExp>> = {
+  /** Words of the published code that have a different meaning, and the files that can have them. Each entry has its reason. */
+  const OTHER_WORDS: Readonly<Record<string, { readonly files: RegExp; readonly words: RegExp }>> = {
     // The class EventSource is a server. It tells a browser the wait before the next connection.
-    "faye-websocket": /_retry|DEFAULT_RETRY|\bretry\b/g,
+    "faye-websocket": { files: /^lib\/faye\/eventsource\.js$/, words: /\b(?:_retry|DEFAULT_RETRY|retry)\b/g },
     // The package has a runner of extensions, and it exports none that sends a request again.
-    "graphql-request": /\w*[Rr]etry(?:ing)?\w*/g,
+    "graphql-request": { files: /^build\/lib\/anyware\//, words: /\b(?:createRetryingExtension|retryingExtension|retrying|extensionRetry|retry)\b/g },
     // The text of the error of a signer, which stays with its provider.
-    ethers: /cannot reconnect JsonRpcSigner/g,
+    ethers: { files: /./, words: /cannot reconnect JsonRpcSigner/g },
   };
 
   /** This function gives the files of the published code of a package that have a word of `words` out of a comment. */
@@ -179,7 +179,9 @@ describe("the reasons of the sweep", () => {
     expect(files.length, name).toBeGreaterThan(0);
     const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
     const code = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
-    return texts.filter((one) => words.test(code(one.text).replace(OTHER_WORDS[name] ?? /$^/, ""))).map((one) => one.file);
+    const other = OTHER_WORDS[name];
+    const read = (one: { readonly file: string; readonly text: string }): string => (other?.files.test(one.file) === true ? code(one.text).replace(other.words, "") : code(one.text));
+    return texts.filter((one) => words.test(read(one))).map((one) => one.file);
   };
 
   it("exclude the retry classes only for clients with no word of a retry in their code", async () => {

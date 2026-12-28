@@ -10,6 +10,7 @@ import { escapeHtml } from "@mark1russell7/text";
 import { concatBytes } from "../cuts.ts";
 import type { Carries, EchoAdapter, WireOptions } from "./adapter.ts";
 import { rpcEcho } from "./adapter-json-ws.ts";
+import { clientOf } from "./client-of.ts";
 import { envelope, grpcWebTrailer, stringValue } from "./connect-web.ts";
 import { fieldValues, httpCallers, jsonReply, startRecorder, type CallInput, type HttpCaller, type PeerReply, type RecordedRequest } from "./http-callers.ts";
 
@@ -212,10 +213,6 @@ export async function amplifyCall({ base, headers, variables }: CallInput): Prom
 
 /** The adapters of the clients with one HTTP request for each call. */
 export const httpAdapters: readonly EchoAdapter[] = [
-  ...echoes.map((echo) => {
-    const caller = httpCallers.find((one) => one.package === echo.package);
-    if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${echo.package}".`);
-    return httpAdapter(echo, caller.call);
-  }),
+  ...echoes.map((echo) => httpAdapter(echo, clientOf(httpCallers, echo.package).call)),
   httpAdapter({ ...graphqlEcho("@aws-amplify/api-graphql"), package: "@aws-amplify/api-graphql" }, amplifyCall),
 ];

@@ -10,6 +10,7 @@ import { createServer as createTcpServer, type AddressInfo, type Socket as NetSo
 import { fromBinary } from "@bufbuild/protobuf";
 import { StringValueSchema } from "@bufbuild/protobuf/wkt";
 import { Client as GrpcClient, credentials } from "@grpc/grpc-js";
+import { Socket as EngineSocket, Transport } from "engine.io-client";
 import { FetchRequest } from "ethers";
 import { createClient as createHttpClient } from "graphql-http";
 import { createClient as createGraphqlClient } from "graphql-ws";
@@ -126,6 +127,86 @@ async function getText(client: UndiciClient, path: string): Promise<string> {
   }
 }
 
+/** A transport of `engine.io-client` in memory. The case gives each event of it. */
+abstract class MemoryTransport extends Transport {
+  doOpen(): void {
+    // The client sets the transport after this function returns.
+    setImmediate(() => this.greet());
+  }
+  /** This function opens the transport. The transport of the polling also gives the handshake. */
+  protected greet(): void {
+    this.onOpen();
+  }
+  doClose(): void {
+    this.onClose();
+  }
+  write(packets: readonly { readonly type: string; readonly data?: unknown }[]): void {
+    if (packets.some((one) => one.type === "ping" && one.data === "probe")) setImmediate(() => this.onData("3probe"));
+  }
+  /** This function gives the message `text` to the client. */
+  message(text: string): void {
+    this.onData(`4${text}`);
+  }
+  /** This function gives the late event `event` to the client. */
+  late(event: "error event" | "close event"): void {
+    if (event === "error event") this.onError("a late error", new Error("late"));
+    else this.onClose({ description: "a late close" });
+  }
+}
+
+/** The transport that opens the session. The client leaves it when the second transport is ready. */
+class FirstTransport extends MemoryTransport {
+  get name(): string {
+    return "polling";
+  }
+  override pause(paused: () => void): void {
+    paused();
+  }
+  protected override greet(): void {
+    super.greet();
+    this.onData(`0${JSON.stringify({ sid: "rig", upgrades: ["websocket"], pingInterval: 25_000, pingTimeout: 20_000, maxPayload: 1_000_000 })}`);
+  }
+}
+
+/** The transport that the client takes in the upgrade. */
+class SecondTransport extends MemoryTransport {
+  get name(): string {
+    return "websocket";
+  }
+}
+
+/** This function upgrades a session of `engine.io-client`. Then the first transport gives a message and the event `event`. */
+async function upgraded(event?: "error event" | "close event"): Promise<readonly string[]> {
+  const socket = new EngineSocket("ws://127.0.0.1:9", { transports: [FirstTransport, SecondTransport] });
+  const events: string[] = [];
+  let first: Transport | undefined;
+  socket.on("open", () => void (first = socket.transport));
+  socket.on("message", (data: string) => events.push(`message ${data}`));
+  socket.on("error", () => events.push("error"));
+  socket.on("close", () => events.push("close"));
+  try {
+    await until("the upgrade", () => socket.transport instanceof SecondTransport, OPEN_MS);
+    if (event !== undefined && first instanceof FirstTransport) {
+      first.message("late");
+      first.late(event);
+      await tick();
+    }
+    if (socket.transport instanceof SecondTransport) socket.transport.message("next");
+    return [`first transport ${first?.name ?? "none"}`, `state ${socket.readyState}`, ...events];
+  } finally {
+    socket.close();
+  }
+}
+
+/** The cases of C011 of the upgrade from one transport to another. */
+const upgradeCases: readonly SweepCase[] = ([undefined, "error event", "close event"] as const).map((event) => ({
+  ...(event === undefined ? {} : { dims: { late: event } }),
+  detail: event === undefined ? "control: the first transport gives no event after the upgrade" : `the first transport gives a message and a late ${event} after the upgrade`,
+  control: event === undefined,
+  expected: ["first transport polling", "state open", "message next"],
+  call: () => upgraded(event),
+}));
+
 /** The cases of C011 of a client that opens a connection again. */
 const reopenCases = (name: string, make: (origin: string) => Reopened, lates: readonly boolean[] = [false, true], note = ""): readonly SweepCase[] =>
   lates.map((late) => ({
@@ -138,6 +219,7 @@ const reopenCases = (name: string, make: (origin: string) => Reopened, lates: re
 
 /** The targets of C011 of the clients with an own way to open a connection again. */
 export const reopenedTargets: readonly ValueTarget[] = [
+  sweepTarget("engine.io-client", "upgraded", upgradeCases),
   sweepTarget("graphql-ws", "reopened", [
     // The number 5 is the default of the client.
     ...reopenCases("graphql-ws", lazyGraphql(5)),
