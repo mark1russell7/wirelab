@@ -2652,7 +2652,7 @@
     "found": "2026-12-23",
     "kind": "correctness",
     "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
-    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
+    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The document PROTOCOL-WEB.md of gRPC tells a server to write these names in lower case, so the server breaks the protocol first. The same document encodes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1), and the Connect conformance suite asks each client to read them. The harm is that an error reads as a success. The names of the response headers have no such fault, because fetch gives them in lower case."
   },
   {
     "id": "F0266",

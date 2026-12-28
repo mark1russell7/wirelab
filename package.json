@@ -155,6 +155,7 @@
           "repros/mqtt/F0122/tsconfig.json",
           "repros/mqtt/F0123/tsconfig.json",
           "repros/mqtt/F0266/tsconfig.json",
+          "repros/@protobuf-ts/grpcweb-transport/F0265/tsconfig.json",
           "repros/partysocket/F0037/tsconfig.json",
           "repros/partysocket/F0038/tsconfig.json",
           "repros/partysocket/F0039/tsconfig.json",
