@@ -219,7 +219,7 @@ const refusedSubscription = (): Promise<readonly string[]> =>
   });
 
 /** This function gives the values that the app gets for `values`. */
-const values = (sent: readonly unknown[]): Promise<readonly string[]> =>
+export const amplifyValues = (sent: readonly unknown[]): Promise<readonly string[]> =>
   withSessionOf(amplify, async ({ peer, handle }) => {
     const items: unknown[] = [];
     handle.on((value) => items.push(value));
@@ -286,7 +286,7 @@ const own: Readonly<Record<string, readonly SweepCase[]>> = {
   ],
   "session-credentials": [{ dims: { credential: "access token", path: "after reconnect" }, detail: "the API key on the first connection and after a cut", expected: ["key da2-wirelab", "key da2-wirelab"], call: credentials }],
   "refused-subscription": [{ dims: { call: "subscribe", reply: "one failure code among grants" }, detail: "the peer refuses the second of three subscriptions", expected: ["the refused subscription ends with error", "the next subscription gets a"], call: refusedSubscription }],
-  "falsy-messages": FALSY.map((value) => ({ dims: { slot: "event data", value: value === "" ? "''" : String(value) }, detail: `the message ${JSON.stringify(value)}`, expected: [JSON.stringify(value), '"end"'], call: () => values([value, "end"]) })),
+  "falsy-messages": FALSY.map((value) => ({ dims: { slot: "event data", value: value === "" ? "''" : String(value) }, detail: `the message ${JSON.stringify(value)}`, expected: [JSON.stringify(value), '"end"'], call: () => amplifyValues([value, "end"]) })),
   "keep-alive-limit": [
     { detail: "control: the peer announces 300000 ms and is silent", control: true, expected: ["the client tells no loss"], call: () => silentPeer(TIMEOUT_MS) },
     { dims: { limit: "keep-alive time" }, detail: "the peer announces 1000 ms and is silent", expected: ["the client tells the loss"], call: () => silentPeer(1_000) },
