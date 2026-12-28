@@ -33,7 +33,7 @@ interface FayeModule {
   readonly Client: new (url: string) => FayeClient;
 }
 
-const faye = createRequire(import.meta.url)("faye-websocket") as FayeModule;
+export const faye = createRequire(import.meta.url)("faye-websocket") as FayeModule;
 
 /** This function opens the client of `ws` on the scripted socket. */
 const openWs: OpenLateFrameClient = (socket, hooks) => {

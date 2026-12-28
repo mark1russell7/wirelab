@@ -25,7 +25,16 @@ export interface SweepReason {
 }
 
 /** The clients with no reconnect and no retry in their published code. A test reads the code to make sure. */
-export const NO_RETRY_CLIENTS: readonly string[] = ["@connectrpc/connect-web", "@urql/core", "engine.io-client", "websocket", "ws"];
+export const NO_RETRY_CLIENTS: readonly string[] = ["@connectrpc/connect-node", "@connectrpc/connect-web", "@urql/core", "engine.io-client", "faye-websocket", "graphql-request", "sockjs-client", "websocket", "ws"];
+
+/** The clients with no reconnect in their published code. A test reads the code to make sure. Some of them try a request again. */
+export const NO_RECONNECT_CLIENTS: readonly string[] = ["@protobuf-ts/grpcweb-transport", "apache-arrow", "birpc", "ethers"];
+
+/** The clients that export no codec of their wire format. A test reads the names of the exports. */
+export const NO_CODEC_CLIENTS: readonly string[] = ["@aws-sdk/client-s3", "@connectrpc/connect-web", "@grpc/grpc-js", "@opentelemetry/exporter-trace-otlp-proto", "aws4fetch", "hls.js", "mqtt"];
+
+/** The clients whose types declare each text slot of the wire as `string`. A test has one refused line for each of them. */
+export const TYPED_TEXT_CLIENTS: readonly string[] = ["@aws-sdk/client-s3", "@connectrpc/connect-node", "@connectrpc/connect-web", "@grpc/grpc-js", "@protobuf-ts/grpcweb-transport", "tus-js-client"];
 
 /** The reasons, in the order of their use. The first reason that covers a pair gives its state. */
 export const SWEEP_REASONS: readonly SweepReason[] = [
@@ -38,7 +47,7 @@ export const SWEEP_REASONS: readonly SweepReason[] = [
   {
     state: "excluded",
     classes: ["C023"],
-    packages: ["@bufbuild/protobuf", "@msgpack/msgpack", "@opentelemetry/exporter-trace-otlp-proto", "aws4fetch", "bson", "dns-packet", "ethers", "protobufjs", "viem"],
+    packages: ["@aws-sdk/client-s3", "@bufbuild/protobuf", "@connectrpc/connect-node", "@connectrpc/connect-web", "@grpc/grpc-js", "@msgpack/msgpack", "@opentelemetry/exporter-trace-otlp-proto", "@protobuf-ts/grpcweb-transport", "aws4fetch", "bson", "dns-packet", "ethers", "protobufjs", "viem"],
     why: "Each message of the format is complete. No message refers to the state of an earlier message.",
   },
   {
@@ -68,7 +77,7 @@ export const SWEEP_REASONS: readonly SweepReason[] = [
   {
     state: "excluded",
     classes: ["C011"],
-    packages: ["websocket", "ws"],
+    packages: ["ethers", "faye-websocket", "websocket", "ws"],
     why: "One object of the client has one connection in its life, so there is no old connection.",
   },
   {
@@ -82,6 +91,102 @@ export const SWEEP_REASONS: readonly SweepReason[] = [
     classes: ["C054"],
     packages: ["dns-packet", "faye-websocket", "phoenix", "sockjs-client", "websocket", "ws"],
     why: "The package publishes no types.",
+  },
+  {
+    state: "excluded",
+    classes: ["C012"],
+    packages: NO_RECONNECT_CLIENTS,
+    why: "The package has no reconnect, so it carries no operation to a new connection.",
+  },
+  {
+    state: "excluded",
+    classes: ["C053"],
+    packages: NO_CODEC_CLIENTS,
+    why: "The package exports no function that reads or writes the bytes of its wire format at an offset.",
+  },
+  {
+    state: "excluded",
+    classes: ["C028"],
+    packages: TYPED_TEXT_CLIENTS,
+    why: "The types of the package declare each slot of the class as a string, so the type check refuses a structured value.",
+  },
+  {
+    state: "excluded",
+    classes: ["C028"],
+    packages: ["sockjs-client"],
+    why: "The function send() follows the WebSocket API, which converts each value to its text.",
+  },
+  {
+    state: "excluded",
+    classes: ["C009"],
+    packages: ["faye-websocket", "websocket"],
+    why: "The client takes no function of the app that gives a value to it: no provider, no callback of a call and no transport.",
+  },
+  {
+    state: "excluded",
+    classes: ["C016"],
+    packages: ["hls.js"],
+    why: "RFC 8216 permits the tag EXT-X-ENDLIST at each place of a playlist, so a line after it is correct.",
+  },
+  {
+    state: "excluded",
+    classes: ["C017"],
+    packages: ["hls.js"],
+    why: "A playlist is text with lines. It has no length prefix and no frame that a cut can end.",
+  },
+  {
+    state: "excluded",
+    classes: ["C024", "C028", "C035"],
+    packages: ["hls.js"],
+    why: "The package reads playlists and media. It writes no value of the app to the wire.",
+  },
+  {
+    state: "waits",
+    classes: ["C003"],
+    packages: ["hls.js"],
+    why: "The errors of the package come from its loaders and its players, and they need a browser with the Media Source API.",
+  },
+  {
+    state: "excluded",
+    classes: ["C016", "C017", "C032", "C033", "C034"],
+    packages: ["aws4fetch"],
+    why: "The package signs a request and gives the Response of fetch() to the app as it is. It reads no body and maps no status to a result.",
+  },
+  {
+    state: "excluded",
+    classes: ["C029"],
+    packages: ["apache-arrow"],
+    why: "The app gives columns and metadata of its own. The writer makes each field of a message that the format reserves.",
+  },
+  {
+    state: "excluded",
+    classes: ["C031", "C032", "C034"],
+    packages: ["apache-arrow"],
+    why: "The package reads and writes data that the app gives. It sends no request, so there is no reply to match and no code to map.",
+  },
+  {
+    state: "excluded",
+    classes: ["C031"],
+    packages: ["@opentelemetry/exporter-trace-otlp-proto"],
+    why: "Each export is one HTTP request with one response. HTTP matches the two, and the messages have no id.",
+  },
+  {
+    state: "excluded",
+    classes: ["C037"],
+    packages: ["@opentelemetry/exporter-trace-otlp-proto", "dns-packet", "tus-js-client"],
+    why: "The package decodes no text with escapes. It reads binary fields, numbers or a URL that it does not decode.",
+  },
+  {
+    state: "excluded",
+    classes: ["C041"],
+    packages: ["@aws-sdk/client-s3", "@supabase/phoenix", "@supabase/realtime-js", "hls.js", "mqtt", "phoenix", "sockjs-client"],
+    why: "The package merges no headers of the app with its own. It has no such option, or it hands the option to a different client.",
+  },
+  {
+    state: "excluded",
+    classes: ["C049"],
+    packages: ["hls.js", "sockjs-client"],
+    why: "The package takes no credentials. The app puts them in the URL or in a function that sets up the request.",
   },
   {
     state: "waits",

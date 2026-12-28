@@ -4,22 +4,21 @@
  * module makes the value targets from them.
  */
 import { createRequire } from "node:module";
-import { dirname } from "node:path";
 import { outcomeOf } from "../outcome.ts";
-import { PHOENIX } from "./phoenix.ts";
 import { readManifest, rigPackageDir } from "./strict-layouts.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
-/** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 8_000;
+/**
+ * The time limit of each case, in milliseconds. It only ends a case that hangs. A case can start two workers.
+ * On a slow runner each worker loads the clients, and then it waits for a signal that does not come.
+ */
+const LIMIT_MS = 30_000;
 
 /** The entry of the GraphQL suite. The suite installs `@apollo/client`, and the rig does not. */
 export const suiteEntry: string = createRequire(import.meta.url).resolve("@wirelab/suite-graphql-http");
 
 /** This function gives the version of the package `name` that a sweep runs. */
 export function sweptVersion(name: string): string {
-  if (name === PHOENIX.package) return PHOENIX.version;
-  if (name === "@apollo/client") return readManifest(dirname(createRequire(suiteEntry).resolve("@apollo/client/package.json"))).version;
   return readManifest(rigPackageDir(name)).version;
 }
 

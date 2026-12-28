@@ -5,11 +5,12 @@
  */
 import { errorMessage } from "@mark1russell7/text";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Verdict } from "../outcome.ts";
+import { rigPackageDir } from "../targets/strict-layouts.ts";
 import type { TypeCase, TypeTarget } from "../targets/target.ts";
 import { caseProblems } from "./replies.ts";
 
@@ -52,13 +53,18 @@ export function compilerOptions(one: Pick<TypeCase, "lib" | "resolution" | "type
  * This function type-checks `source` with the options of `one`. The module is in a new folder under
  * `node_modules/.cache` of the rig, and the function removes the folder after the check.
  */
-export function checkTypes(source: string, one: Pick<TypeCase, "lib" | "resolution" | "types">): TypeCheck {
+export function checkTypes(source: string, one: Pick<TypeCase, "lib" | "link" | "resolution" | "types">): TypeCheck {
   const cache = join(RIG_ROOT, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   const folder = mkdtempSync(join(cache, "c054-"));
   try {
     writeFileSync(join(folder, "package.json"), `${JSON.stringify({ type: "module" })}\n`);
     writeFileSync(join(folder, "case.ts"), source);
+    if (one.link !== undefined) {
+      const link = join(folder, "node_modules", one.link);
+      mkdirSync(dirname(link), { recursive: true });
+      symlinkSync(rigPackageDir(one.link), link, "junction");
+    }
     writeFileSync(join(folder, "tsconfig.json"), `${JSON.stringify({ compilerOptions: compilerOptions(one), files: ["case.ts"] })}\n`);
     const done = spawnSync(process.execPath, [TSC, "-p", join(folder, "tsconfig.json"), "--pretty", "false"], { encoding: "utf8", timeout: 60_000 });
     // The paths of `tsc` are relative to the rig. The name of the case folder is random, so the text drops it.

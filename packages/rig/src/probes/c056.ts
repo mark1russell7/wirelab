@@ -20,7 +20,12 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
  * The finding of each case that fails on the versions of the rig. `@microsoft/signalr` 11.0.0 loads `tough-cookie` at run
  * time, but its `package.json` does not declare it (F0109). A flat layout has the module of `fetch-cookie`, so only the
  * strict layout fails.
+ *
+ * The entry `utilities/subscriptions/relay` of `@apollo/client` 4.3.8 imports `relay-runtime`, and the `package.json` names
+ * it nowhere. C056 has no arm with a fix, so a row of the roadmap has the instance (`SWEEP_WAITS`).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
   "@microsoft/signalr/strict-layout | pnpm strict | main | build of a hub connection": "F0109",
+  "@apollo/client/entries | npm | each export | import and require of each entry": "W26-R140",
+  "@apollo/client/entries | pnpm strict | each export | import and require of each entry": "W26-R140",
 };
