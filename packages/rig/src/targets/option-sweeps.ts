@@ -56,10 +56,15 @@ export interface Opened {
   readonly url: string;
   readonly headers: Readonly<Record<string, string | readonly string[] | undefined>>;
   readonly frames: { readonly text: string; readonly binary: boolean }[];
+  /** This function ends the connection with no close frame. */
+  cut(): void;
 }
 
-/** This function runs `use` on a WebSocket peer that keeps each handshake and each frame. The peer sends `greet` first. */
-export async function onSockets<T>(use: (origin: string, opened: readonly Opened[]) => Promise<T>, greet?: string): Promise<T> {
+/**
+ * This function runs `use` on a WebSocket peer that keeps each handshake and each frame. The peer sends `greet` first.
+ * The function `answer` gives the reply to each frame.
+ */
+export async function onSockets<T>(use: (origin: string, opened: readonly Opened[]) => Promise<T>, greet?: string, answer?: (frame: Buffer) => string | Uint8Array | undefined): Promise<T> {
   const opened: Opened[] = [];
   const sockets = new Set<NetSocket>();
   const server = createServer((_request, response) => response.end("{}"));
@@ -67,10 +72,14 @@ export async function onSockets<T>(use: (origin: string, opened: readonly Opened
   server.on("upgrade", (request, socket: NetSocket, head) => {
     sockets.add(socket);
     webSockets.handleUpgrade(request, socket, head, (accept) => {
-      const one: Opened = { url: request.url ?? "", headers: request.headers, frames: [] };
+      const one: Opened = { url: request.url ?? "", headers: request.headers, frames: [], cut: () => void socket.destroy() };
       opened.push(one);
       accept.on("error", () => undefined);
-      accept.on("message", (data: Buffer, binary) => one.frames.push({ text: data.toString("latin1"), binary }));
+      accept.on("message", (data: Buffer, binary) => {
+        one.frames.push({ text: data.toString("latin1"), binary });
+        const reply = answer?.(data);
+        if (reply !== undefined) accept.send(reply);
+      });
       if (greet !== undefined) accept.send(greet);
     });
   });
