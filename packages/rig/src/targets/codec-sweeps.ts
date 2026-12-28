@@ -71,8 +71,14 @@ export const codecContractTargets: readonly ValueTarget[] = textCodecs.map((code
   ]),
 );
 
-/** The message of `protobufjs` with one field for each integer type. */
-const { root } = protobuf.parse('syntax = "proto3"; message Rig { int32 n = 1; uint32 u = 2; string s = 3; }');
+/** The message of `protobufjs` with one field for each integer type of 32 bits. */
+const { root } = protobuf.parse('syntax = "proto3"; message Rig { int32 n = 1; uint32 u = 2; string s = 3; sint32 z = 4; fixed32 f = 5; sfixed32 g = 6; }');
+
+/** The smallest and the largest value of each field of `Rig` with 32 bits. A repair of the range check keeps each of them. */
+const RANGE_EDGES: readonly (readonly [field: string, value: number])[] = [
+  ...["n", "z", "g"].flatMap((field) => [[field, -(2 ** 31)], [field, 2 ** 31 - 1]] as const),
+  ...["u", "f"].flatMap((field) => [[field, 0], [field, 2 ** 32 - 1]] as const),
+];
 
 /** This function gives the result of `roundTrip` for `value`: the same value, an error, or a changed value. */
 function kept(value: number | Date, roundTrip: () => unknown): string {
@@ -81,9 +87,14 @@ function kept(value: number | Date, roundTrip: () => unknown): string {
   return text === `the value ${jsonText(value)}` ? "kept or refused" : `changed: ${text}`;
 }
 
-/** This function writes `value` in the field `field` of a message of `protobufjs` and reads it. */
+/**
+ * This function writes `value` in the field `field` of a message of `protobufjs` and reads it. `encode` does not examine
+ * its input, so the function calls `verify` first, as the documentation of `protobufjs` tells.
+ */
 const protobufField = (field: string, value: number) => (): unknown => {
   const type = root.lookupType("Rig");
+  const problem = type.verify({ [field]: value });
+  if (problem !== null) throw new RangeError(problem);
   return (type.decode(type.encode(type.create({ [field]: value })).finish()) as unknown as Readonly<Record<string, unknown>>)[field];
 };
 
@@ -100,7 +111,11 @@ export const fieldRangeTargets: readonly ValueTarget[] = [
   ]),
   sweepTarget("protobufjs", "field-range", [
     { detail: "control: the number 1 in an int32", control: true, expected: ["kept or refused"], call: () => Promise.resolve([kept(1, protobufField("n", 1))]) },
+    { detail: "control: the smallest and the largest value of each type of 32 bits", control: true, expected: RANGE_EDGES.map(([, value]) => `the value ${jsonText(value)}`), call: () => Promise.resolve(RANGE_EDGES.map(([field, value]) => decodeText(protobufField(field, value)))) },
     { dims: { badValue: "2^31", field: "int32" }, detail: "2^31 in an int32", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 31, protobufField("n", 2 ** 31))]) },
     { dims: { badValue: "2^32+1", field: "uint32" }, detail: "2^32+1 in a uint32", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 32 + 1, protobufField("u", 2 ** 32 + 1))]) },
+    { dims: { badValue: "2^31" }, detail: "2^31 in a sint32", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 31, protobufField("z", 2 ** 31))]) },
+    { dims: { badValue: "2^32+1" }, detail: "2^32+1 in a fixed32", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 32 + 1, protobufField("f", 2 ** 32 + 1))]) },
+    { dims: { badValue: "2^31" }, detail: "2^31 in an sfixed32", expected: ["kept or refused"], call: () => Promise.resolve([kept(2 ** 31, protobufField("g", 2 ** 31))]) },
   ]),
 ];

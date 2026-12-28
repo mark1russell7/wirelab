@@ -1,0 +1,22 @@
+diff --git a/src/verifier.js b/src/verifier.js
+index 2e9f0a7..9a09da4 100644
+--- a/src/verifier.js
++++ b/src/verifier.js
+@@ -45,11 +45,14 @@ function genVerifyValue(gen, field, fieldIndex, ref) {
+     } else {
+         switch (field.type) {
+             case "int32":
+-            case "uint32":
+             case "sint32":
+-            case "fixed32":
+             case "sfixed32": gen
+-                ("if(!util.isInteger(%s))", ref)
++                ("if(!util.isInteger(%s)||%s<-2147483648||%s>2147483647)", ref, ref, ref)
++                    ("return%j", invalid(field, "integer"));
++                break;
++            case "uint32":
++            case "fixed32": gen
++                ("if(!util.isInteger(%s)||%s<0||%s>4294967295)", ref, ref, ref)
+                     ("return%j", invalid(field, "integer"));
+                 break;
+             case "int64":

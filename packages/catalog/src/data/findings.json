@@ -2652,7 +2652,7 @@
     "found": "2026-12-23",
     "kind": "correctness",
     "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
-    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
+    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The document PROTOCOL-WEB.md of gRPC tells a server to write these names in lower case, so the server breaks the protocol first. The same document encodes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1), and the Connect conformance suite asks each client to read them. The harm is that an error reads as a success. The names of the response headers have no such fault, because fetch gives them in lower case."
   },
   {
     "id": "F0266",
@@ -3113,5 +3113,115 @@
     "kind": "correctness",
     "title": "tableFromIPC of a Node.js stream that is destroyed with no error never settles",
     "note": "The sweep of C007 over the source streams found it. The adapter fromNodeStream listens for the events end, error and readable, and not for close. A stream that ends by destroy() with no error gives only close. So the promise of the table stays pending. The severity is medium."
+  },
+  {
+    "id": "F0312",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "A reply with the content type Application/Grpc-Web+Proto gives the error unexpected response content type",
+    "note": "The sweep of C039 over the spec forms found it. parseFormat() of grpc-web-format.ts compares the media type with a case-sensitive switch. RFC 9110, section 8.3.1, makes the type and the subtype case-insensitive. So a valid reply gives an RpcError with the code INTERNAL, and the message is lost. A search upstream on 2026-12-28 found no issue. The severity is low, because most servers write the type in lower case."
+  },
+  {
+    "id": "F0313",
+    "package": "protobufjs",
+    "version": "8.8.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "verify accepts an integer outside the range of its 32-bit field, and encode writes a different number",
+    "note": "The sweep of C025 over the codecs found it. The README tells that verify checks whether an object can be encoded as it is. For the five 32-bit integer types, verifier.js examines only util.isInteger. So 2^31 in an int32 has no problem, and encode writes -2147483648. The value 2^32+1 in a uint32 becomes 1. The rule of a map key has the same gap. @bufbuild/protobuf refuses the two values. A search upstream on 2026-12-28 found no issue. The severity is medium."
+  },
+  {
+    "id": "F0314",
+    "package": "phoenix",
+    "version": "1.8.17",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one binding of a channel event stops the bindings after it",
+    "note": "The sweep of C010 found it. Channel.trigger starts the bindings in one loop with no try/catch. The exception becomes an uncaught exception, and the binding after it misses the message. The next message comes. The documentation gives no rule for this case, and the DOM starts each other listener. 1.8.19 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0315",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one binding of a channel event stops the bindings after it, also in @supabase/realtime-js",
+    "note": "The sweep of C010 found it. The client is a fork of the client of phoenix, and it has the same loop with no try/catch. @supabase/realtime-js 2.119.2 uses it for the dispatch of its channels. So a broadcast callback that throws stops the next broadcast callback. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0316",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "w3cwebsocket: an exception in one message listener stops the listeners after it",
+    "note": "The sweep of C010 found it. The class gets dispatchEvent from yaeti 0.0.6, which starts each listener with no try/catch. The README names the W3C WebSocket API. The DOM reports the exception and starts the next listener. The repair is in yaeti. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0317",
+    "package": "graphql-ws",
+    "version": "6.4.3",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in the next() of one sink closes the socket with 4004 and ends each other subscription",
+    "note": "The sweep of C010 found it. onmessage has one try block for the parse of a message and for its delivery to the sink. The client uses the exception of the app as a bad response of the server. The code 4004 is a fatal code, so no retry comes, and the error() of each other sink gets the exception of the app. 6.5.0 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0318",
+    "package": "faye-websocket",
+    "version": "0.11.4",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A message listener that throws kills the connection, but readyState stays 1 and no close event comes",
+    "note": "The sweep of C010 found it. dispatchEvent starts the listeners with no try/catch. The pipe() of Node.js 26 catches the exception and calls destroy(error) of the driver stream, which drops the error. So no uncaught exception occurs, no later message comes and send() gives false. 0.12.0 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0319",
+    "package": "ws",
+    "version": "8.23.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "addEventListener: a message listener that throws stops the other listeners and each later message",
+    "note": "The sweep of C010 found it. callListener starts a listener with no try/catch. The exception goes up through the receiver, which then handles no more data, and readyState stays 1. The documentation tells that addEventListener emulates the EventTarget interface. engine.io-client 6.6.8 sets onmessage of ws, so one throw stops its messages too. With the native WebSocket, engine.io-client gets the next message. 8.23.4 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0320",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "After an exception in a message listener, the client handles no more packets but stays connected",
+    "note": "The sweep of C010 found it. handlePublish emits the message with no try/catch inside the packet pump, so the callback of the stream never starts. client.connected stays true. The PINGRESP is lost too, and the client ends the connection with Keepalive timeout. The rule of an EventEmitter explains only the loss of the message for the next listener. 5.18.1 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0321",
+    "package": "viem",
+    "version": "2.58.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "webSocket(): an exception in one onData gives an error to each subscription and closes the socket",
+    "note": "The sweep of C010 found it. onMessage has one try block for JSON.parse and for the callback of the app. The client uses the exception as an error of the socket. The onError of each subscription gets it, and the client closes the socket. 2.58.15 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0322",
+    "package": "pusher-js",
+    "version": "8.6.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one callback stops the callbacks after it, and on Node.js each later message",
+    "note": "The sweep of C010 found it. Dispatcher.emit starts the callbacks in one loop with no try/catch. The Node.js build contains faye-websocket, where the exception ends the stream of the socket. So no later message comes, no uncaught exception occurs and connection.state stays connected. Confidence medium. A search upstream on 2026-12-28 found no issue."
   }
 ]

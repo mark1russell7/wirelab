@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { callbackThrowTargets, wireCallbackTargets } from "../targets/callback-throws.ts";
+import { callbackThrowTargets, wireCallbackTargets, workerCallbackTargets } from "../targets/callback-throws.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c010.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -19,12 +19,17 @@ const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 const knownFails = (of: readonly ValueTarget[] = callbackThrowTargets): string[] => knownFailLines(of);
 
 /**
- * This function checks that no result is inconclusive and that each control passes. A target of `wireCallbackTargets`
- * runs each case in a worker. A worker that gives no outcome is a fault of the rig, not a fail of the target.
+ * This function gives each result of a worker with no outcome. A target of `workerCallbackTargets` runs each case in a
+ * worker. A worker that gives no outcome is a fault of the rig, not a fail of the target.
  */
+function workerFaults(results: readonly ValueResult[]): string[] {
+  const ofWorkers = results.filter((one) => workerCallbackTargets.some((target) => target.id === one.target));
+  return ofWorkers.filter((one) => one.outcome.startsWith("error ")).map((one) => `${replyLine(one)}: ${one.outcome}`);
+}
+
+/** This function checks that each worker gives an outcome, that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
-  const ofWorkers = results.filter((one) => wireCallbackTargets.some((target) => target.id === one.target));
-  expect(ofWorkers.filter((one) => one.outcome.startsWith("error ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
+  expect(workerFaults(results)).toEqual([]);
   expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
   expect(results.filter((one) => one.control && one.verdict !== "pass").map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);
 }
@@ -71,6 +76,16 @@ describe("the wire targets of C010", () => {
 
   it("know a fail for each bad case", () => {
     expect(valueLines(wireCallbackTargets, (one) => one.control !== true)).toEqual(knownFailLines(wireCallbackTargets));
+  });
+});
+
+describe("the check of the results of C010", () => {
+  it("finds a worker with no outcome, because the verdict of such a result is a fail", () => {
+    for (const { id, package: name, version } of workerCallbackTargets) {
+      const lost: ValueResult = { target: id, package: name, version, class: CLASS_ID, detail: "a bad case", control: false, expected: "value []", outcome: "error Error The worker gave no outcome.", verdict: "fail" };
+      expect(workerFaults([lost])).toEqual([`${id} | a bad case: error Error The worker gave no outcome.`]);
+      expect(workerFaults([{ ...lost, outcome: "value []" }])).toEqual([]);
+    }
   });
 });
 

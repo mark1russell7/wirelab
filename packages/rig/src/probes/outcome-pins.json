@@ -2518,6 +2518,18 @@
       {
         "line": "protobufjs/field-range | 2^32+1 in a uint32",
         "outcome": "value [\"changed: the value 1\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^31 in a sint32",
+        "outcome": "value [\"changed: the value -2147483648\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^32+1 in a fixed32",
+        "outcome": "value [\"changed: the value 1\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^31 in an sfixed32",
+        "outcome": "value [\"changed: the value -2147483648\"]"
       }
     ],
     "c025-ranges": [
@@ -3708,7 +3720,7 @@
         "outcome": "value [\"found photo-1\",\"found photo-12\"]"
       }
     ],
-    "c039-spec-form": [
+    "c039-grpc-web-form": [
       {
         "line": "@protobuf-ts/grpcweb-transport/spec-forms | Application/Grpc-Web+Proto",
         "outcome": "value [\"an error\"]"

@@ -1,7 +1,8 @@
 /**
  * The probe of the class C041 on the reply targets: a client treats header names as case-sensitive. The trailer frame
- * of gRPC-web holds its fields as lines of HTTP/1 headers, and HTTP header names are case-insensitive. Thus a client
- * must read `Grpc-Status` as `grpc-status`, and must give a trailer `X-Trailer` to a caller that asks for `x-trailer`.
+ * of gRPC-web holds its fields as lines of HTTP/1 headers, and HTTP header names are case-insensitive. The document
+ * `PROTOCOL-WEB.md` of gRPC tells the server to write lower-case names. A server that does not obey it must not turn
+ * an error into a success, and the Connect conformance suite has the same case. Thus a client must read `Grpc-Status` as `grpc-status`, and must give a trailer `X-Trailer` to a caller that asks for `x-trailer`.
  * Each case has a control with the same fields in lower case.
  *
  * The second part of the probe is the merge of request headers. A client has headers of its own, and a call adds or

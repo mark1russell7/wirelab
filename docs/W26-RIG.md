@@ -225,6 +225,8 @@ W26-R130 gives twelve classes one case on each client of a table:
 - `src/probes/sweeps.ts` runs the targets in four lanes, and `src/probes/sweep-known.ts` has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
 - `describeSweep` declares the same tests for each sweep: the gate of the security classes, one control and one case for each target, the run and the arm.
 - The arms `connect-node-c003`, `signalr-c003`, `protobuf-ts-c003` and `graphql-http-c003` complete the proof of C003. The seven arms of C043 and the arm `arrow-js-c022` prove C043 and C022.
+- The arms `protobufjs-1525`, `graphql-http-162` and `protobuf-ts-c039` prove C039. The target of the third arm has its own list, `grpcWebFormTargets`, and `c039.test.ts` starts it (W26-R137).
+- The arms `msgpackr-242`, `hls-js-c025` and `protobufjs-c025` prove C025. `c025.test.ts` starts the sweep `field-range`, because an arm names a target of it (W26-R135).
 - Five arms prove C004, one for each package with a known finding of the class. Each patch is the public fix, on the source of the release.
 
 W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and it has the adapters of its cases. The file `cNNN.sweep.test.ts` of a class starts its sweeps:
@@ -351,7 +353,7 @@ The container arm of C010 (W26-R112) starts a new target, `sockjs-client/listene
 - The value of a bad case depends on the pieces of the response. In one piece, the receiver gives the message 1 again at the end of the response.
 - In several pieces, a local run shows that the response does not end. The verdict is a fail in the two values.
 - `partysocket/handler-throws` and `@microsoft/signalr/onclose-throws` stay at the rung `process`. Their fault is in the dispatch of one complete event.
-- No arm of C010 exists.
+- The arms `partysocket-440`, `sockjs-client-c010` and `signalr-c010` prove C010 (W26-R133). The case of `partysocket` also runs in a worker, because the fix reports the exception as an uncaught exception.
 
 The container arm of C005 (W26-R113) reads the connections of the peer from a connection ledger of `@mark1russell7/rigor-testkit/http`.
 

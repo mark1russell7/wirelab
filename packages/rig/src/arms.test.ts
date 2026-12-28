@@ -7,6 +7,7 @@ import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
+import { callbackThrowTargets } from "./targets/callback-throws.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
 import { inputWriteTargets } from "./targets/input-writes.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
@@ -31,11 +32,14 @@ import { stompSessionTarget } from "./targets/stompjs-session.ts";
 import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { valueFormTargets } from "./targets/value-forms.ts";
 import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 import { falsyValueTargets } from "./targets/falsy-values.ts";
 import { apacheArrowEndiannessTarget } from "./targets/flag-apache-arrow.ts";
+import { fieldRangeTargets } from "./targets/codec-sweeps.ts";
+import { grpcWebFormTargets } from "./targets/form-sweeps.ts";
 import { headerCaseTargets, refusedCauseTargets } from "./targets/http-sweeps.ts";
 import { falsyMessageTargets } from "./targets/socket-sweeps.ts";
 
@@ -77,6 +81,10 @@ const ids = [
   ...falsyMessageTargets,
   ...refusedCauseTargets,
   ...headerCaseTargets,
+  ...valueFormTargets,
+  ...grpcWebFormTargets,
+  ...fieldRangeTargets,
+  ...callbackThrowTargets,
   apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 

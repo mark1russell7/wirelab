@@ -1733,5 +1733,60 @@
     "finding": "F0311",
     "class": "C007",
     "role": "primary"
+  },
+  {
+    "finding": "F0312",
+    "class": "C039",
+    "role": "primary"
+  },
+  {
+    "finding": "F0313",
+    "class": "C025",
+    "role": "primary"
+  },
+  {
+    "finding": "F0314",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0315",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0316",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0317",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0318",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0319",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0320",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0321",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0322",
+    "class": "C010",
+    "role": "primary"
   }
 ]

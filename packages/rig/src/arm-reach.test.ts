@@ -584,6 +584,8 @@ describe("the closure of each arm", () => {
       "protobuf-ts-c003",
       "graphql-http-c003",
       "graphql-http-c041",
+      "protobuf-ts-c039",
+      "protobufjs-c025",
     ]);
   });
 

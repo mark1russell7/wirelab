@@ -55,9 +55,9 @@
   },
   {
     "class": "C010",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c010.ts",
-    "note": "An onmessage handler of partysocket 1.3.0 and the first onclose callback of @microsoft/signalr 11.0.0 throw, each on a socket in memory. A listener of sockjs-client 1.6.1 throws on xhr-polling, with a scripted server on the route. It finds F0046, F0101 and F0091. No arm proves it yet (W26-R79). The sweep over the clients of the class finds more instances, and W26-R133 has them."
+    "note": "An onmessage handler of partysocket 1.3.0 and the first onclose callback of @microsoft/signalr 11.0.0 throw, each on a socket in memory. A listener of sockjs-client 1.6.1 throws on xhr-polling, with a scripted server on the route. It finds F0046, F0101 and F0091. Three arms prove it: partysocket-440 on the public fix of F0046, and the patches sockjs-client-c010 and signalr-c010 (W26-R79 and W26-R133). The sweep over the clients of the class finds F0314 to F0322."
   },
   {
     "class": "C011",
@@ -145,9 +145,9 @@
   },
   {
     "class": "C025",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c025.ts",
-    "note": "It examines the fixed-width fields of msgpackr and hls.js: a float32 with no decimal digits, an int64 past 2^63, an Invalid Date and a 128-bit IV. It finds F0203, F0130 and F0131 on the versions of the rig. On the base build of the arm msgpackr-242 it finds F0203, and it passes on the fixed build (W26-R56). The sweep over the clients of the class finds more instances, and W26-R135 has them."
+    "note": "It examines the fixed-width fields of msgpackr and hls.js: a float32 with no decimal digits, an int64 past 2^63, an Invalid Date and a 128-bit IV. It finds F0203, F0130 and F0131. A sweep gives the codecs a value outside the range of a field. It finds F0313 in protobufjs. Three arms prove it: msgpackr-242 on the public fix of F0203, and the patches hls-js-c025 and protobufjs-c025 (W26-R56 and W26-R135)."
   },
   {
     "class": "C026",
@@ -229,9 +229,9 @@
   },
   {
     "class": "C039",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c039.ts",
-    "note": "It parses a .proto field number and a default with the hex prefixes 0x and 0X in protobufjs 8.8.1, and gives graphql-http 1.23.1 a reply media type in a different letter case. It finds F0129 and F0210. No arm proves it yet (W26-R74). The sweep over the clients of the class finds more instances, and W26-R137 has them."
+    "note": "It parses a .proto field number and a default with the hex prefixes 0x and 0X in protobufjs 8.8.1, and gives graphql-http 1.23.1 a reply media type in a different letter case. It finds F0129 and F0210. A sweep gives each client the other permitted forms of a value, and finds F0312 in @protobuf-ts/grpcweb-transport. Three arms prove it: protobufjs-1525 with the public fix of F0129, graphql-http-162 on the merged fix of F0210, and the patch protobuf-ts-c039. graphql-http 1.23.3 has the fix (W26-R137)."
   },
   {
     "class": "C040",

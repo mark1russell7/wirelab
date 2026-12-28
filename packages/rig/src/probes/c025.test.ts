@@ -2,12 +2,14 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { fieldRangeTargets } from "../targets/codec-sweeps.ts";
 import { float32Bytes } from "../targets/range-msgpackr.ts";
 import { ivHex } from "../targets/range-hls-js.ts";
 import { rangeTargets } from "../targets/range-targets.ts";
 import { CLASS_ID, KNOWN, refusedOrExact, runProbe } from "./c025.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -15,6 +17,9 @@ const arm = currentArm(process.env);
 
 /** The runs on the releases. A run of an arm replaces a package of the workspace, so it starts only the probe of its class. */
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
+
+/** The range targets that the arm of this run names. The arm of the sweep names no target of this list. */
+const armTargets = rangeTargets.filter((one) => arm?.arm.targets.includes(one.id) === true);
 
 /** This function gives the line of each known fail of `targets`, in the order of the cases. */
 const knownFails = (targets: typeof rangeTargets): string[] => valueLines(targets).filter((line) => KNOWN[line] !== undefined);
@@ -70,16 +75,18 @@ describe.runIf(rigEnabled)("C025 on each range target", () => {
   });
 });
 
-describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C025 on an arm", () => {
+describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID && armTargets.length > 0)("C025 on an arm", () => {
   it("finds the fault again on the base commit, and no fault of the covered cells on the commit of the fix", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
-    const targets = rangeTargets.filter((one) => arm.arm.targets.includes(one.id));
-    expect(targets.map((one) => one.id)).toEqual(arm.arm.targets);
-    const results = await runProbe(targets);
+    expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
+    const results = await runProbe(armTargets);
     writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);
     expectSound(results);
     // The base build gives the fails of the release. Thus the build alone does not change the result.
-    if (arm.kind === "base") expect(replyFailLines(results)).toEqual(knownFails(targets));
+    if (arm.kind === "base") expect(replyFailLines(results)).toEqual(knownFails(armTargets));
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });
+
+// The sweep over the codecs of the rig. sweep-known.ts has the finding of each case that fails.
+describeSweep(CLASS_ID, "field-range", fieldRangeTargets);
