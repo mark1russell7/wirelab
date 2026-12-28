@@ -31,11 +31,13 @@ import { stompSessionTarget } from "./targets/stompjs-session.ts";
 import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { valueFormTargets } from "./targets/value-forms.ts";
 import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 import { falsyValueTargets } from "./targets/falsy-values.ts";
 import { apacheArrowEndiannessTarget } from "./targets/flag-apache-arrow.ts";
+import { grpcWebFormTargets } from "./targets/form-sweeps.ts";
 import { headerCaseTargets, refusedCauseTargets } from "./targets/http-sweeps.ts";
 import { falsyMessageTargets } from "./targets/socket-sweeps.ts";
 
@@ -77,6 +79,8 @@ const ids = [
   ...falsyMessageTargets,
   ...refusedCauseTargets,
   ...headerCaseTargets,
+  ...valueFormTargets,
+  ...grpcWebFormTargets,
   apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 

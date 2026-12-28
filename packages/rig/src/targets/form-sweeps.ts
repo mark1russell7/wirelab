@@ -288,7 +288,15 @@ function segment(lines: string): unknown {
 /** This function gives the first bytes of the key IV of a playlist whose IV attribute is `text`. */
 const segmentIv = (text: string): unknown => Buffer.from(playlist(`#EXT-X-KEY:METHOD=AES-128,URI="k",IV=${text}\n#EXTINF:6,\ns.ts\n`).fragments[0]?.levelkeys?.["identity"]?.iv ?? []).toString("hex");
 
-/** The targets of C039 of the formats that are not JSON. */
+/** The target of C039 of `@protobuf-ts/grpcweb-transport`. The arm `protobuf-ts-c039` names it, so it has its own list. */
+export const grpcWebFormTargets: readonly ValueTarget[] = [
+  sweepTarget("@protobuf-ts/grpcweb-transport", "spec-forms", [
+    ...typeCases("@protobuf-ts/grpcweb-transport", "a", ["application/grpc-web+proto", "application/grpc-web", "Application/Grpc-Web+Proto"]),
+    ...formCases("form", [["", "grpc-status: 0\r\n", "a"], ["", "grpc-status:0\r\n", "a"], ["", "grpc-status:  0 \r\n", "a"], ["", "grpc-status: 0", "a"], ["", "grpc-status: 0\r\ngrpc-message: a: b\r\n", "a"]], (text) => callForm("@protobuf-ts/grpcweb-transport", { body: webBody(text) })),
+  ]),
+];
+
+/** The other targets of C039 of the formats that are not JSON. */
 export const specFormTargets: readonly ValueTarget[] = [
   sweepTarget(
     "@aws-sdk/client-s3",
@@ -311,10 +319,6 @@ export const specFormTargets: readonly ValueTarget[] = [
     sweepTarget(one.package, "spec-forms", formCases("form", [["", "application/grpc+proto", "a"], ["", "application/grpc", "a"], ["Application/GraphQL-Response+JSON", "Application/Grpc+Proto", "a"], ["", "application/grpc;a=b", "a"]], (text) => grpcForm(one, { headers: { "content-type": text } }), { field: "content-type" })),
   ),
   sweepTarget("@opentelemetry/exporter-trace-otlp-proto", "spec-forms", typeCases("@opentelemetry/exporter-trace-otlp-proto", "exported", ["application/x-protobuf", "Application/X-Protobuf", "application/x-protobuf; a=b"])),
-  sweepTarget("@protobuf-ts/grpcweb-transport", "spec-forms", [
-    ...typeCases("@protobuf-ts/grpcweb-transport", "a", ["application/grpc-web+proto", "application/grpc-web", "Application/Grpc-Web+Proto"]),
-    ...formCases("form", [["", "grpc-status: 0\r\n", "a"], ["", "grpc-status:0\r\n", "a"], ["", "grpc-status:  0 \r\n", "a"], ["", "grpc-status: 0", "a"], ["", "grpc-status: 0\r\ngrpc-message: a: b\r\n", "a"]], (text) => callForm("@protobuf-ts/grpcweb-transport", { body: webBody(text) })),
-  ]),
   sweepTarget(
     "bson",
     "spec-forms",

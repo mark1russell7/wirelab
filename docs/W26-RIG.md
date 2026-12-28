@@ -225,6 +225,7 @@ W26-R130 gives twelve classes one case on each client of a table:
 - `src/probes/sweeps.ts` runs the targets in four lanes, and `src/probes/sweep-known.ts` has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
 - `describeSweep` declares the same tests for each sweep: the gate of the security classes, one control and one case for each target, the run and the arm.
 - The arms `connect-node-c003`, `signalr-c003`, `protobuf-ts-c003` and `graphql-http-c003` complete the proof of C003. The seven arms of C043 and the arm `arrow-js-c022` prove C043 and C022.
+- The arms `protobufjs-1525`, `graphql-http-162` and `protobuf-ts-c039` prove C039. The target of the third arm has its own list, `grpcWebFormTargets`, and `c039.test.ts` starts it (W26-R137).
 - Five arms prove C004, one for each package with a known finding of the class. Each patch is the public fix, on the source of the release.
 
 W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and it has the adapters of its cases. The file `cNNN.sweep.test.ts` of a class starts its sweeps:

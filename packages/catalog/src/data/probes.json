@@ -229,9 +229,9 @@
   },
   {
     "class": "C039",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c039.ts",
-    "note": "It parses a .proto field number and a default with the hex prefixes 0x and 0X in protobufjs 8.8.1, and gives graphql-http 1.23.1 a reply media type in a different letter case. It finds F0129 and F0210. No arm proves it yet (W26-R74). The sweep over the clients of the class finds more instances, and W26-R137 has them."
+    "note": "It parses a .proto field number and a default with the hex prefixes 0x and 0X in protobufjs 8.8.1, and gives graphql-http 1.23.1 a reply media type in a different letter case. It finds F0129 and F0210. A sweep gives each client the other permitted forms of a value, and finds F0312 in @protobuf-ts/grpcweb-transport. Three arms prove it: protobufjs-1525 with the public fix of F0129, graphql-http-162 on the merged fix of F0210, and the patch protobuf-ts-c039. graphql-http 1.23.3 has the fix (W26-R137)."
   },
   {
     "class": "C040",

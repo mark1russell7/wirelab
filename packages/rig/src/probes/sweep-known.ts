@@ -20,7 +20,6 @@ export const SWEEP_WAITS: Readonly<Record<string, string>> = {
   "W26-R134": "C011",
   "W26-R135": "C025",
   "W26-R136": "C028",
-  "W26-R137": "C039",
   "W26-R138": "C040",
   "W26-R139": "C045",
   "W26-R140": "C056",
@@ -124,7 +123,7 @@ export const SWEEP_KNOWN: Readonly<Record<string, Readonly<Record<string, string
     "protobufjs/escapes": { F0125: ["\\u00e9", "\\U0001F600"], F0126: ["\\xc3\\xa9", "\\303\\251"] },
   }),
   C039: known({
-    "@protobuf-ts/grpcweb-transport/spec-forms": { "W26-R137": ["Application/Grpc-Web+Proto"] },
+    "@protobuf-ts/grpcweb-transport/spec-forms": { F0312: ["Application/Grpc-Web+Proto"] },
   }),
   C040: known({
     "@aws-amplify/api-graphql/accept-field": { "W26-R138": ["the field of the client"] },

@@ -3708,7 +3708,7 @@
         "outcome": "value [\"found photo-1\",\"found photo-12\"]"
       }
     ],
-    "c039-spec-form": [
+    "c039-grpc-web-form": [
       {
         "line": "@protobuf-ts/grpcweb-transport/spec-forms | Application/Grpc-Web+Proto",
         "outcome": "value [\"an error\"]"
