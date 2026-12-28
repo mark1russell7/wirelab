@@ -2,7 +2,6 @@
  * The sweeps on the fields that a client writes for each request: the Accept field (C040), the merge of two header lists
  * (C041), the values that come from a URL (C048) and the credentials of the app (C049).
  */
-import { createRequire } from "node:module";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { fromBinary } from "@bufbuild/protobuf";
 import { StringValueSchema } from "@bufbuild/protobuf/wkt";
@@ -21,23 +20,15 @@ import { amplifyCall } from "./adapter-http.ts";
 import { ENGINE_OPEN, supabasePhoenix } from "./adapter-json-ws.ts";
 import { startGrpcPeer } from "./adapter-length-prefixed.ts";
 import { envelope, stringValue } from "./connect-web.ts";
-import { fieldValues, jsonReply, QUERY, startRecorder, type PeerReply, type RecordedRequest } from "./http-callers.ts";
+import { fieldValues, jsonReply, loadApollo, QUERY, startRecorder, type PeerReply, type RecordedRequest } from "./http-callers.ts";
 import { Pusher } from "./memory-pusher.ts";
 import { onSockets, type Opened } from "./option-sweeps.ts";
-import { suiteEntry, sweepTarget, type SweepCase } from "./sweep-cases.ts";
+import { sweepTarget, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 import { tick, until, waitAtMost } from "./until.ts";
 
 /** The time in ms in which a client opens a session or gets a reply. */
 const OPEN_MS = 4_000;
-
-/** The parts of `@apollo/client` that the cases use. */
-interface Apollo {
-  readonly ApolloClient: new (options: object) => { query(options: object): Promise<unknown> };
-  readonly InMemoryCache: new () => object;
-  readonly HttpLink: new (options: object) => object;
-  readonly gql: (text: string) => object;
-}
 
 /** This function makes `call` on a peer with the reply `reply`, and reads the requests with `read`. */
 async function requestsOf(reply: PeerReply | ((request: RecordedRequest) => PeerReply), call: (origin: string) => Promise<unknown>, read: (requests: readonly RecordedRequest[]) => readonly string[]): Promise<readonly string[]> {
@@ -55,7 +46,7 @@ const GRAPHQL = jsonReply({ data: { a: 1 } });
 
 /** This function sends one query of Apollo Client with the headers `headers`. */
 function apolloQuery(uri: string, headers?: Readonly<Record<string, string>>): Promise<unknown> {
-  const { ApolloClient, HttpLink, InMemoryCache, gql } = createRequire(suiteEntry)("@apollo/client") as Apollo;
+  const { ApolloClient, HttpLink, InMemoryCache, gql } = loadApollo();
   return new ApolloClient({ cache: new InMemoryCache(), link: new HttpLink({ uri, ...(headers === undefined ? {} : { headers }) }) }).query({ query: gql(QUERY), fetchPolicy: "no-cache" });
 }
 

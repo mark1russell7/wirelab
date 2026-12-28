@@ -4,9 +4,7 @@
  * module makes the value targets from them.
  */
 import { createRequire } from "node:module";
-import { dirname } from "node:path";
 import { outcomeOf } from "../outcome.ts";
-import { PHOENIX } from "./phoenix.ts";
 import { readManifest, rigPackageDir } from "./strict-layouts.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
@@ -18,8 +16,6 @@ export const suiteEntry: string = createRequire(import.meta.url).resolve("@wirel
 
 /** This function gives the version of the package `name` that a sweep runs. */
 export function sweptVersion(name: string): string {
-  if (name === PHOENIX.package) return PHOENIX.version;
-  if (name === "@apollo/client") return readManifest(dirname(createRequire(suiteEntry).resolve("@apollo/client/package.json"))).version;
   return readManifest(rigPackageDir(name)).version;
 }
 

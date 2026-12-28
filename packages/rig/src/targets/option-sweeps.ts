@@ -40,10 +40,10 @@ import { ENGINE_OPEN, supabasePhoenix } from "./adapter-json-ws.ts";
 import { startGrpcPeer } from "./adapter-length-prefixed.ts";
 import { envelope, stringValue, unaryClient } from "./connect-web.ts";
 import { withPushes } from "./frame-sweeps.ts";
-import { fieldValues, httpCallers, jsonReply, oneSpan, QUERY, startRecorder, type PeerReply, type RecordedRequest } from "./http-callers.ts";
+import { fieldValues, httpCallers, jsonReply, loadApollo, oneSpan, QUERY, startRecorder, type PeerReply, type RecordedRequest } from "./http-callers.ts";
 import { unaryMethod } from "./protobuf-ts-grpcweb.ts";
 import { Pusher } from "./memory-pusher.ts";
-import { jsonText, suiteEntry, sweepTarget, type SweepCase } from "./sweep-cases.ts";
+import { jsonText, sweepTarget, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { until, waitAtMost } from "./until.ts";
@@ -131,14 +131,6 @@ const plainControl = (call: () => Promise<readonly string[]>, plain: string): Sw
 /** This function gives the target of one case and of its control. */
 const target = (name: string, one: SweepCase, ...more: readonly SweepCase[]): ValueTarget => sweepTarget(name, "call-options", [plainControl(one.call as () => Promise<readonly string[]>, one.expected[0] ?? ""), one, ...more]);
 
-/** The parts of `@apollo/client` that the case uses. */
-interface Apollo {
-  readonly ApolloClient: new (options: object) => { query(options: object): Promise<unknown> };
-  readonly InMemoryCache: new () => object;
-  readonly HttpLink: new (options: object) => object;
-  readonly gql: (text: string) => object;
-}
-
 /** This function makes an S3 client on `endpoint`. */
 export const s3Client = (endpoint: string): S3Client => new S3Client({ endpoint, forcePathStyle: true, region: "us-east-1", maxAttempts: 1, credentials: { accessKeyId: "id", secretAccessKey: "secret" } });
 
@@ -147,7 +139,7 @@ const httpTargets: readonly ValueTarget[] = [
   target(
     "@apollo/client",
     header("@apollo/client", (uri) => {
-      const { ApolloClient, HttpLink, InMemoryCache, gql } = createRequire(suiteEntry)("@apollo/client") as Apollo;
+      const { ApolloClient, HttpLink, InMemoryCache, gql } = loadApollo();
       const client = new ApolloClient({ cache: new InMemoryCache(), link: new HttpLink({ uri }) });
       return (option) => client.query({ query: gql(QUERY), fetchPolicy: "no-cache", ...(option ? { context: { headers: headersOf(true) } } : {}) });
     }),

@@ -4,18 +4,14 @@
  * then it imports the main entry. The targets examine only the load. A call of a client can still read the global.
  */
 import { execFile } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { outcomeOf } from "../outcome.ts";
 import { CLIENTS } from "./entry-layouts.ts";
-import { readManifest, rigPackageDir } from "./strict-layouts.ts";
+import { ownerDir, readManifest, rigPackageDir } from "./strict-layouts.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
 /** The time limit of each case, in milliseconds. */
 const LIMIT_MS = 30_000;
-
-/** The folder of the rig. The process of a case starts there, so it finds each package that the rig installs. */
-const RIG_FOLDER = fileURLToPath(new URL("../../", import.meta.url));
 
 /** This function starts a file with its arguments and no shell, and gives its output. */
 const run = promisify(execFile);
@@ -47,9 +43,12 @@ import(specifier).then(
 );
 `;
 
-/** This function imports `specifier` in a new process with the global `absent` removed, and gives the result of the load. */
+/**
+ * This function imports `specifier` in a new process with the global `absent` removed, and gives the result of the load.
+ * The process starts in the folder of the package that installs `specifier`, so it finds the package.
+ */
 export async function loadWithout(specifier: string, absent?: string): Promise<readonly string[]> {
-  const done = await run(process.execPath, ["-e", LOAD_SCRIPT, specifier, ...(absent === undefined ? [] : [absent])], { cwd: RIG_FOLDER, timeout: LIMIT_MS, encoding: "utf8" });
+  const done = await run(process.execPath, ["-e", LOAD_SCRIPT, specifier, ...(absent === undefined ? [] : [absent])], { cwd: ownerDir(specifier), timeout: LIMIT_MS, encoding: "utf8" });
   return [JSON.parse(done.stdout.slice(done.stdout.lastIndexOf("\n") + 1)) as string];
 }
 

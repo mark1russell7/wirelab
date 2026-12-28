@@ -91,9 +91,18 @@ function layoutPackages(manager: Manager, rootDir: string): Map<string, string> 
   return packages;
 }
 
+/** The clients that the rig does not install by its own name, each with the package of the rig that installs it. */
+const OWNERS: Readonly<Record<string, string>> = { "@apollo/client": "@wirelab/suite-graphql-http", "@supabase/phoenix": "@supabase/realtime-js" };
+
+/** This function gives the folder from which an import finds the package `name`: the rig, or the package that installs it. */
+export function ownerDir(name: string): string {
+  const owner = OWNERS[name];
+  return owner === undefined ? RIG_DIR : packageDir(owner, RIG_DIR);
+}
+
 /** This function gives the folder of the package `name` of the rig. */
 export function rigPackageDir(name: string): string {
-  return packageDir(name, RIG_DIR);
+  return packageDir(name, ownerDir(name));
 }
 
 /** This function gives the names of the packages that the layout `manager` links beside the package `name` of the rig. */

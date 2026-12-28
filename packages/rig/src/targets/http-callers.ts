@@ -167,12 +167,15 @@ const GRAPHQL = jsonReply({ data: { a: 1 } });
 export const QUERY = "query Q($v: V) { a(v: $v) }";
 
 /** The parts of `@apollo/client` that the caller uses. The package is a dependency of the GraphQL suite. */
-interface Apollo {
+export interface Apollo {
   readonly ApolloClient: new (options: object) => { query(options: object): Promise<{ readonly data?: unknown }>; stop(): void };
   readonly InMemoryCache: new () => object;
   readonly HttpLink: new (options: object) => object;
   readonly gql: (text: string) => object;
 }
+
+/** This function loads `@apollo/client` from the GraphQL suite, which installs it. */
+export const loadApollo = (): Apollo => createRequire(suiteEntry)("@apollo/client") as Apollo;
 
 /** This function gives the fields of `fields` that are not undefined. Thus a missing input is a missing key. */
 const given = (fields: Readonly<Record<string, unknown>>): object => Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
@@ -255,7 +258,7 @@ export const httpCallers: readonly HttpCaller[] = [
     path: (base) => base,
     reply: GRAPHQL,
     call: async ({ base, headers, variables, signal, fetch: fetchFn }) => {
-      const { ApolloClient, HttpLink, InMemoryCache, gql } = createRequire(suiteEntry)("@apollo/client") as Apollo;
+      const { ApolloClient, HttpLink, InMemoryCache, gql } = loadApollo();
       const client = new ApolloClient({ cache: new InMemoryCache(), link: new HttpLink(given({ uri: base, headers, fetch: fetchFn })) });
       try {
         const reply = await client.query({ query: gql(QUERY), variables, fetchPolicy: "no-cache", context: signal === undefined ? {} : { fetchOptions: { signal } } });

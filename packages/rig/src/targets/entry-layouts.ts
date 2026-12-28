@@ -105,8 +105,9 @@ function entryCase(dir: string, manager: Manager, entry: EntrySet): ValueCase {
   };
 }
 
-/** The clients of the rig with a target of the entries and a target of the load (`load-globals.ts`). Each one is a dependency of the rig, by its own name. */
+/** The clients of the rig with a target of the entries and a target of the load (`load-globals.ts`). Each one is a dependency of the rig, or of a package of the rig. */
 export const CLIENTS: readonly string[] = [
+  "@apollo/client",
   "@aws-amplify/api-graphql",
   "@aws-sdk/client-s3",
   "@bufbuild/protobuf",
@@ -118,6 +119,7 @@ export const CLIENTS: readonly string[] = [
   "@opentelemetry/exporter-trace-otlp-proto",
   "@protobuf-ts/grpcweb-transport",
   "@stomp/stompjs",
+  "@supabase/phoenix",
   "@supabase/postgrest-js",
   "@supabase/realtime-js",
   "@urql/core",
