@@ -34,6 +34,7 @@ const KNOWN: Readonly<Record<string, { readonly finding: string; readonly error:
   "tus-js-client/declarations | a browser project with only the declared type packages": { finding: "F0269", error: "TS2591" },
   "msgpackr/declarations | a browser project with only the declared type packages": { finding: "F0270", error: "TS2591" },
   "@aws-sdk/client-s3/declarations | a browser project with only the declared type packages": { finding: "F0271", error: "TS2591" },
+  "@apollo/client/declarations | a project of Node.js with the types of Node.js": { finding: "F0309", error: "TS2835" },
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */

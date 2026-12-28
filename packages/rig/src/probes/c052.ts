@@ -46,4 +46,5 @@ export const KNOWN: Readonly<Record<string, string>> = {
   "pusher-js/input | options object | new Pusher | a frozen input": "F0274",
   "socket.io-client/input | options object | io | the shape of the input": "F0275",
   "socket.io-client/input | options object | io | a frozen input": "F0275",
+  "websocket/input | options object | new w3cwebsocket | the shape of the input": "F0308",
 };

@@ -1608,5 +1608,185 @@
     "finding": "F0287",
     "class": "C004",
     "role": "primary"
+  },
+  {
+    "finding": "F0288",
+    "class": "C017",
+    "role": "primary"
+  },
+  {
+    "finding": "F0289",
+    "class": "C017",
+    "role": "primary"
+  },
+  {
+    "finding": "F0290",
+    "class": "C017",
+    "role": "primary"
+  },
+  {
+    "finding": "F0291",
+    "class": "C017",
+    "role": "primary"
+  },
+  {
+    "finding": "F0292",
+    "class": "C016",
+    "role": "primary"
+  },
+  {
+    "finding": "F0293",
+    "class": "C046",
+    "role": "primary"
+  },
+  {
+    "finding": "F0294",
+    "class": "C046",
+    "role": "primary"
+  },
+  {
+    "finding": "F0295",
+    "class": "C046",
+    "role": "primary"
+  },
+  {
+    "finding": "F0296",
+    "class": "C046",
+    "role": "primary"
+  },
+  {
+    "finding": "F0297",
+    "class": "C003",
+    "role": "primary"
+  },
+  {
+    "finding": "F0298",
+    "class": "C003",
+    "role": "primary"
+  },
+  {
+    "finding": "F0299",
+    "class": "C004",
+    "role": "primary"
+  },
+  {
+    "finding": "F0300",
+    "class": "C014",
+    "role": "primary"
+  },
+  {
+    "finding": "F0301",
+    "class": "C014",
+    "role": "primary"
+  },
+  {
+    "finding": "F0302",
+    "class": "C014",
+    "role": "primary"
+  },
+  {
+    "finding": "F0303",
+    "class": "C033",
+    "role": "primary"
+  },
+  {
+    "finding": "F0304",
+    "class": "C033",
+    "role": "primary"
+  },
+  {
+    "finding": "F0305",
+    "class": "C037",
+    "role": "primary"
+  },
+  {
+    "finding": "F0306",
+    "class": "C037",
+    "role": "primary"
+  },
+  {
+    "finding": "F0306",
+    "class": "C048",
+    "role": "secondary"
+  },
+  {
+    "finding": "F0307",
+    "class": "C043",
+    "role": "primary"
+  },
+  {
+    "finding": "F0308",
+    "class": "C052",
+    "role": "primary"
+  },
+  {
+    "finding": "F0309",
+    "class": "C054",
+    "role": "primary"
+  },
+  {
+    "finding": "F0310",
+    "class": "C047",
+    "role": "primary"
+  },
+  {
+    "finding": "F0311",
+    "class": "C007",
+    "role": "primary"
+  },
+  {
+    "finding": "F0312",
+    "class": "C039",
+    "role": "primary"
+  },
+  {
+    "finding": "F0313",
+    "class": "C025",
+    "role": "primary"
+  },
+  {
+    "finding": "F0314",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0315",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0316",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0317",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0318",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0319",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0320",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0321",
+    "class": "C010",
+    "role": "primary"
+  },
+  {
+    "finding": "F0322",
+    "class": "C010",
+    "role": "primary"
   }
 ]

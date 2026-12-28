@@ -2652,7 +2652,7 @@
     "found": "2026-12-23",
     "kind": "correctness",
     "title": "The names of the gRPC-Web trailer frame are case-sensitive, so a trailer Grpc-Status: 5 gives a stream with no error",
-    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The gRPC-Web protocol writes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1). The names of the response headers have no such fault, because fetch gives them in lower case."
+    "note": "The C041 probe finds it. parseTrailer() keeps the case of each name, and the status is read from grpc-status only. A server that writes Grpc-Status gives a server-streaming call the status OK, and the names stay in the trailers of the call. A unary call with no message gives DATA_LOSS in place of the status. A custom trailer such as X-Trailer keeps its case also, so a read of x-trailer gives undefined. The document PROTOCOL-WEB.md of gRPC tells a server to write these names in lower case, so the server breaks the protocol first. The same document encodes the trailers as a block of HTTP/1 header fields, whose names are case-insensitive (RFC 9110, section 5.1), and the Connect conformance suite asks each client to read them. The harm is that an error reads as a success. The names of the response headers have no such fault, because fetch gives them in lower case."
   },
   {
     "id": "F0266",
@@ -2873,5 +2873,355 @@
     "kind": "resource",
     "title": "A join before the socket opens keeps its timeout timer after disconnect()",
     "note": "The sweep of C004 over the socket clients found it. The package is a fork of phoenix, and it has the fault of F0286 in its own copy of the class Push. A join starts the timer of its push also when the socket is not open. disconnect() stops the reconnect and the heartbeat, but it does not stop the timer of the join. With the default timeout, the timer keeps a Node.js process alive for 10 s. A search upstream on 2026-12-25 found no issue. The severity is low."
+  },
+  {
+    "id": "F0288",
+    "package": "dns-packet",
+    "version": "5.6.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "decode() of a message that ends inside a TXT record gives a shorter text with no error",
+    "note": "The sweep of C017 over the codecs found it. The decoder of a TXT record reads the length of the record and slices the buffer to that end. A slice stops at the end of the buffer, so a cut answer gives a shorter text or an empty text. decode() throws for a cut in the header of the record. Over TCP, streamDecode() gives null for a short message, so only a caller of decode() gets the shorter text. The severity is low."
+  },
+  {
+    "id": "F0289",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A response body that ends inside the trailer frame reads as a success",
+    "note": "The sweep of C017 over the framed replies found it. A gRPC-web body ends with a trailer frame: 5 bytes of prefix, and then the fields. When the body ends after the prefix and inside the fields, the call resolves with its message and the status OK. That occurs at 13 of the 20 cuts of the frame. F0244 is a body with no status in a whole trailer frame. This fault is a frame that is shorter than its prefix tells. The severity is medium."
+  },
+  {
+    "id": "F0290",
+    "package": "phoenix",
+    "version": "1.8.17",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A binary broadcast that is shorter than its header tells gives a shorter topic and event with no error",
+    "note": "The sweep of C017 over the framed replies found it. The header of a binary broadcast has the lengths of the topic and of the event. Serializer.decode slices the buffer by these lengths and does not compare them with the size of the message. So a cut message gives a shorter topic or event, and an empty payload. A WebSocket message comes whole, so only a wrong peer or a proxy gives such a message. The severity is low."
+  },
+  {
+    "id": "F0291",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A binary broadcast that is shorter than its header tells gives a shorter topic and event with no error",
+    "note": "The sweep of C017 over the framed replies found it. The package is a fork of phoenix, and it has the fault of F0290 in its own copy of the serializer. The decoder slices the buffer by the lengths of the header and does not compare them with the size of the message. The severity is low."
+  },
+  {
+    "id": "F0292",
+    "package": "ws",
+    "version": "8.23.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A message that comes after close() still goes to the listeners",
+    "note": "The sweep of C016 over the session clients found it. A listener of message gets each message that the peer sends between the call of close() and the close frame of the peer. The class WebSocket of the WHATWG gives no message event after close(), because its state is no longer OPEN. An app that frees its state after close() gets a late message. The severity is low."
+  },
+  {
+    "id": "F0293",
+    "package": "@microsoft/signalr",
+    "version": "11.0.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "stop() waits for a start() whose WebSocket handshake never ends",
+    "note": "The sweep of C046 over the session clients found it. stop() in the state Connecting waits for the end of start(). The transport gives no limit to the handshake of the WebSocket. So a peer that accepts the TCP connection and gives no reply keeps the connection open after stop(), and the promise of stop() stays pending. The severity is medium."
+  },
+  {
+    "id": "F0294",
+    "package": "graphql-ws",
+    "version": "6.4.3",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "dispose() does not end a connection whose handshake never ends",
+    "note": "The sweep of C046 over the session clients found it. dispose() waits for the promise of the connection, and that promise settles only when the socket opens or closes. A peer that accepts the TCP connection and gives no reply thus keeps the socket open after dispose(). The severity is medium."
+  },
+  {
+    "id": "F0295",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "resource",
+    "title": "close() in the state CONNECTING does not end the TCP connection",
+    "note": "The sweep of C046 over the session clients found it. close() of W3CWebSocket while the handshake runs gives the close event at once, and it closes the connection only after the handshake ends. It does not abort the request, and the client has a method abort() for that. So a peer that gives no reply keeps the TCP connection open after the close event. The severity is medium."
+  },
+  {
+    "id": "F0296",
+    "package": "aws-amplify",
+    "version": "6.22.2",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "resource",
+    "title": "The end of the last subscription does not close a real-time socket whose handshake stalls",
+    "note": "The sweep of C046 over the session clients found it. The end of a subscription waits until its subscription is connected, and only then starts the close of the socket. While the peer does not answer the handshake, that wait does not end, so the socket stays. The test uses @aws-amplify/api-graphql 4.10.2. The severity is low."
+  },
+  {
+    "id": "F0297",
+    "package": "pusher-js",
+    "version": "8.6.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception of a custom channel authorizer gives no error at all",
+    "note": "The sweep of C003 over the functions of the app found it. A subscription to a private channel calls the authorizer of the app. When the authorizer throws, the channel gives no pusher:subscription_error, and the exception does not reach the app. The subscription stays pending. The severity is medium."
+  },
+  {
+    "id": "F0298",
+    "package": "sockjs-client",
+    "version": "1.6.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception of the option sessionId becomes the close reason \"All transports failed\"",
+    "note": "The sweep of C003 over the functions of the app found it. The option sessionId can be a function of the app. The client calls it in the constructor of each transport. When it throws, the client catches the exception and tries the next transport. After the last one, the close event has the code 2000 and the reason \"All transports failed\", with no text of the exception. The severity is low."
+  },
+  {
+    "id": "F0299",
+    "package": "aws-amplify",
+    "version": "6.22.2",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "resource",
+    "title": "The timer of 15 s for connection_ack stays after the ack and after the close of the socket",
+    "note": "The sweep of C004 over the session clients found it. The provider starts a timer of 15 s with the handshake and never clears it. After the last subscription ends and the socket closes, the timer keeps a process of Node.js alive. The test uses @aws-amplify/api-graphql 4.10.2. Its release 4.10.3 clears the timer. The severity is low."
+  },
+  {
+    "id": "F0300",
+    "package": "ws",
+    "version": "8.23.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "A connection that the peer cuts gives close 1006 with no error event",
+    "note": "The sweep of C014 over the WebSocket classes found it. When the TCP connection ends with no close frame, the WebSocket of Node.js gives an error event and then the close event 1006, as the WHATWG text tells for a connection that fails. The package gives only the close event. An app that reads onerror for a lost connection sees no failure. The severity is low."
+  },
+  {
+    "id": "F0301",
+    "package": "faye-websocket",
+    "version": "0.11.4",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "The close event has no field wasClean, and its code is 1000 where the frame has no code",
+    "note": "The sweep of C014 over the WebSocket classes found it. The class Client differs from the WebSocket of Node.js in five cases. Its close event never has the field wasClean. A close frame with no code gives 1000, and the native class gives 1005. close() while the socket connects gives 1000 with no error event, and the native class gives an error and 1006. A cut connection gives no error event. The severity is low."
+  },
+  {
+    "id": "F0302",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "W3CWebSocket reports a clean close of the peer as a dropped connection",
+    "note": "The sweep of C014 over the WebSocket classes found it. A close frame of the peer with no code gives the close event 1006 with the reason \"Connection dropped by remote peer.\", and the native class gives a clean 1005. A close frame with the code 4000 gives wasClean false. A close with 1000 has a reason text that no peer sent. A cut connection gives no error event. The severity is medium, because an app that connects again after an unclean close does it for each normal close."
+  },
+  {
+    "id": "F0303",
+    "package": "apache-arrow",
+    "version": "21.2.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "tableFromIPC(fetch(url)) reads a failed reply as an empty table, with no error",
+    "note": "The sweep of C033 over the failed replies found it. The reader accepts the Response of fetch and reads only its body. A reply 404 with no body, and a reply 500 with a short body, give a table of 0 rows. The app cannot tell a failure from an empty table. The severity is medium."
+  },
+  {
+    "id": "F0304",
+    "package": "@supabase/realtime-js",
+    "version": "2.119.2",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A join reply with the status error and a null response throws out of the message handler",
+    "note": "The sweep of C033 over the failed replies found it. The handler of the join error calls Object.values() on the response. For null, that call throws a TypeError in the message handler of the socket. The callback of subscribe() gets no CHANNEL_ERROR, so the app waits. The values false, 0 and an empty text give CHANNEL_ERROR. The severity is low."
+  },
+  {
+    "id": "F0305",
+    "package": "@bufbuild/protobuf",
+    "version": "2.17.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "The bytes default of a field loses an escaped quote, and a hex escape in upper case is refused",
+    "note": "The sweep of C037 over the codecs found it. protoc writes the default of a bytes field into the descriptor with C escapes. The function unescapeBytesDefaultValue drops the escapes of the single quote and of the double quote, so it's gives its. A hex escape of a byte, for example \\xFF, gives an error, because the function reads the letter x as a part of the number. The severity is low."
+  },
+  {
+    "id": "F0306",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A user name with an encoded colon in the URL loses each part after the colon",
+    "note": "The sweep of C037 over the URL forms found it. The client decodes the user information of the URL and then splits it at the first colon. So the user name a%40b%3Ac gives a@b, and the rest goes to the password. The URL standard splits at the first colon that is not encoded, and then decodes each part. The broker refuses the connection, or it accepts a different user. The severity is low."
+  },
+  {
+    "id": "F0307",
+    "package": "dns-packet",
+    "version": "5.6.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An OPT record with udpPayloadSize 0 is sent with 4096",
+    "note": "The sweep of C043 over the options of the codecs found it. The encoder writes the value 4096 when the field udpPayloadSize is falsy, so an explicit 0 becomes 4096. RFC 6891 tells a receiver to read each value below 512 as 512, so 0 is a legal value of the wire. The severity is low."
+  },
+  {
+    "id": "F0308",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "w3cwebsocket writes into the client configuration of the app and deletes its tlsOptions",
+    "note": "The sweep of C052 over the inputs of the clients found it. The constructor sets assembleFragments in the object clientConfig of the app. The class WebSocketClient then deletes the field tlsOptions from the same object. So a second client from one configuration object connects with no TLS options, for example with no custom certificate authority. The severity is medium."
+  },
+  {
+    "id": "F0309",
+    "package": "@apollo/client",
+    "version": "4.3.8",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "types",
+    "title": "A project of Node.js with nodenext and no skipLibCheck does not compile",
+    "note": "The sweep of C054 over the declarations of the clients found it. The declarations of the client import @wry/caches 1.0.1. Its files strong.d.ts and weak.d.ts import \"./common\" with no extension, and the module resolution nodenext refuses that (TS2835). With skipLibCheck, the project compiles. The severity is low."
+  },
+  {
+    "id": "F0310",
+    "package": "apache-arrow",
+    "version": "21.2.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "tableFromIPC reads only one chunk of each batch of chunks from a Node.js stream in object mode",
+    "note": "The sweep of C047 over the call paths found it. The adapter fromNodeStream calls read() one time for each readable event. A stream in object mode, for example Readable.from(generator), gives one chunk for each read(), and one event covers more chunks. So the adapter drops the rest. The table has 0 rows with no error, or the reader reports that it expected more metadata bytes. A stream in byte mode gives the right table. The severity is high, because rows are lost with no error."
+  },
+  {
+    "id": "F0311",
+    "package": "apache-arrow",
+    "version": "21.2.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "tableFromIPC of a Node.js stream that is destroyed with no error never settles",
+    "note": "The sweep of C007 over the source streams found it. The adapter fromNodeStream listens for the events end, error and readable, and not for close. A stream that ends by destroy() with no error gives only close. So the promise of the table stays pending. The severity is medium."
+  },
+  {
+    "id": "F0312",
+    "package": "@protobuf-ts/grpcweb-transport",
+    "version": "2.11.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "A reply with the content type Application/Grpc-Web+Proto gives the error unexpected response content type",
+    "note": "The sweep of C039 over the spec forms found it. parseFormat() of grpc-web-format.ts compares the media type with a case-sensitive switch. RFC 9110, section 8.3.1, makes the type and the subtype case-insensitive. So a valid reply gives an RpcError with the code INTERNAL, and the message is lost. A search upstream on 2026-12-28 found no issue. The severity is low, because most servers write the type in lower case."
+  },
+  {
+    "id": "F0313",
+    "package": "protobufjs",
+    "version": "8.8.1",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "verify accepts an integer outside the range of its 32-bit field, and encode writes a different number",
+    "note": "The sweep of C025 over the codecs found it. The README tells that verify checks whether an object can be encoded as it is. For the five 32-bit integer types, verifier.js examines only util.isInteger. So 2^31 in an int32 has no problem, and encode writes -2147483648. The value 2^32+1 in a uint32 becomes 1. The rule of a map key has the same gap. @bufbuild/protobuf refuses the two values. A search upstream on 2026-12-28 found no issue. The severity is medium."
+  },
+  {
+    "id": "F0314",
+    "package": "phoenix",
+    "version": "1.8.17",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one binding of a channel event stops the bindings after it",
+    "note": "The sweep of C010 found it. Channel.trigger starts the bindings in one loop with no try/catch. The exception becomes an uncaught exception, and the binding after it misses the message. The next message comes. The documentation gives no rule for this case, and the DOM starts each other listener. 1.8.19 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0315",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one binding of a channel event stops the bindings after it, also in @supabase/realtime-js",
+    "note": "The sweep of C010 found it. The client is a fork of the client of phoenix, and it has the same loop with no try/catch. @supabase/realtime-js 2.119.2 uses it for the dispatch of its channels. So a broadcast callback that throws stops the next broadcast callback. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0316",
+    "package": "websocket",
+    "version": "1.0.35",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "w3cwebsocket: an exception in one message listener stops the listeners after it",
+    "note": "The sweep of C010 found it. The class gets dispatchEvent from yaeti 0.0.6, which starts each listener with no try/catch. The README names the W3C WebSocket API. The DOM reports the exception and starts the next listener. The repair is in yaeti. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0317",
+    "package": "graphql-ws",
+    "version": "6.4.3",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in the next() of one sink closes the socket with 4004 and ends each other subscription",
+    "note": "The sweep of C010 found it. onmessage has one try block for the parse of a message and for its delivery to the sink. The client uses the exception of the app as a bad response of the server. The code 4004 is a fatal code, so no retry comes, and the error() of each other sink gets the exception of the app. 6.5.0 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0318",
+    "package": "faye-websocket",
+    "version": "0.11.4",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "A message listener that throws kills the connection, but readyState stays 1 and no close event comes",
+    "note": "The sweep of C010 found it. dispatchEvent starts the listeners with no try/catch. The pipe() of Node.js 26 catches the exception and calls destroy(error) of the driver stream, which drops the error. So no uncaught exception occurs, no later message comes and send() gives false. 0.12.0 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0319",
+    "package": "ws",
+    "version": "8.23.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "conformance",
+    "title": "addEventListener: a message listener that throws stops the other listeners and each later message",
+    "note": "The sweep of C010 found it. callListener starts a listener with no try/catch. The exception goes up through the receiver, which then handles no more data, and readyState stays 1. The documentation tells that addEventListener emulates the EventTarget interface. engine.io-client 6.6.8 sets onmessage of ws, so one throw stops its messages too. With the native WebSocket, engine.io-client gets the next message. 8.23.4 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0320",
+    "package": "mqtt",
+    "version": "5.17.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "After an exception in a message listener, the client handles no more packets but stays connected",
+    "note": "The sweep of C010 found it. handlePublish emits the message with no try/catch inside the packet pump, so the callback of the stream never starts. client.connected stays true. The PINGRESP is lost too, and the client ends the connection with Keepalive timeout. The rule of an EventEmitter explains only the loss of the message for the next listener. 5.18.1 has the same code. Confidence medium. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0321",
+    "package": "viem",
+    "version": "2.58.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "webSocket(): an exception in one onData gives an error to each subscription and closes the socket",
+    "note": "The sweep of C010 found it. onMessage has one try block for JSON.parse and for the callback of the app. The client uses the exception as an error of the socket. The onError of each subscription gets it, and the client closes the socket. 2.58.15 has the same code. Confidence high. A search upstream on 2026-12-28 found no issue."
+  },
+  {
+    "id": "F0322",
+    "package": "pusher-js",
+    "version": "8.6.0",
+    "method": "probe",
+    "found": "2026-12-28",
+    "kind": "correctness",
+    "title": "An exception in one callback stops the callbacks after it, and on Node.js each later message",
+    "note": "The sweep of C010 found it. Dispatcher.emit starts the callbacks in one loop with no try/catch. The Node.js build contains faye-websocket, where the exception ends the stream of the socket. So no later message comes, no uncaught exception occurs and connection.state stays connected. Confidence medium. A search upstream on 2026-12-28 found no issue."
   }
 ]

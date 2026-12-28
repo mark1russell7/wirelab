@@ -206,7 +206,7 @@ To add a rung to a class:
 - The test `class-sweep.test.ts` makes the record again and compares it. Start it with `CLASS_SWEEP=update` to write the record.
 - `node src/cli.ts rig sweep list --state open --installed` lists the pairs that a new target can close with no new package.
 - `rig sweep list --state excluded` gives the reason of each pair. A test refuses a reason that covers no pair.
-- The test refuses an `open` pair on a package that the rig does not install.
+- The test refuses each `open` pair. Thus a new package, a new class or a new protocol needs a target or a reason for each of its pairs.
 
 W26-R129 gives C051 and C056 a target on each client that the rig installs by its own name:
 
@@ -222,10 +222,31 @@ W26-R130 gives twelve classes one case on each client of a table:
 
 - `src/targets/http-callers.ts` has one call of each HTTP client, and `src/targets/socket-callers.ts` has one session of each socket client. A new client needs one row.
 - `http-sweeps.ts`, `socket-sweeps.ts` and `falsy-codecs.ts` make the targets of each class from the tables. A comment gives the reason for each client that a sweep leaves out.
-- `src/probes/sweeps.ts` runs the targets in four lanes, and it has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
+- `src/probes/sweeps.ts` runs the targets in four lanes, and `src/probes/sweep-known.ts` has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
 - `describeSweep` declares the same tests for each sweep: the gate of the security classes, one control and one case for each target, the run and the arm.
 - The arms `connect-node-c003`, `signalr-c003`, `protobuf-ts-c003` and `graphql-http-c003` complete the proof of C003. The seven arms of C043 and the arm `arrow-js-c022` prove C043 and C022.
+- The arms `protobufjs-1525`, `graphql-http-162` and `protobuf-ts-c039` prove C039. The target of the third arm has its own list, `grpcWebFormTargets`, and `c039.test.ts` starts it (W26-R137).
+- The arms `msgpackr-242`, `hls-js-c025` and `protobufjs-c025` prove C025. `c025.test.ts` starts the sweep `field-range`, because an arm names a target of it (W26-R135).
 - Five arms prove C004, one for each package with a known finding of the class. Each patch is the public fix, on the source of the release.
+
+W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and it has the adapters of its cases. The file `cNNN.sweep.test.ts` of a class starts its sweeps:
+
+| File | What it examines | Classes |
+| --- | --- | --- |
+| `echo-sweeps.ts`, `form-sweeps.ts` | values, escapes and forms of a value that go through a client and come back | C024, C028, C031, C035, C037, C039 |
+| `codec-sweeps.ts`, `contract-sweeps.ts` | cuts, ranges and the contract of a codec | C017, C025, C053 |
+| `frame-sweeps.ts`, `source-sweeps.ts` | cut frames, regions, reserved values, limits and source streams | C003, C007, C017, C020, C023, C029, C030 |
+| `life-sweeps.ts`, `call-life-sweeps.ts`, `reconnect-sweeps.ts`, `retry-sweeps.ts` | the life of a session, a call, a reconnect and a retry | C004, C005, C006, C007, C010 to C014, C016, C045, C046 |
+| `amplify-realtime.ts` | the real-time provider of `aws-amplify`, in a worker | 14 classes of a session |
+| `status-sweeps.ts`, `header-sweeps.ts`, `option-sweeps.ts`, `falsy-sweeps.ts` | statuses, headers, URL values, credentials and options | C032, C033, C034, C040 to C043, C048, C049 |
+| `path-sweeps.ts`, `fallback-sweeps.ts` | the paths and the transports of one client, with the same call | C047 |
+| `app-functions.ts` | a function of the app that throws | C003, C009 |
+
+- The file of a sweep does not import the probe module of its class. Thus a change to a sweep starts no arm of the class.
+- A fail has a finding when the probe of its class is proven. The sweeps gave F0288 to F0311.
+- A fail of a class with no proven probe waits in a row of `docs/ROADMAP.md`. `SWEEP_WAITS` has the rows W26-R131 to W26-R140. When the class is proven, a test fails until each line has its finding.
+- `sweep-reasons.ts` gives the reason of each other pair. Where the published code can show a reason, a test reads that code.
+- The sweeps of the process rung run in `rig.yml`, and each sweep writes its own report into the artifact. `notes/rig-suite-matrix.patch` splits that job into three parts.
 
 ### The rung `container`
 
@@ -332,7 +353,7 @@ The container arm of C010 (W26-R112) starts a new target, `sockjs-client/listene
 - The value of a bad case depends on the pieces of the response. In one piece, the receiver gives the message 1 again at the end of the response.
 - In several pieces, a local run shows that the response does not end. The verdict is a fail in the two values.
 - `partysocket/handler-throws` and `@microsoft/signalr/onclose-throws` stay at the rung `process`. Their fault is in the dispatch of one complete event.
-- No arm of C010 exists.
+- The arms `partysocket-440`, `sockjs-client-c010` and `signalr-c010` prove C010 (W26-R133). The case of `partysocket` also runs in a worker, because the fix reports the exception as an uncaught exception.
 
 The container arm of C005 (W26-R113) reads the connections of the peer from a connection ledger of `@mark1russell7/rigor-testkit/http`.
 

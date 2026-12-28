@@ -142,10 +142,10 @@ describe("rig.sweep.list", () => {
   it("gives the pairs of a package and a class with their state, and the count of each state", async () => {
     const signalr = await rig<SweepList>(["rig", "sweep", "list"], { package: "@microsoft/signalr", class: "C056" });
     expect(signalr).toEqual({ counts: { fails: 1, passes: 0, open: 0, excluded: 0, waits: 0, held: 0 }, pairs: [{ package: "@microsoft/signalr", class: "C056", state: "fails", installed: true }] });
-    const open = await rig<SweepList>(["rig", "sweep", "list"], { state: "open", installed: true });
-    expect(open.pairs.length).toBe(open.counts.open);
-    expect(open.pairs.every((pair) => pair.state === "open" && pair.installed)).toBe(true);
-    expect(open.pairs.length).toBeGreaterThan(0);
+    const fails = await rig<SweepList>(["rig", "sweep", "list"], { state: "fails", installed: true });
+    expect(fails.pairs.length).toBe(fails.counts.fails);
+    expect(fails.pairs.every((pair) => pair.state === "fails" && pair.installed)).toBe(true);
+    expect(fails.pairs.length).toBeGreaterThan(0);
   });
 
   it("gives the reason of each pair that has no target because of a reason", async () => {
@@ -154,8 +154,9 @@ describe("rig.sweep.list", () => {
     const waits = await rig<SweepList>(["rig", "sweep", "list"], { state: "waits" });
     expect(waits.pairs.length).toBeGreaterThan(0);
     expect(waits.pairs.filter((pair) => pair.why === undefined)).toEqual([]);
-    const open = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "open" });
-    expect(open.pairs.filter((pair) => pair.why !== undefined)).toEqual([]);
+    const passes = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "passes" });
+    expect(passes.pairs.length).toBeGreaterThan(0);
+    expect(passes.pairs.filter((pair) => pair.why !== undefined)).toEqual([]);
   });
 
   it("refuses a state that the record does not have", async () => {

@@ -2,11 +2,13 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { grpcWebFormTargets } from "../targets/form-sweeps.ts";
 import { valueFormTargets } from "../targets/value-forms.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c039.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -14,6 +16,9 @@ const arm = currentArm(process.env);
 
 /** The runs on the releases. A run of an arm replaces a package of the workspace, so it starts only the probe of its class. */
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
+
+/** The targets of this probe that the arm of this run names. The arm of the sweep names no target of this list. */
+const armTargets = valueFormTargets.filter((one) => arm?.arm.targets.includes(one.id) === true);
 
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
 const knownFails = (of: readonly ValueTarget[] = valueFormTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
@@ -76,10 +81,9 @@ describe.runIf(rigEnabled)("C039 on each permitted value form", () => {
 
 });
 
-describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C039 on an arm", () => {
+describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID && armTargets.length > 0)("C039 on an arm", () => {
   it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
-    const armTargets = valueFormTargets.filter((one) => arm.arm.targets.includes(one.id));
     expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
     const results = await runProbe(armTargets);
     writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);
@@ -92,3 +96,6 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C039 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });
+
+// The sweep over the reply forms of gRPC-Web. sweep-known.ts has the finding of each case that fails.
+describeSweep(CLASS_ID, "grpc-web-form", grpcWebFormTargets);

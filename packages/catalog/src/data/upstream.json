@@ -2668,6 +2668,13 @@
     "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
+    "finding": "F0242",
+    "at": "2026-12-28T16:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/timostamm/protobuf-ts/pull/739",
+    "note": "An open pull request of another author, for the open issue #631. It adds an option that decodes the message, so the default does not change. This campaign adds no second issue."
+  },
+  {
     "finding": "F0243",
     "at": "2026-12-24T21:00:00Z",
     "state": "issue-open",
@@ -2828,7 +2835,7 @@
     "finding": "F0265",
     "at": "2026-12-24T21:00:00Z",
     "state": "report-waits",
-    "note": "No report is upstream. A person reads the finding and sends the report."
+    "note": "No report is upstream. The text of the report is in repros/@protobuf-ts/grpcweb-transport/F0265/issue.md. A person reads it and sends it."
   },
   {
     "finding": "F0266",
@@ -2962,5 +2969,216 @@
     "at": "2026-12-25T12:00:00Z",
     "state": "report-waits",
     "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0288",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0289",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0290",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0291",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0292",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0293",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0294",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0295",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0296",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0297",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0298",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0299",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The code of release 4.10.3 of @aws-amplify/api-graphql clears the timer at the ack and at each failure of the handshake. aws-amplify 6.22.3 uses it. The case of C004 on 4.10.2 fails, and the same case on 4.10.3 passes (the target aws-amplify-4.10.3/closed-timers)."
+  },
+  {
+    "finding": "F0300",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0301",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0302",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0303",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0304",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0305",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0306",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0307",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0308",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0309",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0310",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0311",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0312",
+    "at": "2026-12-28T17:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@protobuf-ts/grpcweb-transport/F0312/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0313",
+    "at": "2026-12-28T17:45:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/protobufjs/F0313/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0314",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/phoenix/F0314/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0315",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@supabase/phoenix/F0315/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0316",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/websocket/F0316/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0317",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/graphql-ws/F0317/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0318",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/faye-websocket/F0318/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0319",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/ws/F0319/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0320",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/mqtt/F0320/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0321",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/viem/F0321/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0322",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/pusher-js/F0322/issue.md. A person reads it and sends it."
   }
 ]

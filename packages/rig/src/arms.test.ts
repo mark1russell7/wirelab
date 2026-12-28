@@ -1,11 +1,13 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { ARMS, armProblems, armRunProblems } from "./arms.ts";
 import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";
 import { apacheArrowTarget } from "./targets/apache-arrow.ts";
 import { apacheArrowStateTarget } from "./targets/state-apache-arrow.ts";
 import { awsSdkS3Target } from "./targets/aws-sdk-s3.ts";
+import { callbackThrowTargets } from "./targets/callback-throws.ts";
 import { causeTargets } from "./targets/cause-targets.ts";
 import { inputWriteTargets } from "./targets/input-writes.ts";
 import { dnsPacketCodecTarget } from "./targets/codec-dns-packet.ts";
@@ -30,11 +32,14 @@ import { stompSessionTarget } from "./targets/stompjs-session.ts";
 import { terminalEventTargets } from "./targets/terminal-events.ts";
 import { transportPathTargets } from "./targets/transport-paths.ts";
 import { typeTargets } from "./targets/type-targets.ts";
+import { valueFormTargets } from "./targets/value-forms.ts";
 import { utf8DecoderTargets } from "./targets/utf8-decoders.ts";
 import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 import { falsyValueTargets } from "./targets/falsy-values.ts";
 import { apacheArrowEndiannessTarget } from "./targets/flag-apache-arrow.ts";
+import { fieldRangeTargets } from "./targets/codec-sweeps.ts";
+import { grpcWebFormTargets } from "./targets/form-sweeps.ts";
 import { headerCaseTargets, refusedCauseTargets } from "./targets/http-sweeps.ts";
 import { falsyMessageTargets } from "./targets/socket-sweeps.ts";
 
@@ -76,6 +81,10 @@ const ids = [
   ...falsyMessageTargets,
   ...refusedCauseTargets,
   ...headerCaseTargets,
+  ...valueFormTargets,
+  ...grpcWebFormTargets,
+  ...fieldRangeTargets,
+  ...callbackThrowTargets,
   apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 
@@ -83,6 +92,14 @@ describe("the arms", () => {
   it("name only targets of the rig, with full commits", () => {
     const patchExists = (path: string): boolean => existsSync(fileURLToPath(new URL(`../${path}`, import.meta.url)));
     expect(armProblems(ARMS, ids, patchExists)).toEqual([]);
+  });
+
+  // The arm shows one known fault of the class on the two versions. A finding with no published fix has no arm.
+  it("give each proven class at least one known fault with a run on its base version and a run on its fixed version", () => {
+    const withArm = new Set(ARMS.map((arm) => arm.class));
+    const proven = catalog.probes.filter((probe) => probe.state === "proven").map((probe) => probe.class);
+    expect(proven.length).toBeGreaterThan(0);
+    expect(proven.filter((id) => !withArm.has(id))).toEqual([]);
   });
 
   it("find each problem of a bad arm", () => {

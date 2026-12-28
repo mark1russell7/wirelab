@@ -1,10 +1,17 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { create } from "@bufbuild/protobuf";
+import { StringValueSchema } from "@bufbuild/protobuf/wkt";
+import { Metadata } from "@grpc/grpc-js";
+import { GrpcWebFetchTransport } from "@protobuf-ts/grpcweb-transport";
 import { catalog } from "@wirelab/catalog";
+import { Upload } from "tus-js-client";
 import { describe, expect, it } from "vitest";
 import { formatsOfPackage, sweepPairs, sweepRecord, sweepText, type SweepRecord, type SweepRun, type SweepTables } from "./class-sweep.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
-import { NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, type SweepReason } from "./sweep-reasons.ts";
+import { SWEEP_KNOWN, SWEEP_WAITS } from "./probes/sweep-known.ts";
+import { NO_CODEC_CLIENTS, NO_RECONNECT_CLIENTS, NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, TYPED_TEXT_CLIENTS, type SweepReason } from "./sweep-reasons.ts";
 import { UNTYPED_CLIENTS } from "./targets/declaration-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
 import { rigPackageDir } from "./targets/strict-layouts.ts";
@@ -72,7 +79,8 @@ async function runsOfRig(): Promise<SweepRun[]> {
   const runs: SweepRun[] = [];
   for (const { id } of catalog.classes) {
     const name = id.toLowerCase();
-    const targets = [...(files.includes(`${name}.test.ts`) ? await targetsOfTest(`${name}.test.ts`) : []), ...(await replyTargetsOf(`${name}.ts`))];
+    const tests = [`${name}.test.ts`, `${name}.sweep.test.ts`].filter((file) => files.includes(file));
+    const targets = [...(await Promise.all(tests.map(targetsOfTest))).flat(), ...(await replyTargetsOf(`${name}.ts`))];
     for (const target of targets) runs.push({ class: id, package: OWNER[target.package] ?? target.package, fails: failed.has(`${id} ${target.id}`) });
   }
   return runs;
@@ -107,6 +115,19 @@ describe("the record of the sweep", () => {
   });
 });
 
+describe("the known fails of the sweeps", () => {
+  it("name a finding, or a row of the roadmap that is not done and has a class", async () => {
+    const roadmap = (await readFile(new URL("../../../docs/ROADMAP.md", import.meta.url), "utf8")).split("\n");
+    for (const [row, classId] of Object.entries(SWEEP_WAITS)) {
+      const line = roadmap.find((one) => one.startsWith(`| ${row} |`)) ?? "";
+      expect(line, row).toContain(classId);
+      expect(line, row).toContain("| later |");
+    }
+    const names = new Set(Object.values(SWEEP_KNOWN).flatMap((lines) => Object.values(lines)));
+    expect([...names].filter((name) => !/^F\d{4}$/.test(name) && SWEEP_WAITS[name] === undefined)).toEqual([]);
+  });
+});
+
 describe("the reasons of the sweep", () => {
   /** The pairs of the record that have the state of a reason, with the facts that a reason reads. */
   const reasoned = async (): Promise<{ package: string; class: string; state: string; installed: boolean; protocols: string[] }[]> => {
@@ -117,9 +138,10 @@ describe("the reasons of the sweep", () => {
     }));
   };
 
-  it("leave no open pair on a package that the rig does not install", async () => {
+  it("leave no open pair, so a new package or a new class needs a result or a reason for each pair", async () => {
     const record = JSON.parse(await readFile(recordUrl, "utf8")) as SweepRecord;
-    expect(sweepPairs(record, { state: "open", installed: false })).toEqual([]);
+    expect(sweepPairs(record, { state: "open" }).map((pair) => `${pair.class} ${pair.package}`)).toEqual([]);
+    expect(record.counts.open).toBe(0);
   });
 
   it("each cover a pair for each of their classes, packages and protocols, so an old reason goes away", async () => {
@@ -140,14 +162,80 @@ describe("the reasons of the sweep", () => {
     expect(SWEEP_REASONS.find((one) => one.state === "excluded" && one.classes?.includes("C054") === true)?.packages).toEqual(UNTYPED_CLIENTS);
   });
 
+  /** Words of the published code that have a different meaning, and the files that can have them. Each entry has its reason. */
+  const OTHER_WORDS: Readonly<Record<string, { readonly files: RegExp; readonly words: RegExp }>> = {
+    // The class EventSource is a server. It tells a browser the wait before the next connection.
+    "faye-websocket": { files: /^lib\/faye\/eventsource\.js$/, words: /\b(?:_retry|DEFAULT_RETRY|retry)\b/g },
+    // The package has a runner of extensions, and it exports none that sends a request again.
+    "graphql-request": { files: /^build\/lib\/anyware\//, words: /\b(?:createRetryingExtension|retryingExtension|retrying|extensionRetry|retry)\b/g },
+    // The text of the error of a signer, which stays with its provider.
+    ethers: { files: /./, words: /cannot reconnect JsonRpcSigner/g },
+  };
+
+  /** This function removes the comments of `text`. A string on one line stays, so the text `"*\/*"` does not start a comment. */
+  const code = (text: string): string => text.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\\n])*`)|\/\*[\s\S]*?\*\/|(?<=^|[^:\\])\/\/.*$/gm, (_all, string: string | undefined) => string ?? "");
+
+  it("reads the code out of the comments, and a string with the mark of a comment stays", () => {
+    expect(code('a("*/*"); retry(); /* gone */ b("https://x"); // gone\nc(); /* gone\ngone */ d();')).toBe('a("*/*"); retry();  b("https://x"); \nc();  d();');
+  });
+
+  /** This function gives the files of the published code of a package that have a word of `words` out of a comment. */
+  const filesWith = async (name: string, words: RegExp): Promise<string[]> => {
+    const dir = rigPackageDir(name);
+    const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !/node_modules|\.min\./.test(file));
+    expect(files.length, name).toBeGreaterThan(0);
+    const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
+    const other = OTHER_WORDS[name];
+    const read = (one: { readonly file: string; readonly text: string }): string => (other?.files.test(one.file) === true ? code(one.text).replace(other.words, "") : code(one.text));
+    return texts.filter((one) => words.test(read(one))).map((one) => one.file);
+  };
+
   it("exclude the retry classes only for clients with no word of a retry in their code", async () => {
-    for (const name of NO_RETRY_CLIENTS) {
-      const dir = rigPackageDir(name);
-      const files = (await readdir(dir, { recursive: true })).filter((file) => /\.[cm]?js$/.test(file) && !file.includes("node_modules"));
-      expect(files.length, name).toBeGreaterThan(0);
-      const texts = await Promise.all(files.map(async (file) => ({ file, text: await readFile(join(dir, file), "utf8") })));
-      expect(texts.filter((one) => /retr(?:y|ies)|backoff|reconnect/i.test(one.text)).map((one) => one.file), name).toEqual([]);
-    }
+    for (const name of NO_RETRY_CLIENTS) expect(await filesWith(name, /retr(?:y|ies)|backoff|reconnect/i), name).toEqual([]);
+    expect((await filesWith("graphql-ws", /retr(?:y|ies)|backoff|reconnect/i)).length, "the check finds a retry").toBeGreaterThan(0);
+  });
+
+  it("exclude the replay of operations only for clients with no word of a reconnect in their code", async () => {
+    for (const name of NO_RECONNECT_CLIENTS) expect(await filesWith(name, /reconnect|resubscri/i), name).toEqual([]);
+  });
+
+  it("exclude the contract of a codec only for clients that export no codec", async () => {
+    const codecs = async (name: string): Promise<string[]> =>
+      Object.keys((await import(name)) as object).filter((one) => /encod|decod|codec|serializ|pars/i.test(one) && !/\$$|Type$|Error$/.test(one));
+    // The parser of `hls.js` reads the text of a playlist, so it has no offset of bytes.
+    for (const name of NO_CODEC_CLIENTS) expect((await codecs(name)).filter((one) => one !== "M3U8Parser"), name).toEqual([]);
+    expect(await codecs("@msgpack/msgpack"), "the check finds a codec").toContain("encode");
+  });
+
+  it("exclude the structured values only for clients whose types refuse them", async () => {
+    const value = { a: 1 };
+    const refused: Readonly<Record<string, unknown>> = {
+      // @ts-expect-error The key of an object is a string.
+      "@aws-sdk/client-s3": () => new GetObjectCommand({ Bucket: "a", Key: value }),
+      "@connectrpc/connect-node": [
+        // @ts-expect-error The generated type of a text field is a string.
+        () => create(StringValueSchema, { value }),
+        // @ts-expect-error The option headers takes the input of the class Headers, whose values are strings.
+        () => new Headers({ a: value }),
+      ],
+      "@connectrpc/connect-web": [
+        // @ts-expect-error The generated type of a text field is a string.
+        () => create(StringValueSchema, { value }),
+        // @ts-expect-error The option headers takes the input of the class Headers, whose values are strings.
+        () => new Headers({ a: value }),
+      ],
+      // @ts-expect-error A value of the metadata is a string or a buffer.
+      "@grpc/grpc-js": () => new Metadata().set("a", value),
+      // @ts-expect-error A value of the metadata is a string.
+      "@protobuf-ts/grpcweb-transport": () => new GrpcWebFetchTransport({ baseUrl: "a", meta: { a: value } }),
+      // @ts-expect-error A value of the metadata is a string.
+      "tus-js-client": () => new Upload(Buffer.from("a"), { metadata: { a: value } }),
+    };
+    // The rig has no types of the DOM, so the test reads the type of the option headers of Connect in its declarations.
+    const options = await readFile(join(rigPackageDir("@connectrpc/connect"), "dist/esm/call-options.d.ts"), "utf8");
+    expect(options).toMatch(/headers\?: HeadersInit;/);
+    // The type check refuses each line. The test holds that each client of the reason has one.
+    expect(Object.keys(refused)).toEqual(TYPED_TEXT_CLIENTS);
   });
 
   it("cover a pair by class, package, each protocol and install", () => {

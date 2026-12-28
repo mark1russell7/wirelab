@@ -1,0 +1,47 @@
+diff --git a/src/loader/level-key.ts b/src/loader/level-key.ts
+index 0302660..9155b6a 100644
+--- a/src/loader/level-key.ts
++++ b/src/loader/level-key.ts
+@@ -261,8 +261,9 @@ function getKeyIdFromPlayReadyKey(
+ 
+ function createInitializationVector(segmentNumber: number) {
+   const uint8View = new Uint8Array(16);
+-  for (let i = 12; i < 16; i++) {
+-    uint8View[i] = (segmentNumber >> (8 * (15 - i))) & 0xff;
+-  }
++  const view = new DataView(uint8View.buffer);
++  // A bitwise operator keeps only the low 32 bits of a number, so the two halves go in alone.
++  view.setUint32(8, Math.floor(segmentNumber / 0x100000000));
++  view.setUint32(12, segmentNumber);
+   return uint8View;
+ }
+diff --git a/src/loader/m3u8-parser.ts b/src/loader/m3u8-parser.ts
+index ea623af..34671b5 100644
+--- a/src/loader/m3u8-parser.ts
++++ b/src/loader/m3u8-parser.ts
+@@ -931,6 +931,16 @@ function findFragmentWithStartDate(
+   return null;
+ }
+ 
++// The IV is a 128-bit unsigned integer (RFC 8216, section 4.3.2.4), so a short value has zeros on the left.
++function padIv(iv: Uint8Array<ArrayBuffer> | null) {
++  if (!iv || iv.length >= 16) {
++    return iv;
++  }
++  const padded = new Uint8Array(16);
++  padded.set(iv, 16 - iv.length);
++  return padded;
++}
++
+ function parseKey(
+   keyTagAttributes: string,
+   baseurl: string,
+@@ -940,7 +950,7 @@ function parseKey(
+   const keyAttrs = new AttrList(keyTagAttributes, parsed);
+   const decryptmethod = keyAttrs.METHOD ?? '';
+   const decrypturi = keyAttrs.URI;
+-  const decryptiv = keyAttrs.hexadecimalInteger('IV');
++  const decryptiv = padIv(keyAttrs.hexadecimalInteger('IV'));
+   const decryptkeyformatversions = keyAttrs.KEYFORMATVERSIONS;
+   // From RFC: This attribute is OPTIONAL; its absence indicates an implicit value of "identity".
+   const decryptkeyformat = keyAttrs.KEYFORMAT ?? 'identity';

@@ -42,6 +42,7 @@ export function declaredTypes(manifest: TypedManifest): readonly string[] {
 /** This function gives the case of the client `name` in one kind of project. */
 function projectCase(name: string, detail: string, project: Pick<TypeCase, "resolution" | "types">, control = false): TypeCase {
   return {
+    link: name,
     fault: "needs a type package",
     ...(control ? { control: true } : {}),
     detail,
@@ -49,6 +50,12 @@ function projectCase(name: string, detail: string, project: Pick<TypeCase, "reso
     source: () => `import * as client from "${name}";\nexport const loaded: object = client;\n`,
   };
 }
+
+/**
+ * The clients whose declarations fail in a project of Node.js. `@apollo/client` 4.3.8 takes types of `@wry/caches` 1.0.1,
+ * and these declarations import `./common` with no extension. The control of such a client is the project with a bundler.
+ */
+export const NODE_FAULTS: readonly string[] = ["@apollo/client"];
 
 /** The targets of the declarations, in the order of the clients. The project of Node.js is the control. */
 export const declarationTargets: readonly TypeTarget[] = CLIENTS.filter((name) => !UNTYPED_CLIENTS.includes(name)).map((name) => {
@@ -58,8 +65,8 @@ export const declarationTargets: readonly TypeTarget[] = CLIENTS.filter((name) =
     package: name,
     version: manifest.version,
     cases: [
-      projectCase(name, "a project of Node.js with the types of Node.js", { resolution: "nodenext", types: ["node"] }, true),
-      projectCase(name, "a project with a bundler and the types of Node.js", { resolution: "bundler", types: ["node"] }),
+      projectCase(name, "a project of Node.js with the types of Node.js", { resolution: "nodenext", types: ["node"] }, !NODE_FAULTS.includes(name)),
+      projectCase(name, "a project with a bundler and the types of Node.js", { resolution: "bundler", types: ["node"] }, NODE_FAULTS.includes(name)),
       ...(hasBrowserBuild(manifest) ? [projectCase(name, "a browser project with only the declared type packages", { resolution: "bundler", types: declaredTypes(manifest) })] : []),
     ],
   };
