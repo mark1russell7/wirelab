@@ -26,8 +26,11 @@ const arm = currentArm(process.env);
 /** The targets of C014. Each peer listens on the route, also the peer of a `partysocket` case in a worker. */
 const targets = terminalEventTargets;
 
-/** The cell of the `partysocket` cases that call close() before the inner socket exists. These cases open no connection. */
-const NO_CONNECTION_CELL = "close() before the inner socket exists";
+/**
+ * The `partysocket` cases that call close() before the inner socket is open. The route does not count on a connection of
+ * these cases, because a close() can stop the inner socket before its TCP connection starts.
+ */
+const NO_CONNECTION: readonly string[] = ["close() before the inner socket exists | ", "close() while connecting | close() while the inner socket connects"];
 
 describe.runIf(route !== undefined && arm === undefined)("C014 at the rung container, on the terminal events of rxjs, partysocket and sockjs-client", () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
@@ -36,8 +39,8 @@ describe.runIf(route !== undefined && arm === undefined)("C014 at the rung conta
     writeReport(results, "c014-container");
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
-    // A close() before the inner socket exists opens no connection. Each other case opens one at least.
-    const calls = results.filter((one) => !one.detail.startsWith(`${NO_CONNECTION_CELL} | `)).length;
+    // A close() before the inner socket is open can open no connection. Each other case opens one at least.
+    const calls = results.filter((one) => !NO_CONNECTION.some((start) => one.detail.startsWith(start))).length;
     expect(calls).toBeLessThan(results.length);
     const added = await proxyCountsAfter(route, before, calls);
     expect(added.connections).toBeGreaterThanOrEqual(calls);

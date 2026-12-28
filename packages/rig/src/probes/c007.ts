@@ -54,12 +54,15 @@ export function settleCaseProblems(targets: readonly SettleTarget[]): string[] {
 export const KNOWN_SETTLE_FAILS: Readonly<Record<string, string>> = {
   "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops": "F0018",
   "socket.io-client/volatile | a volatile emitWithAck with no timeout while the client connects": "F0056",
-  "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum": "F0090",
+  "mqtt/unset-topic-alias | a QoS 1 publish with an empty topic and a Topic Alias that the client did not set": "F0090",
   "viem/subscribe | an IPC subscribe that the peer cuts": "F0157",
   "viem/subscribe | a WebSocket unsubscribe while the socket is closed": "F0153",
   "birpc/on-request | a call that the peer answers, through a hook that does not wait for next()": "F0187",
   "birpc/on-request | a call that the peer does not answer, through a hook that does not wait for next()": "F0187",
   "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK": "F0250",
+  "graphql-ws/app-functions | a subscription whose url function rejects": "F0264",
+  "graphql-ws/app-functions | a new subscription after the url function rejected one time": "F0264",
+  "connect-node/session | a request in the same task after abort() stopped the connect of the first request": "F0276",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */

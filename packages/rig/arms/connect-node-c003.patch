@@ -1,0 +1,44 @@
+diff --git a/packages/connect/src/protocol/run-call.ts b/packages/connect/src/protocol/run-call.ts
+index d0ab1f4..c0e9db2 100644
+--- a/packages/connect/src/protocol/run-call.ts
++++ b/packages/connect/src/protocol/run-call.ts
+@@ -243,6 +243,8 @@ function setupSignal(opt: {
+   signal?: AbortSignal;
+ }): [AbortSignal, (reason: unknown) => Promise<never>, () => void] {
+   const { signal, cleanup } = createDeadlineSignal(opt.timeoutMs);
++  const deadline =
++    opt.timeoutMs === undefined ? undefined : Date.now() + opt.timeoutMs;
+   const controller = createLinkedAbortController(opt.signal, signal);
+   return [
+     controller.signal,
+@@ -254,7 +256,7 @@ function setupSignal(opt: {
+             getAbortSignalReason(controller.signal),
+             Code.Canceled,
+           )
+-        : ConnectError.from(reason);
++        : afterDeadline(ConnectError.from(reason), deadline);
+       controller.abort(e);
+       cleanup();
+       return Promise.reject(e);
+@@ -265,3 +267,21 @@ function setupSignal(opt: {
+     },
+   ];
+ }
++
++/**
++ * At the deadline, a server resets the stream with CANCEL. That reset can come
++ * before the deadline timer of this client runs, but the deadline is over.
++ */
++function afterDeadline(error: ConnectError, deadline: number | undefined) {
++  return deadline !== undefined &&
++    error.code === Code.Canceled &&
++    Date.now() >= deadline
++    ? new ConnectError(
++        "the operation timed out",
++        Code.DeadlineExceeded,
++        undefined,
++        undefined,
++        error,
++      )
++    : error;
++}

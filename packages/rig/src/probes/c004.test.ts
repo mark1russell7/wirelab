@@ -2,6 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { drainTargets } from "../targets/drain-targets.ts";
+import { sessionTimerTargets } from "../targets/socket-sweeps.ts";
 import {
   DRAIN_MS,
   KNOWN_DRAIN_FAILS,
@@ -16,6 +17,7 @@ import {
   type DrainResult,
 } from "./c004.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
 const arm = currentArm(process.env);
@@ -97,3 +99,6 @@ describe.runIf(process.env["RIG"] === "1" && drainArm)("the drain probe of C004 
     expectKnown(results, ids, arm.kind === "base" ? knownFails(ids) : []);
   }, 300_000);
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep("C004", "session-timers", sessionTimerTargets, { lanes: 1 });

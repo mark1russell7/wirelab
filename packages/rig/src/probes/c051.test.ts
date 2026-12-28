@@ -2,6 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { LOAD_GLOBALS, loadGlobalTargets, LOADS, loadWithout } from "../targets/load-globals.ts";
 import { callValues, missingGlobalTargets, withoutGlobal } from "../targets/missing-globals.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c051.ts";
@@ -58,6 +59,22 @@ describe("C051: the targets and the gate", () => {
   });
 });
 
+describe("the load of each client with no optional global", () => {
+  it("uses only values of the catalog, and each target has a control and one case for each global", () => {
+    expect(valueCaseProblems(CLASS_ID, loadGlobalTargets)).toEqual([]);
+    const lines = valueLines(loadGlobalTargets);
+    expect(new Set(lines).size).toBe(lines.length);
+    for (const target of loadGlobalTargets) expect(target.cases.map((one) => one.control === true), target.id).toEqual([true, ...LOAD_GLOBALS.map(() => false)]);
+  });
+
+  it("gives the error of a module that reads an absent global, and the load of a module that does not", async () => {
+    const reads = "data:text/javascript,console.log('text of the module');export default WebSocket.name";
+    expect(await loadWithout(reads)).toEqual([LOADS]);
+    expect(await loadWithout(reads, "WebSocket")).toEqual(["ReferenceError: WebSocket is not defined"]);
+    expect(await loadWithout("data:text/javascript,export default typeof WebSocket", "WebSocket")).toEqual([LOADS]);
+  });
+});
+
 describe("the oracle of C051", () => {
   it("gives the value of a call, or the name and message of its error", () => {
     expect(callValues(() => "a subject")).toEqual(["returns", "a subject"]);
@@ -89,6 +106,13 @@ describe.runIf(rigEnabled)("C051 on each target with an optional global", () => 
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFails());
   });
+
+  it("loads each client with one optional global absent", async () => {
+    const results = await runProbe(loadGlobalTargets);
+    writeReport(results, "c051-load-globals");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(loadGlobalTargets));
+  }, 300_000);
 });
 
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C051 on an arm", () => {

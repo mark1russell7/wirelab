@@ -1,4 +1,4 @@
-// The conformance checks of the WebSocket transport `NodeWebSocket`, alone and in an upgrade from HTTP long-polling. The
+// The conformance checks of the default WebSocket transport, alone and in an upgrade from HTTP long-polling. The
 // title of each test starts with the id of its check in `src/index.ts`, and names the rules that it examines.
 import type { WebSocketStep } from "@mark1russell7/rigor-testkit/http";
 import { afterEach, describe, expect, it } from "vitest";
@@ -63,7 +63,7 @@ async function upgraded(s: Session, limitMs = 5_000): Promise<void> {
 }
 
 describe.runIf(suiteEnabled)("engine.io-client over WebSocket", () => {
-  describe("NodeWebSocket", () => {
+  describe(webSocketTransport.name, () => {
     it("ws-handshake: [EIO4-HS-1] the first request has EIO=4 and transport=websocket, and no sid", async () => {
       const s = await webSocketSession([]);
       await s.opened();

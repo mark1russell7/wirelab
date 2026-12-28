@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { Endianness } from "apache-arrow/fb/endianness";
 import { Schema as SchemaTable } from "apache-arrow/fb/schema";
 import { describe, expect, it } from "vitest";
-import { currentArm } from "../arms.ts";
+import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowEndiannessTarget, bigEndianIpc } from "../targets/flag-apache-arrow.ts";
 import type { ValueTarget } from "../targets/target.ts";
@@ -77,5 +77,18 @@ describe.runIf(rigEnabled)("C022 on each flag target", () => {
     writeReport(results, "c022-flags");
     expectSound(results);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
+  });
+});
+
+describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C022 on an arm", () => {
+  it("finds the fault again on the base commit, and the fix closes it, with no new fail", async () => {
+    if (arm === undefined) throw new Error("This run has no arm.");
+    const armTargets = targets.filter((one) => arm.arm.targets.includes(one.id));
+    expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
+    const results = await runProbe(armTargets);
+    writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(arm.kind === "base" ? knownFailLines(armTargets) : []);
+    expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });

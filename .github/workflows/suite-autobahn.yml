@@ -12,7 +12,7 @@ on:
       - .github/workflows/suite-autobahn.yml
   # A person starts a run: gh workflow run suite-autobahn.yml
   workflow_dispatch:
-  # Each week, so that a new release of a client in the range of package.json gets a run
+  # Each week, so that a change of the runner or of its Node.js version gets a run
   schedule:
     - cron: "20 6 * * 1"
 
@@ -65,12 +65,12 @@ jobs:
           echo "The fuzzing server does not accept connections on port 9001." >&2
           docker logs fuzzingserver >&2
           exit 1
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
       - name: Run the suite
         working-directory: packages/suite-autobahn
         env:

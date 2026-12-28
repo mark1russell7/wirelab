@@ -16,6 +16,7 @@ console.log(`with the setter, reconnectionAttempts(0) then reconnectionAttempts(
 const port = await new Promise<number>((resolve) => {
   const s = createServer().listen(0, "127.0.0.1", () => {
     const { port } = s.address() as AddressInfo;
+    // test-ports: the client needs a port with no server
     s.close(() => resolve(port));
   });
 });

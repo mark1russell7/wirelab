@@ -1,0 +1,1546 @@
+[
+  {
+    "protocol": "ably",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "ably",
+    "format": "json-http"
+  },
+  {
+    "protocol": "ably",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "ably",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "ably",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "action-cable",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "action-cable",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "action-cable",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "agora",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "amqp-0-9-1",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "amqp-0-9-1",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "amqp-0-9-1",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "amqp-1-0",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "amqp-1-0",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "amqp-1-0",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "appsync",
+    "format": "json-http"
+  },
+  {
+    "protocol": "appsync",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "appsync",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "appsync",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "arrow-ipc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "arrow-ipc",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "atproto",
+    "format": "json-http"
+  },
+  {
+    "protocol": "atproto",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "automerge-sync",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "automerge-sync",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "avro",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "avro-ipc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "avro-ipc",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "avro-ipc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "azure-web-pubsub",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "azure-web-pubsub",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "azure-web-pubsub",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "bayeux",
+    "format": "json-http"
+  },
+  {
+    "protocol": "bayeux",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "bayeux",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "bayeux",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "birpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "bittorrent",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "bittorrent",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "bittorrent",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "bolt",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "bolt",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "bolt",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "bosh",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "bosh",
+    "format": "text-document"
+  },
+  {
+    "protocol": "bosh",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "bson",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "bson",
+    "format": "text-document"
+  },
+  {
+    "protocol": "caldav",
+    "format": "text-document"
+  },
+  {
+    "protocol": "caldav",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "capnproto",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "capnproto",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "capnweb",
+    "format": "json-http"
+  },
+  {
+    "protocol": "capnweb",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "capnweb",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "carddav",
+    "format": "text-document"
+  },
+  {
+    "protocol": "carddav",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "cbor",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "centrifugo",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "centrifugo",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "centrifugo",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "centrifugo",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "clickhouse-http",
+    "format": "json-http"
+  },
+  {
+    "protocol": "clickhouse-http",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "coap",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "comlink",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "connect",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "connect",
+    "format": "json-http"
+  },
+  {
+    "protocol": "connect",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "connect",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "convex",
+    "format": "json-http"
+  },
+  {
+    "protocol": "convex",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "convex",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "couchdb-replication",
+    "format": "json-http"
+  },
+  {
+    "protocol": "couchdb-replication",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "daily",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "dash",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "dash",
+    "format": "text-document"
+  },
+  {
+    "protocol": "dash",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "ddp",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "ddp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "deepstream",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "deepstream",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "doh",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "doh",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "electric",
+    "format": "json-http"
+  },
+  {
+    "protocol": "electric",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "engine-io",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "engine-io",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "engine-io",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "ethereum-json-rpc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "ethereum-json-rpc",
+    "format": "json-http"
+  },
+  {
+    "protocol": "ethereum-json-rpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "ethereum-json-rpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "ethereum-json-rpc",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "feathers",
+    "format": "json-http"
+  },
+  {
+    "protocol": "feathers",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "feathers",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "feathers",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "firebase",
+    "format": "json-http"
+  },
+  {
+    "protocol": "firebase",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "firebase",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "firebase",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "flatbuffers",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "foxglove-ws",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "foxglove-ws",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "foxglove-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "graphql-over-http",
+    "format": "json-http"
+  },
+  {
+    "protocol": "graphql-over-http",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "graphql-sse",
+    "format": "json-http"
+  },
+  {
+    "protocol": "graphql-sse",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "graphql-sse",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "graphql-sse",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "graphql-transport-ws",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "graphql-transport-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "grpc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "grpc",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "grpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "grpc",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "grpc-web",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "grpc-web",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "grpc-web",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "guacamole",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "guacamole",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "gun",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "gun",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "hls",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "hls",
+    "format": "text-document"
+  },
+  {
+    "protocol": "hls",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "hls",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "home-assistant-ws",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "home-assistant-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "hrana",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "hrana",
+    "format": "json-http"
+  },
+  {
+    "protocol": "hrana",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "hrana",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "hrana",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "hrana",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "http-flv",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "http-flv",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "http-flv",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "imap",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "imap",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "influxdb-v2",
+    "format": "json-http"
+  },
+  {
+    "protocol": "influxdb-v2",
+    "format": "text-document"
+  },
+  {
+    "protocol": "influxdb-v2",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "instantdb",
+    "format": "json-http"
+  },
+  {
+    "protocol": "instantdb",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "instantdb",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "instantdb",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "ipfs",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "ipfs",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "ipfs",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "irc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "irc",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "janus",
+    "format": "json-http"
+  },
+  {
+    "protocol": "janus",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "janus",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "jetstream",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "jetstream",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "jetstream",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "jitsi",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "jitsi",
+    "format": "text-document"
+  },
+  {
+    "protocol": "jmap",
+    "format": "json-http"
+  },
+  {
+    "protocol": "jmap",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "json-rpc-2",
+    "format": "json-http"
+  },
+  {
+    "protocol": "json-rpc-2",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "json-rpc-2",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "jupyter",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "jupyter",
+    "format": "json-http"
+  },
+  {
+    "protocol": "jupyter",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "jupyter",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "jupyter",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "kafka",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "kafka",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "kafka",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "libp2p",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "libp2p",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "libp2p",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "liveblocks",
+    "format": "json-http"
+  },
+  {
+    "protocol": "liveblocks",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "liveblocks",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "livekit",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "livekit",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "livekit",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "livekit",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "lsp",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "lsp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "lsp",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "mastodon",
+    "format": "json-http"
+  },
+  {
+    "protocol": "mastodon",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "mastodon",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mastodon",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "mastodon",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "matrix",
+    "format": "json-http"
+  },
+  {
+    "protocol": "matrix",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "mediasoup",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mediasoup",
+    "format": "text-document"
+  },
+  {
+    "protocol": "mercure",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mercure",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "mercure",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "modbus-tcp",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "modbus-tcp",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "modbus-tcp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mongodb-wire",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "mongodb-wire",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "mongodb-wire",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "moq",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "moq",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "moq",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mpeg-ts",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "mpeg-ts",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mpeg-ts",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "mpeg1-ws",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "mpeg1-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mqtt",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "mqtt",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "mqtt",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "mqtt",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "msgpack",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "multipart-mixed",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "nats",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "nats",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "ndjson",
+    "format": "json-http"
+  },
+  {
+    "protocol": "nostr",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "nostr",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "obs-websocket",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "obs-websocket",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "obs-websocket",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "odata",
+    "format": "json-http"
+  },
+  {
+    "protocol": "odata",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "opc-ua",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "opc-ua",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "opc-ua",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "openvidu",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "openvidu",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "orpc",
+    "format": "json-http"
+  },
+  {
+    "protocol": "orpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "orpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "orpc",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "orpc",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "otlp-grpc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "otlp-grpc",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "otlp-grpc",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "otlp-http",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "otlp-http",
+    "format": "json-http"
+  },
+  {
+    "protocol": "otlp-http",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "penpal",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "phoenix-channels",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "phoenix-channels",
+    "format": "json-http"
+  },
+  {
+    "protocol": "phoenix-channels",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "phoenix-channels",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "phoenix-channels",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "planetscale-http",
+    "format": "json-http"
+  },
+  {
+    "protocol": "planetscale-http",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "post-me",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "postgres-wire",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "postgres-wire",
+    "format": "json-http"
+  },
+  {
+    "protocol": "postgres-wire",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "postgres-wire",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "postgres-wire",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "postgrest",
+    "format": "json-http"
+  },
+  {
+    "protocol": "postgrest",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "powersync",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "powersync",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "powersync",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "primus",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "primus",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "protobuf",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "protobuf",
+    "format": "text-document"
+  },
+  {
+    "protocol": "pubnub",
+    "format": "json-http"
+  },
+  {
+    "protocol": "pubnub",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "pubnub",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "pulsar",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "pulsar",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "pulsar",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "pusher",
+    "format": "json-http"
+  },
+  {
+    "protocol": "pusher",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "pusher",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "pusher",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "redis",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "redis",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "rfb",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "rfb",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "rosbridge",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "rosbridge",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "rosbridge",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "rsocket",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "rsocket",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "rsocket",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "rtmp",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "rtmp",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "rtmp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "rtsp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "rtsp",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "rtsp",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "s3",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "s3",
+    "format": "text-document"
+  },
+  {
+    "protocol": "s3",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "sharedb",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "sharedb",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "signalr",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "signalr",
+    "format": "json-http"
+  },
+  {
+    "protocol": "signalr",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "signalr",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "signalr",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "signalr",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "sip",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "sip",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "smf",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "smf",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "smf",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "smtp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "smtp",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "socket-io",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "socket-io",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "socket-io",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "socket-io",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "socketcluster",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "socketcluster",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "sockjs",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "sockjs",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "sockjs",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "solana-json-rpc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "solana-json-rpc",
+    "format": "json-http"
+  },
+  {
+    "protocol": "solana-json-rpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "solana-json-rpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "srt",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "srt",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "sse",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "sse",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "sse",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "ssh",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "ssh",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "ssh",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "stomp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "stomp",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "subscriptions-transport-ws",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "subscriptions-transport-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "surrealdb-rpc",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "surrealdb-rpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "surrealdb-rpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "terminal-ws",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "thrift",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "thrift",
+    "format": "json-http"
+  },
+  {
+    "protocol": "thrift",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "thrift",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "tidb-http",
+    "format": "json-http"
+  },
+  {
+    "protocol": "tidb-http",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "trpc",
+    "format": "json-http"
+  },
+  {
+    "protocol": "trpc",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "trpc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "trpc",
+    "format": "text-frame-headers"
+  },
+  {
+    "protocol": "trpc",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "turbo-streams",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "turbo-streams",
+    "format": "text-document"
+  },
+  {
+    "protocol": "tus",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "tus",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "twilio-video",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "twirp",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "twirp",
+    "format": "json-http"
+  },
+  {
+    "protocol": "twirp",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "upstash-redis-rest",
+    "format": "json-http"
+  },
+  {
+    "protocol": "upstash-redis-rest",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "wamp",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "wamp",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "wamp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "webdav",
+    "format": "text-document"
+  },
+  {
+    "protocol": "webdav",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "webrtc",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "websocket",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "whep",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "whep",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "whip",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "whip",
+    "format": "url-and-headers"
+  },
+  {
+    "protocol": "xmpp",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "xmpp",
+    "format": "text-document"
+  },
+  {
+    "protocol": "yjs-sync",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "yjs-sync",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "zenoh",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "zenoh",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "zero",
+    "format": "json-ws"
+  },
+  {
+    "protocol": "zero",
+    "format": "socket-lifecycle"
+  },
+  {
+    "protocol": "zeromq",
+    "format": "binary-codec"
+  },
+  {
+    "protocol": "zeromq",
+    "format": "length-prefixed-envelope"
+  },
+  {
+    "protocol": "zeromq",
+    "format": "socket-lifecycle"
+  }
+]

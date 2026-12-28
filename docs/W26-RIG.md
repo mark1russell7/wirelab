@@ -123,6 +123,12 @@ W26-R66 gives C048 a probe at the rung `process`: 42 gated pairs, 296 gaps and 3
 W26-R67 gives C036 a probe at the rung `process`: 43 gated pairs, 296 gaps and 29 planned pairs. Each case decodes bytes in memory, and the reference is a WHATWG `TextDecoder`. `ethers` decodes with `Utf8ErrorFuncs.replace`, and `@microsoft/signalr` parses a handshake response with no socket. So the probe stays at `process`.
 W26-R68 gives C051 a probe at the rung `process`: 44 gated pairs, 296 gaps and 28 planned pairs. Each case removes one global for one synchronous call in memory, and then puts it back. A connection is not necessary, so the probe stays at `process`.
 W26-R69 gives C052 a probe at the rung `process`: 45 gated pairs, 296 gaps and 27 planned pairs. Each case starts a function in memory and compares the text form of its input before and after the call. The tus peer is an `HttpStack` in memory, so the probe opens no port.
+
+W26-R124 is the sweep of C052. The probe has new targets for `dns-packet`, `mqtt` and `@supabase/realtime-js`, and each one has a new finding (F0261, F0262 and F0263).
+
+- An arm with a fix patch proves each finding of `phoenix`, `dns-packet`, `mqtt` and `@supabase/realtime-js`.
+- `tus-js-client` 5.0.0-pre3 has the fix of F0192, so F0192 has no arm.
+- A new target needs a control: a call that keeps its input. For `mqtt`, the control is `connect` with a URL.
 W26-R70 gives C043 a probe at the rung `process`: 46 gated pairs, 296 gaps and 26 planned pairs. Each case starts a client in memory with one falsy value: an option, the body of a failed reply or a serializer. The peers are in memory, so the probe opens no port. The cases of `pusher-js` (F0075) and `@microsoft/signalr` (F0111) come in a later step.
 W26-R71 gives C040 a probe at the rung `process`: 47 gated pairs, 296 gaps and 25 planned pairs. Each case starts one query against a `fetch` in memory, and reads the Accept field of the first request. The client of `graphql-http` has no control, because it writes its Accept field after the headers of the caller.
 W26-R72 gives C056 a probe at the rung `process`: 48 gated pairs, 296 gaps and 24 planned pairs. Each case copies the package into the temp folder and links its dependencies in the layout of one package manager. The probe installs nothing and opens no port.
@@ -141,7 +147,7 @@ W26-R84 gives C018 a probe at the rung `process`: 59 gated pairs, 296 gaps and 1
 W26-R85 gives C019 a probe at the rung `process`: 60 gated pairs, 296 gaps and 12 planned pairs. Each case gives a bad frame to a transport of `viem`, and then valid replies. The IPC peer listens on a local socket, and the WebSocket peer listens on the loopback address.
 W26-R86 gives C027 a probe at the rung `process`: 61 gated pairs, 296 gaps and 11 planned pairs. Each case gives one value to a client, and a peer parses the request into its fields. Each peer listens on the loopback address.
 W26-R87 gives C028 a probe at the rung `process`: 62 gated pairs, 296 gaps and 10 planned pairs. Each case gives a structured value to a client call. A peer reads the value from the request. The HTTP peer listens on the loopback address. The hub peer is a scripted transport in the process.
-W26-R88 gives C029 a probe at the rung `process`: 63 gated pairs, 296 gaps and 9 planned pairs. Each case gives one value from the app to a client. A peer checks the packet that the client sends. The MQTT peer listens on TCP, and the Socket.IO peer listens on WebSocket. Each peer uses the loopback address.
+W26-R88 gives C029 a probe at the rung `process`: 63 gated pairs, 296 gaps and 9 planned pairs. Each case gives one value from the app to a client. A peer checks the packet that the client sends. The MQTT peer listens on TCP, and the Socket.IO peer listens on WebSocket. Each peer uses the loopback address. Two cases publish to `c029/+` and `c029/#`, and `mqtt` 5.17.0 sends the wildcard (F0266). The arm `mqtt-c029` is a patch that refuses such a topic with an error.
 W26-R89 gives C030 a probe at the rung `process`: 64 gated pairs, 296 gaps and 8 planned pairs. Each case gives a client one limit of a peer and one call. The peer measures each packet that the client sends. The MQTT peer listens on TCP, the Engine.IO peer on HTTP and the Socket.IO peer on WebSocket. Each peer uses the loopback address.
 W26-R90 gives C031 a probe at the rung `process`: 65 gated pairs, 296 gaps and 7 planned pairs. Each case gives a set of requests and a peer that answers them. In a bad case, one reply is missing, has the id null or comes in an odd place. The MQTT peer listens on TCP, the JSON-RPC peer on HTTP and the GraphQL server on WebSocket. Each peer uses the loopback address. The hub peer is a scripted transport in the process.
 W26-R91 gives C047 a probe at the rung `process`: 66 gated pairs, 296 gaps and 6 planned pairs. Each case makes one call of a client on one of 2 paths, and a peer records what it gets. The Realtime peer listens on HTTP and WebSocket, the MQTT peer on TCP and the Phoenix peer on HTTP. Each peer uses the loopback address.
@@ -150,6 +156,8 @@ W26-R93 gives C045 a probe at the rung `process`: 68 gated pairs, 296 gaps and 4
 W26-R94 gives C044 a probe at the rung `process`: 69 gated pairs, 296 gaps and 3 planned pairs. C044 is a security class. Thus each target is a package with a public finding of the class, and the test of the probe starts the gate `publicRunProblems`. Each case starts a client on the fake clock of C045. The Engine.IO peer listens on WebSocket on the loopback address. The viem transports are in the process.
 W26-R95 gives C050 a probe at the rung `process`: 70 gated pairs, 296 gaps and 2 planned pairs. C050 is a security class. Thus each target is a package with a public finding of the class, and the test of the probe starts the gate `publicRunProblems`. `sockjs-client` is a browser library. Each case runs in Node with a stub of `location` for a page on `https`. The timers of the client are held, so no request starts.
 W26-R96 gives C055 a probe at the rung `process`: 71 gated pairs, 296 gaps and 1 planned pair. The source cases read the test files of 4 upstream commits. The workflow `rig.yml` fetches each commit by its id, with no history and no install. The commit id is the integrity check. Each control is the commit of the fix. The replay cases run a small test file alone with `node --test`. The oracle reads the exit code and the fail count, not the time.
+
+The workflow `rig-suites.yml` has the full oracle of C055 (`src/targets/suite-runs.ts`). It installs the same 4 commits, and adds one failing test to the end of each test file. It runs each file alone, all files in turn, and the files in parallel. A correct suite reports each added failure. In MQTT.js `v5.16.1`, the 5 files of F0123 hide it. The record of each run also lists each test whose result is not the same in the 3 modes. That list is not a gate, because the shared port of F0071 depends on the time of 2 files.
 W26-R97 gives C028, C029 and C030 a container arm: 74 gated pairs, 293 gaps and 1 planned pair. At the rung `container`, 19 pairs are gated and 33 are gaps.
 W26-R98 gives C027, C031 and C047 a container arm: 77 gated pairs, 290 gaps and 1 planned pair. At the rung `container`, 22 pairs are gated and 30 are gaps.
 W26-R99 gives C014, C044 and C049 a container arm: 80 gated pairs, 287 gaps and 1 planned pair. At the rung `container`, 25 pairs are gated and 27 are gaps.
@@ -180,6 +188,66 @@ To add a rung to a class:
 3. In `packages/rig`, start `PROBE_BASELINE=update pnpm exec vitest run src/probe-map.test.ts`.
 4. Commit the new baseline with the change. Thus the baseline holds the gain.
 
+### The record of the sweep
+
+`docs/class-sweep.json` has one line for each package of the catalog. The line gives the state of each class that applies to the package:
+
+| State | What it means |
+| --- | --- |
+| `fails` | A target of the package gives a fail that an outcome pin holds. |
+| `passes` | The package has a target for the class, and no pin holds a fail. |
+| `open` | The package has no target for the class, and no reason. A new target closes the pair. |
+| `excluded` | The class cannot occur in the package. `src/sweep-reasons.ts` tells why. |
+| `waits` | The class can occur, but the probe needs a thing that the rig does not have. The same file tells what it is. This state is not a result. |
+| `held` | The package has no target. The class is a security class, and the package has no public finding of it. |
+
+- A class applies to a package when a protocol of the package has a format of the class. The table `protocolFormats` of the catalog has the formats of each protocol.
+- A pass covers only the cases of the target. It does not tell that the package has no fault of the class.
+- The test `class-sweep.test.ts` makes the record again and compares it. Start it with `CLASS_SWEEP=update` to write the record.
+- `node src/cli.ts rig sweep list --state open --installed` lists the pairs that a new target can close with no new package.
+- `rig sweep list --state excluded` gives the reason of each pair. A test refuses a reason that covers no pair.
+- The test refuses each `open` pair. Thus a new package, a new class or a new protocol needs a target or a reason for each of its pairs.
+
+W26-R129 gives C051 and C056 a target on each client that the rig installs by its own name:
+
+- C056 loads each entry of the package with `import()` and `require`, in the strict layout and in the flat layout. A missing peer dependency is not a fault, because the package declares it.
+- C051 loads the main entry with `WebSocket`, `crypto`, `fetch` or `EventSource` absent. It does not examine the calls of the client.
+
+Two more classes have a target on almost each installed client:
+
+- C052 gives the options or the value of an app to one call of each client (`src/targets/input-options.ts`). It compares the shape of the input before and after the call. Then it gives a frozen input. The targets find F0272 to F0275.
+- C054 compiles the declarations of each client that publishes types (`src/targets/declaration-targets.ts`). A client with a browser build also compiles in a project with no types of Node.js. The targets find F0269 to F0271.
+
+W26-R130 gives twelve classes one case on each client of a table:
+
+- `src/targets/http-callers.ts` has one call of each HTTP client, and `src/targets/socket-callers.ts` has one session of each socket client. A new client needs one row.
+- `http-sweeps.ts`, `socket-sweeps.ts` and `falsy-codecs.ts` make the targets of each class from the tables. A comment gives the reason for each client that a sweep leaves out.
+- `src/probes/sweeps.ts` runs the targets in four lanes, and `src/probes/sweep-known.ts` has the finding of each line that fails. The sweep of C004 has one lane, because it counts the timers of the process.
+- `describeSweep` declares the same tests for each sweep: the gate of the security classes, one control and one case for each target, the run and the arm.
+- The arms `connect-node-c003`, `signalr-c003`, `protobuf-ts-c003` and `graphql-http-c003` complete the proof of C003. The seven arms of C043 and the arm `arrow-js-c022` prove C043 and C022.
+- The arms `protobufjs-1525`, `graphql-http-162` and `protobuf-ts-c039` prove C039. The target of the third arm has its own list, `grpcWebFormTargets`, and `c039.test.ts` starts it (W26-R137).
+- The arms `msgpackr-242`, `hls-js-c025` and `protobufjs-c025` prove C025. `c025.test.ts` starts the sweep `field-range`, because an arm names a target of it (W26-R135).
+- Five arms prove C004, one for each package with a known finding of the class. Each patch is the public fix, on the source of the release.
+
+W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and it has the adapters of its cases. The file `cNNN.sweep.test.ts` of a class starts its sweeps:
+
+| File | What it examines | Classes |
+| --- | --- | --- |
+| `echo-sweeps.ts`, `form-sweeps.ts` | values, escapes and forms of a value that go through a client and come back | C024, C028, C031, C035, C037, C039 |
+| `codec-sweeps.ts`, `contract-sweeps.ts` | cuts, ranges and the contract of a codec | C017, C025, C053 |
+| `frame-sweeps.ts`, `source-sweeps.ts` | cut frames, regions, reserved values, limits and source streams | C003, C007, C017, C020, C023, C029, C030 |
+| `life-sweeps.ts`, `call-life-sweeps.ts`, `reconnect-sweeps.ts`, `retry-sweeps.ts` | the life of a session, a call, a reconnect and a retry | C004, C005, C006, C007, C010 to C014, C016, C045, C046 |
+| `amplify-realtime.ts` | the real-time provider of `aws-amplify`, in a worker | 14 classes of a session |
+| `status-sweeps.ts`, `header-sweeps.ts`, `option-sweeps.ts`, `falsy-sweeps.ts` | statuses, headers, URL values, credentials and options | C032, C033, C034, C040 to C043, C048, C049 |
+| `path-sweeps.ts`, `fallback-sweeps.ts` | the paths and the transports of one client, with the same call | C047 |
+| `app-functions.ts` | a function of the app that throws | C003, C009 |
+
+- The file of a sweep does not import the probe module of its class. Thus a change to a sweep starts no arm of the class.
+- A fail has a finding when the probe of its class is proven. The sweeps gave F0288 to F0311.
+- A fail of a class with no proven probe waits in a row of `docs/ROADMAP.md`. `SWEEP_WAITS` has the rows W26-R131 to W26-R140. When the class is proven, a test fails until each line has its finding.
+- `sweep-reasons.ts` gives the reason of each other pair. Where the published code can show a reason, a test reads that code.
+- The sweeps of the process rung run in `rig.yml`, and each sweep writes its own report into the artifact. `notes/rig-suite-matrix.patch` splits that job into three parts.
+
 ### The rung `container`
 
 At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
@@ -200,30 +268,35 @@ At the rung `container`, the bytes of each call go across a real container netwo
 - `src/container/records.ts` reads the records. A probe counts the connections and the faults before and after its run, because the files hold the lines of each probe.
 - The files of the records hold the lines of each probe of a run. Thus the job `container` starts the files of the container arms one after the other.
 
-The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
+The container arms are C001, C003, C016, C017, C033 and C034. Their targets are the calls of `@connectrpc/connect-web`. C034 also takes the targets of `@protobuf-ts/grpcweb-transport`. Each arm of these classes on those targets also runs at the rung: `connect-c001`, `connect-c003`, `connect-web-c016`, `connect-es-1901`, `connect-c033` and `connect-web-c034`.
 
-The container arms of C008 and C013 take the targets with a peer in the test process on the route. C008 takes `realtime-js/socket`, `engine.io-client/handshake`, `pusher-js/socket` and `ethers/websocket`. C013 takes `partysocket/ws`, `socket.io-client/namespace`, `engine.io-client/socket` and `realtime-js/client`. Their arms also operate at the rung: `realtime-js-c008`, `engine-io-client-c008`, `pusher-js-c008`, `partysocket-c013`, `socket-io-client-c013`, `engine-io-client-c013` and `realtime-js-c013`.
+The container arms of C008 and C013 take the targets with a peer in the test process on the route. C008 takes `realtime-js/socket`, `engine.io-client/handshake`, `pusher-js/socket` and `ethers/websocket`. C013 takes `partysocket/ws`, `socket.io-client/namespace`, `engine.io-client/socket` and `realtime-js/client`. Their arms also operate at the rung: `realtime-js-c008`, `engine-io-client-c008`, `pusher-js-c008`, `partysocket-c013`, `socket-io-client-c013`, `engine-io-client-c013` and `realtime-js-c013`. The peer of `engine.io-client/webtransport-streams` is a script in the process of the client, so this target stays at the rung `process`.
 
-The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client` and `aws-amplify` stay at the rung `process`, and the random sequences of C013 stay there too.
+The arm `partysocket-c008` stays at the rung `process`. Its URL provider rejects before a connection, so its fault is not on the wire. The C013 targets of `sockjs-client`, `tus-js-client`, `aws-amplify` and `@connectrpc/connect-node` stay at the rung `process`, and the random sequences of C013 stay there too.
 
-The container arm of C004 takes each drain target. The two `httpSend` cases of `realtime-js/timers` call a stub fetch with no socket, so they stay at the rung `process`. The `sockjs-client` targets start the scripted SockJS server with `startPeer`, from the options of `sockServerOptions` of `@wirelab/suite-sockjs`. No arm of C004 exists.
+The container arm of C004 takes each drain target. The two `httpSend` cases of `realtime-js/timers` call a stub fetch with no socket, so they stay at the rung `process`. The `sockjs-client` targets start the scripted SockJS server with `startPeer`, from the options of `sockServerOptions` of `@wirelab/suite-sockjs`. The arms `realtime-js-c004`, `partysocket-c004`, `sockjs-client-c004`, `pusher-js-c004` and `stompjs-c004` prove C004 at the rung `process`. Each patch is the public fix of the findings.
 
 The container arm of C007 takes `realtime-js/push-buffer` and the WebSocket cases of `viem/subscribe`. These targets stay at the rung `process`:
 
 - `socket.io-client/volatile` has no peer. Its client connects to a port with no server.
-- `mqtt/topic-alias` refuses the alias in the client, before it sends a byte.
+- `mqtt/topic-alias` and `mqtt/unset-topic-alias` refuse the alias in the client, before it sends a byte.
 - `birpc/on-request` connects its two ends with a channel in the process, with no socket. Thus its one arm, `birpc-39`, stays at the rung `process` too.
 - The IPC cases of `viem/subscribe` use an IPC socket.
-- `grpc-js/unary-messages` starts its server of `node:http2` in the scenario. The route has no HTTP/2 peer.
+- `grpc-js/unary-messages` and `connect-node/session` start a server of `node:http2` in the scenario. The route has no HTTP/2 peer.
+- The target `graphql-ws/app-functions` (W26-R125). A function of the app fails before the connection opens, so its fault is not on the wire.
 - The arms `realtime-js-c007`, `socket-io-client-5622` and `mqtt-2119` (W36-R1) operate at the rung `process`.
 
 The container arm of C032 takes the connect-web calls and the wire targets. The peers of the `mqtt` and `rxjs` targets listen on the route too. The arm `connect-web-c032` also operates at the rung. `mqtt/offline-subscribe` stays at the rung `process`. Its peer cuts the first connection 50 ms after the CONNACK, and the delay of the proxy can move the CONNACK past the cut. `mqtt/suback-partial` and `mqtt/unsuback-failure` are on the route since W26-R52: `rigor-proxy` 0.5.3 gives the bytes of a stream that is not HTTP at once.
 
 The container arms of C020 and C021 take the Arrow IPC targets. At the rung `process`, a worker decodes the bytes from memory. In the container arm, `runDecode` starts a scripted peer with `withBytesPeer` of `src/peer-route.ts` for each input. The worker gives the promise of the `fetch` response to `tableFromIPC`. Thus the async reader of `apache-arrow` reads the body from the socket in the pieces of the proxy. The arms `arrow-js-551` and `arrow-js-552` also operate at the rung.
 
-The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. No arm of C041 exists.
+The container arm of C041 takes the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. The peers of the `protobuf-ts` targets start with `startPeer` too. The arm `protobuf-ts-c041` proves the probe on a patch that reads each trailer name in lower case. It also operates at the rung `container`.
+
+The second part of the C041 probe is the merge of request headers. A scripted peer records the request, and each case compares the headers that the peer read. The targets are `rpc()` of `@supabase/postgrest-js` (F0174), and `setHeader()` and the request headers of `graphql-request` (F0180, F0181). The arm `postgrest-js-c041` uses the fix commit upstream. The arm `graphql-request-c041` is a patch. These targets operate only at the rung `process`, because the fault is in the request that the client writes.
 
 The container arms of C037 and C046 take the same gRPC-web targets. C037 sends status messages with percent escapes in the trailer frame and in the headers of a trailers-only response. C046 stalls each response before the headers, after the headers or after the first message. The peer and the proxy keep the connection open, so only the control of the caller ends the call. The arms `protobuf-ts-c037` and `protobuf-ts-c046` also operate at the rung.
+
+The arm `protobuf-ts-c034` also operates at the rung. Its patch closes F0241, F0244 and F0245. It uses the HTTP status table of gRPC. A trailer with no `grpc-status` gives `UNKNOWN`. The other protocol faults give the codes of the gRPC table, and a trailer frame replaces an error status of the headers.
 
 The container arms of C028, C029 and C030 (W26-R97) take the targets whose peers listen on the route since their probes started. Each peer reads the packets or the requests that the client sends. The proxy splits and delays the replies, so the client reads each limit and each answer in pieces.
 
@@ -280,7 +353,7 @@ The container arm of C010 (W26-R112) starts a new target, `sockjs-client/listene
 - The value of a bad case depends on the pieces of the response. In one piece, the receiver gives the message 1 again at the end of the response.
 - In several pieces, a local run shows that the response does not end. The verdict is a fail in the two values.
 - `partysocket/handler-throws` and `@microsoft/signalr/onclose-throws` stay at the rung `process`. Their fault is in the dispatch of one complete event.
-- No arm of C010 exists.
+- The arms `partysocket-440`, `sockjs-client-c010` and `signalr-c010` prove C010 (W26-R133). The case of `partysocket` also runs in a worker, because the fix reports the exception as an uncaught exception.
 
 The container arm of C005 (W26-R113) reads the connections of the peer from a connection ledger of `@mark1russell7/rigor-testkit/http`.
 
@@ -325,7 +398,21 @@ The probe of C002 (W26-R116) decodes documents of a peer with `bson` 7.3.4. C002
 - Each target has a switch `via`. Over the wire, a TCP peer of `startRouteTcpPeer` writes the document and ends the connection.
 - The reader decodes after the end of the stream. Thus a split of the proxy does not change the verdict.
 - The rig job also starts the wire targets at the rung `process`, with the peer on the loopback address.
-- The tests pin the text of each outcome. No arm of C002 exists.
+- The tests pin the text of each outcome.
+- The arm `js-bson-970` proves the probe. Its base commit gives the two known fails, from memory and over the wire. The commit of js-bson#970 gives no fail.
+
+The session targets of C016 now include six more clients with JSON or text frames. Each peer sends one item, the end and one late item.
+
+- `stompjs/session` ends the session with `unsubscribe()`, `forceDisconnect()` or `deactivate({ force: true })` in the message callback.
+- The late frame is in the same WebSocket message, or in a later one. After the two closes, `@stomp/stompjs` 7.5.0 gives the late frame of the same message (F0254).
+- A graceful `deactivate()` waits for a receipt, and messages can cross in that time. Thus the target has no case of it.
+- The arm `stompjs-c016` has a patch. The patch sets a flag at each close, and the frame handler reads the flag.
+- `engine.io-client/session-websocket` gives a message after the packet `close` of the peer. F0035 names this fault, and its primary class is C013.
+- The two polling transports of `engine.io-client` drop each late packet of the same payload.
+- `phoenix`, `@supabase/realtime-js`, `pusher-js` and `socket.io-client` pass each case.
+- A message after `phx_error` is not a case, because a channel joins again after an error.
+
+The probe of C035 now includes the string encoders of `msgpackr`, `bson`, `@bufbuild/protobuf` and `viem`. Each encoder passes at each length. `ethers` 6.17.0 has no target: an open issue already names its lone low surrogate (ethers #5223).
 
 The catalog gives C037 the formats `text-document` and `url-and-headers`. The probe of C037 reads the percent escapes of the `grpc-message` header, and these bytes are on the wire.
 
@@ -377,7 +464,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 
 #### The arm of C012
 
-W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes.
+W26-R117 gives C012 a kind arm. The targets are `mqtt/resend-flags` and `mqtt/session-state`. The 4 known fails of F0085 and F0086 come again with the outcomes of the rung `container`, and each control passes. With `mqtt` 5.17.0, only the case with Clean Start 1 (F0086) is a known fail. The other 3 cases pass.
 
 The map has 290 pairs: 96 gated, 194 gaps and no planned pair. At `kind`, 1 pair is gated and 38 are gaps.
 
@@ -408,6 +495,21 @@ W26-R119 gives C011 and C013 a kind arm each. The targets are the targets of the
 The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 min with the 3 arms, so the arms stay in one job.
 
 The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
+
+#### The fleet
+
+Some protocols keep the session in the memory of one server. A client of Socket.IO on HTTP long-polling then needs a balancer that sends each request of a session to the same server. The folder `src/fleet` has the checks of `socket.io-client` against three servers with no shared store:
+
+- With affinity, a polling session stays on one server, and each message arrives one time.
+- With no affinity, a polling request gets to a different server. The server answers "Session ID unknown", and the session ends.
+- A WebSocket session needs no affinity, because it is one connection.
+- After its server stops, the client opens a new session on a different server. It sends each message of the gap one time.
+
+`fleet.test.ts` starts the servers as processes behind a TCP balancer, so it operates on each computer. `fleet.kind.test.ts` starts the same checks at the rung `kind`. There the servers are pods of a Deployment. One Service has the session affinity `ClientIP`, and the second Service has none. A deletion of a pod stops a server. The pods use the image of the fault proxy, and a ConfigMap holds the file of the server.
+
+The fleet has no class of the catalog, so it is not in `docs/probe-map.json`.
+
+#### A new class
 
 To add a class at the rung `kind`:
 

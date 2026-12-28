@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { lateEventTargets, wireLateEventTargets } from "../targets/late-events.ts";
+import { amplifyFixedRetryTarget, latePeerTargets } from "../targets/late-peer-events.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c011.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -15,8 +16,11 @@ const arm = currentArm(process.env);
 /** The runs on the releases. A run of an arm replaces a package of the workspace, so it starts only the probe of its class. */
 const rigEnabled = process.env["RIG"] === "1" && arm === undefined;
 
+/** Each target of the rung `process`: the targets on sockets in memory, and the targets with their own peers. */
+const processTargets: readonly ValueTarget[] = [...lateEventTargets, ...latePeerTargets];
+
 /** This function gives the line of each known fail of `of`, in the order of the cases. */
-const knownFails = (of: readonly ValueTarget[] = lateEventTargets): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
+const knownFails = (of: readonly ValueTarget[]): string[] => valueLines(of).filter((line) => KNOWN[line] !== undefined);
 
 /** This function checks that no result is inconclusive and that each control passes. */
 function expectSound(results: readonly ValueResult[]): void {
@@ -26,26 +30,26 @@ function expectSound(results: readonly ValueResult[]): void {
 
 describe("C011: the targets and the gate", () => {
   it("run in public only on packages with a public finding of the class", () => {
-    expect(publicRunProblems(catalog, CLASS_ID, lateEventTargets.map((one) => one.package))).toEqual([]);
+    expect(publicRunProblems(catalog, CLASS_ID, processTargets.map((one) => one.package))).toEqual([]);
   });
 
   it("use only values of the catalog, and each target has a control and a bad case", () => {
-    expect(valueCaseProblems(CLASS_ID, lateEventTargets)).toEqual([]);
-    for (const target of lateEventTargets) {
+    expect(valueCaseProblems(CLASS_ID, processTargets)).toEqual([]);
+    for (const target of processTargets) {
       expect(target.cases.some((one) => one.control === true), target.id).toBe(true);
       expect(target.cases.some((one) => one.control !== true), target.id).toBe(true);
     }
   });
 
   it("give each case a different line", () => {
-    const lines = valueLines(lateEventTargets);
+    const lines = valueLines(processTargets);
     expect(new Set(lines).size).toBe(lines.length);
   });
 
   it("name a finding of C011 for each known fail, and no known fail is a control", () => {
     const ofClass = catalog.findingClasses.filter((one) => one.class === CLASS_ID).map((one) => one.finding);
-    const controls = valueLines(lateEventTargets, (one) => one.control === true);
-    const lines = valueLines(lateEventTargets);
+    const controls = valueLines(processTargets, (one) => one.control === true);
+    const lines = valueLines(processTargets);
     for (const [line, finding] of Object.entries(KNOWN)) {
       expect(ofClass, line).toContain(finding);
       expect(lines, line).toContain(line);
@@ -54,7 +58,7 @@ describe("C011: the targets and the gate", () => {
   });
 
   it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
-    expect(valueLines(lateEventTargets, (one) => one.control !== true)).toEqual(knownFails());
+    expect(valueLines(processTargets, (one) => one.control !== true)).toEqual(knownFails(processTargets));
   });
 });
 
@@ -82,9 +86,21 @@ describe.runIf(rigEnabled)("C011 after a reconnect", () => {
     const results = await runProbe(lateEventTargets);
     writeReport(results, "c011-late-events");
     expectSound(results);
-    expect(replyFailLines(results)).toEqual(knownFails());
+    expect(replyFailLines(results)).toEqual(knownFails(lateEventTargets));
   }, 60_000);
 
+  it("finds the known instances again in the clients with their own peers, and each control passes", async () => {
+    // A case of the provider waits 15 s for the ack of its first WebSocket.
+    const results = await runProbe(latePeerTargets);
+    writeReport(results, "c011-late-peer-events");
+    expectSound(results);
+    expect(replyFailLines(results)).toEqual(knownFails(latePeerTargets));
+  }, 120_000);
+
+  it("passes the late close on the release with the fix of F0217", async () => {
+    const results = await runProbe([amplifyFixedRetryTarget]);
+    expect(results.map((one) => `${one.verdict} ${one.outcome}`)).toEqual(['pass value ["state changes 0","sessions 1"]']);
+  }, 60_000);
 });
 
 describe.runIf(rigEnabled)("C011 on a WebSocket peer at the rung process", () => {
@@ -101,7 +117,7 @@ describe.runIf(rigEnabled)("C011 on a WebSocket peer at the rung process", () =>
 describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C011 on an arm", () => {
   it("finds the fault again on the base commit, and the fix closes only its cells, with no new fail", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
-    const armTargets = lateEventTargets.filter((one) => arm.arm.targets.includes(one.id));
+    const armTargets = processTargets.filter((one) => arm.arm.targets.includes(one.id));
     expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
     const results = await runProbe(armTargets);
     writeReport(results, `arm-${arm.arm.id}-${arm.kind}`);

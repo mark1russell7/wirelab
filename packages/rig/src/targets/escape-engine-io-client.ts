@@ -3,11 +3,9 @@
  * its `open`, `error` or `close` event: the documented outcomes of a handshake.
  */
 import { Fetch, Socket } from "engine.io-client";
+import { HANDSHAKE } from "./engine-io-handshake.ts";
 import { settleWithin, startHttpPeer, startWsPeer } from "./escape-peer.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./target.ts";
-
-/** The data of a valid open packet. */
-const HANDSHAKE = JSON.stringify({ sid: "s1", upgrades: [], pingInterval: 25_000, pingTimeout: 20_000, maxPayload: 1_000_000 });
 
 /** This function gives the outcome of the handshake of `socket`: its first `open`, `error` or `close` event. */
 function handshakeOutcome(socket: Socket): Promise<EscapeOutcome> {

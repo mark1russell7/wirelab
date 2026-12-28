@@ -4,6 +4,7 @@
  * and the same check examines each client.
  */
 import { startScriptedServer, type ScriptedReply, type ScriptedRequest, type ScriptedServer } from "@mark1russell7/rigor-testkit/http";
+import { createPrinter } from "@mark1russell7/text/print";
 import { parse, print } from "graphql";
 import { it } from "vitest";
 import { graphqlPath, okReply, runClient, type Operation, type Outcome, type RunOptions } from "./clients.ts";
@@ -122,9 +123,12 @@ export function queryOf(target: string): URLSearchParams {
   return new URL(target, "http://localhost").searchParams;
 }
 
+/** The printer of the lines for the log of a CI job. */
+const printer = createPrinter({ out: process.stdout });
+
 /** This function writes a line of evidence to the log. The record of a CI job keeps it. */
 export function evidence(client: ClientName, check: string, text: string): void {
-  console.info(`evidence: ${client} ${check}: ${text}`);
+  printer.line(`evidence: ${client} ${check}: ${text}`);
 }
 
 /** The context of the body of one check. */
@@ -164,7 +168,7 @@ export function check(id: string, client: ClientName, title: string, body: (cont
       need: (condition, what) => {
         if (condition) return true;
         if (!fault) throw new Error(`harness fault: ${what}`);
-        console.info(`harness fault: ${client} ${id}: ${what}`);
+        printer.line(`harness fault: ${client} ${id}: ${what}`);
         return false;
       },
       server: async (replies) => {

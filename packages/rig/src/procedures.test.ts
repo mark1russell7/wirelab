@@ -1,0 +1,232 @@
+import { execFile } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { MEASURED_MARK, type PinsFile } from "@mark1russell7/rigor-testkit/outcome-pins";
+import type { Print } from "@procedures/cli-kit";
+import { callerOf } from "@procedures/client";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ARMS } from "./arms.ts";
+import { captureChecks } from "./check-capture.ts";
+import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
+import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
+import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
+import { rigCli } from "./rig-cli.ts";
+
+const rig = callerOf(rigModule);
+
+/** A report with pins, and the results that agree with them. A measured pin gets the number 12 at each mark. */
+const REPORT = "c049-credential-paths";
+const agreeing = OUTCOME_PINS.pins.filter((pin) => pin.report === REPORT).map((pin) => ({ target: pin.line, outcome: (pin.outcomes[0] ?? "").replaceAll(MEASURED_MARK, "12"), verdict: "fail" }));
+
+let folder: string;
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), "rig-run-"));
+});
+afterEach(() => {
+  rmSync(folder, { recursive: true, force: true });
+});
+
+/** This function writes a downloaded run with the reports `reports`, and gives its folder. */
+function writeRun(id: string, reports: Readonly<Record<string, readonly object[]>>, artifact = "rig-container", prefix = "rig-"): string {
+  const dir = join(folder, id, artifact);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${artifact}-report.json`), JSON.stringify({ startTime: Date.UTC(2026, 11, 20, 5) }));
+  for (const [name, results] of Object.entries(reports)) writeFileSync(join(dir, `${prefix}${name}.json`), JSON.stringify(results));
+  return join(folder, id);
+}
+
+/** This function starts one command line, and gives its exit code and its texts. */
+async function command(...argv: string[]): Promise<{ code: number; out: string[]; err: string[] }> {
+  const out: string[] = [];
+  const err: string[] = [];
+  const write = (text: string): void => void out.push(text);
+  const spinner = { stop: () => {}, succeed: () => {}, fail: () => {}, text: "" };
+  const print: Print = { info: write, success: write, warning: write, error: (text) => void err.push(text), table: () => {}, spin: () => spinner };
+  return { code: await rigCli(print).run(argv), out, err };
+}
+
+describe("rig.report.check", () => {
+  it("agrees with the pins of a known report, and gives each problem as data for another outcome", async () => {
+    expect(agreeing.length).toBeGreaterThan(1);
+    expect(await rig<ReportCheck>(["rig", "report", "check"], { report: REPORT, results: agreeing })).toEqual({ success: true, report: REPORT, fails: agreeing.length, problems: [] });
+    const [first, ...rest] = agreeing;
+    const checked = await rig<ReportCheck>(["rig", "report", "check"], { report: REPORT, results: [{ ...first, outcome: "another" }, ...rest] });
+    expect(checked.success).toBe(false);
+    expect(checked.problems.map((one) => [one.kind, one.line, one.observed])).toEqual([["changed", first?.target, "another"]]);
+    expect(checked.error).toBe(checked.record?.message);
+  });
+
+  it("puts the span of the check in the trace of the call, and gives the trace in its record", async () => {
+    const capture = captureChecks();
+    try {
+      const checked = await rig<ReportCheck>(["rig", "report", "check"], { report: REPORT, results: [] });
+      const spans = await capture.telemetry.spans();
+      const check = spans.find((span) => span.name === "rig.check outcome-pins");
+      expect(check?.spanContext().traceId).toBe(checked.record?.traceId);
+      expect(checked.record?.["name"]).toBe("OutcomePinError");
+    } finally {
+      await capture.end();
+    }
+  });
+});
+
+describe("rig.run.check", () => {
+  it("checks each report of a run, in the order of the names, with one span for each", async () => {
+    const run = writeRun("47000000001", { [REPORT]: agreeing, "arm-x": [{ target: "a", outcome: "x", verdict: "fail" }], "no-pins": [{ target: "a", outcome: "x", verdict: "fail" }] });
+    const capture = captureChecks();
+    try {
+      const checked = await rig<RunCheck>(["rig", "run", "check"], { folder: run });
+      expect([checked.success, checked.run, checked.date]).toEqual([false, 47000000001, "2026-12-20"]);
+      expect(checked.reports.map((one) => [one.report, one.success])).toEqual([["arm-x", true], [REPORT, true], ["no-pins", false]]);
+      expect((await capture.telemetry.spans()).filter((span) => span.name.startsWith("rig.check ")).map((span) => span.attributes["rig.report"])).toEqual(["arm-x", REPORT, "no-pins"]);
+    } finally {
+      await capture.end();
+    }
+  });
+
+  it("refuses a folder that is not a run", async () => {
+    await expect(rig(["rig", "run", "check"], { folder })).rejects.toThrow(/is not the id of a run/);
+    mkdirSync(join(folder, "7"));
+    await expect(rig(["rig", "run", "check"], { folder: join(folder, "7") })).rejects.toThrow(/has no report of vitest/);
+  });
+});
+
+describe("rig.pins.update", () => {
+  it("makes the pins from a run, and writes no file in a dry run", async () => {
+    const before = readFileSync(PINS_PATH, "utf8");
+    const run = writeRun("47000000002", { [REPORT]: agreeing }, "rig", "rig-c017-");
+    const updated = await rig<PinsUpdate>(["rig", "pins", "update"], { folders: [run], dryRun: true });
+    expect(updated).toMatchObject({ success: true, written: false, pins: OUTCOME_PINS.pins.length, runs: 1, problems: [] });
+    expect(readFileSync(PINS_PATH, "utf8")).toBe(before);
+  });
+
+  it("writes the file, keeps the pins that agree, and adds the source and the new pin", () => {
+    const file = join(folder, "pins.json");
+    writeFileSync(file, readFileSync(PINS_PATH, "utf8"));
+    const old = JSON.parse(readFileSync(PINS_PATH, "utf8")) as PinsFile;
+    const run = writeRun("47000000003", { [REPORT]: agreeing, "no-pins": [{ target: "a", outcome: "x", verdict: "fail" }] });
+    expect(rebuildPins([run], { file }).written).toBe(true);
+    const made = JSON.parse(readFileSync(file, "utf8")) as PinsFile;
+    expect(made.sources).toEqual([...old.sources, { run: 47000000003, date: "2026-12-20" }]);
+    expect(made.reports).toEqual({ ...old.reports, "no-pins": [{ line: "a", outcome: "x" }] });
+  });
+
+  it("writes no file when the new pins have a problem, and gives the problem with its record", () => {
+    const file = join(folder, "pins.json");
+    const bad: PinsFile = { sources: [], skip: [], reports: { kept: [{ line: "a", oneOf: ["x"], reason: "a race" }] } };
+    writeFileSync(file, JSON.stringify(bad));
+    const { check, written } = rebuildPins([writeRun("47000000004", {})], { file });
+    expect(written).toBe(false);
+    expect(check.problems).toEqual(["kept: a: the rule one-of needs 2 different texts or more."]);
+    expect(check.failure?.record.name).toBe("PinSetError");
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(bad);
+    expect(checkPinSet(OUTCOME_PINS).failure).toBeUndefined();
+  });
+});
+
+describe("rig.security.check", () => {
+  it("gives the packages that the public rig cannot examine", async () => {
+    expect(await rig<PublicRunCheck>(["rig", "security", "check"], { class: "C021", packages: ["apache-arrow"] })).toEqual({ success: true, problems: [] });
+    const refused = await rig<PublicRunCheck>(["rig", "security", "check"], { class: "C021", packages: ["apache-arrow", "no-such-package"] });
+    expect(refused.success).toBe(false);
+    expect(refused.problems.map((one) => [one.kind, one.package])).toEqual([["held", "no-such-package"]]);
+  });
+});
+
+describe("rig.sweep.list", () => {
+  it("gives the pairs of a package and a class with their state, and the count of each state", async () => {
+    const signalr = await rig<SweepList>(["rig", "sweep", "list"], { package: "@microsoft/signalr", class: "C056" });
+    expect(signalr).toEqual({ counts: { fails: 1, passes: 0, open: 0, excluded: 0, waits: 0, held: 0 }, pairs: [{ package: "@microsoft/signalr", class: "C056", state: "fails", installed: true }] });
+    const fails = await rig<SweepList>(["rig", "sweep", "list"], { state: "fails", installed: true });
+    expect(fails.pairs.length).toBe(fails.counts.fails);
+    expect(fails.pairs.every((pair) => pair.state === "fails" && pair.installed)).toBe(true);
+    expect(fails.pairs.length).toBeGreaterThan(0);
+  });
+
+  it("gives the reason of each pair that has no target because of a reason", async () => {
+    const excluded = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "excluded" });
+    expect(excluded.pairs.map((pair) => [pair.class, pair.why])).toContainEqual(["C054", "The package publishes no types."]);
+    const waits = await rig<SweepList>(["rig", "sweep", "list"], { state: "waits" });
+    expect(waits.pairs.length).toBeGreaterThan(0);
+    expect(waits.pairs.filter((pair) => pair.why === undefined)).toEqual([]);
+    const passes = await rig<SweepList>(["rig", "sweep", "list"], { package: "ws", state: "passes" });
+    expect(passes.pairs.length).toBeGreaterThan(0);
+    expect(passes.pairs.filter((pair) => pair.why !== undefined)).toEqual([]);
+  });
+
+  it("refuses a state that the record does not have", async () => {
+    await expect(rig(["rig", "sweep", "list"], { state: "unknown" })).rejects.toThrow(/state/);
+  });
+});
+
+describe("the command line", () => {
+  it("has one command for each procedure", async () => {
+    const { code, out } = await command("--help");
+    expect(code).toBe(0);
+    for (const one of rigModule.procedures) expect(out.join("\n")).toContain(`wirelab ${one.path.join(" ")}`);
+  });
+
+  it("reads the results from a report file, and gives the exit code 1 for a problem", async () => {
+    const good = join(folder, "good.json");
+    writeFileSync(good, JSON.stringify(agreeing));
+    expect(await command("rig", "report", "check", REPORT, "--results", `@${good}`)).toEqual({ code: 0, out: [`${REPORT}: ${String(agreeing.length)} fails, 0 problems.`], err: [] });
+    const bad = join(folder, "bad.json");
+    writeFileSync(bad, JSON.stringify(agreeing.slice(1)));
+    const failed = await command("rig", "report", "check", REPORT, "--results", `@${bad}`);
+    expect(failed.code).toBe(1);
+    expect(failed.out[0]).toBe(`${REPORT}: ${String(agreeing.length - 1)} fails, 1 problems.`);
+    expect(failed.err.join("\n")).toContain("gone: ");
+  });
+
+  it("lists the pairs of the sweep, one line for each package and state", async () => {
+    expect(await command("rig", "sweep", "list", "@@microsoft/signalr", "--class", "C056")).toEqual({ code: 0, out: ["1 pairs: 1 fails, 0 passes, 0 open, 0 excluded, 0 waits, 0 held.", "@microsoft/signalr fails: C056"], err: [] });
+  });
+
+  it("tells the arms that a change reaches", async () => {
+    expect(await command("rig", "arms", "reach", "HEAD")).toEqual({ code: 0, out: [`The change reaches 0 of ${String(ARMS.length)} arms.`], err: [] });
+    const refused = await command("rig", "arms", "reach", "no-such-commit");
+    expect([refused.code, refused.err.join("\n")]).toEqual([1, expect.stringContaining('The checkout has no commit "no-such-commit".')]);
+  });
+
+  it("rebuilds the pins in a dry run, and gives the exit code 1 for a folder that is not a run", async () => {
+    const run = writeRun("47000000005", { [REPORT]: agreeing });
+    const { code, out } = await command("rig", "pins", "update", run, "--dry-run");
+    expect(code).toBe(0);
+    expect(out).toEqual([expect.stringMatching(new RegExp(`^The rebuild gives ${String(OUTCOME_PINS.pins.length)} pins of \\d+ reports from 1 runs\\. It wrote no file\\.$`))]);
+    const refused = await command("rig", "run", "check", folder);
+    expect(refused.code).toBe(1);
+    expect(refused.err.join("\n")).toContain("is not the id of a run");
+  });
+
+  it("exports the span, the count and the error record of a check over OTLP when the environment has an endpoint", async () => {
+    // The names of the signals are plain text in the protobuf of OTLP.
+    const bodies = new Map<string, string>();
+    const collector = createServer((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on("data", (chunk: Buffer) => chunks.push(chunk));
+      request.on("end", () => {
+        const url = request.url ?? "";
+        bodies.set(url, `${bodies.get(url) ?? ""}${Buffer.concat(chunks).toString("latin1")}`);
+        response.end();
+      });
+    });
+    await new Promise<void>((resolve) => void collector.listen(0, "127.0.0.1", resolve));
+    try {
+      const endpoint = `http://127.0.0.1:${String((collector.address() as AddressInfo).port)}`;
+      const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
+      const run = promisify(execFile)(process.execPath, [cli, "rig", "security", "check", "C021", "no-such-package"], { env: { PATH: process.env["PATH"], OTEL_EXPORTER_OTLP_ENDPOINT: endpoint } });
+      await expect(run).rejects.toMatchObject({ code: 1, stdout: expect.stringMatching(/trace [0-9a-f]{32}/) as string });
+      expect([...bodies.keys()].sort()).toEqual(["/v1/logs", "/v1/metrics", "/v1/traces"]);
+      expect(bodies.get("/v1/traces")).toContain("rig.check public-run");
+      expect(bodies.get("/v1/metrics")).toContain("rig.check.problems");
+      expect(bodies.get("/v1/logs")).toContain("PublicRunError");
+    } finally {
+      await new Promise((resolve) => collector.close(resolve));
+    }
+  }, 30_000);
+});

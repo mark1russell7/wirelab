@@ -152,6 +152,7 @@ async function deadPort(): Promise<number> {
   const closed = createServer();
   await new Promise<void>((resolve) => closed.listen(0, "127.0.0.1", resolve));
   const port = (closed.address() as AddressInfo).port;
+  // test-ports: the test needs a port with no server
   await new Promise<void>((resolve) => closed.close(() => resolve()));
   return port;
 }

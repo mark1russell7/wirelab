@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
 import { causeTargets } from "../targets/cause-targets.ts";
+import { DEADLINE_MS, RACE_CLIENTS, RACE_ORDERS, runRace, type RaceOrder, type RaceRun } from "../targets/deadline-race.ts";
+import { refusedCauseTargets } from "../targets/http-sweeps.ts";
 import { causeCases, causeShape, runCauseProbe, sameCause } from "./c003.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
 const arm = currentArm(process.env);
@@ -23,6 +26,8 @@ const KNOWN: Readonly<Record<string, string>> = {
   "graphql-request/bigint-variable": "F0182",
   "realtime-js/broadcast-bigint": "F0020",
   "partysocket/close-code": "F0038",
+  "connect-node/deadline-reset": "F0256",
+  "grpc-js/deadline-reset": "F0257",
 };
 
 /** This function gives one line for a case or a result: the target and the detail. */
@@ -83,6 +88,34 @@ describe.runIf(rigEnabled)("the cause probe of C003 on each cause target", () =>
   }, 120_000);
 });
 
+/**
+ * The code that each client gives in each order of the race of a deadline and a reset. The order `reset before` ends the
+ * call before the deadline, so `Canceled` is right. In the order `reset first` the deadline is over, so `Canceled` is
+ * wrong (F0256 and F0257).
+ */
+const RACE_CODES: Readonly<Record<RaceOrder, string>> = {
+  "no reset": "DeadlineExceeded",
+  "reset after": "DeadlineExceeded",
+  "reset before": "Canceled",
+  "timer first": "DeadlineExceeded",
+  "reset first": "Canceled",
+};
+
+describe.runIf(rigEnabled)("the race of a deadline and a reset of the server", () => {
+  it("gives a wrong code only when the client reads the reset after the deadline and before its timer", async () => {
+    const runs: (RaceRun & { readonly client: string; readonly order: RaceOrder })[] = [];
+    for (const client of RACE_CLIENTS) for (const order of RACE_ORDERS) runs.push({ client: client.id, order, ...(await runRace(client, order)) });
+    writeReport(runs, "c003-deadline-race");
+    const codes = (id: string): unknown => Object.fromEntries(runs.filter((one) => one.client === id).map((one) => [one.order, one.outcome.kind === "error" ? one.outcome.code : one.outcome.kind]));
+    for (const client of RACE_CLIENTS) expect(codes(client.id), client.id).toEqual(RACE_CODES);
+    // The time of the end tells a right `Canceled` from a wrong one.
+    for (const one of runs) {
+      if (one.order === "reset before") expect(one.endMs).toBeLessThan(DEADLINE_MS);
+      if (one.order === "reset first") expect(one.endMs).toBeGreaterThanOrEqual(DEADLINE_MS);
+    }
+  }, 120_000);
+});
+
 describe.runIf(process.env["RIG"] === "1" && causeArm)("the cause probe of C003 on an arm", () => {
   it("finds the known fails on the base commit, and no fail on the fix", async () => {
     if (arm === undefined) throw new Error("This run has no arm.");
@@ -94,3 +127,6 @@ describe.runIf(process.env["RIG"] === "1" && causeArm)("the cause probe of C003 
     expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets) : []);
   }, 120_000);
 });
+
+// The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
+describeSweep("C003", "refused-cause", refusedCauseTargets);

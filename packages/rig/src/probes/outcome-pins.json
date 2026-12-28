@@ -1,36 +1,12 @@
 {
   "sources": [
     {
-      "run": 47847663249,
-      "date": "2026-12-07"
+      "run": 50964058020,
+      "date": "2026-12-22"
     },
     {
-      "run": 47866803498,
-      "date": "2026-12-07"
-    },
-    {
-      "run": 48009434915,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48009544278,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48020134409,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48024390505,
-      "date": "2026-12-08"
-    },
-    {
-      "run": 48936495504,
-      "date": "2026-12-12"
-    },
-    {
-      "run": 48965677031,
-      "date": "2026-12-12"
+      "run": 52293293343,
+      "date": "2026-12-28"
     }
   ],
   "skip": [
@@ -698,6 +674,14 @@
       {
         "line": "partysocket/close-code | close(1001) of an open ReconnectingWebSocket of partysocket/ws",
         "outcome": "value [\"no error\"]"
+      },
+      {
+        "line": "connect-node/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: [canceled] http/2 stream closed with error code CANCEL (0x8)"
+      },
+      {
+        "line": "grpc-js/deadline-reset | a reset with CANCEL that the client reads after the deadline and before its timer",
+        "outcome": "error Canceled: 1 CANCELLED: Call cancelled"
       }
     ],
     "c003-container": [
@@ -750,6 +734,36 @@
         "outcome": "error Unknown: [unknown] URI malformed"
       }
     ],
+    "c003-function-cause": [
+      {
+        "line": "pusher-js/function-cause | the authorizer of a private channel throws an Error",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "sockjs-client/function-cause | the function sessionId throws an Error",
+        "outcome": "value [\"failed All transports failed\"]"
+      }
+    ],
+    "c003-refused-cause": [
+      {
+        "line": "@microsoft/signalr/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: Error Failed to complete negotiation with the server: TypeError: fetch failed\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: RpcError fetch failed INTERNAL\"]"
+      },
+      {
+        "line": "graphql-http/refused-cause | a refused connection",
+        "outcome": "value [\"no cause in: NetworkError fetch failed\"]"
+      }
+    ],
+    "c004-amplify-timer": [
+      {
+        "line": "@aws-amplify/api-graphql/closed-timers | the app ends the last subscription",
+        "outcome": "value [\"timers 1\"]"
+      }
+    ],
     "c004-container": [
       {
         "line": "realtime-js/timers | disconnect() after an open socket",
@@ -783,7 +797,8 @@
       },
       {
         "line": "stompjs/heartbeat | heartbeat lost, and the peer stops reading",
-        "outcome": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended 2 ms after the report"
+        "measured": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended {ms} ms after the report",
+        "reason": "The outcome holds a measured time. 2 runs gave 2 different times."
       }
     ],
     "c004-drains": [
@@ -825,6 +840,28 @@
         "line": "stompjs/heartbeat | heartbeat lost, and the peer stops reading",
         "measured": "settled (12 calls of onHeartbeatLost in 1200 ms), 11 late runs of a timer callback, the worker ended {ms} ms after the report",
         "reason": "The probe measures the end of the worker after the report, so the time changes from run to run."
+      }
+    ],
+    "c004-session-timers": [
+      {
+        "line": "@supabase/phoenix/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 2\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/session-timers | open | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "phoenix/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 1\"]"
+      },
+      {
+        "line": "viem/session-timers | connecting | the app closes the client",
+        "outcome": "value [\"timers 2\"]"
       }
     ],
     "c005-container": [
@@ -873,6 +910,24 @@
         "outcome": "value [\"connections open 1\",\"connections later 0\"]"
       }
     ],
+    "c005-session-close": [
+      {
+        "line": "viem/session-close | connecting | the app closes the client",
+        "outcome": "value [\"connections open 1\",\"connections later 1\"]"
+      }
+    ],
+    "c006-amplify-listener": [
+      {
+        "line": "@aws-amplify/api-graphql/removed-subscriptions | 20 subscriptions start and end",
+        "outcome": "value [\"subscriptions 1\",\"reconnect observers 21\"]"
+      }
+    ],
+    "c006-call-listener": [
+      {
+        "line": "apache-arrow/broken-reads | the app leaves the loop at the first batch",
+        "outcome": "value [\"the source stays open\"]"
+      }
+    ],
     "c006-container": [
       {
         "line": "graphql-ws/iterate | iterator throw() | iterate() and throw()",
@@ -913,6 +968,12 @@
         "outcome": "pending (no outcome in 3000 ms)"
       }
     ],
+    "c007-ended-source": [
+      {
+        "line": "apache-arrow/ended-source | the app destroys the stream with no error",
+        "outcome": "value [\"waits\"]"
+      }
+    ],
     "c007-settles": [
       {
         "line": "realtime-js/push-buffer | the first of 101 pushes before the join, which the buffer drops",
@@ -923,7 +984,7 @@
         "outcome": "pending (no outcome in 2000 ms)"
       },
       {
-        "line": "mqtt/topic-alias | a QoS 1 publish with a Topic Alias above the maximum",
+        "line": "mqtt/unset-topic-alias | a QoS 1 publish with an empty topic and a Topic Alias that the client did not set",
         "outcome": "pending (no outcome in 2000 ms)"
       },
       {
@@ -945,6 +1006,28 @@
       {
         "line": "grpc-js/unary-messages | a unary call that gets 2 messages and the status OK",
         "outcome": "pending (no outcome in 2000 ms)"
+      },
+      {
+        "line": "graphql-ws/app-functions | a subscription whose url function rejects",
+        "outcome": "pending (no outcome in 1000 ms)"
+      },
+      {
+        "line": "graphql-ws/app-functions | a new subscription after the url function rejected one time",
+        "outcome": "pending (no outcome in 1000 ms)"
+      },
+      {
+        "line": "connect-node/session | a request in the same task after abort() stopped the connect of the first request",
+        "outcome": "pending (no outcome in 2000 ms)"
+      }
+    ],
+    "c008-browser": [
+      {
+        "line": "engine.io-client/webtransport | a WebTransport constructor that throws on its URL",
+        "outcome": "not settled (no outcome in 12000 ms), no escape"
+      },
+      {
+        "line": "engine.io-client/webtransport | a WebTransport session to a port with no HTTP/3 peer",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: Opening handshake failed."
       }
     ],
     "c008-container": [
@@ -1007,6 +1090,22 @@
         "outcome": "not settled (no outcome in 3000 ms), unhandledRejection TypeError: terminated"
       },
       {
+        "line": "engine.io-client/webtransport-streams | a session that the peer refuses",
+        "outcome": "settled (error event: webtransport error), unhandledRejection WebTransportError: The peer refused the session."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a session that ends before the client has its stream",
+        "outcome": "settled (error event: webtransport error), unhandledRejection InvalidStateError: The session is closed."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a stream that the peer stops before the open packet",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream. | unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
+        "line": "engine.io-client/webtransport-streams | a message on a stream that the peer stopped",
+        "outcome": "not settled (no outcome in 3000 ms), unhandledRejection WebTransportError: The peer stopped the stream."
+      },
+      {
         "line": "pusher-js/socket | a pusher:error with the code null",
         "outcome": "not settled (no outcome in 3000 ms), no escape"
       },
@@ -1045,6 +1144,32 @@
       {
         "line": "tus-js-client/url-storage | an upload that starts with two partial uploads, and a URL storage that rejects",
         "outcome": "settled (onSuccess), unhandledRejection Error: the URL storage is full"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a Connect stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets HTTP 503 before the first read",
+        "outcome": "settled (the read rejects with Unavailable), unhandledRejection ConnectError: [unavailable] HTTP 503"
+      },
+      {
+        "line": "connect-web/stream-call | a gRPC-web stream call that gets no response before the first read",
+        "outcome": "settled (the read rejects with Unknown), unhandledRejection ConnectError: [unknown] fetch failed"
+      }
+    ],
+    "c009-thrown-function": [
+      {
+        "line": "partysocket/function-throws | the function url throws undefined",
+        "outcome": "value [\"escaped unhandledRejection TypeError: Cannot read properties of undefined (reading 'message'), and an Error gives: failed\"]"
+      },
+      {
+        "line": "partysocket/function-throws | the function url throws null",
+        "outcome": "value [\"escaped unhandledRejection TypeError: Cannot read properties of null (reading 'message'), and an Error gives: failed\"]"
       }
     ],
     "c009-thrown-values": [
@@ -1113,6 +1238,56 @@
         "reason": "The proxy splits the response of a poll into writes. The receiver of sockjs-client moves its buffer position only after the emit of a message. So each later chunk of the split gives the same message to the callback again, and the callback throws again. The count of chunks changes from run to run: 7 of 8 runs gave 2 calls of onmessage, and 1 run gave 1 call."
       }
     ],
+    "c010-throwing-listener": [
+      {
+        "line": "@supabase/phoenix/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets b\"]"
+      },
+      {
+        "line": "@supabase/realtime-js/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets b\"]"
+      },
+      {
+        "line": "engine.io-client/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "faye-websocket/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "graphql-ws/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "mqtt/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "phoenix/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets b\"]"
+      },
+      {
+        "line": "pusher-js/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "sockjs-client/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "viem/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      },
+      {
+        "line": "websocket/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets b\"]"
+      },
+      {
+        "line": "ws/throwing-listener | the first of two listeners throws at the first message",
+        "outcome": "value [\"the second listener gets nothing\"]"
+      }
+    ],
     "c011-container": [
       {
         "line": "rxjs/websocket-resubscribe | error event | unsubscribe and subscribe while connecting",
@@ -1165,6 +1340,42 @@
         "outcome": "value [\"acks on the new socket 1\"]"
       }
     ],
+    "c011-late-peer-events": [
+      {
+        "line": "sockjs-client/fallback-timer | transport timeout | the websocket transport fails after 1 s",
+        "outcome": "value [\"close 2000 All transports failed\"]"
+      },
+      {
+        "line": "aws-amplify/realtime-retry | close event | the peer closes the timed-out WebSocket after the retry connects",
+        "outcome": "value [\"state changes 1\",\"sessions 1\"]"
+      }
+    ],
+    "c011-old-call": [
+      {
+        "line": "tus-js-client/old-request | the app aborts the upload and starts it again at once",
+        "outcome": "value [\"ends error,success\"]"
+      }
+    ],
+    "c011-old-connection": [
+      {
+        "line": "@supabase/phoenix/old-connection | the old connection ends late",
+        "outcome": "value [\"the new connection gives \",\"connections 1\"]"
+      },
+      {
+        "line": "rxjs/old-connection | the old connection ends late",
+        "outcome": "value [\"the new connection gives next\",\"connections 2\"]"
+      }
+    ],
+    "c011-reopened": [
+      {
+        "line": "graphql-ws/reopened | the old connection gives a message and ends late",
+        "outcome": "error Error: The wait for the new connection passed its limit of 4000 ms."
+      },
+      {
+        "line": "graphql-ws/reopened | the old connection gives a message and ends late, and the app sets no retry",
+        "outcome": "error Error: The wait for the new connection passed its limit of 4000 ms."
+      }
+    ],
     "c012-container": [
       {
         "line": "rxjs/websocket-multiplex | unsubscribe | two streams, a connection loss, then retry()",
@@ -1179,20 +1390,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1213,20 +1412,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1247,20 +1434,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1281,20 +1456,8 @@
         "outcome": "value [\"subscribe rig\"]"
       },
       {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/resend-flags | publish QoS 1/2 | QoS 2 with no PUBREC, Session Present 1",
-        "outcome": "value [\"publish t qos 2 dup 0\"]"
-      },
-      {
         "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Clean Start 1",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
-      },
-      {
-        "line": "mqtt/session-state | publish QoS 1/2 | QoS 1 with no PUBACK, Session Present 0",
-        "outcome": "value [\"publish t qos 1 dup 0\"]"
+        "outcome": "value [\"publish t qos 1 dup 1\"]"
       },
       {
         "line": "@microsoft/signalr/failed-resume | buffered send | the new connection has no stateful reconnect",
@@ -1445,12 +1608,20 @@
       {
         "line": "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it",
         "outcome": "state open, 2 sessions on the peer"
+      },
+      {
+        "line": "connect-node/session | abort() while the manager checks its session with a PING before a request",
+        "outcome": "state open, 1 session on the peer"
       }
     ],
     "c013-sequences": [
       {
         "line": "engine.io-client/socket | random sequences: close() and close packets of the peer, on a socket that opens on polling and upgrades to WebSocket",
-        "outcome": "[[peer close packet, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer"
+        "oneOf": [
+          "[[peer close packet, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer",
+          "[[peer close packet, pause 0 ms, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer"
+        ],
+        "reason": "The search shrinks the failed sequence. On a loaded runner, it can end before it removes a pause of 0 ms. The end state is the same."
       },
       {
         "line": "realtime-js/client | random sequences: connect() and disconnect() of a RealtimeClient, with no wait for the promise of disconnect()",
@@ -1479,6 +1650,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1491,12 +1670,70 @@
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
       },
       {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
         "outcome": "value [\"error\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while xhr-streaming waits for its open frame",
         "outcome": "value [\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      }
+    ],
+    "c014-native-event": [
+      {
+        "line": "faye-websocket/native-events | the app calls close() while the socket connects",
+        "outcome": "value [\"close 1000 \\\"\\\" unclean, and the native WebSocket gives error, close 1006 \\\"\\\" unclean\"]"
+      },
+      {
+        "line": "faye-websocket/native-events | the app calls close() on an open socket",
+        "outcome": "value [\"open, close 1000 \\\"\\\" unclean, and the native WebSocket gives open, close 1005 \\\"\\\" clean\"]"
+      },
+      {
+        "line": "faye-websocket/native-events | the peer closes with the code 4000 and a reason",
+        "outcome": "value [\"open, close 4000 \\\"bye\\\" unclean, and the native WebSocket gives open, close 4000 \\\"bye\\\" clean\"]"
+      },
+      {
+        "line": "faye-websocket/native-events | the peer closes with no code",
+        "outcome": "value [\"open, close 1000 \\\"\\\" unclean, and the native WebSocket gives open, close 1005 \\\"\\\" clean\"]"
+      },
+      {
+        "line": "faye-websocket/native-events | the peer cuts the connection",
+        "outcome": "value [\"open, close 1006 \\\"\\\" unclean, and the native WebSocket gives open, error, close 1006 \\\"\\\" unclean\"]"
+      },
+      {
+        "line": "websocket/native-events | the app calls close() while the socket connects",
+        "outcome": "value [\"error, close 1006 \\\"connection failed\\\" unclean, and the native WebSocket gives error, close 1006 \\\"\\\" unclean\"]"
+      },
+      {
+        "line": "websocket/native-events | the app calls close() on an open socket",
+        "outcome": "value [\"open, close 1000 \\\"Normal connection closure\\\" clean, and the native WebSocket gives open, close 1005 \\\"\\\" clean\"]"
+      },
+      {
+        "line": "websocket/native-events | the peer closes with the code 4000 and a reason",
+        "outcome": "value [\"open, close 4000 \\\"bye\\\" unclean, and the native WebSocket gives open, close 4000 \\\"bye\\\" clean\"]"
+      },
+      {
+        "line": "websocket/native-events | the peer closes with no code",
+        "outcome": "value [\"open, close 1006 \\\"Connection dropped by remote peer.\\\" unclean, and the native WebSocket gives open, close 1005 \\\"\\\" clean\"]"
+      },
+      {
+        "line": "websocket/native-events | the peer cuts the connection",
+        "outcome": "value [\"open, close 1006 \\\"Connection dropped by remote peer.\\\" unclean, and the native WebSocket gives open, error, close 1006 \\\"\\\" unclean\"]"
+      },
+      {
+        "line": "ws/native-events | the peer cuts the connection",
+        "outcome": "value [\"open, close 1006 \\\"\\\" unclean, and the native WebSocket gives open, error, close 1006 \\\"\\\" unclean\"]"
       }
     ],
     "c014-terminal-events": [
@@ -1521,6 +1758,14 @@
         "outcome": "value [\"none\"]"
       },
       {
+        "line": "partysocket/ws-node | close() before the inner socket exists | close() in the wait before the next connection",
+        "outcome": "value [\"none\"]"
+      },
+      {
+        "line": "partysocket/ws-node | close() while connecting | close() while the inner socket connects",
+        "outcome": "value [\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
         "line": "partysocket/ws-browser | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close \\\"close\\\" an object clean=true\"]"
       },
@@ -1531,6 +1776,18 @@
       {
         "line": "partysocket/ws-react-native | empty reason | close(1000) after the open, with no reason",
         "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\"]"
+      },
+      {
+        "line": "partysocket/ws-react-native | unclean close | the peer ends the TCP connection with no close frame",
+        "outcome": "value [\"open\",\"close 1000 \\\"unknown reason\\\" clean=true\",\"error\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close(1000) after the open on xhr-streaming, with no reason",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
+      },
+      {
+        "line": "sockjs-client/close-events | empty reason | close() after the open on xhr-streaming, with no code",
+        "outcome": "value [\"open\",\"close 1000 \\\"Normal closure\\\" clean=true\"]"
       },
       {
         "line": "sockjs-client/close-events | close() while connecting | close() while /info is pending",
@@ -1677,6 +1934,12 @@
         "outcome": "value [\"a\",\"b\",\"a\"] trailers []"
       }
     ],
+    "c016-late-message": [
+      {
+        "line": "ws/message-after-close | a message that comes after the stop",
+        "outcome": "value [\"late messages 1\"]"
+      }
+    ],
     "c016-sessions": [
       {
         "line": "sockjs-client/websocket | local close() | message batch | inbound | websocket",
@@ -1745,6 +2008,138 @@
       {
         "line": "websocket/client | end-of-stream frame | trailer | outbound | same tick",
         "outcome": "{\"before\":[\"text\"],\"late\":[\"close\"]}"
+      },
+      {
+        "line": "stompjs/session | local close() | message batch | inbound | forceDisconnect()",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "stompjs/session | local close() | message batch | inbound | deactivate({ force: true })",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "engine.io-client/session-websocket | end-of-stream frame | data | inbound | websocket",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      },
+      {
+        "line": "engine.io-client/session-websocket | second end-of-stream | data | inbound | websocket",
+        "outcome": "{\"before\":[\"message 1\"],\"late\":[\"message late\"]}"
+      }
+    ],
+    "c017-codec-cut": [
+      {
+        "line": "dns-packet/cut-messages | each cut of a message with one text",
+        "outcome": "value [\"cut 35 gives the value \\\"\\\"\",\"cut 36 gives the value \\\"\\\"\",\"cut 37 gives the value \\\"r\\\"\",\"cut 38 gives the value \\\"ri\\\"\",\"cut 39 gives the value \\\"rig\\\"\",\"cut 40 gives the value \\\"rig \\\"\",\"cut 41 gives the value \\\"rig t\\\"\",\"cut 42 gives the value \\\"rig te\\\"\",\"cut 43 gives the value \\\"rig tex\\\"\"]"
+      }
+    ],
+    "c017-cut-frame": [
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 5 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 6 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 7 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 8 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 9 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 10 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 11 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 12 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 13 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 14 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 15 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 19 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 20 of 21 bytes",
+        "outcome": "value [\"resolves with a\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 3 of 10 bytes",
+        "outcome": "value [\"gives \\\"\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 4 of 10 bytes",
+        "outcome": "value [\"gives \\\"r\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 5 of 10 bytes",
+        "outcome": "value [\"gives \\\"ro\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 6 of 10 bytes",
+        "outcome": "value [\"gives \\\"roo\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 7 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 8 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"r\\\"\"]"
+      },
+      {
+        "line": "@supabase/phoenix/cut-message | first frame | 9 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"ri\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 3 of 10 bytes",
+        "outcome": "value [\"gives \\\"\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 4 of 10 bytes",
+        "outcome": "value [\"gives \\\"r\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 5 of 10 bytes",
+        "outcome": "value [\"gives \\\"ro\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 6 of 10 bytes",
+        "outcome": "value [\"gives \\\"roo\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 7 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 8 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"r\\\"\"]"
+      },
+      {
+        "line": "phoenix/cut-message | first frame | 9 of 10 bytes",
+        "outcome": "value [\"gives \\\"room\\\" \\\"ri\\\"\"]"
       }
     ],
     "c018-container": [
@@ -1762,11 +2157,37 @@
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 2 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error Error: Cannot decode name (bad label)"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       },
       {
         "line": "dns-packet/stream-frames | declared length of a frame | 3 stream messages, the reader moves by streamDecode.bytes",
-        "outcome": "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17"
+        "oneOf": [
+          "error Error: Cannot decode name (bad label)",
+          "error Error: Cannot decode name (buffer overflow)",
+          "error Error: Header must be 12 bytes",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 11. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 12. Received 13",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 15",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 13. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 14. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 15. Received 17",
+          "error ERR_OUT_OF_RANGE: The value of \"offset\" is out of range. It must be >= 0 and <= 16. Received 17"
+        ],
+        "reason": "The reader starts the second frame 2 bytes early. streamDecode decodes each byte that the buffer holds, not only the declared frame. So the error depends on the pieces that the proxy makes. These are the outcomes of each cut of the stream into 1 to 4 pieces."
       }
     ],
     "c018-frame-bounds": [
@@ -1835,6 +2256,12 @@
       {
         "line": "viem/ws-resync | websocket | frame that is not JSON | valid frames follow | the peer sends a frame that is not JSON before its first reply",
         "outcome": "value [\"rejected UnknownRpcError\",\"resolved 1\",\"resolved 1\",\"open sockets 2\"]"
+      }
+    ],
+    "c020-abi-region": [
+      {
+        "line": "viem/abi-regions | the data ends before the head of the last parameter",
+        "outcome": "value [\"the value [\\\"3\\\",\\\"119\\\",\\\"\\\\u0000\\\\u0000\\\\u0000\\\",\\\"119\\\"]\"]"
       }
     ],
     "c020-apache-arrow": [
@@ -2079,6 +2506,32 @@
         "outcome": "value [\"query query { x(s: \\\"a b\\\") }\"]"
       }
     ],
+    "c025-field-range": [
+      {
+        "line": "@msgpack/msgpack/field-range | a Date with no time",
+        "outcome": "value [\"changed: the value \\\"1970-01-01T00:00:00.000Z\\\"\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^31 in an int32",
+        "outcome": "value [\"changed: the value -2147483648\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^32+1 in a uint32",
+        "outcome": "value [\"changed: the value 1\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^31 in a sint32",
+        "outcome": "value [\"changed: the value -2147483648\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^32+1 in a fixed32",
+        "outcome": "value [\"changed: the value 1\"]"
+      },
+      {
+        "line": "protobufjs/field-range | 2^31 in an sfixed32",
+        "outcome": "value [\"changed: the value -2147483648\"]"
+      }
+    ],
     "c025-ranges": [
       {
         "line": "msgpackr/fixed-width | float32 | Infinity | unpack with useFloat32 DECIMAL_ROUND",
@@ -2237,6 +2690,16 @@
         "outcome": "value [\"argument rows not json {[object Object]}\"]"
       }
     ],
+    "c028-structured": [
+      {
+        "line": "engine.io-client/structured-values-websocket | the object {\"a\":{\"b\":[1,\"x\"]}}",
+        "outcome": "value [\"sent as [object Object]\"]"
+      },
+      {
+        "line": "engine.io-client/structured-values-websocket | the array [\"a\",[\"b\",{\"c\":1}]]",
+        "outcome": "value [\"sent as a,b,[object Object]\"]"
+      }
+    ],
     "c028-value-codecs": [
       {
         "line": "postgrest-js/filter | query value | array | eq(\"tags\", [\"a\", \"b\"]) on a text[] column",
@@ -2277,24 +2740,12 @@
     ],
     "c029-container": [
       {
-        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
       },
       {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
       },
       {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
@@ -2307,24 +2758,12 @@
     ],
     "c029-reserved-fields": [
       {
-        "line": "mqtt/publish-fields | publish options | DUP flag on QoS 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"dup\":true})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.1-2\"]"
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/+\", \"c029\", {\"qos\":0})",
+        "outcome": "value [\"publish c029/+ qos 0 breaks MQTT-3.3.2-2\"]"
       },
       {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Subscription Identifier in PUBLISH | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"subscriptionIdentifier\":5}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.4-6\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":0,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 0 breaks MQTT-3.3.2-8\"]"
-      },
-      {
-        "line": "mqtt/publish-fields | publish options | Topic Alias 0 | publish(\"c029/t\", \"c029\", {\"qos\":1,\"properties\":{\"topicAlias\":0}})",
-        "outcome": "value [\"publish c029/t qos 1 breaks MQTT-3.3.2-8\"]"
+        "line": "mqtt/publish-fields | publish topic | wildcard in Topic Name | publish(\"c029/#\", \"c029\", {\"qos\":1})",
+        "outcome": "value [\"publish c029/# qos 1 breaks MQTT-3.3.2-2\"]"
       },
       {
         "line": "socket.io-client/recovery-offset | event arguments | last argument read as offset | the last event is [\"ticker\",\"hello\"]",
@@ -2337,24 +2776,12 @@
     ],
     "c030-announced-limits": [
       {
-        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
-      },
-      {
         "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
         "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
       },
       {
         "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
         "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
-        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
       },
       {
         "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
@@ -2367,24 +2794,12 @@
     ],
     "c030-container": [
       {
-        "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-15\"]"
-      },
-      {
         "line": "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64",
         "outcome": "value [\"subscribe breaks MQTT-3.2.2-15\"]"
       },
       {
         "line": "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2",
         "outcome": "value [\"publish 3 qos 1\",\"in flight 3 breaks MQTT-3.3.4-7\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1",
-        "outcome": "value [\"publish c030/t qos 2 breaks MQTT-3.2.2-11\"]"
-      },
-      {
-        "line": "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0",
-        "outcome": "value [\"publish c030/t qos 0 breaks MQTT-3.2.2-14\"]"
       },
       {
         "line": "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802",
@@ -2397,10 +2812,6 @@
     ],
     "c031-container": [
       {
-        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
-        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
-      },
-      {
         "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
         "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
       },
@@ -2410,10 +2821,6 @@
       }
     ],
     "c031-reply-matching": [
-      {
-        "line": "mqtt/packet-identifiers | reply missing | one PUBACK held, then 65534 ids taken and a new QoS 1 PUBLISH",
-        "outcome": "value [\"publish c031/hold\",\"publish c031/new breaks MQTT-2.2.1-3\"]"
-      },
       {
         "line": "viem@2.58.0/http-batch | reply with id null | 3 | 3 balances, the reply of address 3 with the id null",
         "outcome": "value [\"address 1: error\",\"address 2: 1\",\"address 3: 2\"]"
@@ -2443,14 +2850,6 @@
         "outcome": "value [] trailers []"
       },
       {
-        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
-        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
-      },
-      {
-        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
-        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
-      },
-      {
         "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
         "outcome": "error Error: boom, wire [\"unsub\"]"
       },
@@ -2461,16 +2860,8 @@
     ],
     "c032-wire": [
       {
-        "line": "mqtt/suback-partial | SUBACK [0, 0x80] for the topics a and b, then a reconnect with a new session",
-        "outcome": "error ErrorWithSubackPacket: Subscribe error: Unspecified error, wire []"
-      },
-      {
         "line": "mqtt/offline-subscribe | subscribe() while offline, the next connection attempt fails, and the attempt after it succeeds",
         "outcome": "error ErrorWithSubackPacket: Connection closed, wire [\"subscribe a\"]"
-      },
-      {
-        "line": "mqtt/unsuback-failure | UNSUBACK with the reason code 0x87 (not authorized)",
-        "outcome": "value [\"unsubscribed\"], wire [\"unsubscribe a\"]"
       },
       {
         "line": "rxjs/multiplex-submsg | subMsg throws Error(boom)",
@@ -2539,6 +2930,38 @@
       {
         "line": "connect-web/grpc-web-stream | trailers-only headers: grpc-status 13, grpc-status-details-bin with the code 0",
         "outcome": "value [] trailers []"
+      }
+    ],
+    "c033-empty-failure": [
+      {
+        "line": "@supabase/realtime-js/empty-failures | the reply error with the response null",
+        "outcome": "value [\"statuses throws TypeError\"]"
+      },
+      {
+        "line": "apache-arrow/empty-failures | a 404 with no body",
+        "outcome": "value [\"resolves with 0 rows\"]"
+      },
+      {
+        "line": "apache-arrow/empty-failures | a 500 with the body null",
+        "outcome": "value [\"resolves with 0 rows\"]"
+      }
+    ],
+    "c033-failed-replies": [
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body 0",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body null",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body false",
+        "outcome": "value [\"resolves\"]"
+      },
+      {
+        "line": "@supabase/postgrest-js/failed-replies | a reply 500 with the body \"\"",
+        "outcome": "value [\"resolves\"]"
       }
     ],
     "c034": [
@@ -2683,14 +3106,6 @@
         "outcome": "error Error: undefined undefined: undefined"
       },
       {
-        "line": "graphql-http/query | HTTP 400 of application/graphql-response+json with one GraphQL error",
-        "outcome": "error HTTP 400: Server responded with 400: Bad Request"
-      },
-      {
-        "line": "graphql-http/query | HTTP 422 of application/graphql-response+json with one GraphQL error",
-        "outcome": "error HTTP 422: Server responded with 422: Unprocessable Entity"
-      },
-      {
         "line": "graphql-request/batch | HTTP 200 with a batch of 2 results, and one GraphQL error in the second",
         "outcome": "error failure: GraphQL Error (Code: 200): {\"response\":{\"0\":{\"data\":{\"a\":1}},\"1\":{\"data\":null,\"errors\":[{\"message\":\"real failure\"}]},\"status\":200,\"headers\":{},\"body\":\"[{\\\"data\\\":{\\\"a\\\":1}},{\\\"data\\\":null,\\\"errors\\\":["
       },
@@ -2743,6 +3158,332 @@
       {
         "line": "connect-web/grpc-web-stream | 2 data frames and no end marker",
         "outcome": "error Unknown: [unknown] missing trailer"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | 2 data frames and no end marker",
+        "outcome": "error DataLoss: missing trailers"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 400 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error InvalidArgument: Bad Request",
+          "error InvalidArgument: ad Request",
+          "error InvalidArgument: d Request",
+          "error InvalidArgument:  Request",
+          "error InvalidArgument: Request",
+          "error InvalidArgument: equest",
+          "error InvalidArgument: quest",
+          "error InvalidArgument: uest",
+          "error InvalidArgument: est",
+          "error InvalidArgument: st",
+          "error InvalidArgument: t",
+          "error InvalidArgument: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 404 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error NotFound: Not Found",
+          "error NotFound: ot Found",
+          "error NotFound: t Found",
+          "error NotFound:  Found",
+          "error NotFound: Found",
+          "error NotFound: ound",
+          "error NotFound: und",
+          "error NotFound: nd",
+          "error NotFound: d",
+          "error NotFound: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 409 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Aborted: Conflict",
+          "error Aborted: onflict",
+          "error Aborted: nflict",
+          "error Aborted: flict",
+          "error Aborted: lict",
+          "error Aborted: ict",
+          "error Aborted: ct",
+          "error Aborted: t",
+          "error Aborted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 412 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error FailedPrecondition: Precondition Failed",
+          "error FailedPrecondition: recondition Failed",
+          "error FailedPrecondition: econdition Failed",
+          "error FailedPrecondition: condition Failed",
+          "error FailedPrecondition: ondition Failed",
+          "error FailedPrecondition: ndition Failed",
+          "error FailedPrecondition: dition Failed",
+          "error FailedPrecondition: ition Failed",
+          "error FailedPrecondition: tion Failed",
+          "error FailedPrecondition: ion Failed",
+          "error FailedPrecondition: on Failed",
+          "error FailedPrecondition: n Failed",
+          "error FailedPrecondition:  Failed",
+          "error FailedPrecondition: Failed",
+          "error FailedPrecondition: ailed",
+          "error FailedPrecondition: iled",
+          "error FailedPrecondition: led",
+          "error FailedPrecondition: ed",
+          "error FailedPrecondition: d",
+          "error FailedPrecondition: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 429 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error ResourceExhausted: Too Many Requests",
+          "error ResourceExhausted: oo Many Requests",
+          "error ResourceExhausted: o Many Requests",
+          "error ResourceExhausted:  Many Requests",
+          "error ResourceExhausted: Many Requests",
+          "error ResourceExhausted: any Requests",
+          "error ResourceExhausted: ny Requests",
+          "error ResourceExhausted: y Requests",
+          "error ResourceExhausted:  Requests",
+          "error ResourceExhausted: Requests",
+          "error ResourceExhausted: equests",
+          "error ResourceExhausted: quests",
+          "error ResourceExhausted: uests",
+          "error ResourceExhausted: ests",
+          "error ResourceExhausted: sts",
+          "error ResourceExhausted: ts",
+          "error ResourceExhausted: s",
+          "error ResourceExhausted: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 502 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error Unknown: Bad Gateway",
+          "error Unknown: ad Gateway",
+          "error Unknown: d Gateway",
+          "error Unknown:  Gateway",
+          "error Unknown: Gateway",
+          "error Unknown: ateway",
+          "error Unknown: teway",
+          "error Unknown: eway",
+          "error Unknown: way",
+          "error Unknown: ay",
+          "error Unknown: y",
+          "error Unknown: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, application/grpc-web+proto, body empty",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web HTTP 504 with no grpc-status, text/html, body HTML page",
+        "oneOf": [
+          "error DeadlineExceeded: Gateway Timeout",
+          "error DeadlineExceeded: ateway Timeout",
+          "error DeadlineExceeded: teway Timeout",
+          "error DeadlineExceeded: eway Timeout",
+          "error DeadlineExceeded: way Timeout",
+          "error DeadlineExceeded: ay Timeout",
+          "error DeadlineExceeded: y Timeout",
+          "error DeadlineExceeded:  Timeout",
+          "error DeadlineExceeded: Timeout",
+          "error DeadlineExceeded: imeout",
+          "error DeadlineExceeded: meout",
+          "error DeadlineExceeded: eout",
+          "error DeadlineExceeded: out",
+          "error DeadlineExceeded: ut",
+          "error DeadlineExceeded: t",
+          "error DeadlineExceeded: "
+        ],
+        "reason": "The proxy can split the status line of the reply. The fetch of Node.js keeps only the last piece of the status text, and the transport gives that text as the message. So the message is an end of the status text, and the code stays the same. These are the outcomes of each cut of the text."
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-stream | gRPC-web: a message, then a trailer frame with grpc-message and no grpc-status",
+        "outcome": "value [\"a\"] trailers []"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: a trailer frame with grpc-status 0 and no message",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 0 in the headers and an empty body",
+        "outcome": "error DataLoss: expected error status"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: 2 messages, then a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: unary call received 2nd message"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-status 8 in the headers, then a trailer frame with grpc-status 9",
+        "outcome": "error ResourceExhausted: RESOURCE_EXHAUSTED"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: HTTP 200 with the content type image/jpeg and an empty body",
+        "outcome": "error Internal: unexpected response content type: image/jpeg"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding foo, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
+      },
+      {
+        "line": "protobuf-ts/grpc-web-unary | gRPC-web: grpc-encoding identity, a message with the compressed flag and a trailer frame with grpc-status 0",
+        "outcome": "error DataLoss: premature EOF"
       }
     ],
     "c035-strings": [
@@ -2915,6 +3656,52 @@
         "outcome": "error Unavailable: 100%25"
       }
     ],
+    "c037-escape": [
+      {
+        "line": "@aws-sdk/client-s3/escapes | a&#x1F600;",
+        "outcome": "value [\"\\\"a\\\"\"]"
+      },
+      {
+        "line": "@aws-sdk/client-s3/escapes | a&#128512;",
+        "outcome": "value [\"\\\"a\\\"\"]"
+      },
+      {
+        "line": "@aws-sdk/client-s3/escapes | &#10;",
+        "outcome": "value [\"\\\"\\\"\"]"
+      },
+      {
+        "line": "@bufbuild/protobuf/escapes | \\xFFz",
+        "outcome": "value [\"an error\"]"
+      },
+      {
+        "line": "@bufbuild/protobuf/escapes | it\\'s",
+        "outcome": "value [\"bytes 697473\"]"
+      },
+      {
+        "line": "@bufbuild/protobuf/escapes | a \\\"b\\\"",
+        "outcome": "value [\"bytes 612062\"]"
+      },
+      {
+        "line": "mqtt/escapes | a%40b%3Ac",
+        "outcome": "value [\"\\\"a@b\\\"\"]"
+      },
+      {
+        "line": "protobufjs/escapes | \\u00e9",
+        "outcome": "value [\"\\\"00e9\\\"\"]"
+      },
+      {
+        "line": "protobufjs/escapes | \\U0001F600",
+        "outcome": "value [\"\\\"0001F600\\\"\"]"
+      },
+      {
+        "line": "protobufjs/escapes | \\xc3\\xa9",
+        "outcome": "value [\"\\\"Ã©\\\"\"]"
+      },
+      {
+        "line": "protobufjs/escapes | \\303\\251",
+        "outcome": "value [\"\\\"Ã©\\\"\"]"
+      }
+    ],
     "c038-storage-keys": [
       {
         "line": "tus-js-client/url-storage | url storage | a key and a longer key with the same prefix | find the shorter key",
@@ -2923,6 +3710,12 @@
       {
         "line": "tus-js-client-next/url-storage | url storage | a key and a longer key with the same prefix | find the shorter key",
         "outcome": "value [\"found photo-1\",\"found photo-12\"]"
+      }
+    ],
+    "c039-grpc-web-form": [
+      {
+        "line": "@protobuf-ts/grpcweb-transport/spec-forms | Application/Grpc-Web+Proto",
+        "outcome": "value [\"an error\"]"
       }
     ],
     "c039-value-forms": [
@@ -2937,6 +3730,12 @@
       {
         "line": "graphql-http/content-type | content-type | Application/GraphQL-Response+JSON",
         "outcome": "value [\"error Unsupported response content-type Application/GraphQL-Response+JSON\"]"
+      }
+    ],
+    "c040-accept-field": [
+      {
+        "line": "@aws-amplify/api-graphql/accept-field | the field of the client",
+        "outcome": "value [\"*/*\"]"
       }
     ],
     "c040-accept-headers": [
@@ -2991,6 +3790,72 @@
       {
         "line": "protobuf-ts/grpc-web-stream | one message and the trailer frame grpc-status, X-Trailer",
         "outcome": "value [\"a\"] trailers [[\"X-Trailer\",\"v\"]]"
+      }
+    ],
+    "c041-header-merges": [
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with a count",
+        "outcome": "value [\"count=exact\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | plain object | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "postgrest-js/prefer-merge | Prefer of the client | Headers instance | rpc() with head and an object argument",
+        "outcome": "value [\"return=minimal\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as Headers instance",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as array",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/set-header | setHeader | client headers as function",
+        "outcome": "value [\"authorization none\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request Authorization as Headers instance",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as plain object | request authorization as array",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as Headers instance | request Authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as array | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      },
+      {
+        "line": "graphql-request/request-header | request header | client Authorization as function | request authorization as plain object",
+        "outcome": "value [\"authorization Bearer old, Bearer new\",\"x-app 1\"]"
+      }
+    ],
+    "c041-header-names": [
+      {
+        "line": "graphql-http/header-names | Content-Type gives the fields of content-type",
+        "outcome": "value [\"fields application/rig, application/json; charset=utf-8\",\"application/json; charset=utf-8 in lower case\"]"
+      }
+    ],
+    "c042-call-option": [
+      {
+        "line": "socket.io-client/call-options | a time-out, with the queue of the retries: a call with it between two calls without it",
+        "outcome": "value [\"no end\",\"no end\",\"no end\"]"
       }
     ],
     "c042-container": [
@@ -3135,6 +4000,22 @@
         "outcome": "value [\"result false\"]"
       }
     ],
+    "c043-falsy-messages": [
+      {
+        "line": "engine.io-client/falsy-messages | the message ''",
+        "outcome": "value [\"undefined\",\"\\\"end\\\"\"]"
+      },
+      {
+        "line": "websocket/falsy-messages | the message ''",
+        "outcome": "value [\"\\\"end\\\"\"]"
+      }
+    ],
+    "c043-falsy-option": [
+      {
+        "line": "dns-packet/falsy-values | the option udpPayloadSize is 0",
+        "outcome": "value [\"4096\"]"
+      }
+    ],
     "c043-falsy-values": [
       {
         "line": "socket.io-client/manager-options | option | 0 | reconnectionAttempts in the constructor",
@@ -3221,6 +4102,12 @@
         "outcome": "value [\"round 1: 1 ping of the failing transport, 1 ping of the working transport\",\"eth_chainId goes first to the failing transport\"]"
       }
     ],
+    "c045-retry-stop": [
+      {
+        "line": "graphql-ws/stop-in-backoff | the app stops the client in the wait before the retry",
+        "outcome": "value [\"a new connection\"]"
+      }
+    ],
     "c045-retry-timing": [
       {
         "line": "partysocket/reconnect-jitter | 100 clients | no jitter option | the default options",
@@ -3237,6 +4124,20 @@
       {
         "line": "socket.io-client/backoff-overflow | 1 client | the default backoff | the attempts 1016 to 1025",
         "outcome": "value [\"attempt 1016: a delay of 0 ms\",\"attempt 1017: a delay of 5000 ms\",\"attempt 1018: a delay of 0 ms\",\"attempt 1019: a delay of 5000 ms\",\"attempt 1020: a delay of 0 ms\",\"attempt 1021: a delay of 5000 ms\",\"attempt 1022: a delay of 0 ms\",\"attempt 1023: a delay of 5000 ms\",\"attempt 1024: a delay of 0 ms\",\"attempt 1025: a delay of 5000 ms\"]"
+      }
+    ],
+    "c045-retry-wait": [
+      {
+        "line": "ethers/retry-wait | Retry-After: 1",
+        "outcome": "value [\"the call gives its result\",\"retries 1\",\"the wait is too short\"]"
+      },
+      {
+        "line": "ethers/retry-wait | Retry-After: the date in 3 s",
+        "outcome": "value [\"the call gives its result\",\"retries 1\",\"the wait is too short\"]"
+      },
+      {
+        "line": "ethers/retry-wait | the app ends the call in the wait",
+        "outcome": "value [\"retries 0\",\"the call ends late\"]"
       }
     ],
     "c046": [
@@ -3265,6 +4166,12 @@
         "outcome": "timeout after 5000 ms"
       }
     ],
+    "c046-amplify-stall": [
+      {
+        "line": "@aws-amplify/api-graphql/stalled-handshake | the app stops the client while the peer does not answer the handshake",
+        "outcome": "value [\"the connection stays open\"]"
+      }
+    ],
     "c046-container": [
       {
         "line": "protobuf-ts/grpc-web-unary | timeout option 300 ms, stall before headers",
@@ -3291,6 +4198,40 @@
         "outcome": "timeout after 5000 ms"
       }
     ],
+    "c046-stalled-calls": [
+      {
+        "line": "@urql/core/stalled-calls | abort signal | stall before headers",
+        "outcome": "value [\"never settles\"]"
+      },
+      {
+        "line": "@urql/core/stalled-calls | abort signal | stall mid-body",
+        "outcome": "value [\"never settles\"]"
+      },
+      {
+        "line": "tus-js-client/stalled-calls | cut mid-body",
+        "outcome": "value [\"never settles\"]"
+      }
+    ],
+    "c046-stalled-handshake": [
+      {
+        "line": "@microsoft/signalr/stalled-handshake | the app stops the client while the peer does not answer the handshake",
+        "outcome": "value [\"the connection stays open\"]"
+      },
+      {
+        "line": "graphql-ws/stalled-handshake | the app stops the client while the peer does not answer the handshake",
+        "outcome": "value [\"the connection stays open\"]"
+      },
+      {
+        "line": "websocket/stalled-handshake | the app stops the client while the peer does not answer the handshake",
+        "outcome": "value [\"the connection stays open\"]"
+      }
+    ],
+    "c047-call-path": [
+      {
+        "line": "apache-arrow/paths | a stream of Node.js with objects",
+        "outcome": "value []"
+      }
+    ],
     "c047-container": [
       {
         "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Uint8Array with send() on a joined channel",
@@ -3299,10 +4240,6 @@
       {
         "line": "realtime-js/broadcast-transports | binary payload | websocket vs http | a Buffer with send() on a joined channel",
         "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
-      },
-      {
-        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
-        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
       }
     ],
     "c047-transport-paths": [
@@ -3315,16 +4252,20 @@
         "outcome": "value [\"broadcast blob: json {\\\"type\\\":\\\"Buffer\\\",\\\"data\\\":[1,2,3]}\"]"
       },
       {
-        "line": "mqtt/topic-alias-qos | topic alias | QoS 0/1 vs QoS 2 | Topic Alias 1, then an empty topic with the alias, at QoS 2",
-        "outcome": "value [\"message \\\"c047/alias\\\" first\",\"message \\\"\\\" second\"]"
-      },
-      {
         "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder that falls back after the peer refuses the upgrade",
         "outcome": "value [\"post phx_join room:c047 in the custom form\"]"
       },
       {
         "line": "phoenix/long-poll-serializer | custom serializer | websocket vs long poll fallback | a WebSocket socket with a custom encoder whose session remembers the fallback",
         "outcome": "value [\"post phx_join room:c047 in the custom form\"]"
+      },
+      {
+        "line": "grpc-js/message-encodings | messages before the status | identity vs compressed | 3 messages with the encoding gzip and the status Aborted",
+        "outcome": "value [\"message a\",\"status Aborted\"]"
+      },
+      {
+        "line": "grpc-js/message-encodings | messages before the status | identity vs compressed | 3 messages with the encoding deflate and the status Aborted",
+        "outcome": "value [\"message a\",\"status Aborted\"]"
       }
     ],
     "c048-url-derived": [
@@ -3397,6 +4338,44 @@
         "outcome": "value [\"throws ReferenceError\",\"message crypto is not defined\"]"
       }
     ],
+    "c052-input-options": [
+      {
+        "line": "engine.io-client/input | options object | new Socket | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.hostname: string 127.0.0.1, added input.secure: boolean false, added input.port: string 9\"]"
+      },
+      {
+        "line": "engine.io-client/input | options object | new Socket | a frozen input",
+        "outcome": "error TypeError: Cannot add property hostname, object is not extensible"
+      },
+      {
+        "line": "msgpackr/input | options object | new Packr | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.mapsAsObjects: boolean true\"]"
+      },
+      {
+        "line": "msgpackr/input | options object | new Packr | a frozen input",
+        "outcome": "error TypeError: Cannot add property mapsAsObjects, object is not extensible"
+      },
+      {
+        "line": "pusher-js/input | options object | new Pusher | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.nacl: an object\"]"
+      },
+      {
+        "line": "pusher-js/input | options object | new Pusher | a frozen input",
+        "outcome": "error TypeError: Cannot add property nacl, object is not extensible"
+      },
+      {
+        "line": "socket.io-client/input | options object | io | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.path: string /socket.io\"]"
+      },
+      {
+        "line": "socket.io-client/input | options object | io | a frozen input",
+        "outcome": "error TypeError: Cannot add property path, object is not extensible"
+      },
+      {
+        "line": "websocket/input | options object | new w3cwebsocket | the shape of the input",
+        "outcome": "value [\"the call returns\",\"added input.config.assembleFragments: boolean true, removed input.config.tlsOptions: an object\"]"
+      }
+    ],
     "c052-input-writes": [
       {
         "line": "tus-js-client/parallel-boundaries | options array of objects | a resumed parallel upload",
@@ -3409,6 +4388,26 @@
       {
         "line": "phoenix/presence | state object | syncDiff of a plain state",
         "outcome": "value [\"input changed\",\"result a new object\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | encode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "dns-packet/packet | packet object | streamEncode of a query with only questions",
+        "outcome": "value [\"1 question\",\"input changed\"]"
+      },
+      {
+        "line": "mqtt/connect | options object | connect with only options",
+        "outcome": "value [\"one client id\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | the options of a channel",
+        "outcome": "value [\"realtime:room\",\"input changed\"]"
+      },
+      {
+        "line": "realtime-js/channel-options | options object | frozen options of a channel",
+        "outcome": "error TypeError: Cannot assign to read only property 'config' of object '#<Object>'"
       }
     ],
     "c053-codecs": [
@@ -3443,6 +4442,24 @@
       {
         "line": "dns-packet/codec | compression pointer base | offset message after another | decode of a message with a pointer after another message",
         "outcome": "value [\"id 7\",\"question A a.example.com\",\"answer A first.example 1.2.3.4\"]"
+      }
+    ],
+    "c054-declarations": [
+      {
+        "line": "@apollo/client/declarations | a project of Node.js with the types of Node.js",
+        "outcome": "../../node_modules/.pnpm/@wry+caches@1.0.1/node_modules/@wry/caches/lib/strong.d.ts(1,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'? | ../../node_modules/.pnpm/@wry+caches@1.0.1/node_modules/@wry/caches/lib/weak.d.ts(1,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?"
+      },
+      {
+        "line": "@aws-sdk/client-s3/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/@aws-sdk+client-s3@3.1175.0/node_modules/@aws-sdk/client-s3/dist-types/S3Client.d.ts(12,31): error TS2591: Cannot find name 'node:stream'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/@smithy+core@3.41.0/node_modules/@smithy/core/dist-types/submodules/event-streams/eventstream-serde/EventStreamMarshaller.d.ts(1,26): error TS2591: Cannot find name 'node:stream'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/@smithy+core@3.41.0/node_modules/@smithy/core/dist-types/submodules/serde/util-buffer-from/buffer-from.d.ts(4,97): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | 33 more"
+      },
+      {
+        "line": "msgpackr/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(44,21): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(45,23): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/msgpackr@2.1.4/node_modules/msgpackr/index.d.ts(52,22): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | 23 more"
+      },
+      {
+        "line": "tus-js-client/declarations | a browser project with only the declared type packages",
+        "outcome": "../../node_modules/.pnpm/tus-js-client@4.3.1/node_modules/tus-js-client/lib/index.d.ts(11,25): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig. | ../../node_modules/.pnpm/tus-js-client@4.3.1/node_modules/tus-js-client/lib/index.d.ts(15,23): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
       }
     ],
     "c054-types": [
@@ -3521,6 +4538,26 @@
       {
         "line": "partysocket/test-ports | files in parallel | src/tests at 886022d (partysocket@1.3.0)",
         "outcome": "value [\"port 50136: edge-cases.test.ts, integration.test.ts\"]"
+      }
+    ],
+    "c055-suite-mqtt-release": [
+      {
+        "line": "mqtt/suite-runs | last test of a file | all files | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: the added failure is lost\",\"client_mqtt5.ts: the added failure is lost\",\"secure_client.ts: the added failure is lost\",\"unique_message_id_provider_client.ts: the added failure is lost\",\"websocket_client.ts: the added failure is lost\"]"
+      },
+      {
+        "line": "mqtt/suite-runs | last test of a file | one file | test/node at 66a9708 (v5.16.1)",
+        "outcome": "value [\"client.ts: exit code 0, the added failure is lost\",\"client_mqtt5.ts: exit code 0, the added failure is lost\",\"secure_client.ts: exit code 0, the added failure is lost\",\"unique_message_id_provider_client.ts: exit code 0, the added failure is lost\",\"websocket_client.ts: exit code 0, the added failure is lost\"]"
+      }
+    ],
+    "c056-entry-layouts": [
+      {
+        "line": "@apollo/client/entries | npm | each export | import and require of each entry",
+        "outcome": "value [\"@apollo/client/utilities/subscriptions/relay needs relay-runtime\"]"
+      },
+      {
+        "line": "@apollo/client/entries | pnpm strict | each export | import and require of each entry",
+        "outcome": "value [\"@apollo/client/utilities/subscriptions/relay needs relay-runtime\"]"
       }
     ],
     "c056-strict-layouts": [

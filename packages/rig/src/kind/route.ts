@@ -36,9 +36,10 @@ export function kindCuts(): readonly string[] {
   return [...cuts];
 }
 
-/** This function starts kubectl on the route with `args`, and gives its output. */
-function kubectl(route: KindRoute, args: readonly string[]): string {
-  return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 });
+/** This function starts kubectl on the route with `args` and the text `input` on its standard input, and gives its output. */
+export function kubectl(route: KindRoute, args: readonly string[], input?: string): string {
+  const io = input === undefined ? { stdio: ["ignore", "pipe", "pipe"] as ["ignore", "pipe", "pipe"] } : { input };
+  return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, ...io });
 }
 
 /** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */

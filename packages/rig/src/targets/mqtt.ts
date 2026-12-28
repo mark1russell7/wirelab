@@ -12,7 +12,7 @@ import { peerAddressOf, peerListen } from "../peer-route.ts";
 import type { CauseTarget, WireRun, WireTarget } from "./target.ts";
 
 /** The package and the version of the targets. The version is the version that the workspace installs. */
-export const MQTT = { package: "mqtt", version: "5.16.1" } as const;
+export const MQTT = { package: "mqtt", version: "5.17.0" } as const;
 
 /** The time limit in ms of one run. */
 const limitMs = 5_000;

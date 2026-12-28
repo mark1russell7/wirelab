@@ -26,6 +26,8 @@ A repro of a types finding fails `tsc` on purpose. Its folder has these files in
 
 For this folder, the workflow `repro-types.yml` passes when the errors of `tsc` are the same as `expected-errors.txt`. Add `tsconfig.repro.json` to the same `configs`.
 
+A fix can close only a part of a finding. The part that stays gets its own folder `repros/<package>/<finding>-<case>`, on the version with that fix. The file `issue.md` holds the text of its upstream report until the report has a URL in `upstream.json`.
+
 ## Reviews
 
 A review of a package finds candidates. Each candidate that a repro confirms gets a row in the ledger and its own folder `repros/<package>/<finding>`. The first scripts of a review are not kept: the canonical folder is the one home of a repro.

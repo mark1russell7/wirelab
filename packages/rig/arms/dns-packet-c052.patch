@@ -1,0 +1,22 @@
+diff --git a/index.js b/index.js
+index d55b688..11f41f0 100644
+--- a/index.js
++++ b/index.js
+@@ -1662,10 +1662,13 @@ exports.encode = function (result, buf, offset) {
+ 
+   const oldOffset = offset
+ 
+-  if (!result.questions) result.questions = []
+-  if (!result.answers) result.answers = []
+-  if (!result.authorities) result.authorities = []
+-  if (!result.additionals) result.additionals = []
++  // The packet is an object of the caller, so the empty sections go to a copy.
++  result = Object.assign({}, result, {
++    questions: result.questions || [],
++    answers: result.answers || [],
++    authorities: result.authorities || [],
++    additionals: result.additionals || []
++  })
+ 
+   header.encode(result, buf, offset)
+   offset += header.encode.bytes

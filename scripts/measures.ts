@@ -1,20 +1,25 @@
 /**
  * The read of the measures of use of each package of the catalog, for the workflow `measures.yml`. The script reads
- * three free public APIs through the polite send of polite-crawler, one request at a time for each host:
+ * three free public APIs through the polite send of polite-crawler, and one API of GitHub, one request at a time for each host:
  *
  * - The npm downloads API gives the downloads of the last week.
  * - deps.dev gives the direct and the indirect dependents of the default version.
  * - The jsDelivr data API gives the hits of the last month.
+ * - The code search of GitHub gives the import counts of each client that is a module of a larger package. It needs the
+ *   token of the environment variable `GITHUB_TOKEN`. Without it, the script reads the other sources only.
  *
- * The three sources are documented APIs, so the script reads no robots.txt. The script adds one source and its usage
- * rows to the files `sources.json` and `usage.json` of the catalog, in their canonical form. It writes a summary in
+ * The sources are documented APIs, so the script reads no robots.txt. The script adds one source and its usage rows to
+ * the files `sources.json` and `usage.json` of the catalog, in their canonical form. The import counts have their own
+ * source, and they go to `module-imports.json`. It writes a summary in
  * Markdown to `--summary`, or to the standard output. Without a reading, it writes no file and gives the exit code 1.
  *
  * Start: `node scripts/measures.ts [--summary=<file>] [--only=<count>]`
  */
 import { appendFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
+import { createRestClient } from "@procedures/gh";
 import {
   depsDevDependentsRequest,
   depsDevPackageRequest,
@@ -30,12 +35,28 @@ import {
 } from "@procedures/npm/measures";
 import { fetchTransport, send } from "polite-crawler/api";
 import { HostScheduler, realClock } from "polite-crawler/politeness";
-import { TABLE_FILES, addReadings, catalog, parseCatalog, rawTables, tableText, type Metric, type Reading, type Source } from "../packages/catalog/src/index.ts";
+import {
+  TABLE_FILES,
+  addImports,
+  addReadings,
+  catalog,
+  codeSearchCount,
+  importQueries,
+  parseCatalog,
+  rawTables,
+  tableText,
+  type Metric,
+  type ModuleImports,
+  type Reading,
+  type Source,
+} from "../packages/catalog/src/index.ts";
 
 /** The User-Agent of each request. It names no person and no project. */
 const USER_AGENT = "catalog-measures";
 /** The shortest time between two requests to each host. The downloads API refused single requests after 43 packages on 2026-11-13. */
 const INTERVAL_MS: Readonly<Record<string, number>> = { "api.npmjs.org": 3000, "api.deps.dev": 1000, "data.jsdelivr.com": 1000 };
+/** The time between two code searches. GitHub permits 10 of them in each minute. */
+const SEARCH_INTERVAL_MS = 7000;
 /** The count of tries of one request. The scheduler waits for the time that a refusal asks for before the next try. */
 const TRIES = 3;
 /** The outcomes after which the script tries the request again. */
@@ -140,8 +161,42 @@ async function readHits(): Promise<void> {
   log("jsDelivr: done");
 }
 
+/**
+ * This function reads the import counts of each client that is a module of a larger package. A package gets a row only
+ * when both searches are complete and a manifest names the package. Thus a refused search keeps the older counts.
+ */
+async function readImports(source: string): Promise<ModuleImports[]> {
+  const token = process.env["GITHUB_TOKEN"];
+  const queries = importQueries(catalog.packages).filter((one) => known.has(one.package));
+  if (token === undefined || token === "") {
+    log("the import counts: no GITHUB_TOKEN, so the script does not read them");
+    return [];
+  }
+  const github = createRestClient({ token, userAgent: USER_AGENT });
+  const count = async (q: string): Promise<number> => {
+    await sleep(SEARCH_INTERVAL_MS);
+    const answer = await github.request({ method: "GET", path: "/search/code", query: { q, per_page: "1" } }, AbortSignal.timeout(120_000));
+    if (answer.status !== 200) throw new Error(`HTTP ${String(answer.status)}`);
+    return codeSearchCount(answer.body);
+  };
+  const rows: ModuleImports[] = [];
+  for (const one of queries) {
+    try {
+      const moduleFiles = await count(one.moduleFiles);
+      const packageFiles = await count(one.packageFiles);
+      if (packageFiles === 0) throw new Error("no public manifest names the package");
+      rows.push({ package: one.package, source, module: one.module, moduleFiles, packageFiles });
+    } catch (error) {
+      failures.push(`the import counts of ${one.module}: ${errorMessage(error)}`);
+    }
+  }
+  log("the code search of GitHub: done");
+  return rows;
+}
+
 log(`${String(names.length)} packages`);
-await Promise.all([readDownloads(), readDependents(), readHits()]);
+const day = new Date(started).toISOString().slice(0, 10);
+const [imports] = await Promise.all([readImports(`imports-${day}`), readDownloads(), readDependents(), readHits()]);
 
 const at = `${new Date(started).toISOString().slice(0, 19)}Z`;
 const source: Source = {
@@ -162,6 +217,10 @@ const lines = [
   ...metrics.map((metric) => `| \`${metric}\` | ${String(readings.filter((one) => one.metric === metric).length)} |`),
   "",
 ];
+if (imports.length > 0) {
+  lines.push("### The import counts of the client modules", "", "| Module | Files | Manifests of the package |", "| --- | --- | --- |");
+  lines.push(...imports.map((one) => `| \`${one.module}\` | ${String(one.moduleFiles)} | ${String(one.packageFiles)} |`), "");
+}
 const withRepository = new Set(catalog.packageRepositories.map((one) => one.package));
 const next = readings
   .filter((one) => one.metric === "npm-downloads-week" && !withRepository.has(one.package))
@@ -183,8 +242,16 @@ if (readings.length === 0) {
   console.error("The read gave no measure, so the script writes no file.");
   process.exit(1);
 }
-const tables = addReadings({ sources: catalog.sources, usage: catalog.usage }, source, readings);
+const used = addReadings({ sources: catalog.sources, usage: catalog.usage }, source, readings);
+const importSource: Source = {
+  id: `imports-${day}`,
+  at,
+  what: "The code search of GitHub: the public files that name a client module, and the public manifests that name its package.",
+};
+const counted = imports.length === 0 ? { sources: used.sources, moduleImports: catalog.moduleImports } : addImports({ sources: used.sources, moduleImports: catalog.moduleImports }, importSource, imports);
+const tables = { ...counted, usage: used.usage };
 parseCatalog({ ...rawTables, ...tables });
 await writeFile(join(DATA, TABLE_FILES.sources), tableText("sources", tables.sources));
 await writeFile(join(DATA, TABLE_FILES.usage), tableText("usage", tables.usage));
+await writeFile(join(DATA, TABLE_FILES.moduleImports), tableText("moduleImports", tables.moduleImports));
 log(`wrote ${String(readings.length)} usage rows of the source ${source.id}`);

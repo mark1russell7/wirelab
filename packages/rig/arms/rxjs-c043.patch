@@ -1,0 +1,14 @@
+diff --git a/src/internal/observable/dom/WebSocketSubject.ts b/src/internal/observable/dom/WebSocketSubject.ts
+index 9eecbf5..86b505a 100644
+--- a/src/internal/observable/dom/WebSocketSubject.ts
++++ b/src/internal/observable/dom/WebSocketSubject.ts
+@@ -176,7 +176,8 @@ export class WebSocketSubject<T> extends AnonymousSubject<T> {
+         config.url = urlConfigOrSource;
+       } else {
+         for (const key in urlConfigOrSource) {
+-          if (urlConfigOrSource.hasOwnProperty(key)) {
++          // An explicit undefined is the same as a missing key: the default stays.
++          if (urlConfigOrSource.hasOwnProperty(key) && (urlConfigOrSource as any)[key] !== undefined) {
+             (config as any)[key] = (urlConfigOrSource as any)[key];
+           }
+         }

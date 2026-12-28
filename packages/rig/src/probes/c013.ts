@@ -121,6 +121,7 @@ export const KNOWN_LIFECYCLE_FAILS: Readonly<Record<string, KnownLifecycleFail>>
   "tus-js-client-next/upload | abort(true) after start(), before the first request": { findings: ["F0190"], sees: { state: "open", peerSessions: 1 } },
   "aws-amplify/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": { findings: ["F0217", "F0218"], sees: { state: "closed", peerSessions: 2 } },
   "aws-amplify-c08112f/realtime | a subscription whose first WebSocket gets no connection_ack in 15 s, and whose retry WebSocket gets it": { findings: ["F0217"], sees: { state: "open", peerSessions: 2 } },
+  "connect-node/session | abort() while the manager checks its session with a PING before a request": { findings: ["F0277"], sees: { state: "open", peerSessions: 1 } },
 };
 
 /** This function gives one line for a cell or a result: the target and the detail. */

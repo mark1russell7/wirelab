@@ -57,6 +57,27 @@ export const ethersUtf8Target: ValueTarget = {
   ],
 };
 
+/** A documented difference of `ethers`: the bytes, the text of `ethers` and the text of the WHATWG decode. */
+export interface DocumentedDifference {
+  readonly what: string;
+  readonly bytes: readonly number[];
+  readonly client: string;
+  readonly whatwg: string;
+}
+
+/**
+ * The differences of `Utf8ErrorFuncs.replace` that are not findings. The docs of `Utf8ErrorFuncs` tell that `replace`
+ * accepts an overlong form, and that it writes one U+FFFD for each bad sequence. The WHATWG decode writes U+FFFD for
+ * each maximal bad subpart. The default function `error` throws for each of these bytes, so only an app that asks for
+ * `replace` gets the text. No valid byte is lost, and that makes them different from F0134. The test of the probe holds
+ * each text, so a new version that changes one of them makes a new review.
+ */
+export const ETHERS_DOCUMENTED: readonly DocumentedDifference[] = [
+  { what: "an overlong slash of 3 bytes", bytes: [0xe0, 0x80, 0xaf], client: "/", whatwg: "\ufffd\ufffd\ufffd" },
+  { what: "an overlong U+0000 of 2 bytes", bytes: [0xc0, 0x80], client: "\u0000", whatwg: "\ufffd\ufffd" },
+  { what: "an encoded surrogate", bytes: [0xed, 0xa0, 0x80], client: "\ufffd", whatwg: "\ufffd\ufffd\ufffd" },
+];
+
 /** The handshake response of the client: the parse gives the data after the record and the response. */
 interface HandshakeResponse {
   readonly error?: string;

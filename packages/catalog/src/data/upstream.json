@@ -20,6 +20,54 @@
     "note": "Closed as not planned in the triage of 2026-07. The maintainer agreed that it is a bug. PR #7114 closed unmerged. Also #5624."
   },
   {
+    "finding": "F0003",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0004",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0005",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0006",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0007",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0008",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0009",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The confidence is low: the text or the type can be the fault, and not the code. A person decides if a report goes out."
+  },
+  {
+    "finding": "F0010",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0011",
     "at": "2026-11-13T05:26:12Z",
     "state": "closed",
@@ -32,6 +80,12 @@
     "state": "closed",
     "url": "https://github.com/ReactiveX/rxjs/issues/3942",
     "note": "Closed. #3692 and PR #3694 fixed only the case with a constructor."
+  },
+  {
+    "finding": "F0013",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0014",
@@ -83,6 +137,13 @@
     "note": "An open pull request of another author."
   },
   {
+    "finding": "F0020",
+    "at": "2026-12-13T00:28:07Z",
+    "state": "closed",
+    "url": "https://github.com/supabase/supabase-js/pull/2635",
+    "note": "A bot closed the pull request, because it had no activity for 90 days. No maintainer replied. The fault is still in the code."
+  },
+  {
     "finding": "F0021",
     "at": "2026-11-13T05:26:12Z",
     "state": "pr-open",
@@ -97,6 +158,12 @@
     "note": "An open pull request of another author."
   },
   {
+    "finding": "F0023",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The confidence is low: the text or the type can be the fault, and not the code. A person decides if a report goes out."
+  },
+  {
     "finding": "F0024",
     "at": "2026-11-13T07:39:09Z",
     "state": "issue-open",
@@ -107,6 +174,20 @@
     "at": "2026-11-13T07:39:12Z",
     "state": "pr-open",
     "url": "https://github.com/socketio/socket.io/pull/5605"
+  },
+  {
+    "finding": "F0024",
+    "at": "2026-12-10T13:19:27Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5605",
+    "note": "A maintainer merged the fix. It closed the issue #5604."
+  },
+  {
+    "finding": "F0024",
+    "at": "2026-12-15T13:24:24Z",
+    "state": "released",
+    "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
+    "note": "The maintainer named the release: engine.io-client 6.6.9."
   },
   {
     "finding": "F0025",
@@ -121,6 +202,32 @@
     "url": "https://github.com/socketio/socket.io/pull/5607"
   },
   {
+    "finding": "F0025",
+    "at": "2026-12-10T13:26:20Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5607",
+    "note": "A maintainer merged the fix. It closed the issue #5606."
+  },
+  {
+    "finding": "F0025",
+    "at": "2026-12-15T13:23:50Z",
+    "state": "released",
+    "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
+    "note": "The maintainer named the release: engine.io-client 6.6.9."
+  },
+  {
+    "finding": "F0026",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0027",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0028",
     "at": "2026-11-13T07:39:25Z",
     "state": "issue-open",
@@ -131,6 +238,26 @@
     "at": "2026-11-13T07:39:29Z",
     "state": "pr-open",
     "url": "https://github.com/socketio/socket.io/pull/5609"
+  },
+  {
+    "finding": "F0028",
+    "at": "2026-12-10T13:37:13Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5609",
+    "note": "A maintainer merged the fix. It closed the issue #5608."
+  },
+  {
+    "finding": "F0028",
+    "at": "2026-12-15T13:18:29Z",
+    "state": "released",
+    "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
+    "note": "The maintainer named the release: engine.io-client 6.6.9."
+  },
+  {
+    "finding": "F0029",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0030",
@@ -172,6 +299,20 @@
     "url": "https://github.com/socketio/socket.io/pull/5613"
   },
   {
+    "finding": "F0032",
+    "at": "2026-12-10T14:59:37Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5613",
+    "note": "A maintainer merged the fix. It closed the issue #5612."
+  },
+  {
+    "finding": "F0032",
+    "at": "2026-12-15T13:19:18Z",
+    "state": "released",
+    "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
+    "note": "The maintainer named the release: engine.io-client 6.6.9."
+  },
+  {
     "finding": "F0033",
     "at": "2026-11-14T18:14:05Z",
     "state": "issue-open",
@@ -186,11 +327,32 @@
     "note": "tsc fails before the change and passes after it in CI (repro.yml, run 43625189318)."
   },
   {
+    "finding": "F0033",
+    "at": "2026-12-10T14:49:58Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5631",
+    "note": "GitHub shows the pull request as closed. The maintainer merged it by hand as two commits, 7be302d and e83ee3a."
+  },
+  {
+    "finding": "F0033",
+    "at": "2026-12-15T13:17:28Z",
+    "state": "released",
+    "url": "https://github.com/socketio/socket.io/releases/tag/engine.io-client%406.6.9",
+    "note": "The maintainer named the release: engine.io-client 6.6.9."
+  },
+  {
     "finding": "F0034",
     "at": "2026-11-13T05:29:38Z",
     "state": "pr-open",
     "url": "https://github.com/socketio/socket.io/pull/5575",
     "note": "An open pull request of another author, for issue #5274."
+  },
+  {
+    "finding": "F0034",
+    "at": "2026-12-11T13:40:50Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/socketio/socket.io/commit/35f3856e55e6acbf30da11b0f3634485abf65c82",
+    "note": "A maintainer fixed it in this commit, in the Socket class and not in the transport. The commit replaces the pull request #5575."
   },
   {
     "finding": "F0035",
@@ -284,6 +446,12 @@
     "note": "The repro ran in CI (repro.yml, run 43622933168). cloudflare/partykit accepts pull requests only from collaborators, so the fix stays on the fork branch mark1russell7/partykit fix/partysocket-random-default-delay (8c74423), and the issue links it. Its tests ran in CI (repro.yml, run 43622567098)."
   },
   {
+    "finding": "F0048",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0049",
     "at": "2026-11-14T17:52:05Z",
     "state": "issue-open",
@@ -303,6 +471,12 @@
     "state": "issue-open",
     "url": "https://github.com/cloudflare/partykit/issues/444",
     "note": "The repro ran in CI (repro.yml, run 43622974470). cloudflare/partykit accepts pull requests only from collaborators, so the fix stays on the fork branch mark1russell7/partykit fix/partysocket-no-global-crypto (5a52347), and the issue links it. Its tests ran in CI (repro.yml, run 43622644200)."
+  },
+  {
+    "finding": "F0052",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
   },
   {
     "finding": "F0053",
@@ -394,6 +568,13 @@
     "state": "pr-open",
     "url": "https://github.com/socketio/socket.io/pull/5625",
     "note": "The new tests fail without the change and pass with it, and npm test passes (repro.yml, run 43616819301)."
+  },
+  {
+    "finding": "F0060",
+    "at": "2026-12-15T15:25:59Z",
+    "state": "merged",
+    "url": "https://github.com/socketio/socket.io/pull/5625",
+    "note": "A maintainer merged the fix. It closed the issue #5619."
   },
   {
     "finding": "F0061",
@@ -655,6 +836,13 @@
     "note": "A maintainer fixed it in the pull request MQTT.js #2119, which a maintainer merged. It closed the issue MQTT.js #2092."
   },
   {
+    "finding": "F0083",
+    "at": "2026-11-26T09:20:54Z",
+    "state": "issue-open",
+    "url": "https://github.com/mqttjs/MQTT.js/issues/2125",
+    "note": "The path that stays after MQTT.js #2119. A maintainer opened the issue for each packet other than a PUBLISH: SUBSCRIBE, UNSUBSCRIBE, the acknowledgements, DISCONNECT and AUTH."
+  },
+  {
     "finding": "F0084",
     "at": "2026-11-17T19:55:19Z",
     "state": "issue-open",
@@ -688,6 +876,13 @@
     "state": "issue-open",
     "url": "https://github.com/mqttjs/MQTT.js/issues/1651#issuecomment-6959238958",
     "note": "A duplicate of issue #1651 (open since 2023-07-27). The comment gives the repro and the CI run 44161473684. The fix pull request #2086 of another author was closed with no review."
+  },
+  {
+    "finding": "F0086",
+    "at": "2026-11-26T09:49:01Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/mqttjs/MQTT.js/pull/2120",
+    "note": "A maintainer fixed the path of Clean Start 0 with Session Present 0 in the pull request MQTT.js #2120, which closed the issue MQTT.js #1651. The path of Clean Start 1 stays, and it has no upstream report. The text of the report is in repros/mqtt/F0086-clean-start/issue.md."
   },
   {
     "finding": "F0087",
@@ -743,7 +938,7 @@
     "at": "2026-11-26T09:20:53Z",
     "state": "fixed-by-others",
     "url": "https://github.com/mqttjs/MQTT.js/pull/2119",
-    "note": "A maintainer fixed it in the pull request MQTT.js #2119, which a maintainer merged. It closed the issue MQTT.js #2098."
+    "note": "A maintainer fixed the path of an alias above the maximum in the pull request MQTT.js #2119. It closed the issue MQTT.js #2098. The path of an alias that the client did not set stays, and it has no upstream report. The text of the report is in repros/mqtt/F0090-unset-alias/issue.md."
   },
   {
     "finding": "F0091",
@@ -1096,11 +1291,25 @@
     "note": "The fix of #2109: --test-force-exit in unit-test:node, and no process.exit(0) in the 5 after hooks. On Windows with Node 24.21.0, secure_client.ts and websocket_client.ts report one test more each, and 3 files report their cancelled tests. The CI of the PR waits for the approval of a maintainer."
   },
   {
+    "finding": "F0123",
+    "at": "2026-12-22T11:14:52Z",
+    "state": "merged",
+    "url": "https://github.com/mqttjs/MQTT.js/pull/2110",
+    "note": "A maintainer merged the fix. It closed the issue #2109. A check that keeps the fault away is the open issue #2155."
+  },
+  {
     "finding": "F0124",
     "at": "2026-11-18T01:50:39Z",
     "state": "pr-open",
     "url": "https://github.com/protobufjs/protobuf.js/pull/2436",
     "note": "An open pull request of another author (2026-09-19): utf8.write writes U+FFFD for a lone surrogate, with tests. A fix of the same form from this review stays local, so that there is no duplicate pull request."
+  },
+  {
+    "finding": "F0124",
+    "at": "2026-12-10T15:57:12Z",
+    "state": "closed",
+    "url": "https://github.com/protobufjs/protobuf.js/pull/2436",
+    "note": "The author closed the pull request, because it had no activity. No maintainer replied. No open pull request fixes the fault now."
   },
   {
     "finding": "F0125",
@@ -1152,6 +1361,13 @@
     "note": "The repro ran in CI (repro.yml, run 44222005235). The issue asks the maintainers to close it if they read the RFC as a requirement of 32 hex digits."
   },
   {
+    "finding": "F0131",
+    "at": "2026-12-21T17:31:42Z",
+    "state": "issue-open",
+    "url": "https://github.com/video-dev/hls.js/issues/8186",
+    "note": "A maintainer asks if a short value such as 0x01 works as expected. The question has no reply yet."
+  },
+  {
     "finding": "F0132",
     "at": "2026-11-18T02:23:34Z",
     "state": "issue-open",
@@ -1159,11 +1375,25 @@
     "note": "The repro ran in CI (repro.yml, run 44222005235). The issue names the IMPORT attribute too, and offers a fix pull request with a unit test."
   },
   {
+    "finding": "F0132",
+    "at": "2026-12-09T23:10:09Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/video-dev/hls.js/pull/8190",
+    "note": "Another contributor fixed it. The merge closed the issue #8187. Version 1.7.5 came one day before the merge, so it does not have the fix."
+  },
+  {
     "finding": "F0133",
     "at": "2026-11-18T02:23:36Z",
     "state": "issue-open",
     "url": "https://github.com/video-dev/hls.js/issues/8188",
     "note": "The repro ran in CI (repro.yml, run 44222005235). The issue names mergeDateRanges of level-helper.ts too, and offers a fix pull request with a unit test."
+  },
+  {
+    "finding": "F0133",
+    "at": "2026-12-09T22:18:43Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/video-dev/hls.js/pull/8201",
+    "note": "Another contributor fixed it. The merge closed the issue #8188. Version 1.7.5 came one day before the merge, so it does not have the fix."
   },
   {
     "finding": "F0134",
@@ -1268,6 +1498,13 @@
     "note": "Mark reviewed the issue text before it was filed, as the AI rule of aws-sdk-js-v3 asks. The issue names the AI tool and the reviewer."
   },
   {
+    "finding": "F0144",
+    "at": "2026-12-14T16:45:25Z",
+    "state": "issue-open",
+    "url": "https://github.com/aws/aws-sdk-js-v3/issues/8441",
+    "note": "A maintainer declines a change for the undeclared entities, and accepts a change of the lookups that reach Object.prototype."
+  },
+  {
     "finding": "F0145",
     "at": "2026-11-18T05:14:46Z",
     "state": "issue-open",
@@ -1294,6 +1531,12 @@
     "state": "issue-open",
     "url": "https://github.com/apache/arrow-js/issues/538",
     "note": "The issue has the repro and the output of repro run 44240950212. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
+  },
+  {
+    "finding": "F0149",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The fix pull requests of this campaign have no answer, and the package is dormant. A person decides if a report goes out."
   },
   {
     "finding": "F0150",
@@ -1436,11 +1679,35 @@
     "note": "The fix is viem #5578, by another contributor. It closed the issue viem #5570 on 2026-11-18."
   },
   {
+    "finding": "F0160",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
+  },
+  {
+    "finding": "F0161",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
+  },
+  {
     "finding": "F0162",
     "at": "2026-11-18T14:31:45Z",
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/966",
     "note": "The fix accepts only own keys of fieldsAsRaw. The PR has a test and the repro. js-bson takes PRs with no issue first."
+  },
+  {
+    "finding": "F0163",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The behavior is intended. The upstream test test/node/bigint.test.ts pins the wrap of a bigint."
+  },
+  {
+    "finding": "F0164",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
   },
   {
     "finding": "F0165",
@@ -1450,11 +1717,31 @@
     "note": "The fix checks the length before getBigInt64LE and throws BSONError. The PR has a test that fails with the RangeError before the fix."
   },
   {
+    "finding": "F0165",
+    "at": "2026-12-08T15:26:43Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/mongodb/js-bson/pull/971",
+    "note": "The maintainers closed the pull request #967, because #971 checks the count of bytes and gives a BSONError."
+  },
+  {
     "finding": "F0166",
     "at": "2026-11-18T14:39:29Z",
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/968",
     "note": "The PR fixes only the subType: it must be a one- or two-character hex string. The bad base64 part of the finding is not in this PR."
+  },
+  {
+    "finding": "F0166",
+    "at": "2026-12-07T21:22:35Z",
+    "state": "declined",
+    "url": "https://github.com/mongodb/js-bson/pull/968",
+    "note": "The maintainers declined the check: no specification of the drivers asks for it, and it can break callers that use the behavior of today."
+  },
+  {
+    "finding": "F0167",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The project takes pull requests with no issue first. The next pull request waits for the answer to the open ones."
   },
   {
     "finding": "F0168",
@@ -1476,6 +1763,13 @@
     "state": "pr-open",
     "url": "https://github.com/supabase/supabase-js/pull/2634",
     "note": "An open pull request of another author: it reads the HTTP-date form and limits the delay."
+  },
+  {
+    "finding": "F0170",
+    "at": "2026-12-13T00:28:09Z",
+    "state": "closed",
+    "url": "https://github.com/supabase/supabase-js/pull/2634",
+    "note": "A bot closed the pull request, because it had no activity for 90 days. No maintainer replied. The fault is still in the code."
   },
   {
     "finding": "F0171",
@@ -1504,6 +1798,13 @@
     "state": "issue-open",
     "url": "https://github.com/supabase/supabase-js/issues/2848",
     "note": "An open issue of another author."
+  },
+  {
+    "finding": "F0174",
+    "at": "2026-12-15T00:04:47Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/supabase/supabase-js/pull/2851",
+    "note": "Another contributor fixed it. The merge closed the issue #2848."
   },
   {
     "finding": "F0175",
@@ -1596,10 +1897,24 @@
     "note": "The contribution guide of birpc asks that a person writes each issue and pull request text in their own words, and understands each change. The issue text is ready, and it waits for that person."
   },
   {
+    "finding": "F0186",
+    "at": "2026-11-24T15:02:20Z",
+    "state": "pr-open",
+    "url": "https://github.com/antfu-collective/birpc/pull/38",
+    "note": "The pull request rejects the call when a function throws a falsy value. It has no comment and no review on 2026-12-23."
+  },
+  {
     "finding": "F0187",
     "at": "2026-11-18T17:38:22Z",
     "state": "held-ai-policy",
     "note": "The contribution guide of birpc asks that a person writes each issue and pull request text in their own words, and understands each change. The issue text is ready, and it waits for that person."
+  },
+  {
+    "finding": "F0187",
+    "at": "2026-11-24T15:02:22Z",
+    "state": "pr-open",
+    "url": "https://github.com/antfu-collective/birpc/pull/39",
+    "note": "The pull request keeps the pending call when onRequest does not await next(). It has no comment and no review on 2026-12-23."
   },
   {
     "finding": "F0188",
@@ -1819,6 +2134,13 @@
     "note": "Reopened from the mark1russell7 account. Mark did not close the pull request; no comment."
   },
   {
+    "finding": "F0204",
+    "at": "2026-12-07T09:26:21Z",
+    "state": "merged",
+    "url": "https://github.com/enisdenjo/graphql-ws/pull/711",
+    "note": "The maintainer approved and merged the fix. It closed the issue #708."
+  },
+  {
     "finding": "F0205",
     "at": "2026-11-24T06:37:49Z",
     "state": "issue-open",
@@ -1845,6 +2167,13 @@
     "state": "pr-open",
     "url": "https://github.com/enisdenjo/graphql-ws/pull/710",
     "note": "Reopened from the mark1russell7 account. Mark did not close the pull request; no comment."
+  },
+  {
+    "finding": "F0205",
+    "at": "2026-12-07T09:22:40Z",
+    "state": "merged",
+    "url": "https://github.com/enisdenjo/graphql-ws/pull/710",
+    "note": "The maintainer approved and merged the fix. It closed the issue #709."
   },
   {
     "finding": "F0206",
@@ -1875,6 +2204,13 @@
     "note": "Issue only: the maintainers choose the intended serializer of LongPoll. The issue offers a pull request for either fix."
   },
   {
+    "finding": "F0207",
+    "at": "2026-11-24T16:02:23Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/phoenixframework/phoenix/pull/6922",
+    "note": "Another contributor fixed it. The merge closed the issue #6920."
+  },
+  {
     "finding": "F0208",
     "at": "2026-11-24T08:01:22Z",
     "state": "issue-open",
@@ -1882,11 +2218,25 @@
     "note": "Issue only: the upstream test tests/client.test.ts pins the Accept value. The repro prints BUG PRESENT."
   },
   {
+    "finding": "F0208",
+    "at": "2026-12-17T13:54:25Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/graphql/graphql-http/pull/172",
+    "note": "The maintainer fixed it. The merge closed the issue #159."
+  },
+  {
     "finding": "F0209",
     "at": "2026-11-24T08:01:24Z",
     "state": "issue-open",
     "url": "https://github.com/graphql/graphql-http/issues/160",
     "note": "Issue only: the upstream test \"should report invalid request\" expects a NetworkError on a 400. The server of the same package answers validation errors with 400 and application/graphql-response+json."
+  },
+  {
+    "finding": "F0209",
+    "at": "2026-12-17T12:15:00Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/graphql/graphql-http/commit/99720c95a8288103447987df1a12bdc71512702b",
+    "note": "Another contributor fixed it. The commit closed the issue #160."
   },
   {
     "finding": "F0210",
@@ -1900,6 +2250,25 @@
     "at": "2026-11-24T08:10:00Z",
     "state": "held-cla",
     "note": "graphql/graphql-http needs the GraphQL Specification Membership agreement through EasyCLA. The fix (lower-case the type) and its test are ready; the test fails without the fix, and the 5 client tests pass with it."
+  },
+  {
+    "finding": "F0210",
+    "at": "2026-12-17T13:59:07Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/graphql/graphql-http/pull/162",
+    "note": "Another contributor fixed it. The merge closed the issue #161, so the held fix is not necessary."
+  },
+  {
+    "finding": "F0211",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The rule of GraphQL over HTTP is a recommendation, and an upstream test pins the default Accept field. The caller can set its own field."
+  },
+  {
+    "finding": "F0212",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "no-report",
+    "note": "The rule of GraphQL over HTTP is a recommendation. The client chose its default Accept field, and the caller can set its own field."
   },
   {
     "finding": "F0213",
@@ -1985,6 +2354,13 @@
     "note": "The follow-up PR adds the two tests that the review of #15027 asked for. A fork run gives 193 of 193 passes, and each test fails when its guarded line is removed (W16-A1)."
   },
   {
+    "finding": "F0217",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: one session, and the state is open. The follow-up PR #15034 with the two tests is still open."
+  },
+  {
     "finding": "F0218",
     "at": "2026-11-24T18:04:32Z",
     "state": "issue-open",
@@ -2004,6 +2380,13 @@
     "state": "fixed-by-others",
     "url": "https://github.com/aws-amplify/amplify-js/pull/15029",
     "note": "A maintainer fixed it in the pull request amplify-js #15029. It closed the issue amplify-js #15026."
+  },
+  {
+    "finding": "F0218",
+    "at": "2026-12-14T17:26:34Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The fix is in @aws-amplify/api-graphql 4.10.3, which aws-amplify 6.22.3 uses. The retry cell of C013 passes on that release: the state after the retry is open."
   },
   {
     "finding": "F0219",
@@ -2160,6 +2543,13 @@
     "note": "The issue has a repro with a scripted fetch and the output on 2.3.0. The project has a DCO, so wirelab sends no fix PR: the issue alone goes upstream. The rig tests the fix as a patch arm on v2.3.0."
   },
   {
+    "finding": "F0229",
+    "at": "2026-12-14T11:18:19Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/connectrpc/connect-es/pull/1911",
+    "note": "Another contributor fixed it. The merge closed the issue #1903."
+  },
+  {
     "finding": "F0230",
     "at": "2026-11-26T18:44:49Z",
     "state": "issue-open",
@@ -2202,6 +2592,13 @@
     "note": "The loop emits only while ctx.subscriptions[id] is the operation. The new test fails without the change; the server and use suites pass with it."
   },
   {
+    "finding": "F0234",
+    "at": "2026-12-07T09:18:26Z",
+    "state": "merged",
+    "url": "https://github.com/enisdenjo/graphql-ws/pull/715",
+    "note": "The maintainer approved and merged the fix. It closed the issue #713."
+  },
+  {
     "finding": "F0235",
     "at": "2026-11-26T19:42:06Z",
     "state": "issue-open",
@@ -2214,6 +2611,13 @@
     "state": "pr-open",
     "url": "https://github.com/enisdenjo/graphql-ws/pull/716",
     "note": "The listener returns when done is set. The new test fails without the change; the client and common suites pass with it."
+  },
+  {
+    "finding": "F0235",
+    "at": "2026-12-07T09:08:06Z",
+    "state": "merged",
+    "url": "https://github.com/enisdenjo/graphql-ws/pull/716",
+    "note": "The maintainer approved and merged the fix. It closed the issue #714. A second user reported that it also stops a wrong close of the socket with other open operations."
   },
   {
     "finding": "F0236",
@@ -2249,6 +2653,47 @@
     "state": "issue-open",
     "url": "https://github.com/apache/arrow-js/issues/557",
     "note": "The issue has the repro and its output. The project rates the faults of C020 regular bugs, so the issue is public. For arrow-js, wirelab sends a fix PR only when a maintainer asks for one."
+  },
+  {
+    "finding": "F0241",
+    "at": "2026-12-02T17:21:24Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/761",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
+  },
+  {
+    "finding": "F0242",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0242",
+    "at": "2026-12-28T16:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/timostamm/protobuf-ts/pull/739",
+    "note": "An open pull request of another author, for the open issue #631. It adds an option that decodes the message, so the default does not change. This campaign adds no second issue."
+  },
+  {
+    "finding": "F0243",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/502",
+    "note": "Another author reported it in 2023. The issue is open. This campaign adds no second issue."
+  },
+  {
+    "finding": "F0244",
+    "at": "2026-12-02T17:21:25Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/762",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
+  },
+  {
+    "finding": "F0245",
+    "at": "2026-12-02T17:21:27Z",
+    "state": "issue-open",
+    "url": "https://github.com/timostamm/protobuf-ts/issues/763",
+    "note": "The issue is open. The fix pull requests wait for the answer of a maintainer."
   },
   {
     "finding": "F0246",
@@ -2293,6 +2738,12 @@
     "note": "The issue has a standalone repro and its output. It names the closed issue #2768. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
   },
   {
+    "finding": "F0251",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
     "finding": "F0252",
     "at": "2026-12-03T12:28:38Z",
     "state": "issue-open",
@@ -2305,5 +2756,429 @@
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/970",
     "note": "The PR copies the fields with object rest and spread in fromExtendedJSON, toJSON, toExtendedJSON, the serializer and calculateObjectSize. Its 4 new tests fail before the change."
+  },
+  {
+    "finding": "F0253",
+    "at": "2026-12-14T18:52:55Z",
+    "state": "pr-open",
+    "url": "https://github.com/mongodb/js-bson/pull/970",
+    "note": "A maintainer asks for more unit tests: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize with the fields db and __proto__. The tests are not written yet."
+  },
+  {
+    "finding": "F0254",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0255",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/grpc/grpc-node/issues/2764",
+    "note": "Another author reported the same loss in 2024. The issue is open. This campaign adds no second issue."
+  },
+  {
+    "finding": "F0256",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0257",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0258",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0259",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0260",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0261",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0262",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0263",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0264",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0265",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@protobuf-ts/grpcweb-transport/F0265/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0266",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0267",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0268",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "The fix pull requests of this campaign have no answer, and the package is dormant. A person decides if a report goes out."
+  },
+  {
+    "finding": "F0269",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0270",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0271",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0272",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0273",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0274",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0275",
+    "at": "2026-12-24T21:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0276",
+    "at": "2026-12-24T22:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0277",
+    "at": "2026-12-24T22:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0278",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0279",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0280",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0281",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0282",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/urql-graphql/urql/pull/3937",
+    "note": "An open pull request of another author, for issue #3801."
+  },
+  {
+    "finding": "F0283",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0284",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0285",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0286",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0287",
+    "at": "2026-12-25T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0288",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0289",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0290",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0291",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0292",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0293",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0294",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0295",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0296",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0297",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0298",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0299",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "released",
+    "url": "https://github.com/aws-amplify/amplify-js/releases/tag/aws-amplify%406.22.3",
+    "note": "The code of release 4.10.3 of @aws-amplify/api-graphql clears the timer at the ack and at each failure of the handshake. aws-amplify 6.22.3 uses it. The case of C004 on 4.10.2 fails, and the same case on 4.10.3 passes (the target aws-amplify-4.10.3/closed-timers)."
+  },
+  {
+    "finding": "F0300",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0301",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0302",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0303",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0304",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0305",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0306",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0307",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0308",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0309",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0310",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0311",
+    "at": "2026-12-28T11:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0312",
+    "at": "2026-12-28T17:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@protobuf-ts/grpcweb-transport/F0312/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0313",
+    "at": "2026-12-28T17:45:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/protobufjs/F0313/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0314",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/phoenix/F0314/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0315",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@supabase/phoenix/F0315/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0316",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/websocket/F0316/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0317",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/graphql-ws/F0317/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0318",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/faye-websocket/F0318/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0319",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/ws/F0319/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0320",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/mqtt/F0320/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0321",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/viem/F0321/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0322",
+    "at": "2026-12-28T18:30:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/pusher-js/F0322/issue.md. A person reads it and sends it."
   }
 ]

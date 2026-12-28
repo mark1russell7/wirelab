@@ -1,5 +1,5 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import mqtt from "mqtt";
+import { environmentOf } from "@wirelab/suite-engineio/env";
 import type { IClientOptions, IConnackPacket, IDisconnectPacket, IPublishPacket, MqttClient, Packet } from "mqtt";
 import mqttPacket from "mqtt-packet";
 import { recordTrace, replay, watchFields, type TraceRecorder, type Transition } from "@mark1russell7/algebra/replay";
@@ -8,7 +8,7 @@ import { MQTTJS_CLIENT } from "@mark1russell7/machines";
 /**
  * The URL of the broker under test. The suite runs only when the environment variable `MQTT_BROKER_URL` has a value.
  */
-export const brokerUrl: string | undefined = process.env["MQTT_BROKER_URL"] || undefined;
+export const brokerUrl: string | undefined = environmentOf("MQTT_BROKER_URL") || undefined;
 
 /** The limits that `broker.conf` sets. The tests compare the packets of the client with these limits. */
 export const broker: {
@@ -23,7 +23,7 @@ export const broker: {
   serverKeepAlive: 60,
 };
 
-const run = `${process.pid.toString(36)}${Date.now().toString(36).slice(-4)}`;
+const run = crypto.randomUUID().replaceAll("-", "").slice(0, 8);
 let names = 0;
 
 /**
@@ -96,6 +96,11 @@ export interface Peer {
   readonly errors: Error[];
   /** This function gives the transitions of the client for the document `mqttjs-client` from its first event. */
   readonly transitions: () => readonly Transition[];
+}
+
+/** This function waits for the given time. */
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 const live = new Set<MqttClient>();
@@ -183,12 +188,20 @@ export function traceOf(client: MqttClient, instance: string, now: () => number)
     ending = false;
     event("end");
   });
+  // MQTT.js destroys the stream and then emits the error. In a page, the event `close` of the stream can come in the same
+  // task, and the recorder then gives the change to CLOSING to it. A read of the transitions ends the task at the error.
+  const failure = (on: string): void => {
+    event(on);
+    recorder.transitions();
+  };
   client.on("error", (error) => {
     const code = (error as { code?: unknown }).code;
-    if (error.message === "connack timeout") event("connect-timeout");
-    else if (error.message === "Keepalive timeout") event("keepalive-timeout");
-    else if (typeof code === "number" && !packetTask) event("protocol-error");
-    else recorder.change(marksOf());
+    if (error.message === "connack timeout") failure("connect-timeout");
+    else if (error.message === "Keepalive timeout") failure("keepalive-timeout");
+    else if (typeof code === "number" && !packetTask) failure("protocol-error");
+    // The code of a network failure is a text, for example ECONNRESET. The network ended the stream, not the client.
+    // Thus this is no change to CLOSING. The event `close` of the stream follows, and it is the event `drop`.
+    else if (typeof code !== "string") recorder.change(marksOf());
   });
   recorders.push(recorder);
   return recorder;
@@ -225,11 +238,11 @@ function sizeOf(packet: Packet, protocolVersion: 3 | 4 | 5): number {
 /**
  * This function makes a client, starts its connection and waits for the first `CONNACK`. It records each packet from
  * the `CONNECT` packet. The promise rejects when the client gives an error before the `CONNACK`. The function
- * `closeAll` closes the client.
+ * `closeAll` closes the client. The default of `url` is the broker. A check with faults gives the URL of its proxy.
  */
-export async function open(options: IClientOptions): Promise<Peer> {
-  if (brokerUrl === undefined) throw new Error("MQTT_BROKER_URL has no value");
-  const client = mqtt.connect(brokerUrl, {
+export async function open(options: IClientOptions, url: string | undefined = brokerUrl): Promise<Peer> {
+  if (url === undefined) throw new Error("MQTT_BROKER_URL has no value");
+  const client = mqtt.connect(url, {
     reconnectPeriod: 0,
     connectTimeout: 10_000,
     ...options,
@@ -329,18 +342,18 @@ async function close(client: MqttClient): Promise<void> {
     const ended = new Promise<boolean>((resolve) => {
       client.end(false, {}, () => resolve(true));
     });
-    if (await Promise.race([ended, sleep(2_000, false)])) return;
+    if (await Promise.race([ended, sleep(2_000).then(() => false)])) return;
   }
   client.end(true);
   client.stream?.destroy();
 }
 
 /**
- * This function closes the network connection of the client at the next tick, with no `DISCONNECT` packet. The client
+ * This function closes the network connection of the client after the current step, with no `DISCONNECT` packet. The client
  * then operates as after a network failure.
  */
 export function cut(client: MqttClient): void {
-  process.nextTick(() => client.stream.destroy());
+  queueMicrotask(() => client.stream.destroy());
 }
 
 /**
@@ -430,4 +443,3 @@ export function reusedIdentifiers(peer: Peer): number[] {
   return reused;
 }
 
-export { sleep };

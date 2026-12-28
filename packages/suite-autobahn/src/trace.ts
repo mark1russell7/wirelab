@@ -132,7 +132,7 @@ const CLOSE_TIMER_CODE = 1006;
 /** The event of the document for each event of the driver that changes nothing in the client. */
 const DRIVER_DATA_EVENTS: Readonly<Record<string, string>> = { message: "rx.message", ping: "rx.ping", pong: "rx.pong" };
 
-/** The fields of a faye-websocket client that the trace reads or wraps. Each field is internal to faye-websocket 0.11.4. */
+/** The fields of a faye-websocket client that the trace reads or wraps. Each field is internal to faye-websocket 0.12.0. */
 interface FayeInternals {
   readonly readyState: number;
   readonly _driver: EventEmitter;

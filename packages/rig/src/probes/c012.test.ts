@@ -5,6 +5,7 @@ import { publicRunProblems } from "../security-gate.ts";
 import { reconnectStateTargets, wireReconnectStateTargets } from "../targets/reconnect-state.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c012.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -53,8 +54,8 @@ describe("C012: the targets and the gate", () => {
     }
   });
 
-  it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
-    expect(valueLines(reconnectStateTargets, (one) => one.control !== true)).toEqual(knownFails());
+  it("know a fail for each bad case, or a release that fixed it", () => {
+    expect(valueLines(reconnectStateTargets, (one) => one.control !== true).filter((line) => !isFixedFail(line))).toEqual(knownFails());
   });
 });
 

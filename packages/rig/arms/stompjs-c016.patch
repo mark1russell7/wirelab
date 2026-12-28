@@ -1,0 +1,38 @@
+diff --git a/src/stomp-handler.ts b/src/stomp-handler.ts
+index 4c3a57e..44ba36b 100644
+--- a/src/stomp-handler.ts
++++ b/src/stomp-handler.ts
+@@ -97,6 +97,7 @@ export class StompHandler {
+   private _pinger: Ticker | undefined;
+   private _ponger: any;
+   private _lastServerActivityTS: number;
++  private _closed: boolean = false;
+ 
+   constructor(
+     public _webSocket: IStompSocket,
+@@ -145,6 +146,11 @@ export class StompHandler {
+     const parser = new Parser(
+       // On Frame
+       rawFrame => {
++        // One WebSocket message can hold more frames after the one that closed
++        if (this._closed) {
++          return;
++        }
++
+         const frame = FrameImpl.fromRawFrame(
+           rawFrame,
+           this._escapeHeaderValues,
+@@ -371,11 +377,13 @@ export class StompHandler {
+   }
+ 
+   public _closeWebsocket() {
++    this._closed = true;
+     this._webSocket.onmessage = () => {}; // ignore messages
+     this._webSocket.close();
+   }
+ 
+   public discardWebsocket() {
++    this._closed = true;
+     if (typeof this._webSocket.terminate !== 'function') {
+       augmentWebsocket(this._webSocket, (msg: string) => this.debug(msg));
+     }

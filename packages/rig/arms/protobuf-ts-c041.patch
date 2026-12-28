@@ -1,0 +1,14 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-format.ts b/packages/grpcweb-transport/src/grpc-web-format.ts
+index b64779a..b336fc9 100644
+--- a/packages/grpcweb-transport/src/grpc-web-format.ts
++++ b/packages/grpcweb-transport/src/grpc-web-format.ts
+@@ -356,7 +356,8 @@ function parseTrailer(trailerData: Uint8Array): HttpHeaders {
+             continue;
+         let [key, ...val] = chunk.split(":");
+         const value = val.join(":").trim();
+-        key = key.trim();
++        // Metadata names are case-insensitive, and the names of the response headers are in lower case too.
++        key = key.trim().toLowerCase();
+         let e = headers[key];
+         if (typeof e == "string")
+             headers[key] = [e, value];

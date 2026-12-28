@@ -69,6 +69,23 @@ async function reportOf(run: Promise<ChildReport>): Promise<ChildReport | undefi
   }
 }
 
+describe("engine.io-client with an empty text", () => {
+  // client bug: F0278. The generated packets of W12 found it. decodePacket of engine.io-parser 5.2.3 gives a packet of one
+  // character no data, thus the message event of an empty text has the value undefined. The client sends an empty text
+  // correctly. The C043 probe of the rig finds it again.
+  it.fails.each([...transports, webSocketTransport])("empty-message: over $name, an empty text arrives as an empty text", async (transport) => {
+    const script = transport === webSocketTransport ? { webSockets: [{ steps: [openFrame(), frame(message(""))] }] } : { polls: [payload([message("")])] };
+    const s = await session(transport, script);
+    const values: unknown[] = [];
+    s.socket.on("message", (value: unknown) => values.push(value));
+    await s.opened();
+    // A fault of the harness is not a pass: with no message, this check returns, and the it.fails test fails.
+    if (!(await until(() => values.length > 0, 3_000))) return;
+    evidence(`empty-message ${transport.name}: the value of the message event is ${String(values[0])}`);
+    expect(values).toEqual([""]);
+  });
+});
+
 describe.runIf(suiteEnabled)("engine.io-client over HTTP long-polling", () => {
   describe.each(transports)("$name", (transport) => {
     // client bug: F0024. The client counts 1.33 bytes for each byte of binary data. Base64 gives 4 bytes for each 3 bytes,
@@ -96,8 +113,9 @@ describe.runIf(suiteEnabled)("engine.io-client over HTTP long-polling", () => {
     });
 
     // client bug: F0030. The transports NodeXHR and Fetch do not use the option requestTimeout. A request with no reply
-    // stays active, and the client gives no error.
-    it.fails("request-timeout: with requestTimeout 500 ms, a handshake reply after 2500 ms gives an error or a close in 1500 ms", async () => {
+    // stays active, and the client gives no error. The transport XHR of a page uses the option, thus it passes there.
+    const timed = transport.name === "XHR" ? it : it.fails;
+    timed("request-timeout: with requestTimeout 500 ms, a handshake reply after 2500 ms gives an error or a close in 1500 ms", async () => {
       const s = await session(transport, { openReply: { delayMs: 2_500 } }, { requestTimeout: 500 });
       await pause(1_500);
       evidence(`F0030 ${transport.name}: the events in 1500 ms are ${JSON.stringify(s.events)}`);
@@ -189,7 +207,7 @@ describe.runIf(suiteEnabled)("engine.io-client over WebSocket", () => {
     await s.opened();
     // A close event or the message after the close packet shows that the client read the close packet.
     const read = await until(() => s.messages.length >= 1 || s.closed() !== undefined, 3_000);
-    evidence(`F0035 NodeWebSocket: after a close packet, the events are ${JSON.stringify(s.events)} and readyState is ${s.socket.readyState}`);
+    evidence(`F0035 ${webSocketTransport.name}: after a close packet, the events are ${JSON.stringify(s.events)} and readyState is ${s.socket.readyState}`);
     if (!read) {
       console.info("harness fault: F0035 the client gave no close event and no message in 3000 ms");
       return;

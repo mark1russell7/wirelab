@@ -1,0 +1,13 @@
+diff --git a/src/SignalR/clients/ts/signalr/src/HttpConnection.ts b/src/SignalR/clients/ts/signalr/src/HttpConnection.ts
+index 50f9637..f053a84 100644
+--- a/src/SignalR/clients/ts/signalr/src/HttpConnection.ts
++++ b/src/SignalR/clients/ts/signalr/src/HttpConnection.ts
+@@ -374,7 +374,7 @@ export class HttpConnection implements IConnection {
+             }
+             this._logger.log(LogLevel.Error, errorMessage);
+ 
+-            return Promise.reject(new FailedToNegotiateWithServerError(errorMessage));
++            return Promise.reject(Object.assign(new FailedToNegotiateWithServerError(errorMessage), { cause: e }));
+         }
+     }
+ 

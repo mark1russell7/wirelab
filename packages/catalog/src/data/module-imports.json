@@ -1,0 +1,23 @@
+[
+  {
+    "package": "@libsql/client",
+    "source": "imports-2026-12-22",
+    "module": "@libsql/client/web",
+    "moduleFiles": 4576,
+    "packageFiles": 26144
+  },
+  {
+    "package": "rxjs",
+    "source": "imports-2026-12-22",
+    "module": "rxjs/webSocket",
+    "moduleFiles": 5840,
+    "packageFiles": 757760
+  },
+  {
+    "package": "vscode-jsonrpc",
+    "source": "imports-2026-12-22",
+    "module": "vscode-jsonrpc/browser",
+    "moduleFiles": 482,
+    "packageFiles": 4712
+  }
+]

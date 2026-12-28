@@ -1,0 +1,14 @@
+diff --git a/src/lib/connect/index.ts b/src/lib/connect/index.ts
+index 98f0853..68961be 100644
+--- a/src/lib/connect/index.ts
++++ b/src/lib/connect/index.ts
+@@ -101,7 +101,8 @@ function connect(
+ ): MqttClient {
+ 	debug('connecting to an MQTT broker...')
+ 	if (typeof brokerUrl === 'object' && !opts) {
+-		opts = brokerUrl
++		// The options are an object of the caller, so the defaults go to a copy.
++		opts = { ...brokerUrl }
+ 		brokerUrl = ''
+ 	}
+ 

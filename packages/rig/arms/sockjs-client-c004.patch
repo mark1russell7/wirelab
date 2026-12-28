@@ -1,0 +1,50 @@
+diff --git a/lib/info-receiver.js b/lib/info-receiver.js
+index afefea5..6f8dc7a 100644
+--- a/lib/info-receiver.js
++++ b/lib/info-receiver.js
+@@ -21,7 +21,8 @@ function InfoReceiver(baseUrl, urlInfo) {
+   var self = this;
+   EventEmitter.call(this);
+ 
+-  setTimeout(function() {
++  this.startTimeoutRef = setTimeout(function() {
++    self.startTimeoutRef = null;
+     self.doXhr(baseUrl, urlInfo);
+   }, 0);
+ }
+@@ -80,6 +81,8 @@ InfoReceiver.prototype._cleanup = function(wasClean) {
+ 
+ InfoReceiver.prototype.close = function() {
+   debug('close');
++  clearTimeout(this.startTimeoutRef);
++  this.startTimeoutRef = null;
+   this.removeAllListeners();
+   this._cleanup(false);
+ };
+diff --git a/lib/main.js b/lib/main.js
+index 90dc042..7219a75 100644
+--- a/lib/main.js
++++ b/lib/main.js
+@@ -297,9 +297,11 @@ SockJS.prototype._transportMessage = function(msg) {
+ SockJS.prototype._transportClose = function(code, reason) {
+   debug('_transportClose', this.transport, code, reason);
+   if (this._transport) {
++    clearTimeout(this._transportTimeoutId);
+     this._transport.removeAllListeners();
+     this._transport = null;
+     this.transport = null;
++    this._transportTimeoutId = null;
+   }
+ 
+   if (!userSetCode(code) && code !== 2000 && this.readyState === SockJS.CONNECTING) {
+@@ -342,6 +344,10 @@ SockJS.prototype._close = function(code, reason, wasClean) {
+     this._transport = null;
+     this.transport = null;
+   }
++  // The transport gives no close event after close(), so _transportClose()
++  // does not run. Clear the timer here, or it keeps Node.js alive.
++  clearTimeout(this._transportTimeoutId);
++  this._transportTimeoutId = null;
+ 
+   if (this.readyState === SockJS.CLOSED) {
+     throw new Error('InvalidStateError: SockJS has already been closed');

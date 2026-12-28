@@ -8,12 +8,16 @@
 import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { WebSocket as PartySocket } from "partysocket";
 import { outcomeOf } from "../outcome.ts";
+import { runScenario } from "../scenario-run.ts";
 import { sockListenerTarget } from "./callback-throws-sockjs.ts";
 import { memorySockets } from "./memory-socket.ts";
-import type { ValueCase, ValueTarget } from "./target.ts";
+import type { EscapeOutcome, EscapeScenarios, ValueCase, ValueTarget } from "./target.ts";
 
-/** The time limit of each case, in milliseconds. */
-const LIMIT_MS = 5_000;
+/** The time limit of each case, in milliseconds. It is longer than the limit of a worker, so a fault of a worker gives its own report. */
+const LIMIT_MS = 40_000;
+
+/** The time in ms that a worker waits after its scenario for a late exception. */
+const SETTLE_MS = 100;
 
 /** The event of a case. */
 type EventName = "message" | "close";
@@ -43,9 +47,9 @@ const thrown = (): Error => new Error("the callback of the rig throws");
 
 /**
  * This function opens a `partysocket` client on a socket in memory that echoes each frame. The client has an `onmessage`
- * handler and two `message` listeners. With `throws`, the handler throws. The function gives each callback that started.
+ * handler and two `message` listeners. With `throws`, the handler throws. The outcome has each callback that started.
  */
-async function partyMessage(throws: boolean): Promise<readonly string[]> {
+async function partyMessage(throws: boolean): Promise<EscapeOutcome> {
   const { Socket } = memorySockets((socket, data) => socket.deliver(data));
   const client = new PartySocket("ws://peer.invalid/party", [], { WebSocket: Socket });
   const ran: string[] = [];
@@ -59,10 +63,26 @@ async function partyMessage(throws: boolean): Promise<readonly string[]> {
     await tick();
     client.send("rig");
     await tick();
-    return ran;
+    return { settled: true, outcome: JSON.stringify(ran) };
   } finally {
     client.close();
   }
+}
+
+/** The scenarios of this module. The worker of `src/scenario-run.ts` starts one of them by its name. */
+export const scenarios: EscapeScenarios = {
+  "no-throw": () => partyMessage(false),
+  "onmessage-throws": () => partyMessage(true),
+};
+
+/**
+ * This function gives the callbacks that the scenario `scenario` started, in their order. A worker runs the scenario,
+ * because a client that obeys the rule reports the exception of a callback as an uncaught exception.
+ */
+async function scenarioValues(scenario: keyof typeof scenarios): Promise<readonly string[]> {
+  const { report } = await runScenario(import.meta.url, scenario, { settleMs: SETTLE_MS });
+  if (report.outcome === undefined) throw new Error(report.fault ?? "The worker gave no outcome.");
+  return JSON.parse(report.outcome.outcome) as string[];
 }
 
 /**
@@ -74,8 +94,8 @@ export const partyHandlerTarget: ValueTarget = {
   package: "partysocket",
   version: "1.3.0",
   cases: [
-    throwCase("message", undefined, "no callback throws", ["onmessage", "listener 1", "listener 2"], () => partyMessage(false)),
-    throwCase("message", "on* handler", "onmessage throws", ["onmessage", "listener 1", "listener 2"], () => partyMessage(true)),
+    throwCase("message", undefined, "no callback throws", ["onmessage", "listener 1", "listener 2"], () => scenarioValues("no-throw")),
+    throwCase("message", "on* handler", "onmessage throws", ["onmessage", "listener 1", "listener 2"], () => scenarioValues("onmessage-throws")),
   ],
 };
 
@@ -128,3 +148,6 @@ export const callbackThrowTargets: readonly ValueTarget[] = [partyHandlerTarget,
  * complete event. Thus a split of the stream does not change it.
  */
 export const wireCallbackTargets: readonly ValueTarget[] = [sockListenerTarget];
+
+/** The targets of C010 that run each case in a worker. A worker that gives no outcome is a fault of the rig. */
+export const workerCallbackTargets: readonly ValueTarget[] = [partyHandlerTarget, sockListenerTarget];

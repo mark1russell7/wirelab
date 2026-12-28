@@ -55,7 +55,7 @@ try {
 await delay(input.settleMs);
 // The port to the parent is a handle of the worker. The list leaves it out, and `unref` keeps it from the drain.
 const resources = process.getActiveResourcesInfo().filter((kind) => kind !== "MessagePort");
-const report: ScenarioReport = { escapes, outcome, fault, resources };
+const report: ScenarioReport = { escapes: [...escapes, ...(outcome?.escapes ?? [])], outcome, fault, resources };
 parentPort?.postMessage(report);
 parentPort?.unref();
 // The peers and the clients of an escape scenario can keep handles open. The exit of the worker ends them.

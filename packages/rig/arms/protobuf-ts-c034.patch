@@ -1,0 +1,190 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-format.ts b/packages/grpcweb-transport/src/grpc-web-format.ts
+index b64779a..fe7ca59 100644
+--- a/packages/grpcweb-transport/src/grpc-web-format.ts
++++ b/packages/grpcweb-transport/src/grpc-web-format.ts
+@@ -134,7 +134,8 @@ export function readGrpcWebResponseTrailer(data: Uint8Array): [GrpcStatusCode, s
+         headers = parseTrailer(data),
+         [code, detail] = parseStatus(headers),
+         meta = parseMetadata(headers);
+-    return [code ?? GrpcStatusCode.OK, detail, meta];
++    // A trailer with no grpc-status is an error: the outcome of the call is not known.
++    return [code ?? GrpcStatusCode.UNKNOWN, detail, meta];
+ }
+ 
+ 
+@@ -220,7 +221,7 @@ export async function readGrpcWebResponseBody(stream: WebResponseBodyStream, con
+             if (byteQueue.length === 0)
+                 break;
+             if (byteQueue[0] !== GrpcWebFrame.TRAILER || byteQueue.length < 5)
+-                throw new RpcError("premature EOF", GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
++                throw new RpcError("premature EOF", GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+             onFrame(GrpcWebFrame.TRAILER, byteQueue.subarray(5));
+             break;
+         }
+@@ -285,6 +286,12 @@ function concatBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
+ }
+ 
+ 
++// tells if a response "content-type" value is a grpc-web type, in any codec.
++export function isGrpcWebContentType(contentType: string | undefined | null): boolean {
++    return typeof contentType === "string" && /^application\/grpc-web(-text)?([+;]|$)/i.test(contentType);
++}
++
++
+ // determines format from response "content-type" value.
+ // throws if value is unknown or missing.
+ function parseFormat(contentType: string | undefined | null): GrpcWebFormat {
+@@ -305,7 +312,8 @@ function parseFormat(contentType: string | undefined | null): GrpcWebFormat {
+         case null:
+             throw new RpcError("missing response content type", GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+         default:
+-            throw new RpcError("unexpected response content type: " + contentType, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
++            // A grpc-web response in another codec is INTERNAL. A response of another protocol is UNKNOWN.
++            throw new RpcError("unexpected response content type: " + contentType, GrpcStatusCode[isGrpcWebContentType(contentType) ? GrpcStatusCode.INTERNAL : GrpcStatusCode.UNKNOWN]);
+     }
+ }
+ 
+@@ -385,36 +393,23 @@ function fetchHeadersToHttp(fetchHeaders: Headers): HttpHeaders {
+ 
+ 
+ // internal
++// see https://github.com/grpc/grpc/blob/master/doc/http-grpc-status-mapping.md
+ function httpStatusToGrpc(httpStatus: number): GrpcStatusCode {
+     switch (httpStatus) {
+-        case 200:
+-            return GrpcStatusCode.OK;
+         case 400:
+-            return GrpcStatusCode.INVALID_ARGUMENT;
++            return GrpcStatusCode.INTERNAL;
+         case 401:
+             return GrpcStatusCode.UNAUTHENTICATED;
+         case 403:
+             return GrpcStatusCode.PERMISSION_DENIED;
+         case 404:
+-            return GrpcStatusCode.NOT_FOUND;
+-        case 409:
+-            return GrpcStatusCode.ABORTED;
+-        case 412:
+-            return GrpcStatusCode.FAILED_PRECONDITION;
+-        case 429:
+-            return GrpcStatusCode.RESOURCE_EXHAUSTED;
+-        case 499:
+-            return GrpcStatusCode.CANCELLED;
+-        case 500:
+-            return GrpcStatusCode.UNKNOWN;
+-        case 501:
+             return GrpcStatusCode.UNIMPLEMENTED;
++        case 429:
++        case 502:
+         case 503:
+-            return GrpcStatusCode.UNAVAILABLE;
+         case 504:
+-            return GrpcStatusCode.DEADLINE_EXCEEDED;
++            return GrpcStatusCode.UNAVAILABLE;
+         default:
+             return GrpcStatusCode.UNKNOWN;
+     }
+ }
+-
+diff --git a/packages/grpcweb-transport/src/grpc-web-transport.ts b/packages/grpcweb-transport/src/grpc-web-transport.ts
+index ef7be62..602e556 100644
+--- a/packages/grpcweb-transport/src/grpc-web-transport.ts
++++ b/packages/grpcweb-transport/src/grpc-web-transport.ts
+@@ -17,6 +17,7 @@ import {
+     GrpcWebFrame,
+     createGrpcWebRequestBody,
+     createGrpcWebRequestHeader,
++    isGrpcWebContentType,
+     readGrpcWebResponseBody,
+     readGrpcWebResponseHeader,
+     readGrpcWebResponseTrailer
+@@ -98,6 +99,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             responseEmptyBody = true,
+             maybeStatus: RpcStatus | undefined,
+             defStatus = new Deferred<RpcStatus>(),
++            headerMeta: RpcMetadata | undefined,
+             maybeTrailer: RpcMetadata | undefined,
+             defTrailer = new Deferred<RpcMetadata>();
+ 
+@@ -111,7 +113,9 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             .then(fetchResponse => {
+                 let [code, detail, meta] = readGrpcWebResponseHeader(fetchResponse);
+                 defHeader.resolve(meta);
+-                if (code != null && code !== GrpcStatusCode.OK)
++                headerMeta = meta;
++                // An error in the headers ends the call now, unless a grpc-web body can hold a trailer with the final status.
++                if (code != null && code !== GrpcStatusCode.OK && !(fetchResponse.ok && fetchResponse.body && isGrpcWebContentType(fetchResponse.headers.get('content-type'))))
+                     throw new RpcError(detail ?? GrpcStatusCode[code], GrpcStatusCode[code], meta);
+                 if (code != null)
+                     maybeStatus = {
+@@ -146,14 +150,14 @@ export class GrpcWebFetchTransport implements RpcTransport {
+ 
+             .then(() => {
+                 if (!maybeTrailer && !responseEmptyBody)
+-                    throw new RpcError(`missing trailers`, GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
++                    throw new RpcError(`missing trailers`, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+ 
+                 // istanbul ignore if - this should be impossible and only here to satisfy TypeScript
+                 if (!maybeStatus)
+                     throw new RpcError(`missing status`, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+ 
+                 if (maybeStatus.code !== 'OK')
+-                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
++                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer ?? headerMeta);
+ 
+                 responseStream.notifyComplete();
+                 defStatus.resolve(maybeStatus);
+@@ -207,6 +211,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             defMessage = new Deferred<O>(),
+             maybeStatus: RpcStatus | undefined,
+             defStatus = new Deferred<RpcStatus>(),
++            headerMeta: RpcMetadata | undefined,
+             maybeTrailer: RpcMetadata | undefined,
+             defTrailer = new Deferred<RpcMetadata>();
+ 
+@@ -220,7 +225,9 @@ export class GrpcWebFetchTransport implements RpcTransport {
+             .then(fetchResponse => {
+                 let [code, detail, meta] = readGrpcWebResponseHeader(fetchResponse);
+                 defHeader.resolve(meta);
+-                if (code != null && code !== GrpcStatusCode.OK)
++                headerMeta = meta;
++                // An error in the headers ends the call now, unless a grpc-web body can hold a trailer with the final status.
++                if (code != null && code !== GrpcStatusCode.OK && !(fetchResponse.ok && fetchResponse.body && isGrpcWebContentType(fetchResponse.headers.get('content-type'))))
+                     throw new RpcError(detail ?? GrpcStatusCode[code], GrpcStatusCode[code], meta);
+                 if (code != null)
+                     maybeStatus = {
+@@ -237,7 +244,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+                     switch (type) {
+                         case GrpcWebFrame.DATA:
+                             if (maybeMessage)
+-                                throw new RpcError(`unary call received 2nd message`, GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
++                                throw new RpcError(`unary call received 2nd message`, GrpcStatusCode[GrpcStatusCode.UNIMPLEMENTED]);
+                             maybeMessage = method.O.fromBinary(data, opt.binaryOptions);
+                             break;
+                         case GrpcWebFrame.TRAILER:
+@@ -254,21 +261,21 @@ export class GrpcWebFetchTransport implements RpcTransport {
+ 
+             .then(() => {
+                 if (!maybeTrailer && maybeMessage)
+-                    throw new RpcError(`missing trailers`, GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
++                    throw new RpcError(`missing trailers`, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+ 
+                 // istanbul ignore if - this should be impossible and only here to satisfy TypeScript
+                 if (!maybeStatus)
+                     throw new RpcError(`missing status`, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
+ 
+                 if (!maybeMessage && maybeStatus.code === 'OK')
+-                    throw new RpcError('expected error status', GrpcStatusCode[GrpcStatusCode.DATA_LOSS]);
++                    throw new RpcError('unary call received no message', GrpcStatusCode[GrpcStatusCode.UNIMPLEMENTED]);
+ 
+                 if (!maybeMessage)
+-                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
++                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer ?? headerMeta);
+ 
+                 defMessage.resolve(maybeMessage);
+                 if (maybeStatus.code !== 'OK')
+-                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer);
++                    throw new RpcError(maybeStatus.detail, maybeStatus.code, maybeTrailer ?? headerMeta);
+ 
+                 defStatus.resolve(maybeStatus);
+                 defTrailer.resolve(maybeTrailer || {});

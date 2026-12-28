@@ -29,11 +29,21 @@ export const settleTargets: readonly SettleTarget[] = [
   {
     id: "mqtt/topic-alias",
     package: "mqtt",
-    version: "5.16.1",
+    version: "5.17.0",
     module: moduleOf("settle-mqtt.ts"),
     cases: [
       { call: "publish", cause: "local refusal (topic alias)", phase: "open", control: true, detail: "a QoS 0 publish with a Topic Alias above the maximum", scenario: "publish-qos0-over-alias" },
       { call: "publish", cause: "local refusal (topic alias)", phase: "open", detail: "a QoS 1 publish with a Topic Alias above the maximum", scenario: "publish-qos1-over-alias" },
+    ],
+  },
+  {
+    id: "mqtt/unset-topic-alias",
+    package: "mqtt",
+    version: "5.17.0",
+    module: moduleOf("settle-mqtt.ts"),
+    cases: [
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", control: true, detail: "a QoS 0 publish with an empty topic and a Topic Alias that the client did not set", scenario: "publish-qos0-unset-alias" },
+      { call: "publish", cause: "local refusal (topic alias)", phase: "open", detail: "a QoS 1 publish with an empty topic and a Topic Alias that the client did not set", scenario: "publish-qos1-unset-alias" },
     ],
   },
   {
@@ -68,6 +78,28 @@ export const settleTargets: readonly SettleTarget[] = [
     cases: [
       { call: "invoke", cause: "a second response message", phase: "open", control: true, detail: "a unary call that gets 1 message and the status OK", scenario: "unary-one-message" },
       { call: "invoke", cause: "a second response message", phase: "open", detail: "a unary call that gets 2 messages and the status OK", scenario: "unary-two-messages" },
+    ],
+  },
+  {
+    id: "graphql-ws/app-functions",
+    package: "graphql-ws",
+    version: "6.4.3",
+    module: moduleOf("settle-graphql-ws.ts"),
+    cases: [
+      { call: "subscribe", cause: "a function of the app fails", phase: "open", control: true, detail: "a subscription whose connectionParams function rejects", scenario: "params-reject" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", control: true, detail: "a subscription whose url function resolves", scenario: "url-resolves" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", detail: "a subscription whose url function rejects", scenario: "url-rejects" },
+      { call: "subscribe", cause: "a function of the app fails", phase: "connecting", detail: "a new subscription after the url function rejected one time", scenario: "url-rejects-then-resolves" },
+    ],
+  },
+  {
+    id: "connect-node/session",
+    package: "@connectrpc/connect-node",
+    version: "2.3.0",
+    module: moduleOf("settle-connect-node.ts"),
+    cases: [
+      { call: "invoke", cause: "an abort of the connect before it", phase: "connecting", control: true, detail: "a request 100 ms after abort() stopped the connect of the first request", scenario: "request-after-abort" },
+      { call: "invoke", cause: "an abort of the connect before it", phase: "connecting", detail: "a request in the same task after abort() stopped the connect of the first request", scenario: "request-in-task-of-abort" },
     ],
   },
 ];

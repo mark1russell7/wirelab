@@ -1,0 +1,13 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-format.ts b/packages/grpcweb-transport/src/grpc-web-format.ts
+--- a/packages/grpcweb-transport/src/grpc-web-format.ts
++++ b/packages/grpcweb-transport/src/grpc-web-format.ts
+@@ -294,7 +294,8 @@ function parseFormat(contentType: string | undefined | null): GrpcWebFormat {
+     // > missing in Content-Type (as "application/grpc-web")
+     //
+     // see https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-WEB.md
+-    switch (contentType) {
++    // The type and the subtype of a media type are case-insensitive (RFC 9110, section 8.3.1).
++    switch (contentType?.toLowerCase()) {
+         case "application/grpc-web-text":
+         case "application/grpc-web-text+proto":
+             return "text";

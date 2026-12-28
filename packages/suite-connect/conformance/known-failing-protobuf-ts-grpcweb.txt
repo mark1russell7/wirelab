@@ -5,8 +5,8 @@
 # F0242: the transport does not decode the percent encoding of grpc-message. The C037 probe of the rig finds it.
 Errors/**/unary/unicode-error-message
 
-# The transport does not find the status in the trailers of the body when a trailer name has upper-case letters.
-# The C041 probe of the rig finds it. Its finding waits for W34-R1, which proves the probe.
+# F0265: the transport does not find the status in the trailers of the body when a trailer name has upper-case letters.
+# The C041 probe of the rig finds it.
 gRPC-Web Trailers/**/trailers-in-body/mixed-case
 
 # F0241: the transport maps an HTTP status with the table of google.rpc, not with the table of gRPC.

@@ -25,16 +25,13 @@ export function runProbe(targets: readonly ValueTarget[]): Promise<ValueResult[]
 }
 
 /**
- * The finding of each case that fails on the versions of the rig. `mqtt` 5.16.1 reads no limit of the CONNACK for its
- * own packets (F0082, F0083, F0118 and F0119). `engine.io-client` 6.6.8 counts base64 with too few bytes (F0024). The
+ * The finding of each case that fails on the versions of the rig. `mqtt` 5.17.0 does not read the
+ * Receive Maximum (F0082), and it sends a SUBSCRIBE above the Maximum Packet Size (F0083). `engine.io-client` 6.6.8 counts base64 with too few bytes (F0024). The
  * decoder of `socket.io-client` 4.8.4 refuses an event with 11 attachments (F0067).
  */
 export const KNOWN: Readonly<Record<string, string>> = {
-  "mqtt/connack-limits | maximum packet size | limit + 1 | a PUBLISH of 65 bytes, Maximum Packet Size 64": "F0083",
   "mqtt/connack-limits | maximum packet size | limit + 1 | a SUBSCRIBE of 65 bytes, Maximum Packet Size 64": "F0083",
   "mqtt/connack-limits | receive maximum | limit + 1 | 3 QoS 1 publishes at once, Receive Maximum 2": "F0082",
-  "mqtt/connack-limits | maximum QoS | limit + 1 | a publish at QoS 2, Maximum QoS 1": "F0118",
-  "mqtt/connack-limits | retain available | 1 | a publish with retain true, Retain Available 0": "F0119",
   "engine.io-client/max-payload | max payload with base64 | limit + 1 | 2 binary messages of 300 bytes, a batch of 803 bytes, maxPayload 802": "F0024",
   "socket.io-client/attachments | attachment count | limit + 1 | an event with 11 binary attachments": "F0067",
 };

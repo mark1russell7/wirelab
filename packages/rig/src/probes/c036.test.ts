@@ -1,10 +1,11 @@
 import { encodeWebSocketFrame, splitBytes } from "@mark1russell7/rigor-proxy";
 import { catalog } from "@wirelab/catalog";
+import { toUtf8String, Utf8ErrorFuncs } from "ethers";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { CONTAINER_SPEC } from "../container/plan.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { HANDSHAKE_CASES, handshakeBytes, handshakeTarget, textValues, utf8DecoderTargets } from "../targets/utf8-decoders.ts";
+import { ETHERS_DOCUMENTED, HANDSHAKE_CASES, handshakeBytes, handshakeTarget, textValues, utf8DecoderTargets } from "../targets/utf8-decoders.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c036.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -71,6 +72,21 @@ describe("the oracle of C036", () => {
     expect(exactValue({ kind: "value", values: ["1 code point", "tail fffd"] }, ["2 code points", "tail fffd 41"])).toBe("fail");
     expect(exactValue({ kind: "error", name: "TypeError", code: "INVALID_ARGUMENT", message: "invalid codepoint" }, ["error \"bad protocol\""])).toBe("fail");
     expect(exactValue({ kind: "timeout", limitMs: 5 }, ["error \"nicht unterstützt\""])).toBe("inconclusive");
+  });
+});
+
+describe("the documented differences of ethers", () => {
+  it.each(ETHERS_DOCUMENTED)("hold for $what, and the default function refuses the bytes", ({ bytes, client, whatwg }) => {
+    const input = Uint8Array.from(bytes);
+    expect(toUtf8String(input, Utf8ErrorFuncs.replace)).toBe(client);
+    expect(new TextDecoder().decode(input)).toBe(whatwg);
+    expect(() => toUtf8String(input)).toThrow(/invalid codepoint/);
+  });
+
+  it("lose no valid byte before or after the bad bytes", () => {
+    for (const { bytes, client, what } of ETHERS_DOCUMENTED) {
+      expect(toUtf8String(Uint8Array.from([0x41, ...bytes, 0x42]), Utf8ErrorFuncs.replace), what).toBe(`A${client}B`);
+    }
   });
 });
 

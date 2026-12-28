@@ -9,6 +9,7 @@ import {
   type Bar,
   campaignCounts,
   catalogRows,
+  clientSentence,
   compact,
   type Filter,
   filterRows,
@@ -133,6 +134,8 @@ function details(row: Row, id: string): HTMLDivElement {
     r.score === null || r.reach === null
       ? h("p", {}, "This package has no measure of use yet, so it has no score and it goes last.")
       : h("p", { class: "formula" }, `Score ${fixed2(r.score)} = reach ${fixed2(r.reach)} × chance that a fix lands ${fixed2(r.landing)}`);
+  const sentence = clientSentence(r);
+  const client = sentence === null ? null : h("p", { class: "client" }, sentence);
   const shares =
     r.shares.length === 0
       ? null
@@ -202,7 +205,7 @@ function details(row: Row, id: string): HTMLDivElement {
     h("a", { href: `https://www.npmjs.com/package/${r.package}` }, "npm"),
     row.repository === null ? null : h("a", { href: row.repository.url }, row.repository.id),
   );
-  return h("div", { class: "detail", id }, parts, shares, factors, found, links);
+  return h("div", { class: "detail", id }, parts, client, shares, factors, found, links);
 }
 
 /** This function makes the row of one package. The button of the row opens and closes its details. */

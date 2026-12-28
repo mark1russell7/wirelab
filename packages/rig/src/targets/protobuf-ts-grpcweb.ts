@@ -30,7 +30,8 @@ function methodOf(name: string, serverStreaming: boolean): MethodInfo<{ value: s
   return { service, name, localName: name.toLowerCase(), serverStreaming, clientStreaming: false, idempotency: undefined, I: StringValue, O: StringValue, options: {} };
 }
 
-const unaryMethod = methodOf("Unary", false);
+/** The unary method of `test.Svc`: `Unary(StringValue) returns (StringValue)`. */
+export const unaryMethod: MethodInfo<{ value: string }, { value: string }> = methodOf("Unary", false);
 const streamMethod = methodOf("Stream", true);
 (service as { methods: MethodInfo[] }).methods = [unaryMethod, streamMethod];
 

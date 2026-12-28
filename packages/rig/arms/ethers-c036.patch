@@ -1,0 +1,60 @@
+diff --git a/src.ts/utils/utf8.ts b/src.ts/utils/utf8.ts
+index 7706c5b..9c12bc7 100644
+--- a/src.ts/utils/utf8.ts
++++ b/src.ts/utils/utf8.ts
+@@ -94,10 +94,12 @@ function ignoreFunc(reason: Utf8ErrorReason, offset: number, bytes: Uint8Array,
+         return i;
+     }
+ 
+-    // This byte runs us past the end of the string, so just jump to the end
+-    // (but the first byte was read already read and therefore skipped)
++    // The sequence is too short: skip only its continuation bytes, because a
++    // byte after them starts a new sequence
+     if (reason === "OVERRUN") {
+-        return bytes.length - offset - 1;
++        let i = offset + 1;
++        while (i < bytes.length && bytes[i] >> 6 === 0x02) { i++; }
++        return i - offset - 1;
+     }
+ 
+     // Nothing to skip
+diff --git a/lib.esm/utils/utf8.js b/lib.esm/utils/utf8.js
+index 9c54048..45348d1 100644
+--- a/lib.esm/utils/utf8.js
++++ b/lib.esm/utils/utf8.js
+@@ -23,10 +23,12 @@ function ignoreFunc(reason, offset, bytes, output, badCodepoint) {
+         }
+         return i;
+     }
+-    // This byte runs us past the end of the string, so just jump to the end
+-    // (but the first byte was read already read and therefore skipped)
++    // The sequence is too short: skip only its continuation bytes, because a
++    // byte after them starts a new sequence
+     if (reason === "OVERRUN") {
+-        return bytes.length - offset - 1;
++        let i = offset + 1;
++        while (i < bytes.length && bytes[i] >> 6 === 0x02) { i++; }
++        return i - offset - 1;
+     }
+     // Nothing to skip
+     return 0;
+diff --git a/lib.commonjs/utils/utf8.js b/lib.commonjs/utils/utf8.js
+index 7a29fb3..2bd83bc 100644
+--- a/lib.commonjs/utils/utf8.js
++++ b/lib.commonjs/utils/utf8.js
+@@ -26,10 +26,12 @@ function ignoreFunc(reason, offset, bytes, output, badCodepoint) {
+         }
+         return i;
+     }
+-    // This byte runs us past the end of the string, so just jump to the end
+-    // (but the first byte was read already read and therefore skipped)
++    // The sequence is too short: skip only its continuation bytes, because a
++    // byte after them starts a new sequence
+     if (reason === "OVERRUN") {
+-        return bytes.length - offset - 1;
++        let i = offset + 1;
++        while (i < bytes.length && bytes[i] >> 6 === 0x02) { i++; }
++        return i - offset - 1;
+     }
+     // Nothing to skip
+     return 0;

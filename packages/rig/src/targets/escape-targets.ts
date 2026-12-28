@@ -26,6 +26,28 @@ const tusCases = (release: "base" | "next"): EscapeTarget["cases"] =>
     { input: "storage rejects", phase: "handshake", transport: "http", detail: `an upload that starts with ${text}, and a URL storage that rejects`, scenario: `${release}-${start}-storage-rejects` },
   ]);
 
+/**
+ * The cases of a stream call of `@connectrpc/connect-web`. The controls are a valid stream with a late first read, and each
+ * failed call with a read at once.
+ */
+const connectStreamCases: EscapeTarget["cases"] = (
+  [
+    ["connect", "Connect"],
+    ["grpc-web", "gRPC-web"],
+  ] as const
+).flatMap(([protocol, name]) => [
+  { input: "setup promise rejects", phase: "handshake", transport: "fetch", control: true, detail: `a ${name} stream call that gets a valid stream, with a late first read`, scenario: `${protocol}-valid-read-late` },
+  ...(
+    [
+      ["http-503", "HTTP 503"],
+      ["no-response", "no response"],
+    ] as const
+  ).flatMap(([reply, text]) => [
+    { input: "setup promise rejects", phase: "handshake", transport: "fetch", control: true, detail: `a ${name} stream call that gets ${text}, with a read at once`, scenario: `${protocol}-${reply}-read-at-once` },
+    { input: "setup promise rejects", phase: "handshake", transport: "fetch", detail: `a ${name} stream call that gets ${text} before the first read`, scenario: `${protocol}-${reply}-read-late` },
+  ]),
+]);
+
 /** The targets of the probe of C008, in order. */
 export const escapeTargets: readonly EscapeTarget[] = [
   {
@@ -50,6 +72,20 @@ export const escapeTargets: readonly EscapeTarget[] = [
       { input: "malformed open packet", phase: "handshake", transport: "websocket", detail: "an open packet with the JSON value null", scenario: "ws-open-null" },
       { input: "body read fails", phase: "handshake", transport: "fetch", control: true, detail: "a valid open packet on the Fetch transport", scenario: "fetch-open-valid" },
       { input: "body read fails", phase: "handshake", transport: "fetch", detail: "a poll response whose body stops before its length", scenario: "fetch-body-cut" },
+    ],
+  },
+  {
+    id: "engine.io-client/webtransport-streams",
+    package: "engine.io-client",
+    version: "6.6.8",
+    module: moduleOf("escape-engine-io-client-webtransport.ts"),
+    cases: [
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", control: true, detail: "a session whose peer gives a valid open packet", scenario: "wt-open-valid" },
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", detail: "a session that the peer refuses", scenario: "wt-session-refused" },
+      { input: "setup promise rejects", phase: "handshake", transport: "webtransport", detail: "a session that ends before the client has its stream", scenario: "wt-session-lost-before-stream" },
+      { input: "write rejects", phase: "handshake", transport: "webtransport", detail: "a stream that the peer stops before the open packet", scenario: "wt-stream-stopped-at-open" },
+      { input: "write rejects", phase: "open", transport: "webtransport", control: true, detail: "a message on an open stream", scenario: "wt-message-valid" },
+      { input: "write rejects", phase: "open", transport: "webtransport", detail: "a message on a stream that the peer stopped", scenario: "wt-stream-stopped-after-open" },
     ],
   },
   {
@@ -97,4 +133,5 @@ export const escapeTargets: readonly EscapeTarget[] = [
   },
   { id: "tus-js-client/url-storage", package: "tus-js-client", version: "4.3.1", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("base") },
   { id: "tus-js-client-next/url-storage", package: "tus-js-client", version: "5.0.0-pre3", module: moduleOf("escape-tus-js-client.ts"), cases: tusCases("next") },
+  { id: "connect-web/stream-call", package: "@connectrpc/connect-web", version: "2.3.0", module: moduleOf("escape-connect-web.ts"), cases: connectStreamCases },
 ];

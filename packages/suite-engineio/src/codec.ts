@@ -41,7 +41,7 @@ export function openPacket(handshake: Handshake): Packet {
 export function encodePacket(packet: Packet): string {
   if (typeof packet.data === "string") return `${PACKET_TYPES.indexOf(packet.type)}${packet.data}`;
   if (packet.type !== "message") throw new RangeError(`A packet of the type ${packet.type} has no binary data.`);
-  return `b${Buffer.from(packet.data).toString("base64")}`;
+  return `b${packet.data.toBase64()}`;
 }
 
 /** This function gives the payload of a list of packets: their text forms, with the record separator between them. */
@@ -57,7 +57,7 @@ export function decodePacket(text: string): Packet | undefined {
   const first = text.charAt(0);
   if (first === "b") {
     const base64 = text.slice(1);
-    return BASE64.test(base64) ? { type: "message", data: new Uint8Array(Buffer.from(base64, "base64")) } : undefined;
+    return BASE64.test(base64) ? { type: "message", data: Uint8Array.fromBase64(base64) } : undefined;
   }
   if (!TYPE_DIGIT.test(first)) return undefined;
   const type = PACKET_TYPES[Number(first)];

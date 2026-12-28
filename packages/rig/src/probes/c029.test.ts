@@ -6,6 +6,7 @@ import { NO_REQUEST } from "../targets/raw-fields.ts";
 import { ALIAS_MAXIMUM, connectLines, offsetReference, publishBreaks, publishLine, reservedFieldTargets } from "../targets/reserved-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, KNOWN, keepsFieldRules, knownFailLines, runProbe } from "./c029.ts";
+import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
@@ -26,8 +27,8 @@ function expectSound(results: readonly ValueResult[]): void {
 }
 
 /** This function gives a PUBLISH of the topic `t` with the QoS `qos` and the fields `fields`, for the spec checker. */
-const publish = (qos: 0 | 1, fields: { readonly dup?: boolean; readonly topicAlias?: number; readonly subscriptionIdentifier?: number } = {}) => ({
-  topic: "t",
+const publish = (qos: 0 | 1, fields: { readonly topic?: string; readonly dup?: boolean; readonly topicAlias?: number; readonly subscriptionIdentifier?: number } = {}) => ({
+  topic: fields.topic ?? "t",
   qos,
   dup: fields.dup ?? false,
   properties: {
@@ -72,13 +73,13 @@ describe("C029: the targets and the gate", () => {
     }
   });
 
-  it("know a fail for each bad case, so each bad case shows a finding of the class", () => {
-    expect(valueLines(reservedFieldTargets, (one) => one.control !== true)).toEqual(knownFails());
+  it("know a fail for each bad case, or a release that fixed it", () => {
+    expect(valueLines(reservedFieldTargets, (one) => one.control !== true).filter((line) => !isFixedFail(line))).toEqual(knownFails());
   });
 
   it("use the versions of the findings", () => {
     const versions = new Map(reservedFieldTargets.map((one) => [one.package, one.version]));
-    expect(versions.get("mqtt")).toBe("5.16.1");
+    expect(versions.get("mqtt")).toBe("5.17.0");
     expect(versions.get("socket.io-client")).toBe("4.8.4");
     for (const finding of catalog.findings.filter((one) => Object.values(KNOWN).includes(one.id))) {
       expect(versions.get(finding.package), finding.id).toBe(finding.version);
@@ -96,6 +97,8 @@ describe("the reference checkers of C029", () => {
 
   it("find each broken rule of a PUBLISH, in the order of the spec", () => {
     expect(publishBreaks(publish(0, { dup: true }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.1-2"]);
+    expect(publishBreaks(publish(0, { topic: "a/+/b" }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-2"]);
+    expect(publishBreaks(publish(1, { topic: "a/#" }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-2"]);
     expect(publishBreaks(publish(0, { topicAlias: 0 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-8"]);
     expect(publishBreaks(publish(1, { topicAlias: ALIAS_MAXIMUM + 1 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.2-9"]);
     expect(publishBreaks(publish(1, { subscriptionIdentifier: 5 }), ALIAS_MAXIMUM)).toEqual(["MQTT-3.3.4-6"]);

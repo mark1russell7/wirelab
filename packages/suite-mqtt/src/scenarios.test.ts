@@ -1,13 +1,14 @@
 // The scenario list is data. These tests need no broker: they check that the list and the test files agree.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { extras, pahoV311, pahoV5, scenarios } from "./index.ts";
+import { extras, pahoV311, pahoV5, scenarios, stress } from "./index.ts";
 import type { ScenarioSource } from "./index.ts";
 
 const files: Record<ScenarioSource, string> = {
   "client_test5.py": "paho-v5.test.ts",
   "client_test.py": "paho-v311.test.ts",
   extra: "client-limits.test.ts",
+  stress: "stress.test.ts",
 };
 
 function textOf(source: ScenarioSource): string {
@@ -22,7 +23,7 @@ describe("the scenario list", () => {
   });
 
   it("has a unique id for each scenario in each source", () => {
-    for (const list of [pahoV5, pahoV311, extras]) {
+    for (const list of [pahoV5, pahoV311, extras, stress]) {
       const ids = list.map((scenario) => scenario.id);
       expect(new Set(ids).size).toBe(ids.length);
     }

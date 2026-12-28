@@ -1,4 +1,4 @@
-// The conformance checks of Socket.IO over the WebSocket transport `NodeWebSocket`, alone and in an upgrade from HTTP
+// The conformance checks of Socket.IO over the default WebSocket transport, alone and in an upgrade from HTTP
 // long-polling. The title of each test starts with the id of its check in `src/index.ts`, and names the rules that it examines.
 import { messagesOf, type WebSocketStep } from "@mark1russell7/rigor-testkit/http";
 import { frame, openFrame, pause, payload, until, type Packet, type SessionScript } from "@wirelab/suite-engineio";
@@ -75,7 +75,7 @@ async function emitEvery(count: number, everyMs: number, emit: (index: number) =
 }
 
 describe.runIf(suiteEnabled)("socket.io-client over WebSocket", () => {
-  describe("NodeWebSocket", () => {
+  describe(webSocketTransport.name, () => {
     it("ws-connect: [SIO5-CN-1] [SIO5-CN-2] [SIO5-PE-4] the first message of the client is the CONNECT packet 40, and the CONNECT reply connects", async () => {
       const s = await webSocketSession();
       const socket = s.socket("/");

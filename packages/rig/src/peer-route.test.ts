@@ -1,6 +1,6 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { get } from "node:http";
-import { createServer } from "node:net";
+import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -134,12 +134,13 @@ describe("the route of the scripted peer", () => {
   });
 
   it("gives the address of a listening server on the route of the rung container", async () => {
-    const peerPort = await freePort();
-    const env = { RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: `${String(peerPort)}-${String(peerPort)}`, RIG_PROXY_RECORDS: recordsFolder() };
-    const listen = peerListen(env);
     const server = createServer();
-    await new Promise<void>((resolve) => server.listen(listen.port, listen.host, resolve));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     try {
+      // The system chooses the port of the peer, so the route comes after the start of the server
+      const { port } = server.address() as AddressInfo;
+      const env = { RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: `${String(port)}-${String(port)}`, RIG_PROXY_RECORDS: recordsFolder() };
+      expect(peerListen(env)).toEqual({ host: "0.0.0.0", port });
       expect(peerAddressOf(server, env).authority).toBe("127.0.0.1:9200");
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

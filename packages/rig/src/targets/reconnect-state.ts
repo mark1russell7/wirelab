@@ -496,13 +496,13 @@ async function mqttResume(plan: MqttPlan, via: IpcVia): Promise<readonly string[
 
 /**
  * This function gives the target `mqtt/resend-flags` on a broker of `via`. The first send of a PUBLISH has DUP 0. A resend of an unacknowledged PUBLISH in the
- * session has DUP 1 [MQTT-3.3.1-1], but the client sends DUP 0.
+ * session has DUP 1 [MQTT-3.3.1-1]. The client of 5.16.1 sent DUP 0 (F0085), and 5.17.0 sends DUP 1.
  */
 export function mqttResendFlagsTargetOf(via: IpcVia): ValueTarget {
   return {
     id: "mqtt/resend-flags",
     package: "mqtt",
-    version: "5.16.1",
+    version: "5.17.0",
     cases: [
       reconnectCase({ operation: "publish QoS 1/2", phase: "backoff", session: "session present" }, "QoS 1 in the backoff, Session Present 1", true, ["publish t qos 1 dup 0"], () =>
         mqttResume({ step: "publish in the backoff", qos: 1, clean: false, sessionPresent: true }, via),
@@ -529,7 +529,7 @@ export function mqttSessionStateTargetOf(via: IpcVia): ValueTarget {
   return {
     id: "mqtt/session-state",
     package: "mqtt",
-    version: "5.16.1",
+    version: "5.17.0",
     cases: [
       reconnectCase({ operation: "subscribe", phase: "open", session: "clean start" }, "a live subscription, Clean Start 1", true, ["subscribe t"], () =>
         mqttResume({ step: "subscribe", qos: 1, clean: true, sessionPresent: false }, via),

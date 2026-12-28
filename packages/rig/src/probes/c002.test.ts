@@ -1,10 +1,10 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
-import { currentArm } from "../arms.ts";
+import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { fieldValues, DECODE_PATHS, protoKeyTargets } from "../targets/proto-keys.ts";
 import { CLASS_ID, failOutcomeLines, KNOWN, knownFailLines, knownOutcomeLines, refusedOrExact, runProbe } from "./c002.ts";
-import { replyLine } from "./replies.ts";
+import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
@@ -110,5 +110,22 @@ describe.runIf(rigEnabled)("C002 on each wire key `__proto__` from a peer at the
     expectSound(results);
     expect(failOutcomeLines(results)).toEqual(knownOutcomeLines(wire));
     expect(knownFailLines(wire)).toEqual(Object.keys(KNOWN));
+  });
+});
+
+describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C002 on an arm", () => {
+  it("finds the fault again on the base commit, and no fault on the commit of the fix, from memory and from a peer", async () => {
+    if (arm === undefined) throw new Error("This run has no arm.");
+    // C002 is a security class. The gate holds each arm too.
+    expect(publicRunProblems(catalog, CLASS_ID, [arm.arm.package])).toEqual([]);
+    for (const via of ["memory", "wire"] as const) {
+      const armTargets = protoKeyTargets(via).filter((one) => arm.arm.targets.includes(one.id));
+      expect(armTargets.map((one) => one.id)).toEqual(arm.arm.targets);
+      const results = await runProbe(armTargets);
+      writeReport(results, `arm-${arm.arm.id}-${arm.kind}-${via}`);
+      expectSound(results);
+      expect(failOutcomeLines(results), via).toEqual(arm.kind === "base" ? knownOutcomeLines(armTargets) : []);
+      expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results)), via).toEqual([]);
+    }
   });
 });

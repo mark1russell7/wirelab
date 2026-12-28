@@ -1,0 +1,22 @@
+diff --git a/packages/grpcweb-transport/src/grpc-web-transport.ts b/packages/grpcweb-transport/src/grpc-web-transport.ts
+index ef7be62..168da8d 100644
+--- a/packages/grpcweb-transport/src/grpc-web-transport.ts
++++ b/packages/grpcweb-transport/src/grpc-web-transport.ts
+@@ -170,7 +170,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+                     error = new RpcError(reason.message, GrpcStatusCode[GrpcStatusCode.CANCELLED]);
+                 else
+                     // RpcErrors are thrown by us, everything else is an internal error
+-                    error = new RpcError(reason instanceof Error ? reason.message : "" + reason, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
++                    error = Object.assign(new RpcError(reason instanceof Error ? reason.message : "" + reason, GrpcStatusCode[GrpcStatusCode.INTERNAL]), {cause: reason});
+                 error.methodName = method.name;
+                 error.serviceName  = method.service.typeName;
+                 defHeader.rejectPending(error);
+@@ -284,7 +284,7 @@ export class GrpcWebFetchTransport implements RpcTransport {
+                     error = new RpcError(reason.message, GrpcStatusCode[GrpcStatusCode.CANCELLED]);
+                 else
+                     // RpcErrors are thrown by us, everything else is an internal error
+-                    error = new RpcError(reason instanceof Error ? reason.message : "" + reason, GrpcStatusCode[GrpcStatusCode.INTERNAL]);
++                    error = Object.assign(new RpcError(reason instanceof Error ? reason.message : "" + reason, GrpcStatusCode[GrpcStatusCode.INTERNAL]), {cause: reason});
+                 error.methodName = method.name;
+                 error.serviceName  = method.service.typeName;
+                 defHeader.rejectPending(error);

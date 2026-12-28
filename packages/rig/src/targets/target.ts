@@ -231,6 +231,8 @@ export interface LifecycleObservation {
   readonly peerSessions: number;
   /** A send of the application after the call reached the peer. Only a cell with a send gives it. */
   readonly delivered?: boolean | undefined;
+  /** The states that the client itself reports, in their order. Only a cell of C011 gives them. */
+  readonly reported?: readonly string[] | undefined;
 }
 
 /**
@@ -297,6 +299,8 @@ export interface TypeCase {
   readonly resolution?: "nodenext" | "bundler";
   /** The type packages of the check, for example `node`. The default is none. */
   readonly types?: readonly string[];
+  /** The package of the case, when the rig does not install it by its own name. The check links its folder beside the module of the case. */
+  readonly link?: string;
   /** The runtime probe of a value case: it gives the value that the runtime gives for the expression of the case. */
   readonly observe?: () => Promise<unknown>;
   /** This function gives the module of the case. Its argument is the TypeScript literal of the observed value. */
@@ -321,6 +325,8 @@ export interface EscapeOutcome {
   readonly settled: boolean;
   /** The text of the outcome, for example `rejected TimeoutError` or `error event`. */
   readonly outcome: string;
+  /** The escapes that the scenario recorded out of its worker, for example on a page of a browser. */
+  readonly escapes?: readonly string[];
   /**
    * The count of the runs of a timer callback of the library after the failure or the close that must clear the timer.
    * Only a scenario of C004 gives this count.

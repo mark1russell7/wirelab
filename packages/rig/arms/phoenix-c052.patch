@@ -1,0 +1,68 @@
+diff --git a/priv/static/phoenix.mjs b/priv/static/phoenix.mjs
+index d412336..b359fd3 100644
+--- a/priv/static/phoenix.mjs
++++ b/priv/static/phoenix.mjs
+@@ -918,7 +918,7 @@ var Presence = class _Presence {
+    * @returns {Presence}
+    */
+   static syncDiff(state, diff, onJoin, onLeave) {
+-    state = this.toNullProtoObj(state);
++    state = Object.assign(/* @__PURE__ */ Object.create(null), state);
+     let { joins, leaves } = this.clone(diff);
+     if (!onJoin) {
+       onJoin = function() {
+@@ -939,14 +939,15 @@ var Presence = class _Presence {
+       onJoin(key, currentPresence, newPresence);
+     });
+     this.map(leaves, (key, leftPresence) => {
+-      let currentPresence = state[key];
+-      if (!currentPresence) {
++      if (!state[key]) {
+         return;
+       }
+       let refsToRemove = leftPresence.metas.map((m) => m.phx_ref);
+-      currentPresence.metas = currentPresence.metas.filter((p) => {
+-        return refsToRemove.indexOf(p.phx_ref) < 0;
+-      });
++      let currentPresence = {
++        ...state[key],
++        metas: state[key].metas.filter((p) => refsToRemove.indexOf(p.phx_ref) < 0)
++      };
++      state[key] = currentPresence;
+       onLeave(key, currentPresence, leftPresence);
+       if (currentPresence.metas.length === 0) {
+         delete state[key];
+diff --git a/priv/static/phoenix.cjs.js b/priv/static/phoenix.cjs.js
+index c5f3520..fb55115 100644
+--- a/priv/static/phoenix.cjs.js
++++ b/priv/static/phoenix.cjs.js
+@@ -947,7 +947,7 @@ var Presence = class _Presence {
+    * @returns {Presence}
+    */
+   static syncDiff(state, diff, onJoin, onLeave) {
+-    state = this.toNullProtoObj(state);
++    state = Object.assign(/* @__PURE__ */ Object.create(null), state);
+     let { joins, leaves } = this.clone(diff);
+     if (!onJoin) {
+       onJoin = function() {
+@@ -968,14 +968,15 @@ var Presence = class _Presence {
+       onJoin(key, currentPresence, newPresence);
+     });
+     this.map(leaves, (key, leftPresence) => {
+-      let currentPresence = state[key];
+-      if (!currentPresence) {
++      if (!state[key]) {
+         return;
+       }
+       let refsToRemove = leftPresence.metas.map((m) => m.phx_ref);
+-      currentPresence.metas = currentPresence.metas.filter((p) => {
+-        return refsToRemove.indexOf(p.phx_ref) < 0;
+-      });
++      let currentPresence = {
++        ...state[key],
++        metas: state[key].metas.filter((p) => refsToRemove.indexOf(p.phx_ref) < 0)
++      };
++      state[key] = currentPresence;
+       onLeave(key, currentPresence, leftPresence);
+       if (currentPresence.metas.length === 0) {
+         delete state[key];

@@ -1,0 +1,34 @@
+diff --git a/lib/main.js b/lib/main.js
+index 90dc042..24942d0 100644
+--- a/lib/main.js
++++ b/lib/main.js
+@@ -146,9 +146,14 @@ SockJS.prototype.close = function(code, reason) {
+     return;
+   }
+ 
+-  // TODO look at docs to determine how to set this
+-  var wasClean = true;
+-  this._close(code || 1000, reason || 'Normal closure', wasClean);
++  if (this.readyState === SockJS.CONNECTING) {
++    // the connection is not established: fail it with an error event, then close 1006
++    this._close(1006, '', false, true);
++    return;
++  }
++
++  // the code 1005 tells that the caller gave no code
++  this._close(code || 1005, reason || '', true);
+ };
+ 
+ SockJS.prototype.send = function(data) {
+@@ -328,9 +333,9 @@ SockJS.prototype._open = function() {
+   }
+ };
+ 
+-SockJS.prototype._close = function(code, reason, wasClean) {
++SockJS.prototype._close = function(code, reason, wasClean, fail) {
+   debug('_close', this.transport, code, reason, wasClean, this.readyState);
+-  var forceFail = false;
++  var forceFail = fail === true;
+ 
+   if (this._ir) {
+     forceFail = true;
