@@ -145,9 +145,9 @@
   },
   {
     "class": "C025",
-    "state": "written",
+    "state": "proven",
     "file": "packages/rig/src/probes/c025.ts",
-    "note": "It examines the fixed-width fields of msgpackr and hls.js: a float32 with no decimal digits, an int64 past 2^63, an Invalid Date and a 128-bit IV. It finds F0203, F0130 and F0131 on the versions of the rig. On the base build of the arm msgpackr-242 it finds F0203, and it passes on the fixed build (W26-R56). The sweep over the clients of the class finds more instances, and W26-R135 has them."
+    "note": "It examines the fixed-width fields of msgpackr and hls.js: a float32 with no decimal digits, an int64 past 2^63, an Invalid Date and a 128-bit IV. It finds F0203, F0130 and F0131. A sweep gives the codecs a value outside the range of a field. It finds F0313 in protobufjs. Three arms prove it: msgpackr-242 on the public fix of F0203, and the patches hls-js-c025 and protobufjs-c025 (W26-R56 and W26-R135)."
   },
   {
     "class": "C026",

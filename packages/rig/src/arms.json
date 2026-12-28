@@ -1485,5 +1485,31 @@
     "folder": "packages/grpcweb-transport",
     "copy": ["build"],
     "sparse": ["packages/grpcweb-transport"]
+  },
+  {
+    "id": "hls-js-c025",
+    "class": "C025",
+    "targets": ["hls.js/key-iv"],
+    "package": "hls.js",
+    "repository": "video-dev/hls.js",
+    "base": "142fcab1fd0de99beafb0e1b07102ec674a9ddf9",
+    "patch": "arms/hls-js-c025.patch",
+    "fixLink": "https://github.com/video-dev/hls.js/issues/8185",
+    "build": "npm ci --ignore-scripts && npx rollup --config",
+    "folder": ".",
+    "copy": ["dist"]
+  },
+  {
+    "id": "protobufjs-c025",
+    "class": "C025",
+    "targets": ["protobufjs/field-range"],
+    "package": "protobufjs",
+    "repository": "protobufjs/protobuf.js",
+    "base": "798b4c942cca81a7ae0a2694f28ecd2985d386c9",
+    "patch": "arms/protobufjs-c025.patch",
+    "fixLink": "https://github.com/protobufjs/protobuf.js/blob/798b4c942cca81a7ae0a2694f28ecd2985d386c9/src/verifier.js#L47-L54",
+    "build": "true",
+    "folder": ".",
+    "copy": ["src"]
   }
 ]

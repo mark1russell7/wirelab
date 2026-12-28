@@ -37,6 +37,7 @@ import { websocketNodeTarget } from "./targets/websocket-node.ts";
 import { wireTargets } from "./targets/wire-targets.ts";
 import { falsyValueTargets } from "./targets/falsy-values.ts";
 import { apacheArrowEndiannessTarget } from "./targets/flag-apache-arrow.ts";
+import { fieldRangeTargets } from "./targets/codec-sweeps.ts";
 import { grpcWebFormTargets } from "./targets/form-sweeps.ts";
 import { headerCaseTargets, refusedCauseTargets } from "./targets/http-sweeps.ts";
 import { falsyMessageTargets } from "./targets/socket-sweeps.ts";
@@ -81,6 +82,7 @@ const ids = [
   ...headerCaseTargets,
   ...valueFormTargets,
   ...grpcWebFormTargets,
+  ...fieldRangeTargets,
   apacheArrowEndiannessTarget,
 ].map((one) => one.id);
 

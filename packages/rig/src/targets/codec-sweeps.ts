@@ -81,9 +81,14 @@ function kept(value: number | Date, roundTrip: () => unknown): string {
   return text === `the value ${jsonText(value)}` ? "kept or refused" : `changed: ${text}`;
 }
 
-/** This function writes `value` in the field `field` of a message of `protobufjs` and reads it. */
+/**
+ * This function writes `value` in the field `field` of a message of `protobufjs` and reads it. `encode` does not examine
+ * its input, so the function calls `verify` first, as the documentation of `protobufjs` tells.
+ */
 const protobufField = (field: string, value: number) => (): unknown => {
   const type = root.lookupType("Rig");
+  const problem = type.verify({ [field]: value });
+  if (problem !== null) throw new RangeError(problem);
   return (type.decode(type.encode(type.create({ [field]: value })).finish()) as unknown as Readonly<Record<string, unknown>>)[field];
 };
 

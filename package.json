@@ -180,6 +180,7 @@
           "repros/protobufjs/F0127/tsconfig.json",
           "repros/protobufjs/F0128/tsconfig.json",
           "repros/protobufjs/F0129/tsconfig.json",
+          "repros/protobufjs/F0313/tsconfig.json",
           "repros/pusher-js/F0070/tsconfig.json",
           "repros/pusher-js/F0072/tsconfig.json",
           "repros/pusher-js/F0073/tsconfig.json",

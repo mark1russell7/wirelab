@@ -18,7 +18,6 @@ export const SWEEP_WAITS: Readonly<Record<string, string>> = {
   "W26-R132": "C006",
   "W26-R133": "C010",
   "W26-R134": "C011",
-  "W26-R135": "C025",
   "W26-R136": "C028",
   "W26-R138": "C040",
   "W26-R139": "C045",
@@ -106,7 +105,7 @@ export const SWEEP_KNOWN: Readonly<Record<string, Readonly<Record<string, string
   }),
   C025: known({
     "@msgpack/msgpack/field-range": { F0138: ["a Date with no time"] },
-    "protobufjs/field-range": { "W26-R135": ["2^31 in an int32", "2^32+1 in a uint32"] },
+    "protobufjs/field-range": { F0313: ["2^31 in an int32", "2^32+1 in a uint32"] },
   }),
   C028: known({
     "engine.io-client/structured-values-websocket": { "W26-R136": ['the object {"a":{"b":[1,"x"]}}', 'the array ["a",["b",{"c":1}]]'] },

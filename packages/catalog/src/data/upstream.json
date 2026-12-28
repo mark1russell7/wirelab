@@ -3120,5 +3120,11 @@
     "at": "2026-12-28T17:30:00Z",
     "state": "report-waits",
     "note": "No report is upstream. The text of the report is in repros/@protobuf-ts/grpcweb-transport/F0312/issue.md. A person reads it and sends it."
+  },
+  {
+    "finding": "F0313",
+    "at": "2026-12-28T17:45:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/protobufjs/F0313/issue.md. A person reads it and sends it."
   }
 ]
