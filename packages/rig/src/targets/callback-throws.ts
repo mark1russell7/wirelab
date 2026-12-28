@@ -148,3 +148,6 @@ export const callbackThrowTargets: readonly ValueTarget[] = [partyHandlerTarget,
  * complete event. Thus a split of the stream does not change it.
  */
 export const wireCallbackTargets: readonly ValueTarget[] = [sockListenerTarget];
+
+/** The targets of C010 that run each case in a worker. A worker that gives no outcome is a fault of the rig. */
+export const workerCallbackTargets: readonly ValueTarget[] = [partyHandlerTarget, sockListenerTarget];

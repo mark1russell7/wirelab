@@ -23,12 +23,12 @@ const socket = new Socket(`ws://127.0.0.1:${port}/socket`, { transport: WebSocke
 socket.connect();
 const channel = socket.channel("room:1", {});
 const second: string[] = [];
-const textOf = (message: unknown): string => (message as { text: string }).text;
+const newsText = (message: unknown): string => (message as { text: string }).text;
 channel.on("news", (message: unknown) => {
-  if (textOf(message) === "a") throw new Error("the app throws");
+  if (newsText(message) === "a") throw new Error("the app throws");
 });
 channel.on("news", (message: unknown) => {
-  second.push(textOf(message));
+  second.push(newsText(message));
 });
 await new Promise((resolve) => channel.join().receive("ok", resolve));
 
