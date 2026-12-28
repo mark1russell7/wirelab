@@ -2,16 +2,12 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { amplifyLiveTargets } from "../targets/amplify-realtime.ts";
 import { reconnectStateTargets, wireReconnectStateTargets } from "../targets/reconnect-state.ts";
-import { carriedOperationTargets } from "../targets/reconnect-sweeps.ts";
-import { queuedRequestTargets } from "../targets/retry-sweeps.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c012.ts";
 import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -119,7 +115,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C012 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 60_000);
 });
-
-describeSweep(CLASS_ID, "amplify-live", amplifyLiveTargets);
-describeSweep(CLASS_ID, "carried-operation", carriedOperationTargets);
-describeSweep(CLASS_ID, "queued-request", queuedRequestTargets);

@@ -2,14 +2,12 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { fieldRangeTargets } from "../targets/codec-sweeps.ts";
 import { float32Bytes } from "../targets/range-msgpackr.ts";
 import { ivHex } from "../targets/range-hls-js.ts";
 import { rangeTargets } from "../targets/range-targets.ts";
 import { CLASS_ID, KNOWN, refusedOrExact, runProbe } from "./c025.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -85,5 +83,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C025 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });
-
-describeSweep(CLASS_ID, "field-range", fieldRangeTargets);

@@ -1,11 +1,8 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
-import { amplifyCutTargets } from "../targets/amplify-realtime.ts";
-import { cutSessionTargets } from "../targets/life-sweeps.ts";
 import { settleTargets } from "../targets/settle-targets.ts";
 import { droppedCallTargets } from "../targets/http-sweeps.ts";
-import { endedSourceTargets } from "../targets/source-sweeps.ts";
 import {
   KNOWN_SETTLE_FAILS,
   knownSettleFails,
@@ -105,6 +102,3 @@ describe.runIf(process.env["RIG"] === "1" && settleArm)("the settle probe of C00
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep("C007", "dropped-calls", droppedCallTargets);
-describeSweep("C007", "cut-session", cutSessionTargets);
-describeSweep("C007", "amplify-cut", amplifyCutTargets);
-describeSweep("C007", "ended-source", endedSourceTargets);

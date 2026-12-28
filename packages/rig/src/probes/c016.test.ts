@@ -2,15 +2,12 @@ import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { concatBytes, type FramedStream } from "../cuts.ts";
 import { notDeliveredAfterEnd, type Outcome } from "../outcome.ts";
-import { amplifyLateTargets } from "../targets/amplify-realtime.ts";
 import { apacheArrowTarget } from "../targets/apache-arrow.ts";
 import { awsSdkS3Target } from "../targets/aws-sdk-s3.ts";
-import { lateCallTargets } from "../targets/call-life-sweeps.ts";
 import { channelSessionTargets, peerItemsOf } from "../targets/channel-sessions.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
 import { engineIoSessionTargets, enginePacketsOf } from "../targets/engine-io-session.ts";
 import { graphqlWsTargets } from "../targets/graphql-ws.ts";
-import { lateMessageTargets } from "../targets/life-sweeps.ts";
 import { signalrTarget } from "../targets/signalr.ts";
 import { framesOf, sockjsClientTargets } from "../targets/sockjs-client.ts";
 import { stompMessagesOf, stompSessionTarget } from "../targets/stompjs-session.ts";
@@ -18,7 +15,6 @@ import { websocketClientTargets } from "../targets/websocket-clients.ts";
 import { lateFrameOf, websocketNodeTarget } from "../targets/websocket-node.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, adapterProblems, extraCases, failLines, notCrossedAfterEnd, runProbe, runSessionProbe, sessionCaseProblems, sessionKey, type SessionResult } from "./c016.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `c017.test.ts`. */
 const arm = currentArm(process.env);
@@ -230,7 +226,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C016 
     else expect(fails).toEqual([]);
   }, 120_000);
 });
-
-describeSweep(CLASS_ID, "late-message", lateMessageTargets);
-describeSweep(CLASS_ID, "amplify-late", amplifyLateTargets);
-describeSweep(CLASS_ID, "late-call", lateCallTargets);

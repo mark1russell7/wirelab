@@ -1,7 +1,9 @@
 /**
- * The sweeps on a reconnect and on the calls in a transition: the operations that a client carries to a new connection
- * (C012), the calls in each phase (C013), and the terminal events of a client with the WebSocket API (C014).
+ * The sweeps on a reconnect and on the calls in a transition. They examine the operations that a client carries to a new
+ * connection (C012) and the calls in each phase (C013). They also examine the terminal events of a client with the
+ * WebSocket API (C014).
  */
+import { clientOf } from "./client-of.ts";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Duplex } from "node:stream";
@@ -72,16 +74,9 @@ const carriedOver = (client: SessionClient, cut: boolean): Promise<readonly stri
 /** The values of a session with one live operation. */
 const ONE_LIVE = ["the live listener gets next", "the removed listener gets nothing", "starts 1"];
 
-/** This function gives the client `name` of the table of the sessions. */
-function sessionOf(name: string): SessionClient {
-  const client = sessionClients.find((one) => one.package === name);
-  if (client === undefined) throw new Error(`The table of the sessions has no client "${name}".`);
-  return client;
-}
-
 /** The app of `@stomp/stompjs` subscribes in `onConnect`, by its documentation. The client itself sends no old subscription. */
 async function stompAgain(cut: boolean): Promise<readonly string[]> {
-  const client = sessionOf("@stomp/stompjs");
+  const client = clientOf(sessionClients, "@stomp/stompjs");
   const peer = await startSessionPeer(client);
   const handle = client.make(`${peer.origin}/base/x`, { retry: true });
   let opened = 0;
@@ -249,8 +244,8 @@ async function callsAfterCut(one: (typeof grpcUnaries)[number], cut: boolean): P
 export const carriedOperationTargets: readonly ValueTarget[] = [
   ...Object.keys(CARRIES).map((name) =>
     sweepTarget(name, "carried-operations", [
-      { dims: { operation: "subscribe", phase: "open" }, detail: "control: the first connection has one live operation", control: true, expected: ONE_LIVE, call: () => carriedOver(sessionOf(name), false) },
-      { dims: { operation: "subscribe", phase: "open" }, detail: "the next connection after a cut", expected: ONE_LIVE, call: () => carriedOver(sessionOf(name), true) },
+      { dims: { operation: "subscribe", phase: "open" }, detail: "control: the first connection has one live operation", control: true, expected: ONE_LIVE, call: () => carriedOver(clientOf(sessionClients, name), false) },
+      { dims: { operation: "subscribe", phase: "open" }, detail: "the next connection after a cut", expected: ONE_LIVE, call: () => carriedOver(clientOf(sessionClients, name), true) },
     ]),
   ),
   sweepTarget("@stomp/stompjs", "carried-operations", [
@@ -316,7 +311,7 @@ async function grpcSteps(steps: readonly ("call" | "abort" | "cut" | "close")[])
 
 /** This function makes a graphql-ws client on a peer, and gives the events of two subscriptions and the live operations of the peer. */
 async function graphqlSteps(steps: (client: ReturnType<typeof createGraphqlClient>, subscribe: (name: string) => () => void, sent: () => void) => Promise<void>): Promise<readonly string[]> {
-  const peer = await startSessionPeer(sessionOf("graphql-ws"));
+  const peer = await startSessionPeer(clientOf(sessionClients, "graphql-ws"));
   const client = createGraphqlClient({ url: peer.origin.replace("http", "ws"), webSocketImpl: UndiciWebSocket, retryAttempts: 0, lazyCloseTimeout: 0 });
   const events: string[] = [];
   const subscribe = (name: string): (() => void) =>

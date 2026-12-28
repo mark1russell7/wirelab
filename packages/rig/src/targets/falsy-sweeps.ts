@@ -1,6 +1,6 @@
 /**
- * The sweep of C043 on more clients: 0, `false`, an empty text and `null` keep their meaning in an option, in the data and
- * in a result. The oracle is the documented result of the value.
+ * The sweep of C043 on more clients. The values 0, `false`, an empty text and `null` keep their meaning in an option, in
+ * the data and in a result. The oracle is the documented result of the value.
  */
 import { createRequire } from "node:module";
 import { ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";

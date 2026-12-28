@@ -1,6 +1,6 @@
 /**
- * Three small sweeps on the libraries that read a source of the app or a reply of a peer: the first cause of a failed
- * call (C003), a read that ends with its source (C007), and a reply that a cut ends (C017).
+ * Three small sweeps on the libraries that read a source of the app or a reply of a peer. They examine the first cause of
+ * a failed call (C003) and a read that ends with its source (C007). They also examine a reply that a cut ends (C017).
  */
 import { PassThrough } from "node:stream";
 import { diag, DiagLogLevel, type DiagLogger } from "@opentelemetry/api";

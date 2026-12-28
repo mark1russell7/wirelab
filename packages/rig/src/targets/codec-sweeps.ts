@@ -1,6 +1,6 @@
 /**
- * The sweeps on the binary codecs of `adapter-binary.ts`: a cut message (C017), a message at an offset, and two results of
- * one encoder (C053), and a value outside its field (C025).
+ * The sweeps on the binary codecs of `adapter-binary.ts`. They examine a cut message (C017) and a value outside its field
+ * (C025). For C053, they examine a message at an offset, and two results of one encoder.
  */
 import { decode as msgpackDecode, encode as msgpackEncode } from "@msgpack/msgpack";
 import protobuf from "protobufjs";
@@ -27,7 +27,7 @@ export function decodeText(decode: () => unknown): string {
 
 /**
  * The count of the bytes of the message that a cut can leave with no loss. The ABI fills the last word of a text with zeros
- * after the 8 bytes of the text, and the Arrow stream has an end marker of 8 bytes that its specification does not need.
+ * after the 8 bytes of the text. The Arrow stream has an end marker of 8 bytes that its specification does not need.
  */
 const FILL: Readonly<Record<string, number>> = { ethers: 24, viem: 24, "apache-arrow": 8 };
 

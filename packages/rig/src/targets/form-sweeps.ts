@@ -1,7 +1,9 @@
 /**
- * The sweeps on the forms of a value on the wire of a format that is not JSON: the escapes (C037), the other forms that
- * a specification permits (C039), a structured value (C028), and the match of a reply with its request (C031).
+ * The sweeps on the forms of a value on the wire of a format that is not JSON. They examine the escapes (C037) and the
+ * other forms that a specification permits (C039). They also examine a structured value (C028), and the match of a reply
+ * with its request (C031).
  */
+import { clientOf } from "./client-of.ts";
 import { createRequire } from "node:module";
 import { ListObjectsV2Command, S3Client, type ListObjectsV2CommandOutput } from "@aws-sdk/client-s3";
 import { create, createFileRegistry, fromJson, type DescField } from "@bufbuild/protobuf";
@@ -20,7 +22,7 @@ import { grpcUnaries, startGrpcPeer, type GrpcAnswer, type GrpcUnary } from "./a
 import { envelope, stringValue } from "./connect-web.ts";
 import { concatBytes } from "../cuts.ts";
 import { withPushes } from "./frame-sweeps.ts";
-import { httpCallers, startRecorder, type HttpCaller, type PeerReply } from "./http-callers.ts";
+import { httpCallers, startRecorder, type PeerReply } from "./http-callers.ts";
 import { Pusher } from "./memory-pusher.ts";
 import { jsonText, sweepTarget, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
@@ -36,13 +38,6 @@ const dnsPacket = createRequire(import.meta.url)("dns-packet") as { encode(messa
 
 /** The time in ms in which a client opens a session or gets a reply. */
 const OPEN_MS = 4_000;
-
-/** This function gives the HTTP caller `name`. */
-function callerOf(name: string): HttpCaller {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
-  return caller;
-}
 
 /** This function gives the value of `read`, or the text `an error`. */
 async function valueOf(read: () => unknown): Promise<readonly string[]> {
@@ -138,7 +133,7 @@ async function mqttUser(text: string): Promise<unknown> {
   await withPushes(
     { answer: (frame) => void parser.parse(frame) },
     async (peer) => {
-      const client = mqttConnect(peer.wsOrigin.replace("//", `//${text}:secret@`), { reconnectPeriod: 0 });
+      const client = mqttConnect(peer.wsOrigin.replace("//", () => `//${text}:secret@`), { reconnectPeriod: 0 });
       client.on("error", () => undefined);
       await waitAtMost(() => user !== undefined, OPEN_MS);
       client.end(true);
@@ -196,7 +191,7 @@ export const escapeTargets: readonly ValueTarget[] = [
 
 /** This function makes one call of `name` on a peer whose reply has the changes `change`. */
 async function callForm(name: string, change: Partial<PeerReply>): Promise<unknown> {
-  const caller = callerOf(name);
+  const caller = clientOf(httpCallers, name);
   const peer = await startRecorder({ ...caller.reply, ...change, headers: { ...caller.reply.headers, ...change.headers } });
   try {
     return await caller.call({ base: peer.origin });
@@ -224,7 +219,7 @@ async function grpcForm(one: GrpcUnary, change: GrpcAnswer): Promise<unknown> {
 /** The body of a gRPC-web reply with the trailer frame `trailer`. */
 const webBody = (trailer: string): Uint8Array => concatBytes([envelope(0, stringValue("a")).bytes, envelope(0x80, trailer).bytes]);
 
-/** This function gives the address of the upload of `tus-js-client` whose create reply has the field `location`. */
+/** This function gives the address of the upload of `tus-js-client` whose first reply has the field `location`. */
 async function tusLocation(location: string): Promise<unknown> {
   const peer = await startRecorder({ status: 201, headers: { "tus-resumable": "1.0.0", location, "upload-offset": "3" }, body: "" });
   try {
@@ -273,7 +268,7 @@ const mqttForm = (properties: readonly number[], scheme = "ws"): Promise<unknown
       },
     },
     async (peer) => {
-      const client = mqttConnect(peer.wsOrigin.replace("ws", scheme), { reconnectPeriod: 0, protocolVersion: 5 });
+      const client = mqttConnect(peer.wsOrigin.replace("ws", () => scheme), { reconnectPeriod: 0, protocolVersion: 5 });
       let text = "no message";
       client.on("error", (error) => (text = `error ${error.message}`));
       client.on("message", (topic, payload) => (text = `${topic} ${payload.toString()}`));
@@ -377,7 +372,7 @@ const structuredCases = (slot: string, write: (value: unknown) => Promise<string
 
 /** This function exports one span whose name is `value`, and gives the bytes of the request as Latin-1 text. */
 async function exportText(value: unknown): Promise<string> {
-  const caller = callerOf("@opentelemetry/exporter-trace-otlp-proto");
+  const caller = clientOf(httpCallers, "@opentelemetry/exporter-trace-otlp-proto");
   const peer = await startRecorder(caller.reply);
   try {
     await caller.call({ base: peer.origin, value });

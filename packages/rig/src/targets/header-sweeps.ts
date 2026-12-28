@@ -1,6 +1,7 @@
 /**
- * The sweeps on the fields that a client writes for each request: the Accept field (C040), the merge of two header lists
- * (C041), the values that come from a URL (C048) and the credentials of the app (C049).
+ * The sweeps on the fields that a client writes for each request. They examine the Accept field (C040) and the merge of
+ * two header lists (C041). They also examine the values that come from a URL (C048) and the credentials of the app
+ * (C049).
  */
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { fromBinary } from "@bufbuild/protobuf";
@@ -395,7 +396,7 @@ function signedRequests(again: boolean, call: (origin: string) => Promise<unknow
   );
 }
 
-/** This function gives the attempts of a gRPC call with a token in its metadata. The first of two attempts fails when `again` is true. */
+/** This function gives the tries of a gRPC call with a token in its metadata. The first of two tries fails when `again` is true. */
 async function grpcAttempts(again: boolean): Promise<readonly string[]> {
   let count = 0;
   const peer = await startGrpcPeer(() => {

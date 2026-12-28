@@ -1,7 +1,9 @@
 /**
- * The sweeps on the frames of a peer and of a client: a message that ends early (C017), a region outside its container
- * (C020), a message without its earlier state (C023), a reserved field (C029), and an announced limit (C030).
+ * The sweeps on the frames of a peer and of a client. They examine a message that ends early (C017), a region outside its
+ * container (C020) and a message without its earlier state (C023). They also examine a reserved field (C029) and an
+ * announced limit (C030).
  */
+import { clientOf } from "./client-of.ts";
 import { HttpTransportType, HubConnectionBuilder, JsonHubProtocol, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { RealtimeClient, type WebSocketLikeConstructor } from "@supabase/realtime-js";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -30,13 +32,6 @@ import { tick, until, waitAtMost } from "./until.ts";
 
 /** The time in ms in which a client opens a session or gets a message. */
 const OPEN_MS = 4_000;
-
-/** This function gives the HTTP caller `name`. */
-function callerOf(name: string): HttpCaller {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
-  return caller;
-}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // C017: a message that ends early.
@@ -77,7 +72,7 @@ async function replyEnd(caller: HttpCaller, reply: PeerReply, input: Partial<Cal
   }
 }
 
-const grpcWeb = callerOf("@protobuf-ts/grpcweb-transport");
+const grpcWeb = clientOf(httpCallers, "@protobuf-ts/grpcweb-transport");
 const TRAILER = grpcWebTrailer({ "grpc-status": "0" });
 
 /** This function gives one case for each cut of `frame` before its end. */
@@ -115,7 +110,7 @@ const phoenixDecoders: Readonly<Record<string, PhoenixDecode>> = {
   phoenix: (raw, done) => (phoenix as unknown as { readonly Serializer: { readonly decode: PhoenixDecode } }).Serializer.decode(raw, done),
 };
 
-/** The kind 4 of Realtime: a broadcast of a user, with the lengths of the topic, the event and the metadata, the encoding, and the three texts. */
+/** The kind 4 of Realtime is a broadcast of a user. It has the lengths of the topic, the event and the metadata, the encoding, and the three texts. */
 const REALTIME_BROADCAST = Uint8Array.from([4, 4, 3, 2, 1, ...Buffer.from("roomrig{}"), ...Buffer.from('{"value":"a"}')]);
 
 /** The count of the bytes of `REALTIME_BROADCAST` before its payload. */
@@ -477,7 +472,7 @@ const HEADER_CALLERS = ["@connectrpc/connect-web", "@protobuf-ts/grpcweb-transpo
 
 /** The table of the clients with a header of the app. */
 const headerClients: readonly HeaderClient[] = [
-  ...HEADER_CALLERS.map(callerOf).map((caller) => ({ package: caller.package, fields: (value: string) => recordedFields(caller.reply, (base) => caller.call({ base, headers: { "x-rig": value } })) })),
+  ...HEADER_CALLERS.map((name) => clientOf(httpCallers, name)).map((caller) => ({ package: caller.package, fields: (value: string) => recordedFields(caller.reply, (base) => caller.call({ base, headers: { "x-rig": value } })) })),
   { package: "@aws-amplify/api-graphql", fields: (value) => recordedFields(jsonReply({ data: { a: "x" } }), (base) => amplifyCall({ base, headers: { "x-rig": value } })) },
   {
     package: "@aws-sdk/client-s3",

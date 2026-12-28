@@ -1,7 +1,7 @@
 /**
  * The sweeps on the adapters of `adapters.ts`: one case of a class for each client. The classes are C024 (the round trip
  * of a value), C028 (a structured value), C031 (the order of the replies), C035 (a lone surrogate), C037 (an escape) and
- * C039 (an allowed form). A sweep has no code of a client.
+ * C039 (a permitted form). A sweep has no code of a client.
  */
 import type { EchoAdapter, EchoSession, WireOptions } from "./adapter.ts";
 import { echoAdapters } from "./adapters.ts";
@@ -162,7 +162,7 @@ export const jsonEscapeTargets: readonly ValueTarget[] = jsonAdapters.map((adapt
   ]),
 );
 
-/** This function writes JSON text in an allowed form: white space between the tokens, and an escape of each slash of a text. */
+/** This function writes JSON text in a permitted form: white space between the tokens, and an escape of each slash of a text. */
 const spaced = (text: string): string => text.replace(/"(?:[^"\\]|\\.)*"|[[\]{},:]/g, (token) => (token.startsWith('"') ? token.replaceAll("/", "\\/") : ` ${token}\n `));
 
 /** The targets of C039: a JSON text with white space and with an escape of a slash gives the same value. */

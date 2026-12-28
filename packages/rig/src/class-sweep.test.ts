@@ -10,6 +10,7 @@ import { Upload } from "tus-js-client";
 import { describe, expect, it } from "vitest";
 import { formatsOfPackage, sweepPairs, sweepRecord, sweepText, type SweepRecord, type SweepRun, type SweepTables } from "./class-sweep.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
+import { SWEEP_KNOWN, SWEEP_WAITS } from "./probes/sweep-known.ts";
 import { NO_CODEC_CLIENTS, NO_RECONNECT_CLIENTS, NO_RETRY_CLIENTS, reasonCovers, SWEEP_REASONS, TYPED_TEXT_CLIENTS, type SweepReason } from "./sweep-reasons.ts";
 import { UNTYPED_CLIENTS } from "./targets/declaration-targets.ts";
 import { replyTargets } from "./targets/reply-targets.ts";
@@ -78,7 +79,8 @@ async function runsOfRig(): Promise<SweepRun[]> {
   const runs: SweepRun[] = [];
   for (const { id } of catalog.classes) {
     const name = id.toLowerCase();
-    const targets = [...(files.includes(`${name}.test.ts`) ? await targetsOfTest(`${name}.test.ts`) : []), ...(await replyTargetsOf(`${name}.ts`))];
+    const tests = [`${name}.test.ts`, `${name}.sweep.test.ts`].filter((file) => files.includes(file));
+    const targets = [...(await Promise.all(tests.map(targetsOfTest))).flat(), ...(await replyTargetsOf(`${name}.ts`))];
     for (const target of targets) runs.push({ class: id, package: OWNER[target.package] ?? target.package, fails: failed.has(`${id} ${target.id}`) });
   }
   return runs;
@@ -110,6 +112,19 @@ describe("the record of the sweep", () => {
     const failing = new Set(sweepPairs(record, { state: "fails" }).map((pair) => pair.class));
     const pinned = new Set(OUTCOME_PINS.pins.flatMap((pin) => classOfReport(pin.report) ?? `no class: ${pin.report}`));
     expect([...pinned].filter((id) => !failing.has(id))).toEqual([]);
+  });
+});
+
+describe("the known fails of the sweeps", () => {
+  it("name a finding, or a row of the roadmap that is not done and has a class", async () => {
+    const roadmap = (await readFile(new URL("../../../docs/ROADMAP.md", import.meta.url), "utf8")).split("\n");
+    for (const [row, classId] of Object.entries(SWEEP_WAITS)) {
+      const line = roadmap.find((one) => one.startsWith(`| ${row} |`)) ?? "";
+      expect(line, row).toContain(classId);
+      expect(line, row).toContain("| later |");
+    }
+    const names = new Set(Object.values(SWEEP_KNOWN).flatMap((lines) => Object.values(lines)));
+    expect([...names].filter((name) => !/^F\d{4}$/.test(name) && SWEEP_WAITS[name] === undefined)).toEqual([]);
   });
 });
 

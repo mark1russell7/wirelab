@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { ARMS, armProblems, armRunProblems } from "./arms.ts";
 import { apacheArrowLoopTarget, apacheArrowRegionTarget } from "./targets/apache-arrow-ipc.ts";
@@ -83,6 +84,13 @@ describe("the arms", () => {
   it("name only targets of the rig, with full commits", () => {
     const patchExists = (path: string): boolean => existsSync(fileURLToPath(new URL(`../${path}`, import.meta.url)));
     expect(armProblems(ARMS, ids, patchExists)).toEqual([]);
+  });
+
+  it("give each proven class a run on a version with its fault and a run on the fixed version", () => {
+    const withArm = new Set(ARMS.map((arm) => arm.class));
+    const proven = catalog.probes.filter((probe) => probe.state === "proven").map((probe) => probe.class);
+    expect(proven.length).toBeGreaterThan(0);
+    expect(proven.filter((id) => !withArm.has(id))).toEqual([]);
   });
 
   it("find each problem of a bad arm", () => {

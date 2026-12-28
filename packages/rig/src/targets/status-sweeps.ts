@@ -1,7 +1,8 @@
 /**
- * The sweeps on the status of the wire: the result that the app gets for each reply (C032), a failure with an empty body
- * (C033), and the code of the error for each status (C034).
+ * The sweeps on the status of the wire. They examine the result that the app gets for each reply (C032) and a failure
+ * with an empty body (C033). They also examine the code of the error for each status (C034).
  */
+import { clientOf } from "./client-of.ts";
 import { CompleteMultipartUploadCommand, CopyObjectCommand, DeleteObjectsCommand, GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { HttpTransportType, HubConnectionBuilder, LogLevel, type IHttpConnectionOptions } from "@microsoft/signalr";
 import { RealtimeClient, type WebSocketLikeConstructor } from "@supabase/realtime-js";
@@ -21,7 +22,7 @@ import { ENGINE_OPEN, supabasePhoenix, userPush } from "./adapter-json-ws.ts";
 import { codeName, envelope, grpcWebTrailer, stringValue } from "./connect-web.ts";
 import { concatBytes } from "../cuts.ts";
 import { withPushes } from "./frame-sweeps.ts";
-import { httpCallers, jsonReply, startRecorder, type HttpCaller, type PeerReply } from "./http-callers.ts";
+import { httpCallers, jsonReply, startRecorder, type PeerReply } from "./http-callers.ts";
 import { LATE_MS } from "./life-sweeps.ts";
 import { Pusher } from "./memory-pusher.ts";
 import { jsonText, sweepTarget, type SweepCase } from "./sweep-cases.ts";
@@ -30,13 +31,6 @@ import { tick, until, waitAtMost } from "./until.ts";
 
 /** The time in ms in which a client opens a session or gets a reply. */
 const OPEN_MS = 4_000;
-
-/** This function gives the HTTP caller `name`. */
-function callerOf(name: string): HttpCaller {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
-  return caller;
-}
 
 /** This function runs `use` on the origin of a peer that gives `reply`. */
 async function onReply<T>(reply: PeerReply, use: (origin: string) => Promise<T>): Promise<T> {
@@ -463,7 +457,7 @@ const socketIoEvents = (packet: string): Promise<readonly string[]> => {
 
 /** This function exports one span to a peer that gives `status` one time, and then a success. */
 async function otlpEnd(status: number): Promise<readonly string[]> {
-  const caller = callerOf("@opentelemetry/exporter-trace-otlp-proto");
+  const caller = clientOf(httpCallers, "@opentelemetry/exporter-trace-otlp-proto");
   let count = 0;
   const peer = await startRecorder(() => ((count += 1) === 1 ? { status, headers: { "retry-after": "1" }, body: "" } : caller.reply));
   try {
@@ -498,7 +492,7 @@ const ARROW = tableToIPC(tableFromArrays({ a: Int32Array.of(1) }), "stream");
 
 /** This function makes one gRPC-web call of `@protobuf-ts/grpcweb-transport`. */
 const grpcWebEnd = (reply: Partial<PeerReply>): Promise<readonly string[]> => {
-  const caller = callerOf("@protobuf-ts/grpcweb-transport");
+  const caller = clientOf(httpCallers, "@protobuf-ts/grpcweb-transport");
   return onReply({ ...caller.reply, ...reply, headers: { ...caller.reply.headers, ...reply.headers } }, (base) => endOf(() => caller.call({ base }), (error) => String(fieldsOf(error).code)));
 };
 
@@ -617,11 +611,11 @@ const CONNECT_STATUS: Readonly<Record<string, number>> = { 400: 13, 401: 16, 403
 
 /** The end of a call of the Connect transport of `@connectrpc/connect-node`. */
 const connectEnd = (status: number, body: string, type: string): Promise<readonly string[]> =>
-  onReply({ status, headers: { "content-type": type }, body }, (base) => endOf(() => callerOf("@connectrpc/connect-node").call({ base }), (error) => codeName(fieldsOf(error).code)));
+  onReply({ status, headers: { "content-type": type }, body }, (base) => endOf(() => clientOf(httpCallers, "@connectrpc/connect-node").call({ base }), (error) => codeName(fieldsOf(error).code)));
 
 /** The end of a call of `@supabase/postgrest-js`. */
 const postgrestEnd = (status: number, body: string): Promise<readonly string[]> =>
-  onReply({ status, headers: { "content-type": "application/json" }, body }, (base) => endOf(() => callerOf("@supabase/postgrest-js").call({ base }), (error) => `${String(fieldsOf(error).code)} ${String(fieldsOf(error).message)}`));
+  onReply({ status, headers: { "content-type": "application/json" }, body }, (base) => endOf(() => clientOf(httpCallers, "@supabase/postgrest-js").call({ base }), (error) => `${String(fieldsOf(error).code)} ${String(fieldsOf(error).message)}`));
 
 /** The close codes of `graphql-transport-ws`, with the action that the documentation of the client gives. */
 const GRAPHQL_CLOSES: readonly (readonly [number, string])[] = [[1001, "again"], [1006, "again"], [1012, "again"], [4400, "end"], [4401, "end"], [4403, "again"], [4406, "end"], [4409, "end"], [4429, "end"], [4500, "end"]];

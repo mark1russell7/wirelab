@@ -1,8 +1,10 @@
 /**
- * The sweeps on the life of one call: the timers and the connections that a call leaves (C004, C005), its registrations
- * (C006), a callback that throws (C010), a late event of an old call (C011), and a message after the end (C016). The
- * clients are the HTTP clients of `http-callers.ts`, the gRPC clients of `adapter-length-prefixed.ts` and `birpc`.
+ * The sweeps on the life of one call. They examine the timers and the connections that a call leaves (C004, C005) and its
+ * registrations (C006). They also examine a callback that throws (C010), a late event of an old call (C011) and a message
+ * after the end (C016). The clients are the HTTP clients of `http-callers.ts`, the gRPC clients of
+ * `adapter-length-prefixed.ts` and `birpc`.
  */
+import { clientOf } from "./client-of.ts";
 import { EventEmitter, getEventListeners } from "node:events";
 import { Readable } from "node:stream";
 import { Client as GrpcClient, credentials } from "@grpc/grpc-js";
@@ -23,13 +25,6 @@ import { tick, until, waitAtMost } from "./until.ts";
 
 /** The time in ms in which a call starts, settles or ends its connection. */
 const CALL_MS = 3_000;
-
-/** This function gives the HTTP caller `name`. */
-function callerOf(name: string): HttpCaller {
-  const caller = httpCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the HTTP callers has no client "${name}".`);
-  return caller;
-}
 
 /** This function gives the text of the end of `call`. */
 const settleText = async (call: () => Promise<unknown>): Promise<string> => ((await rejection(call)) === undefined ? "resolves" : "rejects");
@@ -84,7 +79,7 @@ const HTTP_TIMERS = ["@apollo/client", "@connectrpc/connect-web", "@opentelemetr
 
 /** The targets of C004: a call that ended leaves no timer. */
 export const callTimerTargets: readonly ValueTarget[] = [
-  ...HTTP_TIMERS.map(callerOf).map((caller) => {
+  ...HTTP_TIMERS.map((name) => clientOf(httpCallers, name)).map((caller) => {
     const run = (mode: PeerMode) => () => timersAfter(() => withRecorder(caller.reply, mode, (peer) => settleText(() => caller.call({ base: `${peer.origin}/base/x` }))));
     return sweepTarget(caller.package, "call-timers", [
       { dims: { phase: "after-end", trigger: "end()" }, detail: "control: a call that gets its reply", control: true, expected: ["resolves", "timers 0"], call: run("reply") },
@@ -111,7 +106,7 @@ export const callTimerTargets: readonly ValueTarget[] = [
 
 /** This function aborts a call of `tus-js-client` that gets no reply, and gives the requests that the peer still has. */
 const abortedUpload = (abort: boolean): Promise<readonly string[]> =>
-  withRecorder(callerOf("tus-js-client").reply, "stall before headers", async (peer) => {
+  withRecorder(clientOf(httpCallers, "tus-js-client").reply, "stall before headers", async (peer) => {
     const upload = new Upload(Buffer.from("rig"), { endpoint: `${peer.origin}/files`, retryDelays: [], onError: () => undefined });
     upload.start();
     await until("the request of the upload", () => peer.requests.length > 0, CALL_MS);
@@ -208,7 +203,7 @@ async function birpcListeners(): Promise<readonly string[]> {
 
 /** This function sends `CYCLES` uploads of a stream with a storage of the rig, and gives the entries that stay. */
 const storedUploads = (): Promise<readonly string[]> =>
-  withRecorder(callerOf("tus-js-client").reply, "reply", async (peer) => {
+  withRecorder(clientOf(httpCallers, "tus-js-client").reply, "reply", async (peer) => {
     const entries = new Map<string, object>();
     const urlStorage: UrlStorage = {
       findAllUploads: async () => [],
@@ -256,7 +251,7 @@ async function brokenRead(leave: boolean): Promise<readonly string[]> {
 
 /** The targets of C006: a call that ended leaves no registration. */
 export const callListenerTargets: readonly ValueTarget[] = [
-  ...SIGNAL_CLIENTS.map(callerOf).map((caller) =>
+  ...SIGNAL_CLIENTS.map((name) => clientOf(httpCallers, name)).map((caller) =>
     sweepTarget(caller.package, "abort-listeners", [
       { detail: "control: a call with a signal", control: true, expected: ["resolves"], call: () => withRecorder(caller.reply, "reply", async (peer) => [await settleText(() => caller.call({ base: `${peer.origin}/base/x`, signal: new AbortController().signal }))]) },
       listenerCase(caller),
@@ -271,7 +266,7 @@ export const callListenerTargets: readonly ValueTarget[] = [
     { dims: { cycle: "on/off", n: String(CYCLES), registration: "message handler" }, detail: `${String(CYCLES)} ends on one channel open and close`, expected: ["listeners 0"], call: birpcListeners },
   ]),
   sweepTarget("tus-js-client", "ended-uploads", [
-    { detail: "control: an upload ends", control: true, expected: ["resolves"], call: () => withRecorder(callerOf("tus-js-client").reply, "reply", async (peer) => [await settleText(() => callerOf("tus-js-client").call({ base: `${peer.origin}/files` }))]) },
+    { detail: "control: an upload ends", control: true, expected: ["resolves"], call: () => withRecorder(clientOf(httpCallers, "tus-js-client").reply, "reply", async (peer) => [await settleText(() => clientOf(httpCallers, "tus-js-client").call({ base: `${peer.origin}/files` }))]) },
     { dims: { cycle: "subscribe/complete", n: String(CYCLES), registration: "upload stream subscription" }, detail: `${String(CYCLES)} uploads of a stream with a storage`, expected: ["entries 0", "listeners 0"], call: storedUploads },
   ]),
   sweepTarget("apache-arrow", "broken-reads", [
@@ -383,7 +378,7 @@ const callPairs: readonly CallPair[] = [
     package: "tus-js-client",
     callback: "the callback onProgress",
     run: (throws) =>
-      withRecorder(callerOf("tus-js-client").reply, "reply", async (peer) => {
+      withRecorder(clientOf(httpCallers, "tus-js-client").reply, "reply", async (peer) => {
         const upload = (onProgress: () => void): Promise<string> =>
           new Promise((resolve) => {
             new Upload(Buffer.from("rig"), { endpoint: `${peer.origin}/files`, uploadDataDuringCreation: true, retryDelays: [], onProgress, onSuccess: () => resolve("a"), onError: (error) => resolve(error.message) }).start();
@@ -441,8 +436,8 @@ const callAfterCut = (one: (typeof grpcUnaries)[number], cut: boolean): Promise<
 /** This function aborts an upload and starts it again. The peer answers the two requests, with the old one last. */
 const restartedUpload = (abort: boolean): Promise<readonly string[]> => {
   const ends: string[] = [];
-  return withRecorder(callerOf("tus-js-client").reply, abort ? "stall before headers" : "reply", async (peer) => {
-    const next = await startRecorder(callerOf("tus-js-client").reply);
+  return withRecorder(clientOf(httpCallers, "tus-js-client").reply, abort ? "stall before headers" : "reply", async (peer) => {
+    const next = await startRecorder(clientOf(httpCallers, "tus-js-client").reply);
     try {
       const options = { endpoint: `${peer.origin}/files`, uploadDataDuringCreation: true, retryDelays: [], onSuccess: () => ends.push("success"), onError: () => ends.push("error") };
       const upload = new Upload(Buffer.from("rig"), options);
@@ -498,7 +493,7 @@ const lateStreamMessage = (one: (typeof grpcUnaries)[number], cancel: boolean): 
 /** This function gives the result of a gRPC-web call whose reply has a second message after the trailers. */
 const afterTrailers = (extra: boolean): Promise<readonly string[]> => {
   const frames = [envelope(0, stringValue("a")).bytes, grpcWebTrailer({ "grpc-status": "0" }), ...(extra ? [envelope(0, stringValue("late")).bytes] : [])];
-  const caller = callerOf("@protobuf-ts/grpcweb-transport");
+  const caller = clientOf(httpCallers, "@protobuf-ts/grpcweb-transport");
   return withRecorder({ ...caller.reply, body: concatBytes(frames) }, "reply", async (peer) => {
     const failed: unknown[] = [];
     const value = await caller.call({ base: peer.origin }).catch((error: unknown) => failed.push(error));
@@ -522,7 +517,7 @@ async function afterBirpcClose(close: boolean): Promise<readonly string[]> {
 
 /** This function aborts an upload. The peer then answers the request, and the function gives the events of the app. */
 async function abortedUploadEvents(abort: boolean): Promise<readonly string[]> {
-  const { reply } = callerOf("tus-js-client");
+  const { reply } = clientOf(httpCallers, "tus-js-client");
   const peer = await startRecorder(reply, "reply", 2);
   const events: string[] = [];
   const start = (): Upload => {

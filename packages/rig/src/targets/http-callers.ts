@@ -190,11 +190,11 @@ export function oneSpan(name: string): ReadableSpan {
 }
 
 /** This function gives the text that a call sends: the value of `input`, or `text`. */
-const textOf = (input: CallInput, text: string): string => (input.value === undefined ? text : (input.value as string));
+const sentText = (input: CallInput, text: string): string => (input.value === undefined ? text : (input.value as string));
 
 /** This function makes one unary call on a transport of Connect. */
 async function connectCall(transport: ReturnType<typeof createConnectTransport>, input: CallInput): Promise<string> {
-  const reply = await unaryClient(transport).unary({ value: textOf(input, "x") }, given({ headers: input.headers, signal: input.signal }));
+  const reply = await unaryClient(transport).unary({ value: sentText(input, "x") }, given({ headers: input.headers, signal: input.signal }));
   return String(reply.value);
 }
 
@@ -328,7 +328,7 @@ export const httpCallers: readonly HttpCaller[] = [
     call: async (input) => {
       const { base, headers, signal, fetch: fetchFn } = input;
       const transport = new GrpcWebFetchTransport({ baseUrl: base, format: "binary", ...(fetchFn === undefined ? {} : { fetch: fetchFn }) });
-      const { response } = await transport.unary(unaryMethod, { value: textOf(input, "x") }, transport.mergeOptions(given({ meta: headers, abort: signal })));
+      const { response } = await transport.unary(unaryMethod, { value: sentText(input, "x") }, transport.mergeOptions(given({ meta: headers, abort: signal })));
       return response.value;
     },
   },

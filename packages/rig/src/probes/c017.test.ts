@@ -6,14 +6,10 @@ import { CUTS, PLACES } from "../cuts.ts";
 import { dimensionsOf } from "../matrix.ts";
 import { apacheArrowTarget } from "../targets/apache-arrow.ts";
 import { awsSdkS3Target } from "../targets/aws-sdk-s3.ts";
-import { codecCutTargets } from "../targets/codec-sweeps.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
-import { cutFrameTargets } from "../targets/frame-sweeps.ts";
 import { grpcJsTargets } from "../targets/grpc-js.ts";
-import { cutReplyTargets } from "../targets/source-sweeps.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, GRPC_JS_KNOWN_FAILS, adapterProblems, failLines, runProbe } from "./c017.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 
 /**
  * The runs of the probes start only when the environment variable `RIG` is `1`, in the workflow `rig.yml`. Each run
@@ -109,7 +105,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C017 
     else expect(failLines(results)).toEqual([]);
   }, 120_000);
 });
-
-describeSweep(CLASS_ID, "codec-cut", codecCutTargets);
-describeSweep(CLASS_ID, "cut-frame", cutFrameTargets);
-describeSweep(CLASS_ID, "cut-reply", cutReplyTargets);

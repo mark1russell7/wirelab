@@ -1,6 +1,6 @@
 /**
- * The sweep of C053 on the clients that export the codec of their wire format: a message at an offset of a larger buffer, a
- * message after another, and the return value of an encoder.
+ * The sweep of C053 on the clients that export the codec of their wire format. It examines a message at an offset of a
+ * larger buffer, a message after another, and the return value of an encoder.
  */
 import { compressionBrotli, compressionGzip } from "@connectrpc/connect-node";
 import { JsonHubProtocol, NullLogger } from "@microsoft/signalr";

@@ -2,8 +2,6 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { amplifyCloseTargets } from "../targets/amplify-realtime.ts";
-import { closedCallTargets } from "../targets/call-life-sweeps.ts";
 import { openResourceTargets, wireOpenResourceTargets } from "../targets/open-resources.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { sessionCloseTargets } from "../targets/socket-sweeps.ts";
@@ -129,5 +127,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C005 
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "session-close", sessionCloseTargets);
-describeSweep(CLASS_ID, "amplify-close", amplifyCloseTargets);
-describeSweep(CLASS_ID, "closed-call", closedCallTargets);

@@ -1,8 +1,9 @@
 /**
  * The life of a session of each socket client of the rig, as one table. `socket-callers.ts` has one session with one
- * listener. A probe of a listener, of a reconnect or of a second start needs more: it adds and removes listeners, and it
+ * listener. A probe of a listener, of a reconnect or of a second start needs more. It adds and removes listeners, and it
  * starts and stops one client object. The peer has one record for each connection, so a probe reads and cuts each one.
  */
+import { clientOf } from "./client-of.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo, Socket as NetSocket } from "node:net";
@@ -66,13 +67,6 @@ const EVENT = "rig";
 
 /** This function gives the `ws:` form of the `http:` URL `url`. */
 const wsUrl = (url: string): string => url.replace(/^http/, "ws");
-
-/** This function gives the peer half of the client `name` in `socket-callers.ts`. */
-function serveOf(name: string): SessionClient["serve"] {
-  const caller = socketCallers.find((one) => one.package === name);
-  if (caller === undefined) throw new Error(`The table of the socket callers has no client "${name}".`);
-  return caller.serve;
-}
 
 /** This function starts `run` for each text message of `socket`. */
 const onText = (socket: WsSocket, run: (text: string) => void): void => {
@@ -147,7 +141,7 @@ const rawClient = (name: string, make: (url: string) => EventSocket): SessionCli
   package: name,
   reconnects: false,
   restarts: false,
-  serve: serveOf(name),
+  serve: clientOf(socketCallers, name).serve,
   make: (url) => {
     let socket: EventSocket | undefined;
     const waiting: ((open: EventSocket) => void)[] = [];
@@ -180,7 +174,7 @@ const phoenixClient = (name: string, Socket: typeof PhoenixSocket): SessionClien
   package: name,
   reconnects: true,
   restarts: true,
-  serve: serveOf(name),
+  serve: clientOf(socketCallers, name).serve,
   make: (url) => {
     const client = new Socket(wsUrl(url), { transport: UndiciWebSocket, reconnectAfterMs: () => RETRY_MS, rejoinAfterMs: () => RETRY_MS });
     const channel = client.channel("room", {});
@@ -206,7 +200,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "@microsoft/signalr",
     reconnects: true,
     restarts: true,
-    serve: serveOf("@microsoft/signalr"),
+    serve: clientOf(socketCallers, "@microsoft/signalr").serve,
     make: (url, { retry: again = false }) => {
       // `HttpConnection` reads the option `WebSocket`, but the types of 11.0.0 do not declare it.
       const options = { transport: HttpTransportType.WebSockets, skipNegotiation: true, WebSocket: UndiciWebSocket };
@@ -260,7 +254,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "@supabase/realtime-js",
     reconnects: true,
     restarts: true,
-    serve: serveOf("@supabase/realtime-js"),
+    serve: clientOf(socketCallers, "@supabase/realtime-js").serve,
     make: (url) => {
       const client = new RealtimeClient(wsUrl(url), { params: { apikey: "anon" }, transport: UndiciWebSocket as unknown as WebSocketLikeConstructor, logger: () => undefined, reconnectAfterMs: () => RETRY_MS });
       const channel = client.channel("room");
@@ -288,7 +282,7 @@ export const sessionClients: readonly SessionClient[] = [
     reconnects: false,
     // The constructor opens the connection, and one object has one connection in its life.
     restarts: false,
-    serve: serveOf("engine.io-client"),
+    serve: clientOf(socketCallers, "engine.io-client").serve,
     make: (url) => {
       const { origin, pathname } = new URL(url);
       let client: EngineSocket | undefined;
@@ -364,7 +358,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "mqtt",
     reconnects: true,
     restarts: true,
-    serve: serveOf("mqtt"),
+    serve: clientOf(socketCallers, "mqtt").serve,
     make: (url, { retry: again = false }) => {
       const client = mqttConnect(wsUrl(url), { reconnectPeriod: again ? RETRY_MS : 0, manualConnect: true });
       client.on("error", () => undefined);
@@ -391,7 +385,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "partysocket",
     reconnects: true,
     restarts: true,
-    serve: serveOf("partysocket"),
+    serve: clientOf(socketCallers, "partysocket").serve,
     make: (url, { retry: again = false }) => {
       const socket = new PartySocket(wsUrl(url), [], { WebSocket: UndiciWebSocket, startClosed: true, maxRetries: again ? 100 : 0, minReconnectionDelay: RETRY_MS, maxReconnectionDelay: RETRY_MS });
       socket.addEventListener("error", () => undefined);
@@ -413,7 +407,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "pusher-js",
     reconnects: true,
     restarts: true,
-    serve: serveOf("pusher-js"),
+    serve: clientOf(socketCallers, "pusher-js").serve,
     make: (url) => {
       const { hostname, port } = new URL(url);
       let client: InstanceType<typeof Pusher> | undefined;
@@ -445,7 +439,7 @@ export const sessionClients: readonly SessionClient[] = [
     // The app adds the operator `retry` or `repeat`. The subject opens a new connection for each new subscription.
     reconnects: true,
     restarts: true,
-    serve: serveOf("rxjs"),
+    serve: clientOf(socketCallers, "rxjs").serve,
     make: (url, { retry: again = false }) => {
       const opened: (() => void)[] = [];
       const ended: (() => void)[] = [];
@@ -479,7 +473,7 @@ export const sessionClients: readonly SessionClient[] = [
     package: "socket.io-client",
     reconnects: true,
     restarts: true,
-    serve: serveOf("socket.io-client"),
+    serve: clientOf(socketCallers, "socket.io-client").serve,
     make: (url, { retry: again = false }) => {
       const { origin, pathname } = new URL(url);
       const client = io(origin, { path: pathname, transports: ["websocket"], reconnection: again, reconnectionDelay: RETRY_MS, reconnectionDelayMax: RETRY_MS, randomizationFactor: 0, forceNew: true, autoConnect: false });

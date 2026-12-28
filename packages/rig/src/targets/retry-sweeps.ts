@@ -1,7 +1,9 @@
 /**
- * The sweeps on a call that the client makes again: a late event of an old connection (C011), the work that a new
- * connection takes over (C012), the wait before a retry (C045), and a limit on a peer that gives no answer (C046).
+ * The sweeps on a call that the client makes again. They examine a late event of an old connection (C011) and the work
+ * that a new connection takes over (C012). They also examine the wait before a retry (C045), and a limit on a peer that
+ * gives no answer (C046).
  */
+import { clientOf } from "./client-of.ts";
 import { createRequire } from "node:module";
 import { createServer as createHttpServer } from "node:http";
 import { createServer as createTcpServer, type AddressInfo, type Socket as NetSocket } from "node:net";
@@ -18,7 +20,7 @@ import { startGrpcPeer, type GrpcPeer } from "./adapter-length-prefixed.ts";
 import { codeName, stringValue } from "./connect-web.ts";
 import { httpCallers, QUERY, startRecorder, type PeerReply } from "./http-callers.ts";
 import { LATE_MS, lastConnection } from "./life-sweeps.ts";
-import { RETRY_MS, sessionClients, startSessionPeer, type SessionClient, type SessionPeer } from "./session-clients.ts";
+import { RETRY_MS, sessionClients, startSessionPeer, type SessionPeer } from "./session-clients.ts";
 import { suiteEntry, sweepTarget, type SweepCase } from "./sweep-cases.ts";
 import type { ValueTarget } from "./target.ts";
 import { tick, until, waitAtMost } from "./until.ts";
@@ -29,13 +31,6 @@ const OPEN_MS = 4_000;
 // ---------------------------------------------------------------------------------------------------------------------
 // C011
 
-/** This function gives the session client `name`. */
-function sessionOf(name: string): SessionClient {
-  const client = sessionClients.find((one) => one.package === name);
-  if (client === undefined) throw new Error(`The table of the session clients has no client "${name}".`);
-  return client;
-}
-
 /** A client that can open a connection again after its stop. */
 interface Reopened {
   /** This function opens a connection and listens. It gives the function that ends the connection. */
@@ -44,7 +39,7 @@ interface Reopened {
 
 /** This function opens a connection, ends it, and opens a new one. The old connection ends late, or in time. */
 async function reopened(name: string, make: (origin: string) => Reopened, late: boolean): Promise<readonly string[]> {
-  const peer: SessionPeer = await startSessionPeer(sessionOf(name));
+  const peer: SessionPeer = await startSessionPeer(clientOf(sessionClients, name));
   const stops: (() => void)[] = [];
   try {
     const client = make(`${peer.origin}/base/x`);

@@ -2,11 +2,9 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
-import { functionCauseTargets, refusedSocketTargets } from "../targets/app-functions.ts";
 import { causeTargets } from "../targets/cause-targets.ts";
 import { DEADLINE_MS, RACE_CLIENTS, RACE_ORDERS, runRace, type RaceOrder, type RaceRun } from "../targets/deadline-race.ts";
 import { refusedCauseTargets } from "../targets/http-sweeps.ts";
-import { firstCauseTargets } from "../targets/source-sweeps.ts";
 import { causeCases, causeShape, runCauseProbe, sameCause } from "./c003.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
@@ -132,6 +130,3 @@ describe.runIf(process.env["RIG"] === "1" && causeArm)("the cause probe of C003 
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep("C003", "refused-cause", refusedCauseTargets);
-describeSweep("C003", "function-cause", functionCauseTargets);
-describeSweep("C003", "refused-socket", refusedSocketTargets);
-describeSweep("C003", "first-cause", firstCauseTargets);

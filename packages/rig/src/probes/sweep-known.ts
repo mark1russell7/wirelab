@@ -1,5 +1,5 @@
 /**
- * The known fails of the sweeps: the finding of each case that fails on the versions of the rig. A test fails for a line
+ * The known fails of the sweeps. This module has the finding of each case that fails on the versions of the rig. A test fails for a line
  * that fails and is not here, and for a line that is here and passes.
  */
 import type { ValueTarget } from "../targets/target.ts";

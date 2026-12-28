@@ -1,5 +1,5 @@
 /**
- * The sweep of C047 on the call forms of a client: a client has more than one path to the same exchange, for example two
+ * The sweep of C047 on the call forms of a client. A client has more than one path to the same exchange, for example two
  * functions, two encodings or a stream. Each path gives the same values to the app, so each case of a target expects the
  * same text.
  */

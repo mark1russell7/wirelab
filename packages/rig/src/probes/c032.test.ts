@@ -2,14 +2,11 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import type { Outcome } from "../outcome.ts";
-import { amplifyRefusedTargets } from "../targets/amplify-realtime.ts";
-import { wireResultTargets } from "../targets/status-sweeps.ts";
 import { wireTargets } from "../targets/wire-targets.ts";
 import { KNOWN_WIRE_FAILS, knownWireFails, runWireProbe, wireCases, wireVerdict } from "./c032.ts";
 import { isFixedFail } from "./fixed-fails.ts";
 import { caseProblems, type ReplyResult } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, as in `replies.test.ts`. */
 const arm = currentArm(process.env);
@@ -85,6 +82,3 @@ describe.runIf(process.env["RIG"] === "1" && wireArm)("the wire probe of C032 on
     expect(failLines(results)).toEqual(arm.kind === "base" ? knownFails(targets) : []);
   }, 120_000);
 });
-
-describeSweep("C032", "amplify-refused", amplifyRefusedTargets);
-describeSweep("C032", "wire-result", wireResultTargets);

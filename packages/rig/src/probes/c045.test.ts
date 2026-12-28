@@ -3,9 +3,6 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { amplifyRetryTargets } from "../targets/amplify-realtime.ts";
-import { retryStopTargets } from "../targets/life-sweeps.ts";
-import { retryWaitTargets } from "../targets/retry-sweeps.ts";
 import {
   BRANCH_DRAWS,
   CLOCK_MS,
@@ -26,7 +23,6 @@ import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, KNOWN, exactValue, runProbe } from "./c045.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -232,7 +228,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C045 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 180_000);
 });
-
-describeSweep(CLASS_ID, "retry-stop", retryStopTargets);
-describeSweep(CLASS_ID, "amplify-retry", amplifyRetryTargets);
-describeSweep(CLASS_ID, "retry-wait", retryWaitTargets);

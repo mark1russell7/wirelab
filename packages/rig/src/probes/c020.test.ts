@@ -4,10 +4,8 @@ import { armRunProblems, currentArm } from "../arms.ts";
 import { cellText, cellsOf, decodeFailLines, decodeRigProblems } from "../decode-probe.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { apacheArrowRegionTarget } from "../targets/apache-arrow-ipc.ts";
-import { abiRegionTargets } from "../targets/frame-sweeps.ts";
 import { CLASS_ID, DIMENSIONS, knownArrowProblems, runProbe } from "./c020.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 
 /** The runs of the probe start only when the environment variable `RIG` is `1`, in the workflows of the rig. */
 const arm = currentArm(process.env);
@@ -63,5 +61,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C020 
     expect(armRunProblems(arm.arm, arm.kind, decodeFailLines(run))).toEqual([]);
   }, 120_000);
 });
-
-describeSweep(CLASS_ID, "abi-region", abiRegionTargets);

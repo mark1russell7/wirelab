@@ -1,8 +1,6 @@
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
-import { amplifyTimerTargets } from "../targets/amplify-realtime.ts";
-import { callTimerTargets } from "../targets/call-life-sweeps.ts";
 import { drainTargets } from "../targets/drain-targets.ts";
 import { sessionTimerTargets } from "../targets/socket-sweeps.ts";
 import {
@@ -104,5 +102,3 @@ describe.runIf(process.env["RIG"] === "1" && drainArm)("the drain probe of C004 
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep("C004", "session-timers", sessionTimerTargets, { lanes: 1 });
-describeSweep("C004", "amplify-timer", amplifyTimerTargets, { lanes: 1 });
-describeSweep("C004", "call-timer", callTimerTargets, { lanes: 1 });

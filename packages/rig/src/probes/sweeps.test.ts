@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sweepTarget } from "../targets/sweep-cases.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { knownFailProblems, SWEEP_KNOWN, SWEEP_WAITS, sweepKnownLines } from "./sweep-known.ts";
+import { knownFailProblems, sweepKnownLines } from "./sweep-known.ts";
 import { runSweep } from "./sweeps.ts";
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -59,18 +58,6 @@ describe("the run of a sweep", () => {
 });
 
 describe("the known fails of the sweeps", () => {
-  const roadmap = readFileSync(new URL("../../../../docs/ROADMAP.md", import.meta.url), "utf8");
-
-  it("name a finding, or a row of the roadmap that is not done and has a class", () => {
-    for (const [row, classId] of Object.entries(SWEEP_WAITS)) {
-      const line = roadmap.split("\n").find((one) => one.startsWith(`| ${row} |`)) ?? "";
-      expect(line, row).toContain(classId);
-      expect(line, row).toContain("| later |");
-    }
-    const names = new Set(Object.values(SWEEP_KNOWN).flatMap((lines) => Object.values(lines)));
-    expect([...names].filter((name) => !/^F\d{4}$/.test(name) && SWEEP_WAITS[name] === undefined)).toEqual([]);
-  });
-
   it("give a problem for a finding of a different class, and for an instance whose class is proven", () => {
     const lines = { "a/x | one": "F0001", "a/x | two": "F0002", "a/x | three": "W26-R133" };
     expect(knownFailProblems(lines, new Set(["F0001"]), new Set())).toEqual(["a/x | two: F0002 is not a finding of the class."]);

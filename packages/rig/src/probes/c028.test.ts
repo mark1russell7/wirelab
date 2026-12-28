@@ -2,15 +2,12 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { structuredTargets } from "../targets/echo-sweeps.ts";
-import { structuredFormTargets } from "../targets/form-sweeps.ts";
 import { NO_REQUEST } from "../targets/raw-fields.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { arrayLiteral, filterLines, filterReference, hubReference, pgValue, rpcLines, rpcReference, searchLines, valueCodecTargets } from "../targets/value-codecs.ts";
 import { CLASS_ID, KNOWN, knownFailLines, runProbe, sameEncodedValue } from "./c028.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -169,6 +166,3 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C028 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 120_000);
 });
-
-describeSweep(CLASS_ID, "structured", structuredTargets);
-describeSweep(CLASS_ID, "structured-form", structuredFormTargets);
