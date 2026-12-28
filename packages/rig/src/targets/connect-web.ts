@@ -48,12 +48,13 @@ if (found === undefined) throw new Error("The descriptor of the rig has no servi
 /** The descriptor of the service `test.Svc`. */
 export const service: DescService = found;
 
-/** The unary client of `test.Svc`. The descriptor is data, so the type comes from this interface. */
+/** The client of `test.Svc`, for a call with options of any type. The descriptor is data, so the type comes from this interface. */
 export interface UnaryClient {
   unary(request: { readonly value: string }, options?: object): Promise<{ readonly value?: unknown }>;
+  stream(request: { readonly value: string }, options?: object): AsyncIterable<{ readonly value?: unknown }>;
 }
 
-/** This function makes the unary client of `test.Svc` on `transport`, which can be a transport of any package of Connect. */
+/** This function makes the client of `test.Svc` on `transport`, which can be a transport of any package of Connect. */
 export const unaryClient = (transport: Transport): UnaryClient => createClient(service, transport) as unknown as UnaryClient;
 
 /** The options of a call of the client of `test.Svc`. `onTrailer` gets the trailers of the call. */

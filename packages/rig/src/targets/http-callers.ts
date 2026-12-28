@@ -86,6 +86,8 @@ export interface HttpCaller {
 export interface Recorder {
   readonly origin: string;
   readonly requests: readonly RecordedRequest[];
+  /** The count of the requests with no end: the peer did not end the reply, and the client did not end the connection. */
+  open(): number;
   close(): Promise<void>;
 }
 
@@ -116,9 +118,12 @@ export type ReplySource = PeerReply | ((request: RecordedRequest) => PeerReply);
  */
 export async function startRecorder(reply: ReplySource, mode: PeerMode = "reply", hold = 1): Promise<Recorder> {
   const requests: RecordedRequest[] = [];
+  let open = 0;
   let held: (() => void)[] = [];
   const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
+    open += 1;
+    response.on("close", () => (open -= 1));
     request.on("data", (chunk: Buffer) => chunks.push(chunk));
     request.on("end", () => {
       const bytes = Buffer.concat(chunks);
@@ -135,6 +140,7 @@ export async function startRecorder(reply: ReplySource, mode: PeerMode = "reply"
   return {
     origin: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
     requests,
+    open: () => open,
     close: () =>
       new Promise((resolve) => {
         server.close(() => resolve());

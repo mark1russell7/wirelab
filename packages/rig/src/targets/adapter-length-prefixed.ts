@@ -31,8 +31,8 @@ export interface GrpcPeer {
   readonly calls: readonly GrpcCall[];
   /** The count of the sessions that are open. */
   sessions(): number;
-  /** The count of the streams that are open. */
-  streams(): number;
+  /** The streams that are open, in the order of their start. */
+  streams(): readonly http2.ServerHttp2Stream[];
   /** The count of the sessions that the peer accepted. */
   accepted(): number;
   /** This function ends each session with no warning. */
@@ -85,7 +85,7 @@ export async function startGrpcPeer(answer: (call: GrpcCall) => GrpcAnswer | und
     authority: `127.0.0.1:${String((server.address() as AddressInfo).port)}`,
     calls,
     sessions: () => sessions.size,
-    streams: () => streams.size,
+    streams: () => [...streams],
     accepted: () => accepted,
     cut: () => {
       for (const session of sessions) session.destroy();
@@ -101,19 +101,33 @@ export async function startGrpcPeer(answer: (call: GrpcCall) => GrpcAnswer | und
 /** The path of the unary method of the gRPC peer. */
 export const UNARY = "/test.Svc/Unary";
 
+/** The path of the server stream of the gRPC peer. */
+const STREAM = "/test.Svc/Stream";
+
 /** The options of one unary call of a gRPC client. */
 export interface GrpcCallInput {
   readonly value?: string;
   readonly headers?: Readonly<Record<string, string>>;
   readonly signal?: AbortSignal;
   readonly timeoutMs?: number;
+  /** The callback of the headers of the reply. Only the client of Connect takes it. */
+  readonly onHeader?: () => void;
 }
 
 /** A gRPC client with one unary method. */
 export interface GrpcUnary {
   readonly package: string;
-  /** This function makes one call to `authority` on a client that stays open for the next call. */
-  readonly connect: (authority: string) => { call(input?: GrpcCallInput): Promise<string>; close(): void };
+  /** This function makes a client on `authority`. The client stays open for the next call. */
+  readonly connect: (authority: string) => GrpcConnection;
+}
+
+/** An open gRPC client. */
+export interface GrpcConnection {
+  /** This function makes one unary call. */
+  call(input?: GrpcCallInput): Promise<string>;
+  /** This function starts one server stream. `item` gets each message, and `end` gets the end or the error. It gives the cancel of the stream. */
+  stream(item: (value: string) => void, end: (error?: unknown) => void): () => void;
+  close(): void;
 }
 
 /** The unary call of `@grpc/grpc-js`. */
@@ -137,6 +151,13 @@ export const grpcJsUnary: GrpcUnary = {
           );
           signal?.addEventListener("abort", () => call.cancel(), { once: true });
         }),
+      stream: (item, end) => {
+        const call = client.makeServerStreamRequest(STREAM, (text: string) => Buffer.from(stringValue(text)), (bytes: Buffer) => fromBinary(StringValueSchema, bytes).value, "x");
+        call.on("data", item);
+        call.on("error", end);
+        call.on("end", () => end());
+        return () => call.cancel();
+      },
       close: () => client.close(),
     };
   },
@@ -148,7 +169,18 @@ export const connectNodeUnary: GrpcUnary = {
   connect: (authority) => {
     const manager = new Http2SessionManager(`http://${authority}`);
     const client = unaryClient(createGrpcTransport({ baseUrl: `http://${authority}`, sessionManager: manager }));
-    return { call: async ({ value = "x", ...options } = {}) => String((await client.unary({ value }, options)).value), close: () => manager.abort() };
+    return {
+      call: async ({ value = "x", ...options } = {}) => String((await client.unary({ value }, options)).value),
+      stream: (item, end) => {
+        const controller = new AbortController();
+        const read = async (): Promise<void> => {
+          for await (const { value } of client.stream({ value: "x" }, { signal: controller.signal })) item(String(value));
+        };
+        read().then(() => end(), end);
+        return () => controller.abort();
+      },
+      close: () => manager.abort(),
+    };
   },
 };
 
