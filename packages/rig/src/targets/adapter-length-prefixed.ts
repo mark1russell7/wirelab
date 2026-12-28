@@ -44,8 +44,8 @@ export interface GrpcPeer {
 function write(stream: http2.ServerHttp2Stream, { headers = {}, body, trailers = {} }: GrpcAnswer): void {
   if (stream.destroyed) return;
   if (trailers === null) {
-    stream.respond({ ":status": 200, ...headers } as http2.OutgoingHttpHeaders);
-    stream.end();
+    // One field section that ends the stream: the form "Trailers-Only" of gRPC.
+    stream.respond({ ":status": 200, "content-type": "application/grpc+proto", ...headers } as http2.OutgoingHttpHeaders, { endStream: true });
     return;
   }
   stream.respond({ ":status": 200, "content-type": "application/grpc+proto", ...headers } as http2.OutgoingHttpHeaders, { waitForTrailers: true });
