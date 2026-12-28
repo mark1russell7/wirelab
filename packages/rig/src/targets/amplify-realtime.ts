@@ -5,6 +5,7 @@
  */
 import * as amplifyCore from "@aws-amplify/core";
 import { generateClient } from "@aws-amplify/api-graphql/internals";
+import { generateClient as fixedClient } from "amplify-api-graphql-4.10.3/internals";
 import { WebSocket as UndiciWebSocket } from "undici";
 import { runScenario } from "../scenario-run.ts";
 import { besideThrow, delivered, lastConnection, LATE_MS, topicCases, withSessionOf } from "./life-sweeps.ts";
@@ -16,6 +17,9 @@ import { tick, until, waitAtMost } from "./until.ts";
 
 /** The package of the target: it has the GraphQL client of `aws-amplify`. */
 const PACKAGE = "@aws-amplify/api-graphql";
+
+/** The function that makes the client. A scenario of the release 4.10.3 changes it, and each scenario has its own worker. */
+let makeClient: unknown = generateClient;
 
 /** The last URL that the provider opened. */
 let lastUrl = "";
@@ -79,7 +83,7 @@ const appSyncPeer =
 function subscribe(url: string, observer: Partial<Observer>): () => void {
   (globalThis as { WebSocket: unknown }).WebSocket = LocalWebSocket;
   amplifyCore.Amplify.configure({ API: { GraphQL: { endpoint: url, region: "us-east-1", defaultAuthMode: "apiKey", apiKey: "da2-wirelab" } } });
-  const client = (generateClient as unknown as (params: object) => RealtimeClient)({ amplify: amplifyCore.Amplify });
+  const client = (makeClient as (params: object) => RealtimeClient)({ amplify: amplifyCore.Amplify });
   const live = client.graphql({ query: "subscription S { a }" }).subscribe({ next: () => undefined, error: () => undefined, ...observer });
   return () => live.unsubscribe();
 }
@@ -303,10 +307,23 @@ const casesOf = (topic: string): readonly SweepCase[] => {
 /** The topics of the session sweeps that the provider takes as they are. */
 const SHARED = ["removed-listeners", "cut-sessions", "message-after-close", "stalled-handshake"];
 
-/** The scenarios of the worker: one for each case. */
-export const scenarios: EscapeScenarios = Object.fromEntries(
-  [...Object.keys(own), ...SHARED].flatMap((topic) => casesOf(topic).map((one) => [`${topic} | ${one.detail}`, async () => ({ settled: true, outcome: JSON.stringify(await one.call()) })])),
-);
+/** The start of the name of a scenario on the release 4.10.3. */
+const FIXED = "4.10.3 | ";
+
+/** The scenarios of the worker: one for each case, and one for each case of the timers on the release 4.10.3. */
+export const scenarios: EscapeScenarios = Object.fromEntries([
+  ...[...Object.keys(own), ...SHARED].flatMap((topic) => casesOf(topic).map((one) => [`${topic} | ${one.detail}`, async () => ({ settled: true, outcome: JSON.stringify(await one.call()) })] as const)),
+  ...casesOf("closed-timers").map(
+    (one) =>
+      [
+        `${FIXED}closed-timers | ${one.detail}`,
+        async () => {
+          makeClient = fixedClient;
+          return { settled: true, outcome: JSON.stringify(await one.call()) };
+        },
+      ] as const,
+  ),
+]);
 
 /** This function runs the scenario `name` in a worker, and gives the values of its case. */
 async function inWorker(name: string): Promise<readonly string[]> {
@@ -318,8 +335,18 @@ async function inWorker(name: string): Promise<readonly string[]> {
 /** This function gives the target of `topics`, with each case in a worker. */
 const amplifyTargets = (topic: string): readonly ValueTarget[] => [sweepTarget(PACKAGE, topic, casesOf(topic).map((one) => ({ ...one, call: () => inWorker(`${topic} | ${one.detail}`) })))];
 
+/**
+ * The cases of the timers on `aws-amplify` 6.22.3, the first release with the fix of F0299. They pass there. Thus the fail
+ * on the release 4.10.2 comes from the fault, not from the peer.
+ */
+const fixedTimerTarget: ValueTarget = {
+  ...sweepTarget(PACKAGE, "closed-timers", casesOf("closed-timers").map((one) => ({ ...one, call: () => inWorker(`${FIXED}closed-timers | ${one.detail}`) }))),
+  id: "aws-amplify-4.10.3/closed-timers",
+  version: "4.10.3",
+};
+
 /** The targets of C004: the provider has no timer after its last subscription. */
-export const amplifyTimerTargets: readonly ValueTarget[] = amplifyTargets("closed-timers");
+export const amplifyTimerTargets: readonly ValueTarget[] = [...amplifyTargets("closed-timers"), fixedTimerTarget];
 
 /** The targets of C005: the provider closes its connection after its last subscription. */
 export const amplifyCloseTargets: readonly ValueTarget[] = amplifyTargets("closed-connection");

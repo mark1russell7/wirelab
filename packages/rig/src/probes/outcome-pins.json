@@ -3,6 +3,10 @@
     {
       "run": 50964058020,
       "date": "2026-12-22"
+    },
+    {
+      "run": 52293293343,
+      "date": "2026-12-28"
     }
   ],
   "skip": [
@@ -1613,7 +1617,11 @@
     "c013-sequences": [
       {
         "line": "engine.io-client/socket | random sequences: close() and close packets of the peer, on a socket that opens on polling and upgrades to WebSocket",
-        "outcome": "[[peer close packet, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer"
+        "oneOf": [
+          "[[peer close packet, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer",
+          "[[peer close packet, pause 0 ms, settle]]: expected state closed, 0 sessions on the peer, observed state open, 0 sessions on the peer"
+        ],
+        "reason": "The search shrinks the failed sequence. On a loaded runner, it can end before it removes a pause of 0 ms. The end state is the same."
       },
       {
         "line": "realtime-js/client | random sequences: connect() and disconnect() of a RealtimeClient, with no wait for the promise of disconnect()",
