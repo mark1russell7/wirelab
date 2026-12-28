@@ -94,12 +94,18 @@ export async function loadEntries(dir: string, manager: Manager, set: EntrySet):
   return undeclaredImports(manifest, JSON.parse(output.slice(output.lastIndexOf("\n") + 1)) as EntryLoad[]);
 }
 
-/** This function gives the case of the package in the folder `dir` for one package manager and one set of entries. The flat layout is the control. */
-function entryCase(dir: string, manager: Manager, entry: EntrySet): ValueCase {
+/**
+ * The clients with an entry that also fails in the flat layout, because no package of the layout has the module. For them,
+ * the flat layout is a case and not a control.
+ */
+export const FLAT_FAULTS: readonly string[] = ["@apollo/client"];
+
+/** This function gives the case of the package `name` in the folder `dir` for one package manager and one set of entries. The flat layout is the control. */
+function entryCase(name: string, dir: string, manager: Manager, entry: EntrySet): ValueCase {
   return {
     dims: { manager, entry },
     detail: `${manager} | ${entry} | import and require of each entry`,
-    ...(manager === "npm" ? { control: true } : {}),
+    ...(manager === "npm" && !FLAT_FAULTS.includes(name) ? { control: true } : {}),
     expected: [ALL_DECLARED],
     run: () => outcomeOf(() => loadEntries(dir, manager, entry), CASE_MS),
   };
@@ -160,7 +166,7 @@ function entryTarget(name: string): ValueTarget {
     id: `${name}/entries`,
     package: name,
     version: manifest.version,
-    cases: sets.flatMap((set) => [entryCase(dir, "npm", set), entryCase(dir, "pnpm strict", set)]),
+    cases: sets.flatMap((set) => [entryCase(name, dir, "npm", set), entryCase(name, dir, "pnpm strict", set)]),
   };
 }
 

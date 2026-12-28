@@ -2,6 +2,8 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { amplifyUrlTargets } from "../targets/amplify-realtime.ts";
+import { urlValueTargets } from "../targets/header-sweeps.ts";
 import { urlDerivedTargets } from "../targets/url-derived.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { httpUrlTargets } from "../targets/http-sweeps.ts";
@@ -99,3 +101,5 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C048 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "http-urls", httpUrlTargets);
 describeSweep(CLASS_ID, "socket-urls", socketUrlTargets);
+describeSweep(CLASS_ID, "amplify-url", amplifyUrlTargets);
+describeSweep(CLASS_ID, "url-value", urlValueTargets);

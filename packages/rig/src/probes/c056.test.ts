@@ -5,12 +5,13 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
-import { ALL_DECLARED, entriesOf, entryLayoutTargets, loadEntries, packageOfSpecifier, undeclaredImports } from "../targets/entry-layouts.ts";
+import { ALL_DECLARED, entriesOf, entryLayoutTargets, FLAT_FAULTS, loadEntries, packageOfSpecifier, undeclaredImports } from "../targets/entry-layouts.ts";
 import { layoutEnv, layoutNames, strictLayoutTargets } from "../targets/strict-layouts.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c056.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { knownFailProblems } from "./sweep-known.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -48,10 +49,11 @@ describe("C056: the targets and the gate", () => {
 
   it("name a finding of C056 for each known fail, and no known fail is a control", () => {
     const ofClass = catalog.findingClasses.filter((one) => one.class === CLASS_ID).map((one) => one.finding);
-    const controls = valueLines(strictLayoutTargets, (one) => one.control === true);
-    const lines = valueLines(strictLayoutTargets);
-    for (const [line, finding] of Object.entries(KNOWN)) {
-      expect(ofClass, line).toContain(finding);
+    const controls = valueLines([...strictLayoutTargets, ...entryLayoutTargets], (one) => one.control === true);
+    const lines = valueLines([...strictLayoutTargets, ...entryLayoutTargets]);
+    const proven = new Set(catalog.probes.filter((one) => one.state === "proven").map((one) => one.class));
+    expect(knownFailProblems(KNOWN, new Set(ofClass), proven)).toEqual([]);
+    for (const line of Object.keys(KNOWN)) {
       expect(lines, line).toContain(line);
       expect(controls, line).not.toContain(line);
     }
@@ -109,7 +111,10 @@ describe("the entries of each client in each layout", () => {
     expect(valueCaseProblems(CLASS_ID, entryLayoutTargets)).toEqual([]);
     const lines = valueLines(entryLayoutTargets);
     expect(new Set(lines).size).toBe(lines.length);
-    expect(valueLines(entryLayoutTargets, (one) => one.control === true)).toHaveLength(lines.length / 2);
+    for (const target of entryLayoutTargets) {
+      const controls = target.cases.filter((one) => one.control === true);
+      expect(controls, target.id).toHaveLength(FLAT_FAULTS.includes(target.package) ? 0 : target.cases.length / 2);
+    }
   });
 
   it("are the name of the package, or each key of its exports that is a module", () => {

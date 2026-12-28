@@ -2,11 +2,13 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { surrogateTargets } from "../targets/echo-sweeps.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { bsonStringPayload, cleanUtf8Targets, msgpackPayload, msgpackUtf8Target, payloadValues, protobufjsUtf8Target } from "../targets/utf8-encoders.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c035.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -97,3 +99,5 @@ describe.runIf(rigEnabled)("C035 on each string target", () => {
     expect(knownFails(cleanUtf8Targets)).toEqual([]);
   });
 });
+
+describeSweep(CLASS_ID, "surrogate", surrogateTargets);

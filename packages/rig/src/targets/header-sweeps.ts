@@ -173,7 +173,7 @@ const metadataOf = (write: (metadata: Metadata) => void): Metadata => {
 };
 
 /** The targets of C041: two letter cases of a header name are one name. */
-export const headerMergeTargets: readonly ValueTarget[] = [
+export const mergedHeaderTargets: readonly ValueTarget[] = [
   sweepTarget("@grpc/grpc-js", "header-merge", [
     { dims: { headers: "plain object" }, detail: "control: one set", control: true, expected: ["1"], call: () => grpcFields(metadataOf((one) => one.set("x-rig", "1"))) },
     {

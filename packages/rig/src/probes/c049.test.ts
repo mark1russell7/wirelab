@@ -2,7 +2,9 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { amplifyCredentialTargets } from "../targets/amplify-realtime.ts";
 import { ACCESS_TOKEN, PAGE_COOKIE, cookieLine, credentialPathTargets, pageFetch, tokenLine } from "../targets/credential-paths.ts";
+import { credentialTargets } from "../targets/header-sweeps.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { authorizationTargets } from "../targets/http-sweeps.ts";
 import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c049.ts";
@@ -164,3 +166,5 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C049 
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "authorization", authorizationTargets);
+describeSweep(CLASS_ID, "amplify-credential", amplifyCredentialTargets);
+describeSweep(CLASS_ID, "credential", credentialTargets);

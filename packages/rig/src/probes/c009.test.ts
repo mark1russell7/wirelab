@@ -2,6 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { thrownFunctionTargets } from "../targets/app-functions.ts";
 import { thrownValueTargets } from "../targets/thrown-values.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { rejectedFetchTargets } from "../targets/http-sweeps.ts";
@@ -97,3 +98,4 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C009 
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "rejected-fetch", rejectedFetchTargets);
+describeSweep(CLASS_ID, "thrown-function", thrownFunctionTargets);

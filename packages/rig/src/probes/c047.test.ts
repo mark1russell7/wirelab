@@ -2,6 +2,8 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { fallbackTargets } from "../targets/fallback-sweeps.ts";
+import { callPathTargets } from "../targets/path-sweeps.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import {
   FALLBACK_KEY,
@@ -18,6 +20,7 @@ import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c047.ts
 import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -182,3 +185,6 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C047 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 180_000);
 });
+
+describeSweep(CLASS_ID, "call-path", callPathTargets);
+describeSweep(CLASS_ID, "fallback", fallbackTargets);

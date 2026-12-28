@@ -41,7 +41,7 @@ const textCases = (adapter: EchoAdapter): SweepCase[] =>
   TEXTS.map(([detail, text, dims]): SweepCase => ({ dims, detail, expected: [jsonText(text)], call: () => echoText(adapter, text) }));
 
 /** The targets of C024: each text comes back with no change. */
-export const roundTripTargets: readonly ValueTarget[] = echoAdapters.map((adapter) => echoTarget(adapter, "round-trip", textCases(adapter)));
+export const echoedValueTargets: readonly ValueTarget[] = echoAdapters.map((adapter) => echoTarget(adapter, "round-trip", textCases(adapter)));
 
 /** The structured values of C028. */
 const STRUCTURED = { object: { a: { b: [1, "x"] } }, array: ["a", ["b", { c: 1 }]] } as const;

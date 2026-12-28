@@ -129,7 +129,7 @@ const uploadHeaders = ([first]: readonly RecordedRequest[]): string => (first ==
 const FAULT: PeerReply = { status: 500, headers: {}, body: "" };
 
 /** The targets of C043: a falsy value keeps its meaning. */
-export const falsyValueTargets: readonly ValueTarget[] = [
+export const falsyOptionTargets: readonly ValueTarget[] = [
   sweepTarget("@aws-sdk/client-s3", "falsy-values", [
     truthy("the option MaxKeys is 1", '"1"', () => listQuery("max-keys", { MaxKeys: 1 })),
     falsy("option", "0", "the option MaxKeys", '"0"', () => listQuery("max-keys", { MaxKeys: 0 })),

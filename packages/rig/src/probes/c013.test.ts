@@ -2,6 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { lifecycleTargets } from "../targets/lifecycle-targets.ts";
+import { phaseCallTargets } from "../targets/reconnect-sweeps.ts";
 import type { LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
 import { earlyCloseTargets } from "../targets/socket-sweeps.ts";
 import {
@@ -346,3 +347,4 @@ describe.runIf(rigEnabled)("the traces of the sequences of C013 that failed in C
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "early-close", earlyCloseTargets);
+describeSweep(CLASS_ID, "phase-call", phaseCallTargets);

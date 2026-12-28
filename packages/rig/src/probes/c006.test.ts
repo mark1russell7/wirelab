@@ -2,11 +2,15 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { amplifyListenerTargets } from "../targets/amplify-realtime.ts";
+import { callListenerTargets } from "../targets/call-life-sweeps.ts";
 import { keptRegistrationTargets, wireKeptRegistrationTargets } from "../targets/kept-registrations.ts";
+import { keptListenerTargets } from "../targets/life-sweeps.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, runProbe } from "./c006.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -116,3 +120,7 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C006 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   });
 });
+
+describeSweep(CLASS_ID, "kept-listener", keptListenerTargets);
+describeSweep(CLASS_ID, "amplify-listener", amplifyListenerTargets);
+describeSweep(CLASS_ID, "call-listener", callListenerTargets);

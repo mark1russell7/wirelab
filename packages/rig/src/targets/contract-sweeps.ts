@@ -95,7 +95,7 @@ const invocation = (value: number): string => `${JSON.stringify({ type: 1, targe
 const COMPRESSIONS = [compressionGzip, compressionBrotli] as const;
 
 /** The targets of C053: a codec reads from the start of its view, reads each message, and gives the documented type. */
-export const codecContractTargets: readonly ValueTarget[] = [
+export const contractSweepTargets: readonly ValueTarget[] = [
   sweepTarget("@connectrpc/connect-node", "codec-contract", [
     ...COMPRESSIONS.flatMap(({ name, compress, decompress }) => [
       ...offsetCases(`${name}: compress of a view`, ["rig text"], async (offset) => [Buffer.from(await decompress(await compress(viewAt(TEXT, offset)), 1_000)).toString()]),

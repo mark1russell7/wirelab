@@ -3,6 +3,8 @@ import { DefaultMessageIdProvider } from "mqtt";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { shuffledReplyTargets } from "../targets/echo-sweeps.ts";
+import { channelReplyTargets } from "../targets/form-sweeps.ts";
 import {
   FIXED_RELEASE_TARGETS,
   NULL_REPLY,
@@ -19,6 +21,7 @@ import { CLASS_ID, KNOWN, exactValue, knownFailLines, runProbe } from "./c031.ts
 import { isFixedFail } from "./fixed-fails.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -178,3 +181,6 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C031 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 180_000);
 });
+
+describeSweep(CLASS_ID, "shuffled-reply", shuffledReplyTargets);
+describeSweep(CLASS_ID, "channel-reply", channelReplyTargets);

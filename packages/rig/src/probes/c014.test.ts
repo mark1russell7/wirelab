@@ -2,12 +2,14 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { publicRunProblems } from "../security-gate.ts";
+import { nativeEventTargets } from "../targets/reconnect-sweeps.ts";
 import { terminalEventTargets } from "../targets/terminal-events.ts";
 import { NATIVE_EVENTS, nativeEvents, type Script } from "../targets/terminal-peer.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { CLASS_ID, exactValue, KNOWN, knownFailLines, runProbe } from "./c014.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
+import { describeSweep } from "./sweep.test-setup.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The arm of this run, or undefined. The runs of the probe start only when `RIG` is `1`, in the workflows of the rig. */
@@ -109,3 +111,5 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID)("C014 
     expect(armRunProblems(arm.arm, arm.kind, replyFailLines(results))).toEqual([]);
   }, 60_000);
 });
+
+describeSweep(CLASS_ID, "native-event", nativeEventTargets);

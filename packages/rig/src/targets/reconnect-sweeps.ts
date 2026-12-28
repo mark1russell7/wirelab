@@ -460,7 +460,7 @@ async function endDifference(make: (url: string) => RawSocket, script: EndScript
 }
 
 /** The targets of C014: the terminal events of each client with the WebSocket API are the events of the native `WebSocket`. */
-export const terminalEventTargets: readonly ValueTarget[] = ["faye-websocket", "undici", "websocket", "ws"].map((name) => {
+export const nativeEventTargets: readonly ValueTarget[] = ["faye-websocket", "undici", "websocket", "ws"].map((name) => {
   const make = rawSockets[name];
   if (make === undefined) throw new Error(`The table of the raw sockets has no client "${name}".`);
   return sweepTarget(name, "native-events", [

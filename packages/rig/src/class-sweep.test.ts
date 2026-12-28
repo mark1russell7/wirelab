@@ -123,9 +123,10 @@ describe("the reasons of the sweep", () => {
     }));
   };
 
-  it("leave no open pair on a package that the rig does not install", async () => {
+  it("leave no open pair, so a new package or a new class needs a result or a reason for each pair", async () => {
     const record = JSON.parse(await readFile(recordUrl, "utf8")) as SweepRecord;
-    expect(sweepPairs(record, { state: "open", installed: false })).toEqual([]);
+    expect(sweepPairs(record, { state: "open" }).map((pair) => `${pair.class} ${pair.package}`)).toEqual([]);
+    expect(record.counts.open).toBe(0);
   });
 
   it("each cover a pair for each of their classes, packages and protocols, so an old reason goes away", async () => {

@@ -2,6 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { headerMergeTargets, preferences } from "../targets/header-merges.ts";
+import { mergedHeaderTargets } from "../targets/header-sweeps.ts";
 import { headerCaseTargets } from "../targets/http-sweeps.ts";
 import { CLASS_ID, MERGE_FINDINGS, knownMergeFailLines, runMergeProbe } from "./c041.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -71,3 +72,4 @@ describe.runIf(process.env["RIG"] === "1" && arm?.arm.class === CLASS_ID && armT
 
 // The sweep over the clients of the rig. sweeps.ts has the finding of each case that fails.
 describeSweep(CLASS_ID, "header-names", headerCaseTargets);
+describeSweep(CLASS_ID, "merged-header", mergedHeaderTargets);
