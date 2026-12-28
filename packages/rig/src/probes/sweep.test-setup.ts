@@ -7,7 +7,8 @@ import { publicRunProblems } from "../security-gate.ts";
 import type { ValueTarget } from "../targets/target.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
 import { writeReport } from "./report.ts";
-import { runSweep, SWEEP_KNOWN, sweepKnownLines, WAITS, WAITS_FOR } from "./sweeps.ts";
+import { knownFailProblems, SWEEP_KNOWN, sweepKnownLines } from "./sweep-known.ts";
+import { runSweep } from "./sweeps.ts";
 import { valueCaseProblems, valueLines, type ValueResult } from "./values.ts";
 
 /** The time limit of one run of a sweep, in milliseconds. */
@@ -47,16 +48,12 @@ export function describeSweep(classId: string, report: string, targets: readonly
     });
 
     it("names a finding of the class for each known fail, and no known fail is a control", () => {
-      const ofClass = catalog.findingClasses.filter((one) => one.class === classId).map((one) => one.finding);
+      const ofClass = new Set(catalog.findingClasses.filter((one) => one.class === classId).map((one) => one.finding));
+      const proven = new Set(catalog.probes.filter((one) => one.state === "proven").map((one) => one.class));
+      const lines = sweepKnownLines(classId, targets);
+      expect(knownFailProblems(Object.fromEntries(lines.map((line) => [line, SWEEP_KNOWN[classId]?.[line] ?? ""])), ofClass, proven)).toEqual([]);
       const controls = valueLines(targets, (one) => one.control === true);
-      const proven = catalog.probes.some((one) => one.class === WAITS_FOR && one.state === "proven");
-      for (const line of sweepKnownLines(classId, targets)) {
-        const finding = SWEEP_KNOWN[classId]?.[line];
-        // A new instance waits while the probe of its primary class is not proven. The proof of that class ends the wait.
-        if (finding === WAITS) expect(proven, line).toBe(false);
-        else expect(ofClass, line).toContain(finding);
-        expect(controls, line).not.toContain(line);
-      }
+      expect(lines.filter((line) => controls.includes(line))).toEqual([]);
     });
   });
 

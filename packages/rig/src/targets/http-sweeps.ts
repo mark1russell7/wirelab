@@ -43,7 +43,7 @@ export async function rejection(call: () => Promise<unknown>): Promise<{ readonl
 const MAX_DEPTH = 8;
 
 /** The fields of an error that hold its cause. `errors` is the field of an `AggregateError`. */
-const CAUSE_FIELDS = ["cause", "networkError", "originalError", "originalRequest", "error", "info", "errors"] as const;
+const CAUSE_FIELDS = ["cause", "description", "networkError", "originalError", "originalRequest", "error", "info", "errors"] as const;
 
 /** This function gives the text of `error` and of each error in it. A client keeps the cause in one of `CAUSE_FIELDS`. */
 export function causeText(error: unknown, depth = 0): string {
@@ -51,7 +51,7 @@ export function causeText(error: unknown, depth = 0): string {
   if (Array.isArray(error)) return error.map((one) => causeText(one, depth + 1)).join(" ");
   if (typeof error !== "object") return String(error);
   const fields = error as Readonly<Record<string, unknown>>;
-  const own = [fields["name"], fields["message"], fields["code"], fields["details"]].filter((one) => typeof one === "string");
+  const own = [fields["name"], fields["message"], fields["code"], fields["details"], fields["reason"]].filter((one) => typeof one === "string");
   return [...own, ...CAUSE_FIELDS.filter((name) => fields[name] !== undefined && fields[name] !== error).map((name) => causeText(fields[name], depth + 1))].join(" ");
 }
 

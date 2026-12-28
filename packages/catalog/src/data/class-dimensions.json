@@ -2137,6 +2137,18 @@
   },
   {
     "class": "C030",
+    "dimension": "limit",
+    "order": 7,
+    "value": "keep-alive time"
+  },
+  {
+    "class": "C030",
+    "dimension": "limit",
+    "order": 8,
+    "value": "concurrent streams"
+  },
+  {
+    "class": "C030",
     "dimension": "value",
     "order": 1,
     "value": "0"

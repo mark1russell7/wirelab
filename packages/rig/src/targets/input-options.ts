@@ -39,8 +39,12 @@ import { io } from "socket.io-client";
 import SockJS from "sockjs-client";
 import { Client as UndiciClient } from "undici";
 import { encodeFunctionData } from "viem";
+import websocketNode from "websocket";
 import WebSocket from "ws";
 import { outcomeOf } from "../outcome.ts";
+import { amplifyCall } from "./adapter-http.ts";
+import { supabasePhoenix } from "./adapter-json-ws.ts";
+import { jsonReply, loadApollo, startRecorder } from "./http-callers.ts";
 import { readManifest, rigPackageDir } from "./strict-layouts.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
@@ -145,6 +149,18 @@ const ignore = (): void => undefined;
 
 /** The targets of one call of each client, in the order of the names. */
 export const inputOptionTargets: readonly ValueTarget[] = [
+  inputTarget("@apollo/client", "the variables and the context of a query", () => ({ variables: { b: { c: 1 }, a: [1, 2] }, context: { headers: { a: "b" } }, fetchPolicy: "no-cache" }), (input) => {
+    const { ApolloClient, gql, HttpLink, InMemoryCache } = loadApollo();
+    return new ApolloClient({ cache: new InMemoryCache(), link: new HttpLink({ uri: `http://${HOST}`, fetch: replies('{"data":{"a":1}}') }) }).query({ query: gql("{ a }"), ...input });
+  }),
+  inputTarget("@aws-amplify/api-graphql", "the variables and the headers of a query", () => ({ variables: { b: { c: 1 }, a: [1, 2] }, headers: { "x-rig": "1" } }), async (input) => {
+    const peer = await startRecorder(jsonReply({ data: { a: 1 } }));
+    try {
+      await amplifyCall({ ...input, base: peer.origin });
+    } finally {
+      await peer.close();
+    }
+  }),
   inputTarget(
     "@aws-sdk/client-s3",
     "GetObjectCommand",
@@ -174,6 +190,7 @@ export const inputOptionTargets: readonly ValueTarget[] = [
   inputTarget("@opentelemetry/exporter-trace-otlp-proto", "new OTLPTraceExporter", () => ({ url: `http://${HOST}/v1/traces`, headers: { a: "b" } }), (input) => new OTLPTraceExporter(input).shutdown()),
   inputTarget("@protobuf-ts/grpcweb-transport", "new GrpcWebFetchTransport and mergeOptions", () => ({ baseUrl: `http://${HOST}`, meta: { a: "b" } }), (input) => new GrpcWebFetchTransport(input).mergeOptions({ meta: { c: "d" } })),
   inputTarget("@stomp/stompjs", "new Client", () => ({ brokerURL: `ws://${HOST}`, connectHeaders: { login: "a" }, reconnectDelay: 0 }), (input) => new StompClient(input)),
+  inputTarget("@supabase/phoenix", "new Socket and the parameters of a channel", () => ({ options: { params: { a: "b" }, transport: WebSocket }, channel: { b: { c: 1 } } }), ({ options, channel }) => new supabasePhoenix.Socket(`ws://${HOST}/socket`, options as object).channel("room", channel).join()),
   inputTarget("@supabase/postgrest-js", "insert of rows", () => [{ id: 1, tags: ["a"] }, { id: 2, name: "b" }], (input) => new PostgrestClient(`http://${HOST}`, { fetch: replies("[]") }).from("rows").insert(input), "state object"),
   inputTarget("@urql/core", "the variables of a query", () => ({ b: { c: 1 }, a: [1, 2] }), (input) => createUrqlClient({ url: `http://${HOST}`, exchanges: [fetchExchange], fetch: replies('{"data":{"a":1}}'), preferGetMethod: false }).query("query ($a: [Int], $b: B) { a(a: $a, b: $b) }", input).toPromise(), "state object"),
   inputTarget("apache-arrow", "tableFromArrays", () => ({ a: [1, 2, 3], b: ["x", null, "y"] }), (input) => tableFromArrays(input), "state object"),
@@ -206,6 +223,11 @@ export const inputOptionTargets: readonly ValueTarget[] = [
   inputTarget("sockjs-client", "new SockJS", () => ({ transports: ["xhr-polling"], timeout: 10 }), (input) => new SockJS(`http://${HOST}/s`, null, input).close()),
   inputTarget("undici", "new Client", () => ({ connect: { timeout: 10 }, headersTimeout: 10, pipelining: 1 }), (input) => new UndiciClient(`http://${HOST}`, input).close()),
   inputTarget("viem", "encodeFunctionData", () => ({ abi: [{ type: "function" as const, name: "f", stateMutability: "view" as const, inputs: [{ name: "a", type: "uint256[]" }], outputs: [] }], functionName: "f", args: [[1n, 2n]] }), (input) => encodeFunctionData(input as never), "state object"),
+  inputTarget("websocket", "new w3cwebsocket", () => ({ headers: { a: "b" }, request: { family: 4 }, config: { maxReceivedFrameSize: 1024, tlsOptions: { rejectUnauthorized: false } } }), ({ headers, request, config }) => {
+    const socket = new websocketNode.w3cwebsocket(`ws://${HOST}`, ["a"], undefined, headers, request, config);
+    socket.onerror = ignore;
+    socket.close();
+  }),
   inputTarget("ws", "new WebSocket", () => ({ headers: { a: "b" }, perMessageDeflate: { threshold: 1 }, handshakeTimeout: 10 }), (input) => {
     const socket = new WebSocket(`ws://${HOST}`, ["a"], input);
     socket.on("error", ignore);

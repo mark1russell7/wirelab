@@ -299,6 +299,8 @@ export interface TypeCase {
   readonly resolution?: "nodenext" | "bundler";
   /** The type packages of the check, for example `node`. The default is none. */
   readonly types?: readonly string[];
+  /** The package of the case, when the rig does not install it by its own name. The check links its folder beside the module of the case. */
+  readonly link?: string;
   /** The runtime probe of a value case: it gives the value that the runtime gives for the expression of the case. */
   readonly observe?: () => Promise<unknown>;
   /** This function gives the module of the case. Its argument is the TypeScript literal of the observed value. */

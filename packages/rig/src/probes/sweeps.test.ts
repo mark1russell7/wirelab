@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sweepTarget } from "../targets/sweep-cases.ts";
 import type { ValueTarget } from "../targets/target.ts";
-import { runSweep, sweepKnownLines, WAITS } from "./sweeps.ts";
+import { knownFailProblems, sweepKnownLines } from "./sweep-known.ts";
+import { runSweep } from "./sweeps.ts";
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -53,6 +54,13 @@ describe("the run of a sweep", () => {
 
   it("gives the known lines of its own targets only", () => {
     expect(sweepKnownLines("C048", [target("slow", "right", 1)])).toEqual([]);
-    expect(WAITS).toMatch(/^W26-R\d+$/);
+  });
+});
+
+describe("the known fails of the sweeps", () => {
+  it("give a problem for a finding of a different class, and for an instance whose class is proven", () => {
+    const lines = { "a/x | one": "F0001", "a/x | two": "F0002", "a/x | three": "W26-R133" };
+    expect(knownFailProblems(lines, new Set(["F0001"]), new Set())).toEqual(["a/x | two: F0002 is not a finding of the class."]);
+    expect(knownFailProblems(lines, new Set(["F0001", "F0002"]), new Set(["C010"]))).toEqual(["a/x | three: the class C010 is proven, so the instance of W26-R133 needs its finding."]);
   });
 });
