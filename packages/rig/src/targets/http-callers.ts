@@ -61,6 +61,8 @@ export interface CallInput {
   readonly variables?: Readonly<Record<string, unknown>>;
   /** The signal that aborts the call. */
   readonly signal?: AbortSignal;
+  /** The count of the tries of a client that tries a request again by itself. The default is one. */
+  readonly attempts?: number;
   /** The `fetch` function that the app gives to the client. */
   readonly fetch?: typeof fetch;
 }
@@ -268,8 +270,8 @@ export const httpCallers: readonly HttpCaller[] = [
     takes: ["signal"],
     path: (base) => `${base.replace(/\/$/, "")}/rig/?list-type=2`,
     reply: { status: 200, headers: { "content-type": "application/xml" }, body: '<?xml version="1.0"?><ListBucketResult><KeyCount>0</KeyCount></ListBucketResult>' },
-    call: async ({ base, signal, value }) => {
-      const client = new S3Client({ endpoint: base, forcePathStyle: true, region: "us-east-1", maxAttempts: 1, credentials: { accessKeyId: "id", secretAccessKey: "secret" } });
+    call: async ({ attempts = 1, base, signal, value }) => {
+      const client = new S3Client({ endpoint: base, forcePathStyle: true, region: "us-east-1", maxAttempts: attempts, credentials: { accessKeyId: "id", secretAccessKey: "secret" } });
       try {
         const reply = await client.send(new ListObjectsV2Command({ Bucket: "rig", ...(value === undefined ? {} : { Prefix: value as string }) }), signal === undefined ? {} : { abortSignal: signal });
         return value === undefined ? `keys ${String(reply.KeyCount)}` : (reply.Prefix ?? "no prefix");
@@ -356,8 +358,8 @@ export const httpCallers: readonly HttpCaller[] = [
     takes: ["headers", "signal"],
     path: (base) => base,
     reply: jsonReply({ a: 1 }),
-    call: async ({ base, headers, signal, value }) => {
-      const client = new AwsClient({ accessKeyId: "id", secretAccessKey: "secret", region: "us-east-1", service: "execute-api", retries: 0 });
+    call: async ({ attempts = 1, base, headers, signal, value }) => {
+      const client = new AwsClient({ accessKeyId: "id", secretAccessKey: "secret", region: "us-east-1", service: "execute-api", retries: attempts - 1 });
       const reply = await client.fetch(base, given({ method: "POST", body: JSON.stringify(value === undefined ? {} : { value }), headers, signal }));
       return await reply.text();
     },
