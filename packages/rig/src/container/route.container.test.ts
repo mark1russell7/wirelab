@@ -46,7 +46,8 @@ describe.runIf(route !== undefined && arm === undefined)("the route of the rung 
     expect(seen.second.peerPort).not.toBe(seen.first.peerPort);
     // The proxy wrote what became of the late request: its port of the proxy found no peer on the port of its pair.
     await until("the records of the two connections of the first cell", () => connectionsOn(seen.first.clientPort, before).length >= 2, 5_000, 100);
-    const ofFirst = connectionsOn(seen.first.clientPort, before);
+    // The proxy writes a record when a connection ends, and the two can end in each order. Thus the test sorts them by their end.
+    const ofFirst = connectionsOn(seen.first.clientPort, before).sort((one, other) => one.end.localeCompare(other.end));
     expect(ofFirst.map((line) => [line.peer, line.end])).toEqual([
       [seen.first.peerPort, "close"],
       [seen.first.peerPort, "error"],
