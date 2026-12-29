@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parsePurl, parseVers, versContains } from "@mark1russell7/package-id";
-import { lockClosure, lockPurl, packageKey, parsePnpmLock, type PnpmLock } from "@mark1russell7/package-id/lockfile";
+import { parseVers, versContains } from "@mark1russell7/package-id";
+import { lockClosure, packageKey, parsePnpmLock, type PnpmLock } from "@mark1russell7/package-id/lockfile";
 import { describe, expect, it } from "vitest";
 
 /**
- * The gate of the old copies of `ws`. `ws` from 8.0.0 to 8.22 has the advisory GHSA-37g9-w4hg-h9qr, and 8.23.0 has the fix.
+ * The gate of the old copies of `ws`. The advisory GHSA-37g9-w4hg-h9qr is for `ws` 8 below 8.23.0, and for the older lines below their fix.
  * Some clients under test ask for an old `ws`, and their pins stay on purpose. The field `pinReasons` of the manifest gives the
  * reason of each such pin. GitHub has one alert for all copies of the lockfile, so after its dismissal only this gate sees a new copy.
  */
@@ -16,13 +16,14 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 /** The advisory of the old `ws`. Each reason names it. */
 const ADVISORY = "GHSA-37g9-w4hg-h9qr";
 
-/** The versions of `ws` with the advisory. */
-const OLD_WS = parseVers("vers:npm/>=8.0.0|<8.23.0")!;
+/** The versions of `ws` with the advisory: each line has its own fixed version. */
+const OLD_WS = parseVers("vers:npm/<5.2.8|>=6.0.0|<6.2.7|>=7.0.0|<7.5.14|>=8.0.0|<8.23.0")!;
 
-/** This function tells if a key of the lockfile is a `ws` with the advisory. */
+/** This function tells if a key of the lockfile is a `ws` with the advisory. A `ws` with no plain version, for example from a URL, counts as old. */
 function isOldWs(key: string): boolean {
-  const { name, namespace, version } = parsePurl(lockPurl(key)) ?? {};
-  return name === "ws" && namespace === undefined && version !== undefined && versContains(OLD_WS, version) === true;
+  const name = "ws@";
+  const plain = packageKey(key);
+  return plain.startsWith(name) && versContains(OLD_WS, plain.slice(name.length)) !== false;
 }
 
 /** This function gives each direct dependency that brings an old `ws`, as `<importer> > <name>@<version>`. */
@@ -74,6 +75,8 @@ importers:
       alias: { specifier: 'npm:deep@2.0.0', version: deep@2.0.0 }
       loop: { specifier: 1.0.0, version: 1.0.0 }
       fixed: { specifier: 3.0.0, version: 3.0.0 }
+      url: { specifier: 1.0.0, version: 1.0.0 }
+      seven: { specifier: 1.0.0, version: 1.0.0 }
     devDependencies:
       ws: { specifier: 8.21.0, version: 8.21.0 }
 packages: {}
@@ -83,12 +86,23 @@ snapshots:
   loop@1.0.0: { dependencies: { deep: 2.0.0 } }
   fixed@3.0.0: { dependencies: { ws: 8.23.0 }, optionalDependencies: { old: 1.0.0 } }
   old@1.0.0: { dependencies: { ws: 7.5.16 } }
+  url@1.0.0: { dependencies: { ws: 'https://example.com/ws.tgz' } }
+  seven@1.0.0: { dependencies: { ws: 7.5.13 } }
+  ws@https://example.com/ws.tgz: {}
+  ws@7.5.13: {}
   ws@7.5.16: {}
   ws@8.0.0: {}
   ws@8.21.0: {}
   ws@8.22.9(bufferutil@4.3.0): {}
   ws@8.23.0: {}
 `);
-    expect(bringersOfOldWs(lock).toSorted()).toEqual(["packages/a > deep@2.0.0", "packages/a > direct@1.0.0", "packages/a > loop@1.0.0", "packages/a > ws@8.21.0"]);
+    expect(bringersOfOldWs(lock).toSorted()).toEqual([
+      "packages/a > deep@2.0.0",
+      "packages/a > direct@1.0.0",
+      "packages/a > loop@1.0.0",
+      "packages/a > seven@1.0.0",
+      "packages/a > url@1.0.0",
+      "packages/a > ws@8.21.0",
+    ]);
   });
 });
