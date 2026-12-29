@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/package-id": "^0.1.4",
     "@types/node": "^26.6.5",
     "@types/phoenix": "1.6.8",
     "@types/sockjs-client": "^1.5.4",
@@ -19,8 +20,7 @@
     "@types/ws": "8.18.2",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.3",
-    "yaml": "^2.9.1"
+    "vitest": "^5.0.3"
   },
   "dependencies": {
     "@aws-amplify/api-graphql": "4.10.2",
