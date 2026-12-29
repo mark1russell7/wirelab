@@ -4,8 +4,8 @@
  * repository with one commit, because codeatlas reads git repositories. Then the command `facts --files published` of
  * codeatlas gives the global names that each published file uses.
  *
- * The script also gets each package that a manifest names in `dependencies`, in the newest version of its range. It gets
- * no dependency of a dependency.
+ * The script also gets each package that a manifest names in `dependencies`, in the newest version of its range, and the
+ * dependencies of each dependency. A row of a dependency has the path of names from the package to it.
  *
  * With `--only`, the script scans the first packages of the catalog and the packages of `TRANSPORT_PROOFS`. The exit code
  * is 1 when a proof is not in the rows. A scan of all packages writes such a proof in the summary only.
@@ -35,15 +35,15 @@ import {
   addTransportScan,
   catalog,
   commandFailure,
+  dependencyGaps,
   dependencyTransports,
   missingProofs,
   parseCatalog,
   rawTables,
+  readDependencies,
   readInParts,
-  registryDependencies,
   tableText,
   transportUses,
-  type ScannedDependency,
   type ScannedPackage,
   type Source,
 } from "../packages/catalog/src/index.ts";
@@ -122,29 +122,23 @@ for (const name of names) {
   }
 }
 
-/** The dependencies that the scan read, and the packages whose dependencies it read without a failure. */
-const dependencies: ScannedDependency[] = [];
-let dependents: string[] = [];
-const outside: string[] = [];
-for (const one of scanned) {
-  let complete = true;
-  const found = registryDependencies(JSON.parse(await readFile(join(root, "packages", one.repo, "package.json"), "utf8")));
-  outside.push(...found.other.map((dependency) => `${one.package}: ${dependency}`));
-  for (const { name, range } of found.registry) {
-    try {
-      dependencies.push({ package: one.package, version: one.version, dependency: name, unpacked: await unpack(name, range) });
-    } catch (error) {
-      complete = false;
-      failures.push(`${one.package}, the dependency ${name}: ${errorMessage(error).split("\n")[0] ?? ""}`);
-    }
-  }
-  if (complete) dependents.push(one.package);
-}
+/** The number of the packages of the catalog that the script unpacked. The other packages of the graph are dependencies. */
+const packageCount = scanned.length;
+
+/** The dependencies of the packages, and the dependencies of each dependency. */
+const graph = await readDependencies(scanned, {
+  manifest: async (one) => JSON.parse(await readFile(join(root, "packages", one.repo, "package.json"), "utf8")) as unknown,
+  unpack: ({ name, range }) => unpack(name, range),
+});
+for (const { from, name, error } of graph.failures) failures.push(`${from.package}@${from.version}, the dependency ${name}: ${errorMessage(error).split("\n")[0] ?? ""}`);
+const outside = graph.outside.map(({ from, name }) => `${from.package}@${from.version}: ${name}`);
+log(`the graph has ${String(graph.packages.size)} packages and ${String(graph.edges.length)} dependencies`);
 
 /**
  * The facts of all packages are longer than the longest string of Node.js, so the script reads them one line at a time.
- * It keeps the file records, and only the global names of each blob record.
+ * It keeps the file records, and only the transport globals of each blob record.
  */
+const transportNames = new Set(catalog.transportGlobals.map((one) => one.global));
 const records: unknown[] = [];
 let starts = 0;
 
@@ -156,9 +150,9 @@ async function readFacts(part: readonly ScannedPackage[]): Promise<void> {
   const found: unknown[] = [];
   for await (const line of createInterface({ input: createReadStream(factsFile, "utf8"), crlfDelay: Infinity })) {
     if (line.trim() === "") continue;
-    const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: unknown } } };
+    const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: readonly { readonly name: string }[] } } };
     if (record.kind === "file") found.push(record);
-    else if (record.kind === "blob") found.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: record.facts?.facts?.globals } } });
+    else if (record.kind === "blob") found.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: record.facts?.facts?.globals?.filter((one) => transportNames.has(one.name)) } } });
   }
   for (const record of found) records.push(record);
   await rm(factsFile);
@@ -169,11 +163,10 @@ const repositoriesToRead = [...new Map([...unpacked.values()].map((one) => [one.
 const unread = await readInParts(repositoriesToRead, PART_SIZE, readFacts);
 log(`codeatlas read ${String(repositoriesToRead.length - unread.length)} of ${String(repositoriesToRead.length)} package folders in ${String(starts)} starts`);
 for (const { item, error } of unread) failures.push(`${item.package}@${item.version}: codeatlas ended with ${commandFailure(error)}`);
-/** A package with no facts keeps its old rows, and so does a package with a dependency that has no facts. */
+/** A package with no facts keeps its old rows. A dependency with no facts is a gap of each package that reaches it. */
 const noFacts = new Set(unread.map(({ item }) => item.repo));
 scanned = scanned.filter((one) => !noFacts.has(one.repo));
-const incomplete = new Set(dependencies.filter((one) => noFacts.has(one.unpacked.repo)).map((one) => one.package));
-dependents = dependents.filter((name) => !incomplete.has(name));
+const gaps = dependencyGaps(graph, scanned, noFacts);
 
 if (scanned.length === 0) {
   console.error("The scan read no package, so the script writes no file.");
@@ -188,15 +181,14 @@ const source: Source = {
   id: `transports-${at.slice(0, 10)}-${String(process.env["GITHUB_RUN_ID"] ?? "local")}`,
   at,
   what: "The global names of the published files of the latest version of each package, and of its dependencies, from codeatlas facts --files published.",
-  note: `${String(scanned.length)} of ${String(names.length)} packages, with ${String(new Set(dependencies.map((one) => one.unpacked.repo)).size)} dependencies. codeatlas ${atlasCommit.slice(0, 12)}. Failures: ${String(failures.length)}.`,
+  note: `${String(scanned.length)} of ${String(names.length)} packages, with ${String(graph.packages.size - packageCount)} dependencies. codeatlas ${atlasCommit.slice(0, 12)}. Failures: ${String(failures.length)}.`,
 };
 const rows = transportUses(records, scanned, catalog.transportGlobals, source.id);
-const complete = new Set(dependents);
-const dependencyRows = dependencyTransports(records, dependencies.filter((one) => complete.has(one.package)), catalog.transportGlobals, source.id);
+const dependencyRows = dependencyTransports(records, graph, scanned, catalog.transportGlobals, source.id);
 const tables = addTransportScan(
   { sources: catalog.sources, packageTransports: catalog.packageTransports, dependencyTransports: catalog.dependencyTransports },
   source,
-  { packages: scanned.map((one) => one.package), rows, dependents, dependencyRows },
+  { packages: scanned.map((one) => one.package), rows, dependencyRows, gaps },
 );
 parseCatalog({ ...rawTables, ...tables });
 
@@ -204,7 +196,7 @@ const packagesOf = new Map<string, Set<string>>();
 for (const row of rows) packagesOf.set(row.transport, (packagesOf.get(row.transport) ?? new Set()).add(row.package));
 const withTransport = new Set(rows.map((row) => row.package));
 const through = new Map<string, Set<string>>();
-for (const row of dependencyRows) through.set(row.package, (through.get(row.package) ?? new Set()).add(`${row.transport} (${row.dependency})`));
+for (const row of dependencyRows) through.set(row.package, (through.get(row.package) ?? new Set()).add(`${row.transport} (${row.path})`));
 const without = scanned.filter((one) => !withTransport.has(one.package)).map((one) => one.package);
 const lines = [
   `## The transports of the packages, ${at}`,
@@ -221,6 +213,9 @@ if (without.length > 0) {
   lines.push(...without.map((one) => `| \`${one}\` | ${[...(through.get(one) ?? [])].join(", ") || "none"} |`), "");
 }
 if (outside.length > 0) lines.push("### Dependencies that are not in the registry", "", ...outside.map((one) => `- ${one}`), "");
+if (gaps.size > 0) {
+  lines.push("### Packages with a dependency that the scan could not read", "", ...[...gaps].map(([name, missing]) => `- ${name}: ${[...missing].join(", ")}`), "");
+}
 const unproven = missingProofs(TRANSPORT_PROOFS, rows, dependencyRows).map((one) => `${one.package}: ${one.transport}${one.dependency === undefined ? "" : ` through ${one.dependency}`}`);
 if (unproven.length > 0) lines.push("### Transports that the scan must find, and did not find", "", ...unproven.map((one) => `- ${one}`), "");
 if (failures.length > 0) lines.push("### Failures", "", ...failures.map((one) => `- ${one}`), "");

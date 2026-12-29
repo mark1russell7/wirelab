@@ -294,14 +294,17 @@ export interface PackageTransport {
 
 /**
  * One transport that a package can use through one of its dependencies. The rows of `packageTransports` tell about the
- * code of the package itself. A row here tells about the code of a package that its manifest names in `dependencies`.
- * The version of the dependency is the newest version in the range of the manifest. The source names the scan.
+ * code of the package itself. A row here tells about the code of a package that its manifest names in `dependencies`, or
+ * of a dependency of such a package. The path has the names from the package to the dependency, as `a > b` for the
+ * dependency `b` of the dependency `a`. Each version is the newest version in the range of the manifest that names it.
+ * The source names the scan.
  */
 export interface DependencyTransport {
   readonly package: string;
   readonly version: string;
   readonly dependency: string;
   readonly dependencyVersion: string;
+  readonly path: string;
   readonly transport: string;
   readonly source: string;
 }
@@ -556,8 +559,8 @@ export const TABLE_SPECS: Readonly<Record<keyof Catalog, TableSpec>> = {
     references: { package: TO.package, transport: TO.transport, source: TO.source, global: { table: "transportGlobals", field: "global" } },
   },
   dependencyTransports: {
-    key: ["package", "dependency", "transport"],
-    required: { package: "text", version: "text", dependency: "text", dependencyVersion: "text", transport: "text", source: "text" },
+    key: ["package", "dependency", "dependencyVersion", "transport"],
+    required: { package: "text", version: "text", dependency: "text", dependencyVersion: "text", path: "text", transport: "text", source: "text" },
     references: { package: TO.package, transport: TO.transport, source: TO.source },
   },
   formats: { key: ["id"], required: { id: "text", title: "text", what: "text" } },
