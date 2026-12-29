@@ -515,6 +515,20 @@ These arms show that each verdict stays the same across the address translation 
 
 The map has 290 pairs: 134 gated, 156 gaps and no planned pair. At `kind`, 39 pairs are gated and no gap is left. The 156 gaps are at `fabric`, `vm`, `vendor` and `hardware`, 39 at each. `rig map counts` gives these counts.
 
+#### The limit of each cell
+
+A cell is one run of one target. A cell can wait for an event that never comes. In CI run 52602371389, the kind arm of C013 waited 600 s with no output. At the rungs `container` and `kind`, `limitCell` of `src/cell-limit.ts` ends such a cell first:
+
+- Each runner starts its cells with `limitCell`. A test reads the runners and the arms, and refuses a cell with no limit.
+- The limit is 45 s. The longest whole arm with no cut took 36.2 s in three CI runs. A cell of C011, C012 or C013 at `kind` has 75 s, because it waits for a new pod.
+- A scenario in a worker has 25 s. Only the worker knows its own sockets.
+- The error names the cell, and the last event of the client, the peer and the pod. `src/route-events.ts` keeps these events.
+- The error stops the arm. There is no second try.
+
+A cut can lose the close of a connection. The network of the pod can go before the last packet arrives, and then no host sends it again. A client that sends no data waits for ever. Thus `cutProxyPod` waits for the end of the pod. It then resets each connection from before the cut that did not close, at the client and at the peer. The span `rig.check pod-cut` has the count of these connections.
+
+`src/kind/cut.test.ts` makes this bad order each time, with a relay in the place of the proxy. A client that waits with no reset is a fault class of its own, and the row W26-R120 has its probe.
+
 #### The fleet
 
 Some protocols keep the session in the memory of one server. A client of Socket.IO on HTTP long-polling then needs a balancer that sends each request of a session to the same server. The folder `src/fleet` has the checks of `socket.io-client` against three servers with no shared store:

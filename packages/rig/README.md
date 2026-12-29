@@ -141,4 +141,9 @@ Each check gives the same signals in a probe test and in a call of a procedure (
 - The histogram `rig.check.duration` in seconds, by check and by outcome.
 - One log record of the severity ERROR for a check with problems. The field `record` of an `OutcomePinError` has the same id, and the id of the trace.
 
+At a rung with a fault proxy, two more kinds of work give a span, a duration and, on an error, one log record:
+
+- `rig.check cell` is one cell of a probe, with its class, its line and its rung. `limitCell` of `src/cell-limit.ts` ends a cell that gives no result.
+- `rig.check pod-cut` is one deletion of the pod of the proxy, with the count of the connections that the cut reset.
+
 The signals leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. The variable operates for the command line and for `vitest`.

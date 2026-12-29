@@ -1,14 +1,21 @@
 /**
  * The route of the rung `kind`, as the test process sees it. The route of the rung `container` (`containerRouteOf`)
  * gives the pairs of ports and the address of the proxy. This module adds the cut of the rung: a deletion of the pod of
- * the proxy. Kubernetes stops the process of the pod, so each connection through it closes. The ReplicaSet then starts
+ * the proxy. Kubernetes stops the process of the pod, so each connection through it ends. The ReplicaSet then starts
  * a new pod, and the Service sends new connections to it when it is ready.
+ *
+ * The close of a connection can stay out. When the network of the pod is gone before its last packet arrives, no host
+ * sends that packet again. A client that sends no data then keeps an open socket for ever. Thus the cut waits for the
+ * end of the pod, and then it resets each connection of this process that the pod did not close.
  *
  * The module keeps a record of each cut: the name of the pod that each deletion removed.
  */
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
+import { errorMessage } from "@mark1russell7/text";
+import { observeWork } from "../check-telemetry.ts";
+import { heldRouteSockets, noteRouteEvent, resetRouteSockets } from "../route-events.ts";
 import { POD_RECORDS, PROXY_SELECTOR } from "./objects.ts";
 
 /** The kind route: the kubectl program and the kubeconfig of the cluster. */
@@ -79,15 +86,56 @@ export function podRecordCounts(route: KindRoute, names: readonly string[]): num
   return counts;
 }
 
+/** The limit of the wait for the end of a pod, in seconds. It is the limit of each other kubectl command. */
+const POD_END_LIMIT_S = 30;
+
+/** This function waits until the cluster has no pod `pod`. A pod that is gone already is not an error. */
+function podGone(route: KindRoute, pod: string): Promise<void> {
+  const args = ["--kubeconfig", route.kubeconfig, "wait", "--for=delete", pod, `--timeout=${String(POD_END_LIMIT_S)}s`];
+  return new Promise((resolve, reject) => {
+    execFile(route.kubectl, args, { encoding: "utf8", timeout: (POD_END_LIMIT_S + 5) * 1000 }, (error, _stdout, stderr) => {
+      if (error === null || /not ?found/i.test(stderr)) resolve();
+      else reject(new Error(`${pod} did not end: ${stderr.trim() || error.message}`));
+    });
+  });
+}
+
+/** One cut of the route. */
+export interface PodCut {
+  /** The name of the pod that the cut deletes, as `pod/<name>`. */
+  readonly pod: string;
+  /**
+   * The count of the connections that the cut reset after the end of the pod. A connection that the pod closed is not
+   * in the count. The value is undefined when the pod did not end. The promise does not reject.
+   */
+  readonly reset: Promise<number | undefined>;
+}
+
 /**
  * This function deletes the pod that serves the proxy, and does not wait for the end of the pod. It adds the name of
  * the pod to the record of the cuts. A pod that Kubernetes deletes already is not a candidate. The Deployment has one
  * replica, so one pod serves.
+ *
+ * Each connection of the route from before the cut goes through that pod. After the end of the pod, the function resets
+ * the ones that did not close, at the client and at the peer. A connection from after the cut stays.
  */
-export function cutProxyPod(route: KindRoute): void {
+export function cutProxyPod(route: KindRoute): PodCut {
   const pod = servingPod(route);
+  const before = heldRouteSockets();
   kubectl(route, ["delete", pod, "--wait=false"]);
   cuts.push(pod);
+  noteRouteEvent("pod", `the cut deleted ${pod}`);
+  const reset = observeWork("pod-cut", { "k8s.pod.name": pod.slice("pod/".length) }, async (span) => {
+    await podGone(route, pod);
+    const count = resetRouteSockets(before);
+    span.setAttribute("rig.cut.reset", count);
+    noteRouteEvent("pod", `${pod} ended, and the cut reset ${String(count)} of its connections that did not close`);
+    return count;
+  }).catch((error: unknown) => {
+    noteRouteEvent("pod", errorMessage(error));
+    return undefined;
+  });
+  return { pod, reset };
 }
 
 /** This function waits until one pod serves the proxy: it is ready, and Kubernetes does not delete it. */

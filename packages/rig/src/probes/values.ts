@@ -3,6 +3,7 @@
  * correct call. A target gives the cases of one class. The probe module of the class gives the judge. Each class has a
  * file with its judge: `c022.ts`, `c023.ts`, `c024.ts`, `c025.ts`, `c026.ts`, `c035.ts` and `c053.ts`.
  */
+import { limitCell } from "../cell-limit.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import type { ValueCase, ValueTarget } from "../targets/target.ts";
 import { caseProblems, replyLine, type ReplyResult } from "./replies.ts";
@@ -60,7 +61,7 @@ export async function runValueCases(classId: string, targets: readonly ValueTarg
   const results: ValueResult[] = [];
   for (const target of targets) {
     for (const one of target.cases) {
-      const outcome = await one.run();
+      const outcome = await limitCell({ class: classId, line: replyLine({ target: target.id, detail: one.detail }) }, () => one.run());
       results.push({
         class: classId,
         target: target.id,

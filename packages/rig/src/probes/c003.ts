@@ -7,6 +7,7 @@
  * code of the error of the reference. The reference is the same failure in a form that the client reports well.
  */
 import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
+import { limitCell } from "../cell-limit.ts";
 import { concatBytes } from "../cuts.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import { envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
@@ -152,8 +153,8 @@ export async function runCauseProbe(targets: readonly CauseTarget[], cases: read
   for (const one of cases) {
     const target = targets.find((candidate) => candidate.id === one.target);
     if (target === undefined) continue;
-    const reference = await target.run("reference");
-    const outcome = await target.run(one.control === true ? "reference" : "trigger");
+    const reference = await limitCell({ class: one.class, line: `${replyLine(one)}, the reference` }, () => target.run("reference"));
+    const outcome = await limitCell({ class: one.class, line: replyLine(one) }, () => target.run(one.control === true ? "reference" : "trigger"));
     results.push({
       class: one.class,
       target: target.id,

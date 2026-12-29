@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
+import { limitCell } from "../cell-limit.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
 import { concatBytes } from "../cuts.ts";
 import { outcomeText } from "../outcome.ts";
@@ -23,7 +24,7 @@ const targets = connectWebTargets;
 describe.runIf(route !== undefined && arm === undefined)(`C017 at the rung ${wireRungOf()}, on @connectrpc/connect-web`, () => {
   it("gives the values of each valid stream through the proxy, so the route works", async () => {
     for (const target of targets) {
-      const outcome = await target.run(concatBytes(target.stream().frames.map((frame) => frame.bytes)));
+      const outcome = await limitCell({ class: CLASS_ID, line: `${target.id} | the valid stream` }, () => target.run(concatBytes(target.stream().frames.map((frame) => frame.bytes))));
       expect(outcome.kind, `${target.id}: ${outcomeText(outcome)}`).toBe("value");
     }
   }, 60_000);

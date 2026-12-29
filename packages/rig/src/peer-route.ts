@@ -24,6 +24,7 @@ import { startRemotePeer, type PeerScript, type RemotePeer } from "@mark1russell
 import { observeWork } from "./check-telemetry.ts";
 import { leasePair } from "./container/leases.ts";
 import { portPairs, type PortPair } from "./container/ports.ts";
+import { noteRouteEvent, watchPair } from "./route-events.ts";
 
 /** The route of the rung `container`. */
 export interface ContainerRoute {
@@ -122,6 +123,7 @@ export function peerListen(env: Readonly<Record<string, string | undefined>> = p
   if (route === undefined) return { host: "127.0.0.1", port: 0 };
   const pair = route.pairs[leasePair(route.records, route.pairs.length)];
   if (pair === undefined) throw new Error("The lease is not a pair of the route.");
+  watchPair(pair);
   return { host: "0.0.0.0", port: pair.peer };
 }
 
@@ -208,13 +210,22 @@ async function startInContainer(script: PeerScript, route: ScriptRoute): Promise
     const port = { "server.port": pair.peer };
     try {
       const peer = await observeWork("peer-start", port, () => startRemotePeer(route.control, { ...script, listen: { host: "0.0.0.0", port: pair.peer } }));
+      watchPair(pair);
       const authority = `${route.proxyHost}:${String(pair.proxy)}`;
+      const inContainer = `on port ${String(pair.peer)} in its container`;
+      noteRouteEvent("peer", `started ${inContainer}`);
       return {
         port: peer.port,
         url: `http://${authority}`,
         webSocketUrl: `ws://${authority}`,
-        records: () => observeWork("peer-records", port, () => peer.records()),
-        close: () => observeWork("peer-close", port, () => peer.close()),
+        records: () => {
+          noteRouteEvent("peer", `was asked for its records ${inContainer}`);
+          return observeWork("peer-records", port, () => peer.records());
+        },
+        close: () => {
+          noteRouteEvent("peer", `was asked to stop ${inContainer}`);
+          return observeWork("peer-close", port, () => peer.close());
+        },
       };
     } catch (error) {
       if (!isPortInUse(error)) throw error;

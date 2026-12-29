@@ -12,6 +12,7 @@ import { seedOf } from "@mark1russell7/rigor-generators";
 import { asyncStep, runModelAsync } from "@mark1russell7/rigor-testkit/model";
 import { countOf, errorMessage } from "@mark1russell7/text";
 import fc from "fast-check";
+import { CellLimitError, limitCell } from "../cell-limit.ts";
 import type { LifecycleCell, LifecycleDriver, LifecycleObservation, LifecycleTarget } from "../targets/target.ts";
 import type { Verdict } from "../outcome.ts";
 import { caseProblems } from "./replies.ts";
@@ -149,7 +150,7 @@ export function lifecycleRigProblems(results: readonly LifecycleResult[]): strin
 /** This function gives the fail line of each fail of `results`: the line of the cell, and the text of the outcome. */
 export const lifecycleFailLines = (results: readonly LifecycleResult[]): string[] => results.filter((one) => one.verdict === "fail").map(lifecycleOutcomeLine);
 
-/** This function starts each cell of each target, one cell at a time, and gives each result. A throw is inconclusive. */
+/** This function starts each cell of each target, one cell at a time, and gives each result. A throw is inconclusive, but the limit of a cell stops the probe. */
 export async function runLifecycleProbe(targets: readonly LifecycleTarget[]): Promise<LifecycleResult[]> {
   const results: LifecycleResult[] = [];
   for (const target of targets) {
@@ -158,9 +159,11 @@ export async function runLifecycleProbe(targets: readonly LifecycleTarget[]): Pr
       if (expected === undefined) continue;
       const base = { class: CLASS_ID, target: target.id, package: target.package, version: target.version, detail: cell.detail, control: cell.control === true };
       try {
-        const observed = await target.run(cell);
+        const observed = await limitCell({ class: CLASS_ID, line: lifecycleLine({ target: target.id, detail: cell.detail }) }, () => target.run(cell));
         results.push({ ...base, expected: observationText(expected), verdict: sameAsModel(observed, expected), outcome: observationText(observed) });
       } catch (error) {
+        // The work of a cell after its limit does not stop, so no cell starts after it.
+        if (error instanceof CellLimitError) throw error;
         results.push({ ...base, expected: observationText(expected), verdict: "inconclusive", outcome: `error: ${error instanceof Error ? error.message : String(error)}` });
       }
     }
