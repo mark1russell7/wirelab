@@ -72,6 +72,11 @@ export async function limitCell<T>(cell: Cell, work: () => Promise<T>, limitMs?:
     try {
       // After the limit, `race` drops a late error of the work.
       return await Promise.race([work(), late]);
+    } catch (error) {
+      // A cell can start a scenario in a worker, with a limit of its own. The error then names the two.
+      const place = `${cell.class}, ${cell.line}: `;
+      if (error instanceof CellLimitError && !error.message.startsWith(place)) throw new CellLimitError(`${place}${error.message}`, { cause: error });
+      throw error;
     } finally {
       clearTimeout(timer);
     }

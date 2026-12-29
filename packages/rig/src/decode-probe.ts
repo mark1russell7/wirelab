@@ -4,6 +4,7 @@
  */
 import { matrixRows, random } from "@mark1russell7/rigor-generators";
 import { catalog } from "@wirelab/catalog";
+import { limitCell } from "./cell-limit.ts";
 import { decodeText, runDecode, type DecodeLimits, type DecodeOutcome, type DecodeVia } from "./decode-run.ts";
 import { dimensionsOf } from "./matrix.ts";
 import type { Verdict } from "./outcome.ts";
@@ -64,9 +65,9 @@ export async function runDecodeProbe(
         emptyCells.push(`${target.id} | ${text}`);
         continue;
       }
-      const control = await runDecode(decoder, target.valid(cell), limits, via);
+      const control = await limitCell({ class: classId, line: `${target.id} | ${text} | the valid input` }, () => runDecode(decoder, target.valid(cell), limits, via));
       for (const input of crafted) {
-        const outcome = await runDecode(decoder, input.bytes, limits, via);
+        const outcome = await limitCell({ class: classId, line: `${target.id} | ${text} | ${input.variant}` }, () => runDecode(decoder, input.bytes, limits, via));
         results.push({
           target: target.id,
           package: target.package,

@@ -64,6 +64,19 @@ describe.skipIf(process.platform === "win32")("a cut whose pod is gone before th
     // The limit of the cell (75 s) ends first, so a cell that waits for ever gives its own error.
   }, 90_000);
 
+  it("still gives the retry case of pusher-js its close event, also when the pod ends late", async () => {
+    const route = await startTestRoute({ pod: "ends late" });
+    for (const [name, value] of Object.entries(route.env)) vi.stubEnv(name, value);
+    vi.resetModules();
+    const { pusherRetryTargetOf } = await import("../targets/late-events.ts");
+    try {
+      const control = pusherRetryTargetOf("wire").cases.find((one) => one.control === true);
+      expect(await control?.run()).toEqual({ kind: "value", values: ["sockets 2", "socket 2 open"] });
+    } finally {
+      await route.close();
+    }
+  }, 90_000);
+
   it("resets the client and the peer of each old connection, and keeps a connection from after the cut", async () => {
     const route = await startTestRoute();
     const peer = await startSilentPeer(route);

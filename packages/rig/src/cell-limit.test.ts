@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CELL_LIMIT_MS, CellLimitError, CUT_CELL_LIMIT_MS, CUT_CLASSES, cellLimitOf, limitCell } from "./cell-limit.ts";
 import { captureChecks } from "./check-capture.ts";
+import { outcomeOf } from "./outcome.ts";
 import { peerAddress, peerListen } from "./peer-route.ts";
 import { runLifecycleProbe } from "./probes/c013.ts";
 import { noteRouteEvent } from "./route-events.ts";
@@ -75,6 +76,13 @@ describe.skipIf(process.platform === "win32")("the limit of a cell whose peer ne
     expect(started).toEqual(["the first"]);
   });
 
+  it("is not an outcome of the client when a case starts its scenario in outcomeOf, and names the case too", async () => {
+    for (const [name, value] of Object.entries(container)) vi.stubEnv(name, value);
+    const module = "data:text/javascript,export const scenarios = { hang: () => new Promise(() => {}) };";
+    const inCase = (): Promise<unknown> => outcomeOf(async () => [(await runScenario(module, "hang", { limitMs: 200, settleMs: 0 })).report.outcome?.outcome ?? ""], 10_000);
+    await expect(limitCell({ class: "C010", line: "a/client | a callback" }, inCase)).rejects.toThrow(/^C010, a\/client \| a callback: scenario, .* \| hang: the cell gave no result in 200 ms/);
+  });
+
   it("ends a scenario in a worker, with the events of the worker", async () => {
     for (const [name, value] of Object.entries(container)) vi.stubEnv(name, value);
     const module = "data:text/javascript,export const scenarios = { hang: () => new Promise(() => {}) };";
@@ -122,15 +130,18 @@ describe("the limit of a cell", () => {
 });
 
 describe("the runners of the probes", () => {
-  const folder = fileURLToPath(new URL("./probes/", import.meta.url));
+  const source = fileURLToPath(new URL("./", import.meta.url));
+  const folder = `${source}probes/`;
   /** The files that operate at a rung with a fault proxy: each runner, and each arm of the rungs. */
   const files = readdirSync(folder).filter((name) => name.endsWith(".ts") && (!name.endsWith(".test.ts") || /\.(container|kind)\.test\.ts$/.test(name)));
 
   it("start each cell with its limit", () => {
-    const bare = files.flatMap((name) =>
-      readFileSync(`${folder}${name}`, "utf8")
+    // The decode probes have their runner beside the folder of the probes.
+    const runners = [...files.map((name) => `probes/${name}`), ...readdirSync(source).filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))];
+    const bare = runners.flatMap((name) =>
+      readFileSync(`${source}${name}`, "utf8")
         .split("\n")
-        .flatMap((line, at) => (/\b(target|one)\.(run|reply)\(/.test(line) && !line.includes("limitCell(") ? [`${name}:${String(at + 1)} ${line.trim()}`] : [])),
+        .flatMap((line, at) => (/\b(target|one)\.(run|reply)\(|await .*\brunDecode\(/.test(line) && !line.includes("limitCell(") ? [`${name}:${String(at + 1)} ${line.trim()}`] : [])),
     );
     expect(bare).toEqual([]);
   });

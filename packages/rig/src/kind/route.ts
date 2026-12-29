@@ -89,11 +89,17 @@ export function podRecordCounts(route: KindRoute, names: readonly string[]): num
 /** The limit of the wait for the end of a pod, in seconds. It is the limit of each other kubectl command. */
 const POD_END_LIMIT_S = 30;
 
+/**
+ * The longest time in ms from a cut to the close of each old connection. When the pod does not close a connection, the
+ * cut resets it after the end of the pod. A case that waits for the close needs this limit or a longer one.
+ */
+export const CUT_CLOSE_LIMIT_MS: number = (POD_END_LIMIT_S + 5) * 1000;
+
 /** This function waits until the cluster has no pod `pod`. A pod that is gone already is not an error. */
 function podGone(route: KindRoute, pod: string): Promise<void> {
   const args = ["--kubeconfig", route.kubeconfig, "wait", "--for=delete", pod, `--timeout=${String(POD_END_LIMIT_S)}s`];
   return new Promise((resolve, reject) => {
-    execFile(route.kubectl, args, { encoding: "utf8", timeout: (POD_END_LIMIT_S + 5) * 1000 }, (error, _stdout, stderr) => {
+    execFile(route.kubectl, args, { encoding: "utf8", timeout: CUT_CLOSE_LIMIT_MS }, (error, _stdout, stderr) => {
       if (error === null || /not ?found/i.test(stderr)) resolve();
       else reject(new Error(`${pod} did not end: ${stderr.trim() || error.message}`));
     });

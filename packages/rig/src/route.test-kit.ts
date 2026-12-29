@@ -18,10 +18,16 @@ export interface TestRoute {
   readonly close: () => Promise<void>;
 }
 
+/** The end of the old pod. */
+export type PodEnd = "ends" | "ends late" | "stays";
+
 /** The options of a route in the test process. */
 export interface TestRouteOptions {
-  /** The value `ends` is a pod that ends. The value `stays` is a pod that does not end before the limit of kubectl. */
-  readonly pod?: "ends" | "stays";
+  /**
+   * The value `ends` is a pod that ends at once, and `ends late` is a pod that ends after 2.5 s. The value `stays` is a
+   * pod that does not end before the limit of kubectl.
+   */
+  readonly pod?: PodEnd;
 }
 
 /** This function starts `server` on a free port and gives the port. */
@@ -34,14 +40,18 @@ async function listenOnFree(server: Server): Promise<number> {
  * This function gives the text of a program with the commands `get`, `delete` and `wait` of kubectl. The program makes
  * the file `cut` at the first `delete`. Then the pod `old` is gone and the pod `new` serves.
  */
-function kubectlProgram(cut: string, pod: "ends" | "stays"): string {
+function kubectlProgram(cut: string, pod: PodEnd): string {
   const list = (name: string): string => JSON.stringify({ items: [{ metadata: { name }, status: { conditions: [{ type: "Ready", status: "True" }] } }] });
-  const wait = pod === "ends" ? "exit 0" : "echo 'error: timed out waiting for the condition on pods/old' >&2; exit 1";
+  const waits: Readonly<Record<PodEnd, string>> = {
+    ends: "exit 0",
+    "ends late": "sleep 2.5",
+    stays: "echo 'error: timed out waiting for the condition on pods/old' >&2; exit 1",
+  };
   return `#!/bin/sh
 case "$3" in
 get) if [ -e '${cut}' ]; then echo '${list("new")}'; else echo '${list("old")}'; fi ;;
 delete) : > '${cut}' ;;
-wait) ${wait} ;;
+wait) ${waits[pod]} ;;
 *) exit 9 ;;
 esac
 `;

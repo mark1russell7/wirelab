@@ -15,7 +15,7 @@ import { outcomeOf } from "../outcome.ts";
 import type { IpcVia } from "./ipc-read.ts";
 import { NegotiateClient } from "./memory-hub.ts";
 import { withMemoryPusher, withRoutePusher } from "./memory-pusher.ts";
-import { cutProxyPod, kindRouteOf } from "../kind/route.ts";
+import { CUT_CLOSE_LIMIT_MS, cutProxyPod, kindRouteOf } from "../kind/route.ts";
 import { MemorySocket, memorySockets } from "./memory-socket.ts";
 import { routeSockets, type RouteSocket } from "./route-socket.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
@@ -29,6 +29,9 @@ const LIMIT_MS = kindRoute === undefined ? 5_000 : 60_000;
 
 /** The time limit of a connection after a cut, in milliseconds. */
 const RECONNECT_MS = kindRoute === undefined ? 2_000 : 45_000;
+
+/** The time limit of the close of a connection that the case ends, in milliseconds. The retry timer starts at the close. */
+const CLOSE_MS = kindRoute === undefined ? 2_000 : CUT_CLOSE_LIMIT_MS;
 
 /** The value of `readyState` of an open socket, in memory and on the route. */
 const OPEN = 1;
@@ -163,7 +166,7 @@ function routePusherRetry(connectDuringWait: boolean): Promise<readonly string[]
     if (first === undefined) throw new Error("The peer has no first connection.");
     if (kindRoute === undefined) route.ledger.end(first.connection, "reset");
     else cutProxyPod(kindRoute);
-    await until("the retry timer", () => manager.retryTimer?.isRunning() === true, 2_000);
+    await until("the retry timer", () => manager.retryTimer?.isRunning() === true, CLOSE_MS);
     if (connectDuringWait) client.connect();
     await until("the end of the retry timer", () => manager.retryTimer?.isRunning() !== true, 3_000);
     await until("the connection after the retry", () => client.connection.state === "connected", RECONNECT_MS);
