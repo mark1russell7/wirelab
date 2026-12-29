@@ -190,13 +190,36 @@ function asRemotePeer(server: ScriptedServer): RemotePeer {
   };
 }
 
-/** This function starts a peer for `script` in the container of the route `route`. */
+/** This function tells if `error` is the refusal of the control server for a port that a peer has already. */
+const isPortInUse = (error: unknown): boolean => error instanceof Error && error.message.includes("EADDRINUSE");
+
+/**
+ * This function starts a peer for `script` in the container of the route `route`. Each call to the control server has
+ * a span and a duration.
+ *
+ * A process that stops before its `close` leaves its peer in the container. The lease of that pair ends with the
+ * process, but the port stays in use. Then the control server refuses the port, and the function takes the next pair.
+ */
 async function startInContainer(script: PeerScript, route: ScriptRoute): Promise<RemotePeer> {
-  const pair = route.pairs[leasePair(route.leases, route.pairs.length)];
-  if (pair === undefined) throw new Error("The lease is not a pair of the route.");
-  const peer = await observeWork("peer-start", { "server.port": pair.peer }, () => startRemotePeer(route.control, { ...script, listen: { host: "0.0.0.0", port: pair.peer } }));
-  const authority = `${route.proxyHost}:${String(pair.proxy)}`;
-  return { ...peer, url: `http://${authority}`, webSocketUrl: `ws://${authority}` };
+  for (;;) {
+    // After the last free pair, the lease throws. Thus the loop ends.
+    const pair = route.pairs[leasePair(route.leases, route.pairs.length)];
+    if (pair === undefined) throw new Error("The lease is not a pair of the route.");
+    const port = { "server.port": pair.peer };
+    try {
+      const peer = await observeWork("peer-start", port, () => startRemotePeer(route.control, { ...script, listen: { host: "0.0.0.0", port: pair.peer } }));
+      const authority = `${route.proxyHost}:${String(pair.proxy)}`;
+      return {
+        port: peer.port,
+        url: `http://${authority}`,
+        webSocketUrl: `ws://${authority}`,
+        records: () => observeWork("peer-records", port, () => peer.records()),
+        close: () => observeWork("peer-close", port, () => peer.close()),
+      };
+    } catch (error) {
+      if (!isPortInUse(error)) throw error;
+    }
+  }
 }
 
 /**

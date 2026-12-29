@@ -1,11 +1,12 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
 import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { startPeerControl } from "@mark1russell7/rigor-testkit/http-peer";
+import { startPeerControl, startRemotePeer } from "@mark1russell7/rigor-testkit/http-peer";
 import { captureChecks } from "./check-capture.ts";
+import { LEASES_FILE } from "./container/leases.ts";
 import { containerRouteOf, peerAddress, peerAddressOf, peerListen, scriptRouteOf, startPeer, startScriptPeer, wireRungOf, withBytesPeer } from "./peer-route.ts";
 
 /** This function gets the body of `url` on a new connection, with no pool of connections. */
@@ -190,6 +191,39 @@ describe("the route of a peer with a script", () => {
       expect(control.peers()).toBe(0);
       await expect(startScriptPeer({ routes: [] }, env)).rejects.toThrow(/no pair is free/);
     } finally {
+      await control.close();
+    }
+  });
+
+  it("takes the next pair when a peer of an ended process keeps the port, and gives each call to the control server a span", async () => {
+    const control = await startPeerControl();
+    // The peer of an earlier process that did not close it.
+    const left = await startRemotePeer(control.url, { routes: [] });
+    const free = await freePort();
+    const [first, last] = [Math.min(left.port, free), Math.max(left.port, free)];
+    const count = last - first;
+    const env = {
+      ...base,
+      RIG_PROXY_RECORDS: recordsFolder(),
+      RIG_SCRIPT_CONTROL: control.url,
+      RIG_SCRIPT_PROXY_PORTS: `1000-${String(1000 + count)}`,
+      RIG_SCRIPT_PEER_PORTS: `${String(first)}-${String(last)}`,
+    };
+    // The leases before the pair of the peer that stays, from a process that ended.
+    const place = left.port - first;
+    mkdirSync(join(env.RIG_PROXY_RECORDS, "scripts"));
+    writeFileSync(join(env.RIG_PROXY_RECORDS, "scripts", LEASES_FILE), Array.from({ length: place }, (_, at) => `{"lease":"old-${String(at)}","pid":999999999,"thread":0}\n`).join(""));
+    const capture = captureChecks();
+    try {
+      const peer = await startScriptPeer({ routes: [] }, env);
+      expect(peer.port).not.toBe(left.port);
+      await peer.records();
+      await peer.close();
+      const spans = (await capture.telemetry.spans()).map((span) => [span.name, span.attributes["server.port"], span.attributes["rig.check.outcome"]]);
+      expect(spans[0]).toEqual(["rig.check peer-start", left.port, "error"]);
+      expect(spans.slice(-3)).toEqual(["peer-start", "peer-records", "peer-close"].map((name) => [`rig.check ${name}`, peer.port, "ok"]));
+    } finally {
+      await capture.end();
       await control.close();
     }
   });
