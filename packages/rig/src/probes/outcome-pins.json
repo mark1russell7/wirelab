@@ -3106,14 +3106,6 @@
         "outcome": "error Error: undefined undefined: undefined"
       },
       {
-        "line": "graphql-http/query | HTTP 400 of application/graphql-response+json with one GraphQL error",
-        "outcome": "error HTTP 400: Server responded with 400: Bad Request"
-      },
-      {
-        "line": "graphql-http/query | HTTP 422 of application/graphql-response+json with one GraphQL error",
-        "outcome": "error HTTP 422: Server responded with 422: Unprocessable Entity"
-      },
-      {
         "line": "graphql-request/batch | HTTP 200 with a batch of 2 results, and one GraphQL error in the second",
         "outcome": "error failure: GraphQL Error (Code: 200): {\"response\":{\"0\":{\"data\":{\"a\":1}},\"1\":{\"data\":null,\"errors\":[{\"message\":\"real failure\"}]},\"status\":200,\"headers\":{},\"body\":\"[{\\\"data\\\":{\\\"a\\\":1}},{\\\"data\\\":null,\\\"errors\\\":["
       },

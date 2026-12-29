@@ -420,9 +420,9 @@ export function cases(): ReplyCase[] {
  * parse error does. Thus that case passes by chance. A stream with no end marker gives `Unknown`. These fails are the
  * candidates c2 and c3 of the W16 review of connect-web.
  *
- * The client of graphql-http does not read the GraphQL errors of a 4xx (F0209). A batch of graphql-request loses the
- * errors of its items (F0178). After an invalid handshake, pusher-js 8.6.0 does not connect again (F0070). It also does
- * not connect again after a code with no action (F0072).
+ * The client of graphql-http reads the GraphQL errors of a 4xx from release 1.23.3 (F0209), so it has no known fail. A
+ * batch of graphql-request loses the errors of its items (F0178). After an invalid handshake, pusher-js 8.6.0 does not
+ * connect again (F0070). It also does not connect again after a code with no action (F0072).
  *
  * protobuf-ts gives a success for a trailer with no status, and wrong codes for the other gRPC-web protocol faults,
  * except a JSON codec.
@@ -433,7 +433,6 @@ export function cases(): ReplyCase[] {
 export function isKnownFail(one: ReplyCase): boolean {
   return (
     one.dims["status"] === "stream with no end marker" ||
-    one.target === "graphql-http/query" ||
     one.target === "graphql-request/batch" ||
     one.target === "pusher-js/handshake" ||
     (one.target === "connect-web/connect-unary" &&

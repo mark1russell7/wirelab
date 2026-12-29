@@ -55,10 +55,10 @@ export interface ClientInfo {
 
 /** The clients of the suite, in the order of the catalog. */
 export const clients: readonly ClientInfo[] = [
-  { name: "graphql-http", version: "1.23.1", entry: "createClient, the reference client of the spec" },
+  { name: "graphql-http", version: "1.23.3", entry: "createClient, the reference client of the spec" },
   { name: "graphql-request", version: "7.4.0", entry: "GraphQLClient and rawRequest, with errorPolicy all" },
-  { name: "@urql/core", version: "6.0.3", entry: "Client with fetchExchange alone" },
-  { name: "@apollo/client", version: "4.3.8", entry: "ApolloClient with HttpLink, fetchPolicy no-cache and errorPolicy all" },
+  { name: "@urql/core", version: "6.0.4", entry: "Client with fetchExchange alone" },
+  { name: "@apollo/client", version: "4.3.12", entry: "ApolloClient with HttpLink, fetchPolicy no-cache and errorPolicy all" },
 ];
 
 /** The names of the clients of the suite, in order. */
@@ -119,8 +119,6 @@ const noParseOption = "the client has no option that stops the parse of the oper
  */
 export const verdicts: Readonly<Record<string, Readonly<Partial<Record<ClientName, Verdict>>>>> = {
   "accept-default": {
-    // client bug: F0208. The client sends `application/graphql-response+json, application/json`, with no weight 0.9.
-    "graphql-http": { kind: "fails", finding: "F0208" },
     // client bug: F0211. The client sends `application/graphql-response+json, application/json`, with no weight 0.9.
     "graphql-request": { kind: "fails", finding: "F0211" },
     // client bug: F0212. The client also sends `application/graphql+json`, `text/event-stream` and `multipart/mixed`, each with the weight 1.
@@ -140,13 +138,7 @@ export const verdicts: Readonly<Record<string, Readonly<Partial<Record<ClientNam
     "@urql/core": { kind: "skip", reason: noParseOption },
     "@apollo/client": { kind: "skip", reason: noParseOption },
   },
-  "errors-4xx": {
-    // client bug: F0209. Each reply that is not 2xx gives a NetworkError. The client does not read the GraphQL errors of the body.
-    "graphql-http": { kind: "fails", finding: "F0209" },
-  },
   "media-type-case": {
-    // client bug: F0210. The client compares the media type with a case-sensitive `includes`. A 200 reply gives the error "Unsupported response content-type".
-    "graphql-http": { kind: "fails", finding: "F0210" },
     // client bug: F0213. The client compares the media type with a case-sensitive `includes`. A 422 reply gives a ServerError with no GraphQL errors.
     "@apollo/client": { kind: "fails", finding: "F0213" },
   },
