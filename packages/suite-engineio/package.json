@@ -35,6 +35,6 @@
     "@mark1russell7/rigor-proxy": "^0.4.1",
     "@mark1russell7/rigor-testkit": "^0.1.19",
     "engine.io-client": "6.6.8",
-    "fast-check": "^4.11.0"
+    "fast-check": "^5.0.0"
   }
 }
