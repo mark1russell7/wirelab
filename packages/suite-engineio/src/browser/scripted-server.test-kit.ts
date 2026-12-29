@@ -2,10 +2,11 @@
 /**
  * The page side of the scripted servers. In the browser mode of a suite, this module takes the place of
  * `@mark1russell7/rigor-testkit/http`. The server runs in Node.js, and the page has a copy of its records. The copy
- * follows the server with a delay of some milliseconds.
+ * follows the server with a delay of some milliseconds. The function `until` of `../wait.ts` reads the copy again.
  */
 import type { ReceivedWebSocketFrame, ScriptedRequest, ScriptedServer, ScriptedServerOptions, WebSocketConnection } from "@mark1russell7/rigor-testkit/http";
 import { commands } from "vitest/browser";
+import { followedBy, type RecordsCopy } from "../wait.ts";
 import type { scriptedServerClose, scriptedServerRecords, scriptedServerStart } from "./commands.ts";
 import { pack, unpack } from "./wire.ts";
 
@@ -37,10 +38,7 @@ export function messagesOf(frames: readonly Pick<ReceivedWebSocketFrame, "fin" |
 }
 
 /** A scripted server with a copy of its records. */
-export interface PageServer extends ScriptedServer {
-  /** This method reads the records of the server at once. */
-  refresh(): Promise<void>;
-}
+export interface PageServer extends ScriptedServer, RecordsCopy {}
 
 /** This function starts a scripted server in Node.js, and gives the server with a copy of its records. */
 export async function startScriptedServer(options: ScriptedServerOptions): Promise<PageServer> {
@@ -64,6 +62,13 @@ export async function startScriptedServer(options: ScriptedServerOptions): Promi
     }
   };
   const following = follow();
+  const refresh = async (): Promise<void> => {
+    const text = await calls.scriptedServerRecords(started.id, "");
+    if (closed) return;
+    refreshes += 1;
+    take(text);
+  };
+  const forget = followedBy({ refresh });
   return {
     url: started.url,
     host: started.host,
@@ -75,15 +80,11 @@ export async function startScriptedServer(options: ScriptedServerOptions): Promi
     get webSockets() {
       return records.webSockets;
     },
-    refresh: async () => {
-      const text = await calls.scriptedServerRecords(started.id, "");
-      if (closed) return;
-      refreshes += 1;
-      take(text);
-    },
+    refresh,
     close: async () => {
       if (closed) return;
       closed = true;
+      forget();
       take(await calls.scriptedServerClose(started.id));
       await following;
     },
