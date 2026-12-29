@@ -42,12 +42,12 @@ const rules: readonly Broken<Messages>[] = [
  * The outcomes that are not `refused`, by the rule. The transport does not change them.
  *
  * client bug: no identifier yet. The decoder of socket.io-parser reads the type with `Number()`, which gives 0 for white
- * space: the packet becomes a CONNECT packet with no data. The check of a placeholder looks only at the limits of its
- * number, so the app gets `undefined` in the place of the bytes. The class is C022, and its probe is not proven.
+ * space: the packet becomes a CONNECT packet with no data. The class is C022, and its probe is not proven.
+ * Release 4.2.8 of socket.io-parser refuses a placeholder with a number that is not whole. Release 4.2.7 gave
+ * `undefined` to the app in the place of the bytes.
  */
 const known: Readonly<Record<string, BrokenOutcome>> = {
   "a packet with white space as its type": "ignored",
-  "a placeholder with a number that is not whole": "delivered",
 };
 
 const last = "the event after the broken packet";
