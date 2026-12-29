@@ -36,5 +36,8 @@
     "@mark1russell7/rigor-testkit": "^0.1.19",
     "engine.io-client": "6.6.8",
     "fast-check": "^4.11.0"
+  },
+  "pinReasons": {
+    "engine.io-client": "This version is under test: suite-engineio and the rig show its known faults, for example F0031 and F0238. It asks for ws ~8.21.0, which has GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. Version 6.6.9 takes the fixed ws. This reason ends when the pin moves to 6.6.9 or later."
   }
 }
