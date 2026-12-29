@@ -18,10 +18,12 @@ import {
 } from "@mark1russell7/rigor-testkit/http";
 import { Fetch, NodeWebSocket, NodeXHR, Socket, type SocketOptions, type TransportCtor } from "engine.io-client";
 import type { SessionEvent, EventKind } from "./child-client.ts";
-import { environmentOf, refreshed } from "./env.ts";
+import { environmentOf } from "./env.ts";
+import { pause, until } from "./wait.ts";
 import { decodePacket, decodePayload, encodePacket, encodePayload, openPacket, type Handshake, type Packet } from "./codec.ts";
 
 export { runChild } from "./run-child.ts";
+export { pause, until } from "./wait.ts";
 export type { ChildReport, ChildTimes, EventKind, SessionEvent, UncaughtError } from "./child-client.ts";
 
 /**
@@ -312,8 +314,6 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
       const seen = await until(() => events.some((event) => event.kind === "open"), limitMs);
       const event = events.find((item) => item.kind === "open");
       if (!seen || event === undefined) throw new Error(`The client did not open in ${limitMs} ms. Events: ${JSON.stringify(events)}`);
-      // The server has each request before this event.
-      await refreshed(server);
       return event.at;
     },
     closed: () => events.find((event) => event.kind === "close"),
@@ -331,16 +331,6 @@ async function openSession(script: SessionScript, options: SocketOptions): Promi
   };
 }
 
-/** This function waits until `check` gives true, or until the limit. It gives true when `check` gave true. */
-export async function until(check: () => boolean, limitMs: number): Promise<boolean> {
-  const end = performance.now() + limitMs;
-  while (!check()) {
-    if (performance.now() >= end) return false;
-    await pause(10);
-  }
-  return true;
-}
-
 /** This function gives the largest value of `measure` in samples 10 ms apart, for the given time. */
 export async function largest(measure: () => number, durationMs: number): Promise<number> {
   const end = performance.now() + durationMs;
@@ -350,11 +340,6 @@ export async function largest(measure: () => number, durationMs: number): Promis
     most = Math.max(most, measure());
   }
   return most;
-}
-
-/** This function waits for the given time. */
-export function pause(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** This function gives the number of requests that the server has not answered whole. */

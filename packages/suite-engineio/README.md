@@ -22,6 +22,7 @@ The suite tests the client. The server is a list of replies and WebSocket steps 
 | `src/harness.ts` | The helpers of the tests: the scripted session, the client and the records of the requests and the events. |
 | `src/stress.ts` | The fault plans, the fault proxy and the load driver. The entry `./stress` gives them to the other suites. |
 | `src/env.ts` | The variables of the test run, in Node.js and in a page. |
+| `src/wait.ts` | The waits of the tests. The entry `./wait` gives them to the other suites. |
 | `src/browser/` | The browser mode of the suites: the settings of Vitest, and the page side of the scripted server. The entry `./browser` gives it to the other suites. |
 | `src/child.ts` | The client of one check in a separate process. It writes one line of JSON with its events and its uncaught errors. |
 | `src/index.ts` | The rules and the checks as data. The entry also gives the codec and the scripted Engine.IO server `startEngineServer` to the suites of protocols on Engine.IO. |
@@ -57,6 +58,7 @@ SUITE_BROWSER=chromium SUITE_ENGINEIO=1 pnpm --filter @wirelab/suite-engineio te
 - `SUITE_BROWSER` is `chromium` or `firefox`. With no value, the suite runs in Node.js.
 - In a page, the client uses the transports of the browser. They are its `XMLHttpRequest`, `fetch` and `WebSocket`.
 - The scripted server stays in Node.js. The page has a copy of its records, which follows the server with a delay of some milliseconds.
+- Wait for each state with `until`. When its check gives true, it reads the records of the server again. Thus the copy has each request before that state.
 - The client of `src/child.ts` runs in a frame of its own, not in a process of its own.
 - `SUITE_BROWSER_CHANNEL` names an installed browser of Chromium, for example `msedge`. Then Playwright downloads no browser.
 
