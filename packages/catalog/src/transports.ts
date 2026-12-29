@@ -45,10 +45,13 @@ export interface DependencyEdge {
   readonly name: string;
 }
 
-/** One dependency that the scan could not get, and the error of the request. */
+/**
+ * One dependency that the scan could not get, and the error of the request. The name is `null` when the scan could not
+ * read the manifest of `from`.
+ */
 export interface DependencyFailure {
   readonly from: ScannedPackage;
-  readonly name: string;
+  readonly name: string | null;
   readonly error: unknown;
 }
 
@@ -156,7 +159,7 @@ export async function readDependencies(roots: readonly ScannedPackage[], reader:
     try {
       manifest = await reader.manifest(from);
     } catch (error) {
-      failures.push({ from, name: from.package, error });
+      failures.push({ from, name: null, error });
       continue;
     }
     const found = registryDependencies(manifest);
@@ -174,34 +177,25 @@ export async function readDependencies(roots: readonly ScannedPackage[], reader:
   return { packages, edges, failures, outside };
 }
 
-/** This function groups items by a key, in their order. */
-function groupsOf<T>(items: readonly T[], key: (item: T) => string): Map<string, T[]> {
-  const groups = new Map<string, T[]>();
-  for (const item of items) {
-    const group = groups.get(key(item));
-    if (group === undefined) groups.set(key(item), [item]);
-    else group.push(item);
-  }
-  return groups;
-}
-
 /** This function gives the folders that each root reaches in the graph. The root is one of them. */
 function reachOf(graph: DependencyGraph, roots: readonly ScannedPackage[]): Map<ScannedPackage, readonly string[]> {
-  const next = groupsOf(graph.edges, (edge) => edge.from);
+  const next = Map.groupBy(graph.edges, (edge) => edge.from);
   return new Map(roots.map((root) => [root, postorder(root.repo, (repo) => (next.get(repo) ?? []).map((edge) => edge.to))]));
 }
 
 /**
  * This function gives the names of the dependencies that the scan did not read, for each package of `roots`. The names are
  * the names of the manifests. `unread` has the folders that codeatlas could not read. A package with no gap is not in the
- * result.
+ * result. When the scan could not read the manifest of the package itself, its own name is a gap.
  */
 export function dependencyGaps(graph: DependencyGraph, roots: readonly ScannedPackage[], unread: ReadonlySet<string>): Map<string, ReadonlySet<string>> {
-  const failed = groupsOf(graph.failures, (one) => one.from.repo);
-  const bad = groupsOf(graph.edges.filter((edge) => unread.has(edge.to)), (edge) => edge.from);
+  const failed = Map.groupBy(graph.failures, (one) => one.from.repo);
+  const noManifest = new Set(graph.failures.filter((one) => one.name === null).map((one) => one.from.repo));
+  const bad = Map.groupBy(graph.edges.filter((edge) => unread.has(edge.to) || noManifest.has(edge.to)), (edge) => edge.from);
   const gaps = new Map<string, ReadonlySet<string>>();
   for (const [root, reached] of reachOf(graph, roots)) {
-    const names = new Set(reached.flatMap((repo) => [...(failed.get(repo) ?? []), ...(bad.get(repo) ?? [])].map((one) => one.name)));
+    const names = new Set(reached.flatMap((repo) => [...(failed.get(repo) ?? []), ...(bad.get(repo) ?? [])].flatMap(({ name }) => name ?? [])));
+    if (noManifest.has(root.repo)) names.add(root.package);
     if (names.size > 0) gaps.set(root.package, names);
   }
   return gaps;
@@ -229,7 +223,7 @@ export function dependencyTransports(
   const idOf = (one: { readonly package: string; readonly version: string }): string => `${one.package}@${one.version}`;
   const found = new Map<string, Set<string>>();
   for (const use of transportUses(records, [...graph.packages.values()], globals, source)) found.set(idOf(use), (found.get(idOf(use)) ?? new Set<string>()).add(use.transport));
-  const next = groupsOf(graph.edges, (edge) => edge.from);
+  const next = Map.groupBy(graph.edges, (edge) => edge.from);
   const rows: DependencyTransport[] = [];
   for (const [root, reached] of reachOf(graph, roots)) {
     const edges = reached.flatMap((repo) => next.get(repo) ?? []);
@@ -317,7 +311,7 @@ export function addTransportScan(tables: TransportTables, source: Source, scan: 
   const strayDependency = scan.dependencyRows.find((row) => !scanned.has(row.package) || row.source !== source.id);
   if (strayDependency !== undefined) throw new Error(`The row of ${strayDependency.package} ${strayDependency.dependency} is not a row of the scan ${source.id}.`);
   const written = new Set(scan.dependencyRows.map(dependencyKey));
-  const inGap = (row: DependencyTransport): boolean => row.path.split(PATH_STEP).some((name) => scan.gaps.get(row.package)?.has(name) === true);
+  const inGap = (row: DependencyTransport): boolean => [row.package, ...row.path.split(PATH_STEP)].some((name) => scan.gaps.get(row.package)?.has(name) === true);
   return {
     sources: [...tables.sources, source],
     packageTransports: [...tables.packageTransports.filter((row) => !scanned.has(row.package)), ...scan.rows],

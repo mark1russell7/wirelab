@@ -119,7 +119,7 @@ describe("readDependencies", () => {
 
   it("records a dependency that it cannot get or read, and a dependency outside the registry, and reads the others", async () => {
     const { graph } = await graphOf({ "a@1": { gone: "1", git: "github:x/y", broken: "1", b: "1" }, "b@1": {} }, ["a@1"]);
-    expect(graph.failures.map((one) => `${one.from.repo} ${one.name} ${(one.error as Error).message}`)).toEqual(["a@1 gone 404", "broken@1 broken no manifest"]);
+    expect(graph.failures.map((one) => `${one.from.repo} ${one.name} ${(one.error as Error).message}`)).toEqual(["a@1 gone 404", "broken@1 null no manifest"]);
     expect(graph.outside.map((one) => `${one.from.repo} ${one.name}`)).toEqual(["a@1 git"]);
     expect([...graph.packages.keys()]).toEqual(["a@1", "broken@1", "b@1"]);
   });
@@ -166,6 +166,11 @@ describe("dependencyGaps", () => {
     const { graph, roots } = await graphOf(registry, ["a@1", "c@1", "d@1"]);
     expect(dependencyGaps(graph, roots, new Set(["bad@1"]))).toEqual(new Map([["a", new Set(["gone", "bad"])], ["c", new Set(["gone", "bad"])]]));
   });
+
+  it("gives the name in the path for a manifest that the scan could not read, and the package itself for its own manifest", async () => {
+    const { graph, roots } = await graphOf({ "a@1": { old: "npm:broken@2" } }, ["a@1", "b@1"]);
+    expect(dependencyGaps(graph, roots, new Set())).toEqual(new Map([["a", new Set(["old"])], ["b", new Set(["b"])]]));
+  });
 });
 
 describe("missingProofs", () => {
@@ -201,6 +206,11 @@ describe("addTransportScan", () => {
     const tables = addTransportScan(old, NEW, { packages: ["a"], rows: [], dependencyRows: [through("a", "new", "w > z")], gaps });
     // The new row of z has the same key as the old row, so the old row goes
     expect(tables.dependencyTransports).toEqual([through("a", "old", "gone > y"), through("b", "old", "x"), through("a", "new", "w > z")]);
+  });
+
+  it("keeps all old dependency rows of a package whose own manifest the scan could not read", () => {
+    const old = { sources: [OLD], packageTransports: [], dependencyTransports: [through("a", "old", "x > y")] };
+    expect(addTransportScan(old, NEW, { packages: ["a"], rows: [], dependencyRows: [], gaps: new Map([["a", new Set(["a"])]]) }).dependencyTransports).toEqual([through("a", "old", "x > y")]);
   });
 
   it("throws for a dependency row of a package that the scan did not read", () => {

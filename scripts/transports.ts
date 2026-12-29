@@ -28,6 +28,7 @@ import { createReadStream } from "node:fs";
 import { appendFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { join, resolve } from "node:path";
+import { isRecord } from "@mark1russell7/optional/read";
 import { errorMessage } from "@mark1russell7/text";
 import {
   TABLE_FILES,
@@ -47,6 +48,8 @@ import {
   type ScannedPackage,
   type Source,
 } from "../packages/catalog/src/index.ts";
+import { observeWork } from "../packages/rig/src/check-telemetry.ts";
+import { startTelemetry } from "../packages/rig/src/telemetry.ts";
 
 const DATA = join(import.meta.dirname, "..", "packages", "catalog", "src", "data");
 /** The author of the one commit of each package repository. It names no person. */
@@ -65,9 +68,15 @@ const names = only === undefined ? all : [...new Set([...all.slice(0, Number(onl
 const log = (text: string): void => console.log(`${new Date().toISOString()} ${text}`);
 const run = (command: string, args: readonly string[], cwd: string): string => execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
 
+/** The spans, the durations and the error records of the scan. They leave the process only with an OTLP endpoint. */
+const telemetry = await startTelemetry({ ...process.env, OTEL_SERVICE_NAME: process.env["OTEL_SERVICE_NAME"] ?? "wirelab-transports" });
+
 const root = resolve(work);
 const tarballs = join(root, "tarballs");
 await mkdir(tarballs, { recursive: true });
+
+/** The largest number of failures in the summary of the job. The source of the scan has the count of all failures. */
+const FAILURE_LINES = 200;
 
 /** The number of packages in one start of codeatlas. */
 const PART_SIZE = 40;
@@ -81,14 +90,14 @@ const unpacked = new Map<string, ScannedPackage>();
 /** The count of the package repositories. It gives each new repository its name. */
 let repositories = 0;
 
-/**
- * This function gets one package of the registry and makes its files a git repository. It gets the same request only one
- * time, and it makes one repository for each version.
- */
+/** This function gives the package of a request. It gets the same request only one time. */
 async function unpack(name: string, range: string): Promise<ScannedPackage> {
   const request = `${name}@${range}`;
-  const known = unpacked.get(request);
-  if (known !== undefined) return known;
+  return unpacked.get(request) ?? (await observeWork("transports-unpack", { "transports.request": request }, () => getPackage(request)));
+}
+
+/** This function gets one package of the registry and makes its files a git repository. It makes one repository for each version. */
+async function getPackage(request: string): Promise<ScannedPackage> {
   const packed = JSON.parse(run("npm", ["pack", request, "--ignore-scripts", "--json", "--pack-destination", tarballs], root)) as readonly {
     readonly filename: string;
     readonly name: string;
@@ -125,12 +134,24 @@ for (const name of names) {
 /** The number of the packages of the catalog that the script unpacked. The other packages of the graph are dependencies. */
 const packageCount = scanned.length;
 
+/**
+ * The time in minutes for the read of the dependencies. The job has 120 minutes, and the script writes the tables only at
+ * its end. The CI run of 2026-12-23 used 14 minutes for 944 packages, with the read of their facts. Thus 45 minutes of
+ * requests leave time for the facts of these packages. The read of the direct dependencies comes first. After this
+ * time, each new package is a gap, and the script still writes the tables.
+ */
+const DEPENDENCY_MINUTES = 45;
+const lastRequest = Date.now() + DEPENDENCY_MINUTES * 60_000;
+
 /** The dependencies of the packages, and the dependencies of each dependency. */
-const graph = await readDependencies(scanned, {
+const graph = await observeWork("transports-dependencies", { "transports.packages": packageCount }, () => readDependencies(scanned, {
   manifest: async (one) => JSON.parse(await readFile(join(root, "packages", one.repo, "package.json"), "utf8")) as unknown,
-  unpack: ({ name, range }) => unpack(name, range),
-});
-for (const { from, name, error } of graph.failures) failures.push(`${from.package}@${from.version}, the dependency ${name}: ${errorMessage(error).split("\n")[0] ?? ""}`);
+  unpack: ({ name, range }) => {
+    if (Date.now() > lastRequest && !unpacked.has(`${name}@${range}`)) throw new Error(`The ${String(DEPENDENCY_MINUTES)} minutes for the dependencies are over.`);
+    return unpack(name, range);
+  },
+}));
+for (const { from, name, error } of graph.failures) failures.push(`${from.package}@${from.version}, ${name === null ? "the manifest" : `the dependency ${name}`}: ${errorMessage(error).split("\n")[0] ?? ""}`);
 const outside = graph.outside.map(({ from, name }) => `${from.package}@${from.version}: ${name}`);
 log(`the graph has ${String(graph.packages.size)} packages and ${String(graph.edges.length)} dependencies`);
 
@@ -150,9 +171,13 @@ async function readFacts(part: readonly ScannedPackage[]): Promise<void> {
   const found: unknown[] = [];
   for await (const line of createInterface({ input: createReadStream(factsFile, "utf8"), crlfDelay: Infinity })) {
     if (line.trim() === "") continue;
-    const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: readonly { readonly name: string }[] } } };
+    const record = JSON.parse(line) as { kind?: unknown; key?: unknown; facts?: { ok?: unknown; facts?: { globals?: unknown } } };
     if (record.kind === "file") found.push(record);
-    else if (record.kind === "blob") found.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: record.facts?.facts?.globals?.filter((one) => transportNames.has(one.name)) } } });
+    else if (record.kind === "blob") {
+      const globals = record.facts?.facts?.globals;
+      const kept = Array.isArray(globals) ? globals.filter((one) => isRecord(one) && transportNames.has(String(one["name"]))) : globals;
+      found.push({ kind: "blob", key: record.key, facts: { ok: record.facts?.ok, facts: { globals: kept } } });
+    }
   }
   for (const record of found) records.push(record);
   await rm(factsFile);
@@ -160,7 +185,7 @@ async function readFacts(part: readonly ScannedPackage[]): Promise<void> {
 
 /** The repositories: one for each package and each dependency. Two requests can give one repository. */
 const repositoriesToRead = [...new Map([...unpacked.values()].map((one) => [one.repo, one])).values()];
-const unread = await readInParts(repositoriesToRead, PART_SIZE, readFacts);
+const unread = await readInParts(repositoriesToRead, PART_SIZE, (part) => observeWork("transports-facts", { "transports.packages": part.length }, () => readFacts(part)));
 log(`codeatlas read ${String(repositoriesToRead.length - unread.length)} of ${String(repositoriesToRead.length)} package folders in ${String(starts)} starts`);
 for (const { item, error } of unread) failures.push(`${item.package}@${item.version}: codeatlas ended with ${commandFailure(error)}`);
 /** A package with no facts keeps its old rows. A dependency with no facts is a gap of each package that reaches it. */
@@ -171,6 +196,7 @@ const gaps = dependencyGaps(graph, scanned, noFacts);
 if (scanned.length === 0) {
   console.error("The scan read no package, so the script writes no file.");
   for (const failure of failures.slice(0, 20)) console.error(failure);
+  await telemetry.shutdown();
   process.exit(1);
 }
 
@@ -218,7 +244,8 @@ if (gaps.size > 0) {
 }
 const unproven = missingProofs(TRANSPORT_PROOFS, rows, dependencyRows).map((one) => `${one.package}: ${one.transport}${one.dependency === undefined ? "" : ` through ${one.dependency}`}`);
 if (unproven.length > 0) lines.push("### Transports that the scan must find, and did not find", "", ...unproven.map((one) => `- ${one}`), "");
-if (failures.length > 0) lines.push("### Failures", "", ...failures.map((one) => `- ${one}`), "");
+if (failures.length > 0) lines.push("### Failures", "", ...failures.slice(0, FAILURE_LINES).map((one) => `- ${one}`), "");
+if (failures.length > FAILURE_LINES) lines.push(`${String(failures.length - FAILURE_LINES)} more failures are not in this list.`, "");
 const summary = `${lines.join("\n")}\n`;
 if (summaryFile === undefined) console.log(summary);
 else await appendFile(summaryFile, summary);
@@ -231,3 +258,4 @@ if (only !== undefined && unproven.length > 0) {
   console.error(`The trial did not find these transports: ${unproven.join(", ")}`);
   process.exitCode = 1;
 }
+await telemetry.shutdown();
