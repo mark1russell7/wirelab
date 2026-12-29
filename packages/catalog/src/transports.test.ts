@@ -4,6 +4,7 @@ import {
   catalogProblems,
   commandFailure,
   dependencyTransports,
+  missingProofs,
   rawTables,
   readInParts,
   registryDependencies,
@@ -104,6 +105,19 @@ describe("dependencyTransports", () => {
       { package: "b", version: "1", dependency: "@anycable/core", unpacked: older },
     ];
     expect(new Set(dependencyTransports(RECORDS, scanned, GLOBALS, "scan").map((one) => one.package))).toEqual(new Set(["a"]));
+  });
+});
+
+describe("missingProofs", () => {
+  const own: PackageTransport = { package: "a", version: "1", transport: "fetch", global: "fetch", use: "call", file: "a.js", line: 1, count: 1, source: "scan" };
+  const other: DependencyTransport = { package: "b", version: "1", dependency: "a", dependencyVersion: "1", transport: "fetch", source: "scan" };
+
+  it("gives the proofs with no row, and does not take a row of a dependency for a row of the package", () => {
+    const direct = { package: "a", transport: "fetch" };
+    const through = { package: "b", transport: "fetch", dependency: "a" };
+    expect(missingProofs([direct, through], [own], [other])).toEqual([]);
+    expect(missingProofs([direct, through], [], [])).toEqual([direct, through]);
+    expect(missingProofs([{ package: "b", transport: "fetch" }, { ...direct, transport: "xhr" }], [own], [other])).toEqual([{ package: "b", transport: "fetch" }, { package: "a", transport: "xhr" }]);
   });
 });
 

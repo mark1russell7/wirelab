@@ -37,6 +37,7 @@ Each table is one JSON file in `src/data`. A row names a row of another table by
 - The workflow `transports.yml` scans the published files of each package with codeatlas. A new scan replaces the rows of each scanned package.
 - The same workflow scans each package that a manifest names in `dependencies`. It does not scan the dependencies of a dependency.
 - A failure of one dependency keeps the older dependency rows of the package.
+- `TRANSPORT_PROOFS` names transports that a scan must find. A trial of a pull request fails when one is not in its rows.
 - The transports `iframe`, `jsonp` and `rtc-media` have no global name, so the scan does not find them.
 - An observed row names its source. A new read adds a source and new rows, and the old rows stay. Thus the tables keep the history.
 

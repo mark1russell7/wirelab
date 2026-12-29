@@ -7,6 +7,9 @@
  * The script also gets each package that a manifest names in `dependencies`, in the newest version of its range. It gets
  * no dependency of a dependency.
  *
+ * With `--only`, the script scans the first packages of the catalog and the packages of `TRANSPORT_PROOFS`. The exit code
+ * is 1 when a proof is not in the rows. A scan of all packages writes such a proof in the summary only.
+ *
  * One file can end the process of codeatlas. Thus the script reads the packages in parts, and it divides a part that
  * fails. A package that fails alone is a failure of the summary, and its old rows stay in the tables.
  *
@@ -28,10 +31,12 @@ import { join, resolve } from "node:path";
 import { errorMessage } from "@mark1russell7/text";
 import {
   TABLE_FILES,
+  TRANSPORT_PROOFS,
   addTransportScan,
   catalog,
   commandFailure,
   dependencyTransports,
+  missingProofs,
   parseCatalog,
   rawTables,
   readInParts,
@@ -54,7 +59,8 @@ const only = option("only");
 const summaryFile = option("summary");
 if (atlas === undefined || work === undefined) throw new Error("The script needs --atlas=<codeatlas folder> and --work=<empty folder>.");
 if (only !== undefined && !/^[1-9][0-9]*$/.test(only)) throw new Error(`--only=${only} is not a count of 1 or more.`);
-const names = catalog.packages.map((one) => one.name).slice(0, only === undefined ? undefined : Number(only));
+const all = catalog.packages.map((one) => one.name);
+const names = only === undefined ? all : [...new Set([...all.slice(0, Number(only)), ...TRANSPORT_PROOFS.map((one) => one.package)])];
 
 const log = (text: string): void => console.log(`${new Date().toISOString()} ${text}`);
 const run = (command: string, args: readonly string[], cwd: string): string => execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
@@ -215,6 +221,8 @@ if (without.length > 0) {
   lines.push(...without.map((one) => `| \`${one}\` | ${[...(through.get(one) ?? [])].join(", ") || "none"} |`), "");
 }
 if (outside.length > 0) lines.push("### Dependencies that are not in the registry", "", ...outside.map((one) => `- ${one}`), "");
+const unproven = missingProofs(TRANSPORT_PROOFS, rows, dependencyRows).map((one) => `${one.package}: ${one.transport}${one.dependency === undefined ? "" : ` through ${one.dependency}`}`);
+if (unproven.length > 0) lines.push("### Transports that the scan must find, and did not find", "", ...unproven.map((one) => `- ${one}`), "");
 if (failures.length > 0) lines.push("### Failures", "", ...failures.map((one) => `- ${one}`), "");
 const summary = `${lines.join("\n")}\n`;
 if (summaryFile === undefined) console.log(summary);
@@ -224,3 +232,7 @@ await writeFile(join(DATA, TABLE_FILES.sources), tableText("sources", tables.sou
 await writeFile(join(DATA, TABLE_FILES.packageTransports), tableText("packageTransports", tables.packageTransports));
 await writeFile(join(DATA, TABLE_FILES.dependencyTransports), tableText("dependencyTransports", tables.dependencyTransports));
 log(`wrote ${String(rows.length)} rows of packages and ${String(dependencyRows.length)} rows of dependencies of the source ${source.id} (${String((await readdir(join(root, "packages"))).length)} package folders)`);
+if (only !== undefined && unproven.length > 0) {
+  console.error(`The trial did not find these transports: ${unproven.join(", ")}`);
+  process.exitCode = 1;
+}

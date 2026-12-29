@@ -213,3 +213,31 @@ export function addTransportScan(tables: TransportTables, source: Source, scan: 
     dependencyTransports: [...tables.dependencyTransports.filter((row) => !dependents.has(row.package)), ...scan.dependencyRows],
   };
 }
+
+/** One transport that a scan must find. With `dependency`, the package gets it through that dependency. */
+export interface TransportProof {
+  readonly package: string;
+  readonly transport: string;
+  readonly dependency?: string;
+}
+
+/**
+ * The transports that prove a scan. `phoenix` and `event-source-polyfill` reach the browser only through an alias of the
+ * global object. `@anycable/web` opens its socket only through a dependency. The trial of a pull request scans these
+ * packages too, and it fails when one of the transports is not in its rows.
+ */
+export const TRANSPORT_PROOFS: readonly TransportProof[] = [
+  { package: "phoenix", transport: "websocket" },
+  { package: "phoenix", transport: "xhr" },
+  { package: "event-source-polyfill", transport: "xhr" },
+  { package: "@anycable/web", transport: "websocket", dependency: "@anycable/core" },
+];
+
+/** This function gives the proofs that have no row in a scan. */
+export function missingProofs(proofs: readonly TransportProof[], rows: readonly PackageTransport[], dependencyRows: readonly DependencyTransport[]): TransportProof[] {
+  return proofs.filter((proof) =>
+    proof.dependency === undefined
+      ? !rows.some((row) => row.package === proof.package && row.transport === proof.transport)
+      : !dependencyRows.some((row) => row.package === proof.package && row.dependency === proof.dependency && row.transport === proof.transport),
+  );
+}
