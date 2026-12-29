@@ -4,7 +4,9 @@ import { type AddressInfo, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { containerRouteOf, peerAddress, peerAddressOf, peerListen, startPeer } from "./peer-route.ts";
+import { startPeerControl } from "@mark1russell7/rigor-testkit/http-peer";
+import { captureChecks } from "./check-capture.ts";
+import { containerRouteOf, peerAddress, peerAddressOf, peerListen, scriptRouteOf, startPeer, startScriptPeer, wireRungOf, withBytesPeer } from "./peer-route.ts";
 
 /** This function gets the body of `url` on a new connection, with no pool of connections. */
 function bodyOf(url: string): Promise<string> {
@@ -145,5 +147,83 @@ describe("the route of the scripted peer", () => {
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
+  });
+});
+
+describe("the route of a peer with a script", () => {
+  const base = { RIG_PROXY_PORTS: "9200-9200", RIG_PEER_PORTS: "9600-9600", RIG_PROXY_HOST: "proxy.test" };
+
+  it("is undefined with no control server, and reads its own pairs and its own leases", () => {
+    expect(scriptRouteOf({ ...base, RIG_PROXY_RECORDS: "/tmp/records" })).toBeUndefined();
+    expect(scriptRouteOf({ RIG_SCRIPT_CONTROL: "" })).toBeUndefined();
+    expect(scriptRouteOf({ ...base, RIG_PROXY_RECORDS: "/tmp/records", RIG_SCRIPT_CONTROL: "http://c", RIG_SCRIPT_PROXY_PORTS: "10200-10200", RIG_SCRIPT_PEER_PORTS: "10600-10600" })).toEqual({
+      control: "http://c",
+      proxyHost: "proxy.test",
+      pairs: [{ proxy: 10_200, peer: 10_600 }],
+      leases: join("/tmp/records", "scripts"),
+    });
+  });
+
+  it("refuses a control server with no proxy or with no pairs", () => {
+    expect(() => scriptRouteOf({ RIG_SCRIPT_CONTROL: "http://c" })).toThrow(/RIG_PROXY_PORTS needs a value too/);
+    expect(() => scriptRouteOf({ ...base, RIG_PROXY_RECORDS: "r", RIG_SCRIPT_CONTROL: "http://c" })).toThrow(/RIG_SCRIPT_PROXY_PORTS/);
+  });
+
+  it("starts the peer at the control server, on the port of its pair, and reads its records from there", async () => {
+    const control = await startPeerControl();
+    const peerPort = await freePort();
+    const env = {
+      ...base,
+      RIG_PROXY_RECORDS: recordsFolder(),
+      RIG_SCRIPT_CONTROL: control.url,
+      RIG_SCRIPT_PROXY_PORTS: "10200-10200",
+      RIG_SCRIPT_PEER_PORTS: `${String(peerPort)}-${String(peerPort)}`,
+    };
+    try {
+      const peer = await startScriptPeer({ routes: [{ path: "/", replies: [{ body: new Uint8Array([111, 107]) }] }] }, env);
+      expect(control.peers()).toBe(1);
+      expect([peer.port, peer.url, peer.webSocketUrl]).toEqual([peerPort, "http://proxy.test:10200", "ws://proxy.test:10200"]);
+      expect(await bodyOf(`http://127.0.0.1:${String(peerPort)}/`)).toBe("ok");
+      expect((await peer.records()).requests.map((one) => one.target)).toEqual(["/"]);
+      // The records of the end stay after the end of the peer.
+      expect((await peer.close()).requests).toHaveLength(1);
+      expect(control.peers()).toBe(0);
+      await expect(startScriptPeer({ routes: [] }, env)).rejects.toThrow(/no pair is free/);
+    } finally {
+      await control.close();
+    }
+  });
+
+  it("starts the peer in the test process with no control server, with the same records", async () => {
+    const seen = await withBytesPeer(new Uint8Array([1, 2]), async (url) => [...new Uint8Array(await (await fetch(url)).arrayBuffer())], {});
+    expect(seen).toEqual([1, 2]);
+    const peer = await startScriptPeer({ routes: [{ path: "/", replies: [{ body: "ok" }] }] }, {});
+    expect(await bodyOf(`${peer.url}/`)).toBe("ok");
+    expect((await peer.close()).requests.map((one) => one.target)).toEqual(["/"]);
+  });
+
+  it("gives the start of a peer a span, a duration and, on a fault, an error record", async () => {
+    const control = await startPeerControl();
+    await control.close();
+    const env = { ...base, RIG_PROXY_RECORDS: recordsFolder(), RIG_SCRIPT_CONTROL: control.url, RIG_SCRIPT_PROXY_PORTS: "10200-10200", RIG_SCRIPT_PEER_PORTS: "10600-10600" };
+    const capture = captureChecks();
+    try {
+      await expect(startScriptPeer({ routes: [] }, env)).rejects.toThrow();
+      const [span] = await capture.telemetry.spans();
+      expect(span?.name).toBe("rig.check peer-start");
+      expect(span?.attributes).toMatchObject({ "rig.check.name": "peer-start", "rig.check.outcome": "error", "server.port": 10_600 });
+      expect(await capture.telemetry.metricPoints()).toMatchObject([{ name: "rig.check.duration", attributes: { "rig.check.name": "peer-start", "rig.check.outcome": "error" } }]);
+      const logs = await capture.telemetry.logRecords();
+      expect(logs).toHaveLength(1);
+      expect(logs[0]?.spanContext?.traceId).toBe(span?.spanContext().traceId);
+    } finally {
+      await capture.end();
+    }
+  });
+});
+
+describe("the rung of the fault proxy", () => {
+  it("is kind only with the value kind of RIG_RUNG", () => {
+    expect([wireRungOf({}), wireRungOf({ RIG_RUNG: "kind" }), wireRungOf({ RIG_RUNG: "container" })]).toEqual(["container", "kind", "container"]);
   });
 });

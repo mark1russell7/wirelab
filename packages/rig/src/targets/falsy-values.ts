@@ -14,7 +14,7 @@ import { Manager } from "socket.io-client";
 import { WebSocket as WsSocket } from "ws";
 import { errorMessage } from "@mark1russell7/text";
 import { outcomeOf } from "../outcome.ts";
-import { startPeer } from "../peer-route.ts";
+import { startScriptPeer } from "../peer-route.ts";
 import { closeScriptedPeer, countPeerConnections, openWsPeer } from "./escape-peer.ts";
 import { ESTABLISHED, pusherOptions } from "./escape-pusher-js.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
@@ -147,7 +147,7 @@ async function selectValues(status: number, value: Exclude<FalsyValue, "undefine
     const reply = (): Promise<Response> => Promise.resolve(new Response(BODIES[value], { status, headers: { "Content-Type": "application/json" } }));
     return selectFrom("http://peer.invalid/rest/v1", reply);
   }
-  const peer = await startPeer({ routes: [{ method: "GET", path: TABLE_PATH, replies: [{ status, fields: { "content-type": "application/json" }, body: BODIES[value] }] }] });
+  const peer = await startScriptPeer({ routes: [{ method: "GET", path: TABLE_PATH, replies: [{ status, fields: { "content-type": "application/json" }, body: BODIES[value] }] }] });
   try {
     return await selectFrom(`${peer.url}/rest/v1`);
   } finally {

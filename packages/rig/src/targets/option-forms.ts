@@ -6,13 +6,13 @@
  * `via` `wire`, each case starts a peer on the route of `src/peer-route.ts`, and the client sends its requests to it.
  * Thus at the rung `container`, the requests go through the fault proxy.
  */
-import type { ScriptedServer } from "@mark1russell7/rigor-testkit/http";
+import type { RemotePeer } from "@mark1russell7/rigor-testkit/http-peer";
 import { AwsClient } from "aws4fetch";
 import { GraphQLClient, type RequestMiddleware, type ResponseMiddleware } from "graphql-request";
 import PartySocket from "partysocket";
 import { WebSocket } from "ws";
 import { outcomeOf } from "../outcome.ts";
-import { startPeer } from "../peer-route.ts";
+import { startScriptPeer } from "../peer-route.ts";
 import { closeScriptedPeer, countPeerConnections, openWsPeer } from "./escape-peer.ts";
 import type { ValueCase, ValueTarget } from "./target.ts";
 
@@ -68,7 +68,7 @@ interface GraphqlEndpoint {
   readonly url: string;
   /** The fetch in memory, or undefined for the global `fetch`. */
   readonly fetch: ((url: string | URL | Request, init?: RequestInit) => Promise<Response>) | undefined;
-  methods(): readonly string[];
+  methods(): Promise<readonly string[]>;
   close(): Promise<void>;
 }
 
@@ -79,11 +79,11 @@ interface GraphqlEndpoint {
 async function graphqlEndpoint(via: OptionVia, batch: boolean): Promise<GraphqlEndpoint> {
   if (via === "memory") {
     const seen: string[] = [];
-    return { url: GRAPHQL_URL, fetch: memoryFetch(seen), methods: () => seen, close: () => Promise.resolve() };
+    return { url: GRAPHQL_URL, fetch: memoryFetch(seen), methods: () => Promise.resolve(seen), close: () => Promise.resolve() };
   }
   const reply = { status: 200, fields: { "content-type": "application/json" }, body: JSON.stringify(batch ? [RESULT] : RESULT) };
-  const peer = await startPeer({ routes: [{ method: "GET", path: GRAPHQL_PATH, replies: [reply] }, { method: "POST", path: GRAPHQL_PATH, replies: [reply] }] });
-  return { url: `${peer.url}${GRAPHQL_PATH}`, fetch: undefined, methods: () => peer.requests.map((one) => one.method), close: () => closeScriptedPeer(peer) };
+  const peer = await startScriptPeer({ routes: [{ method: "GET", path: GRAPHQL_PATH, replies: [reply] }, { method: "POST", path: GRAPHQL_PATH, replies: [reply] }] });
+  return { url: `${peer.url}${GRAPHQL_PATH}`, fetch: undefined, methods: async () => (await peer.records()).requests.map((one) => one.method), close: () => closeScriptedPeer(peer) };
 }
 
 /** This function gives the values of the methods of the requests of a call: one line for each request. */
@@ -110,7 +110,7 @@ async function methodsOf(via: OptionVia, batch: boolean, options: GraphqlOptions
   const endpoint = await graphqlEndpoint(via, batch);
   try {
     await call(graphqlClient(endpoint, options));
-    return methodLines(endpoint.methods());
+    return methodLines(await endpoint.methods());
   } finally {
     await endpoint.close();
   }
@@ -183,10 +183,10 @@ type Signing = (url: string, signal: AbortSignal) => Promise<Request>;
  * This function starts a scripted peer on the route for the object of the `aws4fetch` cases. It gives the peer to
  * `use`, and closes it at the end. With `redirect`, the object answers with the status 302 to `MOVED_PATH`.
  */
-async function withObjectPeer(redirect: boolean, use: (peer: ScriptedServer) => Promise<readonly string[]>): Promise<readonly string[]> {
+async function withObjectPeer(redirect: boolean, use: (peer: RemotePeer) => Promise<readonly string[]>): Promise<readonly string[]> {
   const ok = { status: 200, fields: { "content-type": "text/plain" }, body: "ok" };
   const first = redirect ? { status: 302, fields: { location: MOVED_PATH } } : ok;
-  const peer = await startPeer({
+  const peer = await startScriptPeer({
     routes: [
       { method: "GET", path: OBJECT_PATH, replies: [first] },
       // A reply to HEAD has no body.
@@ -213,7 +213,7 @@ async function methodLine(via: OptionVia, sign: Signing): Promise<readonly strin
   if (via === "memory") return [`method ${(await sign(OBJECT_URL, new AbortController().signal)).method}`];
   return withObjectPeer(false, async (peer) => {
     await send(await sign(`${peer.url}${OBJECT_PATH}`, new AbortController().signal));
-    return [`method ${peer.requests[0]?.method ?? "none"}`];
+    return [`method ${(await peer.records()).requests[0]?.method ?? "none"}`];
   });
 }
 
@@ -225,7 +225,7 @@ async function redirectLine(via: OptionVia, sign: Signing): Promise<readonly str
   if (via === "memory") return [`redirect ${(await sign(OBJECT_URL, new AbortController().signal)).redirect}`];
   return withObjectPeer(true, async (peer) => {
     await send(await sign(`${peer.url}${OBJECT_PATH}`, new AbortController().signal));
-    const moved = peer.requests.filter((one) => one.target === MOVED_PATH).length;
+    const moved = (await peer.records()).requests.filter((one) => one.target === MOVED_PATH).length;
     return [moved === 0 ? "redirect manual" : "redirect follow"];
   });
 }
@@ -249,7 +249,8 @@ async function abortLine(via: OptionVia, sign: Signing): Promise<readonly string
       () => "none",
       (thrown: unknown) => (thrown instanceof Error ? thrown.name : "other"),
     );
-    return [error === "AbortError" && peer.requests.length === 0 ? "aborted true" : `aborted false, error ${error}, requests ${String(peer.requests.length)}`];
+    const { requests } = await peer.records();
+    return [error === "AbortError" && requests.length === 0 ? "aborted true" : `aborted false, error ${error}, requests ${String(requests.length)}`];
   });
 }
 
