@@ -508,7 +508,7 @@ W26-R143 gives each other class of the rung `container` a kind arm. The fault of
 - The client connects to a node port. kube-proxy sends the connection to the pod of the proxy. The proxy connects to the peer through a Service, or through the gateway of the cluster.
 - `peerObjects` of `src/kind/objects.ts` gives the pod of the peers with a script. The proxy gets the address of its Service, and not its name, so no case waits for the DNS.
 - The records of the proxy are in its pod. `src/container/records.ts` reads their counts with kubectl.
-- `holdKindArm` of `src/kind/arm.ts` waits for a pod that serves. After the probe, it holds that the same pod served each case.
+- `holdKindArm` of `src/kind/arm.test-kit.ts` waits for a pod that serves. After the probe, it holds that the same pod served each case.
 - The report of a kind arm takes the outcome pins of the rung `container` (`pinsAtRung`). An outcome that changes in the cluster fails the gate.
 
 These arms show that each verdict stays the same across the address translation and the pods of a cluster. They add no fault of the cluster itself. For such a fault, a class needs a cut, as C011, C012 and C013 have. The row W26-R120 has the next one: a pod that goes away with no close.
