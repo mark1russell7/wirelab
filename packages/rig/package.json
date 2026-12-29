@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/package-id": "^0.1.4",
     "@types/node": "^26.6.5",
     "@types/phoenix": "1.6.8",
     "@types/sockjs-client": "^1.5.4",
@@ -100,5 +101,12 @@
     "websocket": "1.0.35",
     "ws": "8.23.0",
     "zod": "^4.6.7"
+  },
+  "pinReasons": {
+    "engine.io-client": "This version is under test: suite-engineio and the rig show its known faults, for example F0031 and F0238. It asks for ws ~8.21.0, which has GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. Version 6.6.9 takes the fixed ws. This reason ends when the pin moves to 6.6.9 or later.",
+    "ethers": "This version is under test: the rig shows its known faults, for example F0135. It pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. Version 6.18.0 takes the fixed ws. This reason ends when the pin moves to 6.18.0 or later.",
+    "socket.io-client": "This version is under test: suite-socketio and the rig show its known faults, for example F0055 and F0056. It takes the pinned engine.io-client 6.6.8, which asks for ws ~8.21.0 with GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. This reason ends with the pin of engine.io-client.",
+    "viem": "This version is under test: the rig shows its known faults, for example F0150 and F0151. It pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. Version 2.58.15 takes the fixed ws. This reason ends when the pin moves to 2.58.15 or later.",
+    "viem-2.58.1": "This version is under test: it has the fixes of F0151 and F0156, so the rig compares it with 2.58.0. It pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr. It connects only to the test peers of this repository. This reason ends when the pin goes."
   }
 }

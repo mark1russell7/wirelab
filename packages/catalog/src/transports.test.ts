@@ -3,13 +3,17 @@ import {
   addTransportScan,
   catalogProblems,
   commandFailure,
+  dependencyGaps,
   dependencyTransports,
+  missingProofs,
   rawTables,
+  readDependencies,
   readInParts,
   registryDependencies,
   transportUses,
   type DependencyTransport,
   type PackageTransport,
+  type ScannedPackage,
   type Source,
   type TransportGlobal,
 } from "./index.ts";
@@ -79,31 +83,106 @@ describe("registryDependencies", () => {
   });
 });
 
-describe("dependencyTransports", () => {
-  const core = { repo: "p1", package: "@anycable/core", version: "1.1.0" };
+/** The manifests of a small registry: the dependencies of each package, by `name@version`. A range is an exact version. */
+type Registry = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-  it("gives each transport of a dependency one time, to each package that needs the dependency", () => {
-    const scanned = [
-      { package: "b", version: "2.0.0", dependency: "@anycable/core", unpacked: core },
-      { package: "@anycable/web", version: "1.0.0", dependency: "@anycable/core", unpacked: core },
-      { package: "b", version: "2.0.0", dependency: "none", unpacked: { repo: "p9", package: "none", version: "1.0.0" } },
-    ];
-    const row = (pkg: string, version: string, transport: string): DependencyTransport => ({ package: pkg, version, dependency: "@anycable/core", dependencyVersion: "1.1.0", transport, source: "scan" });
-    expect(dependencyTransports(RECORDS, scanned, GLOBALS, "scan")).toEqual([
-      row("@anycable/web", "1.0.0", "fetch"),
-      row("@anycable/web", "1.0.0", "websocket"),
-      row("b", "2.0.0", "fetch"),
-      row("b", "2.0.0", "websocket"),
+/** This function gives the folder of a package of `registry`. The name of the folder is its id. */
+const at = (id: string): ScannedPackage => ({ repo: id, package: id.slice(0, id.lastIndexOf("@")), version: id.slice(id.lastIndexOf("@") + 1) });
+
+/** This function reads the graph of `roots` from `registry`, and records each manifest that the scan reads. */
+async function graphOf(registry: Registry, roots: readonly string[]) {
+  const read: string[] = [];
+  const graph = await readDependencies(roots.map(at), {
+    manifest: (one) => {
+      read.push(one.repo);
+      const dependencies = registry[one.repo];
+      return dependencies === undefined ? Promise.reject(new Error("no manifest")) : Promise.resolve({ dependencies });
+    },
+    unpack: ({ name, range }) => {
+      const id = range.startsWith("npm:") ? range.slice(4) : `${name}@${range}`;
+      return id.startsWith("gone@") ? Promise.reject(new Error("404")) : Promise.resolve(at(id));
+    },
+  });
+  return { graph, read, roots: roots.map(at) };
+}
+
+/** The records of codeatlas for folders that each have one file with `WebSocket`. */
+const sockets = (...repos: string[]): unknown[] => [...repos.map((repo) => file(repo, "index.js", "ws")), blob("ws", [{ name: "WebSocket", use: "new", line: 1, count: 1 }])];
+
+describe("readDependencies", () => {
+  it("reads the dependencies of each dependency, and each package one time, also in a cycle", async () => {
+    const { graph, read } = await graphOf({ "a@1": { b: "1", c: "1" }, "b@1": { c: "1" }, "c@1": { a: "1" } }, ["a@1", "b@1"]);
+    expect(read).toEqual(["a@1", "b@1", "c@1"]);
+    expect(graph.edges.map((edge) => `${edge.from} ${edge.name} ${edge.to}`)).toEqual(["a@1 b b@1", "a@1 c c@1", "b@1 c c@1", "c@1 a a@1"]);
+    expect([graph.failures, graph.outside]).toEqual([[], []]);
+  });
+
+  it("records a dependency that it cannot get or read, and a dependency outside the registry, and reads the others", async () => {
+    const { graph } = await graphOf({ "a@1": { gone: "1", git: "github:x/y", broken: "1", b: "1" }, "b@1": {} }, ["a@1"]);
+    expect(graph.failures.map((one) => `${one.from.repo} ${one.name} ${(one.error as Error).message}`)).toEqual(["a@1 gone 404", "broken@1 null no manifest"]);
+    expect(graph.outside.map((one) => `${one.from.repo} ${one.name}`)).toEqual(["a@1 git"]);
+    expect([...graph.packages.keys()]).toEqual(["a@1", "broken@1", "b@1"]);
+  });
+});
+
+describe("dependencyTransports", () => {
+  /** The rows of a scan in a short form: the package, the dependency, the transport and the path. */
+  async function rowsOf(registry: Registry, roots: readonly string[], records: readonly unknown[]): Promise<string[]> {
+    const { graph, roots: scanned } = await graphOf(registry, roots);
+    return dependencyTransports(records, graph, scanned, GLOBALS, "scan").map((row) => `${row.package} ${row.dependency}@${row.dependencyVersion} ${row.transport}: ${row.path}`);
+  }
+
+  it("gives a package the transport of its dependency, with the path", async () => {
+    const { graph, roots } = await graphOf({ "@anycable/web@1.0.0": { "@anycable/core": "1.1.0" }, "@anycable/core@1.1.0": {} }, ["@anycable/web@1.0.0"]);
+    expect(dependencyTransports(sockets("@anycable/core@1.1.0"), graph, roots, GLOBALS, "scan")).toEqual([
+      { package: "@anycable/web", version: "1.0.0", dependency: "@anycable/core", dependencyVersion: "1.1.0", path: "@anycable/core", transport: "websocket", source: "scan" },
     ]);
   });
 
-  it("keeps two versions of one dependency apart", () => {
-    const older = { repo: "p3", package: "@anycable/core", version: "0.9.0" };
-    const scanned = [
-      { package: "a", version: "1", dependency: "@anycable/core", unpacked: core },
-      { package: "b", version: "1", dependency: "@anycable/core", unpacked: older },
-    ];
-    expect(new Set(dependencyTransports(RECORDS, scanned, GLOBALS, "scan").map((one) => one.package))).toEqual(new Set(["a"]));
+  it("gives the shortest path to a dependency of a dependency, for each package that reaches it", async () => {
+    const registry = { "a@1": { b: "1" }, "b@1": { c: "1" }, "c@1": { d: "1" }, "d@1": {}, "e@1": { b: "1", c: "1" } };
+    expect(await rowsOf(registry, ["a@1", "e@1"], sockets("d@1"))).toEqual(["a d@1 websocket: b > c > d", "e d@1 websocket: c > d"]);
+  });
+
+  it("takes the path that the manifest names first, for two paths of the same length", async () => {
+    const registry = { "a@1": { z: "1", b: "1" }, "z@1": { d: "1" }, "b@1": { d: "1" }, "d@1": {} };
+    expect(await rowsOf(registry, ["a@1"], sockets("d@1"))).toEqual(["a d@1 websocket: z > d"]);
+  });
+
+  it("keeps two versions of one dependency apart, and gives an alias the name of its package", async () => {
+    const registry = { "a@1": { d: "1", b: "1" }, "b@1": { old: "npm:d@2" }, "d@1": {}, "d@2": {} };
+    expect(await rowsOf(registry, ["a@1"], sockets("d@1", "d@2"))).toEqual(["a d@1 websocket: d", "a d@2 websocket: b > old"]);
+  });
+
+  it("gives no row for the package itself, for another version of it, or for a dependency with no transport", async () => {
+    const registry = { "a@2": { b: "1" }, "b@1": { a: "1" }, "a@1": { c: "1" }, "c@1": { a: "2" } };
+    expect(await rowsOf(registry, ["a@2"], sockets("a@2", "a@1"))).toEqual([]);
+  });
+});
+
+describe("dependencyGaps", () => {
+  it("gives the names that the scan could not read, to each package that reaches them", async () => {
+    const registry = { "a@1": { b: "1" }, "b@1": { gone: "1", bad: "1" }, "bad@1": {}, "c@1": { b: "1" }, "d@1": { ok: "1" }, "ok@1": {} };
+    const { graph, roots } = await graphOf(registry, ["a@1", "c@1", "d@1"]);
+    expect(dependencyGaps(graph, roots, new Set(["bad@1"]))).toEqual(new Map([["a", new Set(["gone", "bad"])], ["c", new Set(["gone", "bad"])]]));
+  });
+
+  it("gives the name in the path for a manifest that the scan could not read, and the package itself for its own manifest", async () => {
+    const { graph, roots } = await graphOf({ "a@1": { old: "npm:broken@2" } }, ["a@1", "b@1"]);
+    expect(dependencyGaps(graph, roots, new Set())).toEqual(new Map([["a", new Set(["old"])], ["b", new Set(["b"])]]));
+  });
+});
+
+describe("missingProofs", () => {
+  const own: PackageTransport = { package: "a", version: "1", transport: "fetch", global: "fetch", use: "call", file: "a.js", line: 1, count: 1, source: "scan" };
+  const other: DependencyTransport = { package: "b", version: "1", dependency: "a", dependencyVersion: "1", path: "a", transport: "fetch", source: "scan" };
+
+  it("gives the proofs with no row, and does not take a row of a dependency for a row of the package", () => {
+    const direct = { package: "a", transport: "fetch" };
+    const through = { package: "b", transport: "fetch", dependency: "a" };
+    expect(missingProofs([direct, through], [own], [other])).toEqual([]);
+    expect(missingProofs([direct, through], [], [])).toEqual([direct, through]);
+    expect(missingProofs([{ package: "b", transport: "fetch" }, { ...direct, transport: "xhr" }], [own], [other])).toEqual([{ package: "b", transport: "fetch" }, { package: "a", transport: "xhr" }]);
   });
 });
 
@@ -111,33 +190,41 @@ describe("addTransportScan", () => {
   const OLD: Source = { id: "old", at: "2026-11-20T00:00:00Z", what: "An old scan." };
   const NEW: Source = { id: "new", at: "2026-11-24T00:00:00Z", what: "A new scan." };
   const row = (pkg: string, source: string): PackageTransport => ({ package: pkg, version: "1", transport: "fetch", global: "fetch", use: "call", file: "a.js", line: 1, count: 1, source });
-  const through = (pkg: string, source: string): DependencyTransport => ({ package: pkg, version: "1", dependency: "d", dependencyVersion: "2", transport: "fetch", source });
+  const through = (pkg: string, source: string, path = "d"): DependencyTransport => ({ package: pkg, version: "1", dependency: path.split(" > ").at(-1) ?? "", dependencyVersion: "2", path, transport: "fetch", source });
+  const NO_GAPS = new Map<string, ReadonlySet<string>>();
 
   it("replaces the rows of the scanned packages and keeps the other rows", () => {
     const old = { sources: [OLD], packageTransports: [row("a", "old"), row("b", "old")], dependencyTransports: [] };
-    const tables = addTransportScan(old, NEW, { packages: ["a"], rows: [row("a", "new")], dependents: ["a"], dependencyRows: [] });
+    const tables = addTransportScan(old, NEW, { packages: ["a"], rows: [row("a", "new")], dependencyRows: [], gaps: NO_GAPS });
     expect(tables.sources).toEqual([OLD, NEW]);
     expect(tables.packageTransports).toEqual([row("b", "old"), row("a", "new")]);
   });
 
-  it("keeps the old dependency rows of a package whose dependencies the scan could not read", () => {
-    const old = { sources: [OLD], packageTransports: [], dependencyTransports: [through("a", "old"), through("b", "old")] };
-    const tables = addTransportScan(old, NEW, { packages: ["a", "b"], rows: [], dependents: ["a"], dependencyRows: [through("a", "new")] });
-    expect(tables.dependencyTransports).toEqual([through("b", "old"), through("a", "new")]);
+  it("replaces the old dependency rows, but keeps a row whose path goes through a gap of the scan", () => {
+    const old = { sources: [OLD], packageTransports: [], dependencyTransports: [through("a", "old", "x"), through("a", "old", "gone > y"), through("a", "old", "gone > z"), through("b", "old", "x")] };
+    const gaps = new Map([["a", new Set(["gone"])]]);
+    const tables = addTransportScan(old, NEW, { packages: ["a"], rows: [], dependencyRows: [through("a", "new", "w > z")], gaps });
+    // The new row of z has the same key as the old row, so the old row goes
+    expect(tables.dependencyTransports).toEqual([through("a", "old", "gone > y"), through("b", "old", "x"), through("a", "new", "w > z")]);
   });
 
-  it("throws for a dependency row of a package whose dependencies the scan could not read", () => {
+  it("keeps all old dependency rows of a package whose own manifest the scan could not read", () => {
+    const old = { sources: [OLD], packageTransports: [], dependencyTransports: [through("a", "old", "x > y")] };
+    expect(addTransportScan(old, NEW, { packages: ["a"], rows: [], dependencyRows: [], gaps: new Map([["a", new Set(["a"])]]) }).dependencyTransports).toEqual([through("a", "old", "x > y")]);
+  });
+
+  it("throws for a dependency row of a package that the scan did not read", () => {
     const empty = { sources: [], packageTransports: [], dependencyTransports: [] };
-    expect(() => addTransportScan(empty, NEW, { packages: ["b"], rows: [], dependents: [], dependencyRows: [through("b", "new")] })).toThrow(/not a row of the scan new/);
+    expect(() => addTransportScan(empty, NEW, { packages: ["a"], rows: [], dependencyRows: [through("b", "new")], gaps: NO_GAPS })).toThrow(/not a row of the scan new/);
   });
 
   it("throws for a source id that the tables already have", () => {
-    expect(() => addTransportScan({ sources: [OLD], packageTransports: [], dependencyTransports: [] }, OLD, { packages: [], rows: [], dependents: [], dependencyRows: [] })).toThrow(/already has the source old/);
+    expect(() => addTransportScan({ sources: [OLD], packageTransports: [], dependencyTransports: [] }, OLD, { packages: [], rows: [], dependencyRows: [], gaps: NO_GAPS })).toThrow(/already has the source old/);
   });
 
   it("throws for a row of a package that the scan did not read", () => {
     const empty = { sources: [], packageTransports: [], dependencyTransports: [] };
-    expect(() => addTransportScan(empty, NEW, { packages: ["a"], rows: [row("b", "new")], dependents: [], dependencyRows: [] })).toThrow(/not a row of the scan new/);
+    expect(() => addTransportScan(empty, NEW, { packages: ["a"], rows: [row("b", "new")], dependencyRows: [], gaps: NO_GAPS })).toThrow(/not a row of the scan new/);
   });
 });
 
@@ -202,7 +289,7 @@ describe("the checks of the transport tables", () => {
   it("refuse a dependency row with an unknown transport, and a package that is its own dependency", () => {
     const source = (rawTables.sources[0] as Source).id;
     const pkg = (rawTables.packages[0] as { name: string }).name;
-    const bad = { package: pkg, version: "1", dependency: pkg, dependencyVersion: "1", transport: "pigeon", source };
+    const bad = { package: pkg, version: "1", dependency: pkg, dependencyVersion: "1", path: "x", transport: "pigeon", source };
     const problems = (row: object): string[] => catalogProblems({ ...rawTables, dependencyTransports: [row] });
     expect(problems(bad)).toEqual(["dependencyTransports[0].transport names pigeon, and no row of transports has it."]);
     expect(problems({ ...bad, transport: "xhr" })).toEqual([`dependencyTransports ${pkg} ${pkg}: a package is not its own dependency.`]);

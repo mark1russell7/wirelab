@@ -5,8 +5,10 @@
  * makes the scan.
  *
  * A package can also open its transport through a dependency, for example `@anycable/web` through `@anycable/core`.
- * `registryDependencies` reads the dependencies of a manifest, and `dependencyTransports` gives their transports.
+ * `registryDependencies` reads the dependencies of a manifest. `readDependencies` makes the graph of all dependencies, and
+ * `dependencyTransports` gives their transports, each with the path of the names to the dependency.
  */
+import { postorder, shortestPath, type PathEdge } from "@mark1russell7/collections/graph";
 import { GLOBAL_USES, type DependencyTransport, type GlobalUse, type PackageTransport, type Source, type TransportGlobal } from "./schema.ts";
 
 /** One package of a scan: the name of its repository in the facts, and its name and version on npm. */
@@ -35,12 +37,38 @@ export interface ManifestDependencies {
   readonly other: readonly string[];
 }
 
-/** One dependency that the scan read: the package that needs it, and the version that the scan unpacked. */
-export interface ScannedDependency {
-  readonly package: string;
-  readonly version: string;
-  readonly dependency: string;
-  readonly unpacked: ScannedPackage;
+/** One edge of the dependency graph: the manifest of the folder `from` names a dependency, and the folder `to` holds it. */
+export interface DependencyEdge {
+  readonly from: string;
+  readonly to: string;
+  /** The name of the dependency in the manifest. An alias has the name of the alias. */
+  readonly name: string;
+}
+
+/**
+ * One dependency that the scan could not get, and the error of the request. The name is `null` when the scan could not
+ * read the manifest of `from`.
+ */
+export interface DependencyFailure {
+  readonly from: ScannedPackage;
+  readonly name: string | null;
+  readonly error: unknown;
+}
+
+/** The graph of the dependencies of a scan. The folder names of the packages are its nodes. */
+export interface DependencyGraph {
+  /** Each package of the graph, by its folder: the packages of the scan and all their dependencies. */
+  readonly packages: ReadonlyMap<string, ScannedPackage>;
+  readonly edges: readonly DependencyEdge[];
+  readonly failures: readonly DependencyFailure[];
+  /** The dependencies that are not in the registry, each with the package that names it. */
+  readonly outside: readonly { readonly from: ScannedPackage; readonly name: string }[];
+}
+
+/** How `readDependencies` gets the manifest of a package, and the newest version of a range. */
+export interface DependencyReader {
+  readonly manifest: (one: ScannedPackage) => Promise<unknown>;
+  readonly unpack: (dependency: Dependency) => Promise<ScannedPackage>;
 }
 
 interface GlobalFact {
@@ -116,28 +144,103 @@ export function registryDependencies(manifest: unknown): ManifestDependencies {
 }
 
 /**
- * This function gives one row for each transport of each scanned dependency, with the same rules as `transportUses`.
- * The rows come in the order of the key of the table `dependencyTransports`.
+ * This function reads the dependencies of each package of `roots`, and the dependencies of each dependency. It reads each
+ * folder one time, so a cycle of dependencies ends. A dependency that the reader cannot get is a failure of the result,
+ * and the read of the others continues.
  */
-export function dependencyTransports(records: readonly unknown[], scanned: readonly ScannedDependency[], globals: readonly TransportGlobal[], source: string): DependencyTransport[] {
-  const unpacked = new Map(scanned.map((one) => [one.unpacked.repo, one.unpacked]));
-  const found = new Map<string, Set<string>>();
-  for (const use of transportUses(records, [...unpacked.values()], globals, source)) {
-    const id = `${use.package}@${use.version}`;
-    found.set(id, (found.get(id) ?? new Set<string>()).add(use.transport));
+export async function readDependencies(roots: readonly ScannedPackage[], reader: DependencyReader): Promise<DependencyGraph> {
+  const packages = new Map(roots.map((one) => [one.repo, one]));
+  const edges: DependencyEdge[] = [];
+  const failures: DependencyFailure[] = [];
+  const outside: { from: ScannedPackage; name: string }[] = [];
+  // The loop also reads the packages that it adds to the map
+  for (const from of packages.values()) {
+    let manifest: unknown;
+    try {
+      manifest = await reader.manifest(from);
+    } catch (error) {
+      failures.push({ from, name: null, error });
+      continue;
+    }
+    const found = registryDependencies(manifest);
+    outside.push(...found.other.map((name) => ({ from, name })));
+    for (const dependency of found.registry) {
+      try {
+        const to = await reader.unpack(dependency);
+        if (!packages.has(to.repo)) packages.set(to.repo, to);
+        edges.push({ from: from.repo, to: to.repo, name: dependency.name });
+      } catch (error) {
+        failures.push({ from, name: dependency.name, error });
+      }
+    }
   }
-  const rows = scanned.flatMap((one) =>
-    [...(found.get(`${one.unpacked.package}@${one.unpacked.version}`) ?? [])].map((transport) => ({
-      package: one.package,
-      version: one.version,
-      dependency: one.dependency,
-      dependencyVersion: one.unpacked.version,
-      transport,
-      source,
-    })),
-  );
-  const key = (row: DependencyTransport): string => [row.package, row.dependency, row.transport].join("\u0000");
-  return rows.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+  return { packages, edges, failures, outside };
+}
+
+/** This function gives the folders that each root reaches in the graph. The root is one of them. */
+function reachOf(graph: DependencyGraph, roots: readonly ScannedPackage[]): Map<ScannedPackage, readonly string[]> {
+  const next = Map.groupBy(graph.edges, (edge) => edge.from);
+  return new Map(roots.map((root) => [root, postorder(root.repo, (repo) => (next.get(repo) ?? []).map((edge) => edge.to))]));
+}
+
+/**
+ * This function gives the names of the dependencies that the scan did not read, for each package of `roots`. The names are
+ * the names of the manifests. `unread` has the folders that codeatlas could not read. A package with no gap is not in the
+ * result. When the scan could not read the manifest of the package itself, its own name is a gap.
+ */
+export function dependencyGaps(graph: DependencyGraph, roots: readonly ScannedPackage[], unread: ReadonlySet<string>): Map<string, ReadonlySet<string>> {
+  const failed = Map.groupBy(graph.failures, (one) => one.from.repo);
+  const noManifest = new Set(graph.failures.filter((one) => one.name === null).map((one) => one.from.repo));
+  const bad = Map.groupBy(graph.edges.filter((edge) => unread.has(edge.to) || noManifest.has(edge.to)), (edge) => edge.from);
+  const gaps = new Map<string, ReadonlySet<string>>();
+  for (const [root, reached] of reachOf(graph, roots)) {
+    const names = new Set(reached.flatMap((repo) => [...(failed.get(repo) ?? []), ...(bad.get(repo) ?? [])].flatMap(({ name }) => name ?? [])));
+    if (noManifest.has(root.repo)) names.add(root.package);
+    if (names.size > 0) gaps.set(root.package, names);
+  }
+  return gaps;
+}
+
+/** The text between two names of the path of a dependency. No npm name has a space. */
+const PATH_STEP = " > ";
+
+/** The key of a row of `dependencyTransports`, as the table states it. */
+const dependencyKey = (row: DependencyTransport): string => [row.package, row.dependency, row.dependencyVersion, row.transport].join("\u0000");
+
+/**
+ * This function gives one row for each transport of each dependency that a package of `roots` reaches, with the same rules
+ * as `transportUses`. The path is the shortest path of names from the package to the dependency. Of two paths with the
+ * same length, it is the path that the manifests name first. Another version of the package itself gives no row. The rows
+ * come in the order of the key of the table `dependencyTransports`.
+ */
+export function dependencyTransports(
+  records: readonly unknown[],
+  graph: DependencyGraph,
+  roots: readonly ScannedPackage[],
+  globals: readonly TransportGlobal[],
+  source: string,
+): DependencyTransport[] {
+  const idOf = (one: { readonly package: string; readonly version: string }): string => `${one.package}@${one.version}`;
+  const found = new Map<string, Set<string>>();
+  for (const use of transportUses(records, [...graph.packages.values()], globals, source)) found.set(idOf(use), (found.get(idOf(use)) ?? new Set<string>()).add(use.transport));
+  const next = Map.groupBy(graph.edges, (edge) => edge.from);
+  const rows: DependencyTransport[] = [];
+  for (const [root, reached] of reachOf(graph, roots)) {
+    const edges = reached.flatMap((repo) => next.get(repo) ?? []);
+    const steps: readonly PathEdge<string>[] = edges.map(({ from, to }) => ({ from, to, weight: 1 }));
+    for (const repo of reached) {
+      const one = graph.packages.get(repo);
+      const transports = one === undefined || one.package === root.package ? undefined : found.get(idOf(one));
+      if (one === undefined || transports === undefined) continue;
+      const way = shortestPath(steps, root.repo, repo);
+      if (way.kind === "none") continue;
+      const path = way.edges.map((index) => edges[index]?.name ?? "").join(PATH_STEP);
+      for (const transport of transports) {
+        rows.push({ package: root.package, version: root.version, dependency: one.package, dependencyVersion: one.version, path, transport, source });
+      }
+    }
+  }
+  return rows.sort((a, b) => (dependencyKey(a) < dependencyKey(b) ? -1 : dependencyKey(a) > dependencyKey(b) ? 1 : 0));
 }
 
 /** One item that no read of a part could read, and the error of its read. */
@@ -189,27 +292,57 @@ export function commandFailure(error: unknown): string {
 export interface TransportScan {
   readonly packages: readonly string[];
   readonly rows: readonly PackageTransport[];
-  /** The packages whose dependencies the scan read without a failure. */
-  readonly dependents: readonly string[];
   readonly dependencyRows: readonly DependencyTransport[];
+  /** The names of the dependencies that the scan could not read, for each package that has such a gap (`dependencyGaps`). */
+  readonly gaps: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 /**
  * This function adds the source of a new scan and its rows. The new rows replace all old rows of the scanned packages,
- * because the old rows tell about older versions. The rows of the other packages stay. It throws an error when the
- * tables already have the source id. `parseCatalog` checks the rest.
+ * because the old rows tell about older versions. The rows of the other packages stay. An old dependency row also stays
+ * when its path goes through a gap of the scan, and no new row has its key. The function throws an error when the tables
+ * already have the source id. `parseCatalog` checks the rest.
  */
 export function addTransportScan(tables: TransportTables, source: Source, scan: TransportScan): TransportTables {
   if (tables.sources.some((one) => one.id === source.id)) throw new Error(`The table sources already has the source ${source.id}.`);
   const scanned = new Set(scan.packages);
-  const dependents = new Set(scan.dependents);
   const stray = scan.rows.find((row) => !scanned.has(row.package) || row.source !== source.id);
   if (stray !== undefined) throw new Error(`The row of ${stray.package} ${stray.file} is not a row of the scan ${source.id}.`);
-  const strayDependency = scan.dependencyRows.find((row) => !dependents.has(row.package) || row.source !== source.id);
+  const strayDependency = scan.dependencyRows.find((row) => !scanned.has(row.package) || row.source !== source.id);
   if (strayDependency !== undefined) throw new Error(`The row of ${strayDependency.package} ${strayDependency.dependency} is not a row of the scan ${source.id}.`);
+  const written = new Set(scan.dependencyRows.map(dependencyKey));
+  const inGap = (row: DependencyTransport): boolean => [row.package, ...row.path.split(PATH_STEP)].some((name) => scan.gaps.get(row.package)?.has(name) === true);
   return {
     sources: [...tables.sources, source],
     packageTransports: [...tables.packageTransports.filter((row) => !scanned.has(row.package)), ...scan.rows],
-    dependencyTransports: [...tables.dependencyTransports.filter((row) => !dependents.has(row.package)), ...scan.dependencyRows],
+    dependencyTransports: [...tables.dependencyTransports.filter((row) => !scanned.has(row.package) || (inGap(row) && !written.has(dependencyKey(row)))), ...scan.dependencyRows],
   };
+}
+
+/** One transport that a scan must find. With `dependency`, the package gets it through that dependency. */
+export interface TransportProof {
+  readonly package: string;
+  readonly transport: string;
+  readonly dependency?: string;
+}
+
+/**
+ * The transports that prove a scan. `phoenix` and `event-source-polyfill` reach the browser only through an alias of the
+ * global object. `@anycable/web` opens its socket only through a dependency. The trial of a pull request scans these
+ * packages too, and it fails when one of the transports is not in its rows.
+ */
+export const TRANSPORT_PROOFS: readonly TransportProof[] = [
+  { package: "phoenix", transport: "websocket" },
+  { package: "phoenix", transport: "xhr" },
+  { package: "event-source-polyfill", transport: "xhr" },
+  { package: "@anycable/web", transport: "websocket", dependency: "@anycable/core" },
+];
+
+/** This function gives the proofs that have no row in a scan. */
+export function missingProofs(proofs: readonly TransportProof[], rows: readonly PackageTransport[], dependencyRows: readonly DependencyTransport[]): TransportProof[] {
+  return proofs.filter((proof) =>
+    proof.dependency === undefined
+      ? !rows.some((row) => row.package === proof.package && row.transport === proof.transport)
+      : !dependencyRows.some((row) => row.package === proof.package && row.dependency === proof.dependency && row.transport === proof.transport),
+  );
 }

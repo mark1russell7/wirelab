@@ -23,7 +23,7 @@ Each table is one JSON file in `src/data`. A row names a row of another table by
 | `packageRepositories` | `package-repositories.json` | `package` | The repository of a package, and the folder of the package in it. |
 | `policies` | `policies.json` | `repository`, `topic`, `checked` | One rule of a repository on one topic, with the day of the check and the page that shows it. |
 | `packageTransports` | `package-transports.json` | `package`, `transport`, `file`, `global`, `use` | A use of a transport global in a published file of a package, with its first line. |
-| `dependencyTransports` | `dependency-transports.json` | `package`, `dependency`, `transport` | A transport that a package can use through one of its `dependencies`. |
+| `dependencyTransports` | `dependency-transports.json` | `package`, `dependency`, `dependencyVersion`, `transport` | A transport that a package can use through a dependency, with the path of names to it. |
 
 - The field `client` of a protocol is `library`, `native` or `none`. A protocol with `none` often has a gateway, which the field `gateway` names.
 - A package with the field `runtime` set to `node` operates only on Node. It does not count for the field `client` of its protocols.
@@ -35,8 +35,10 @@ Each table is one JSON file in `src/data`. A row names a row of another table by
 - The topic `contributions` tells if the repository takes pull requests: `open`, `collaborators-only`, `archived`, `closed` or `unmaintained`. A `closed` source is not public, so only its vendor changes the code. An `unmaintained` repository has an owner who states that they keep no maintenance.
 - A new check of a policy adds a row. The latest row of a topic gives the current rule.
 - The workflow `transports.yml` scans the published files of each package with codeatlas. A new scan replaces the rows of each scanned package.
-- The same workflow scans each package that a manifest names in `dependencies`. It does not scan the dependencies of a dependency.
-- A failure of one dependency keeps the older dependency rows of the package.
+- The same workflow scans each package that a manifest names in `dependencies`, and the dependencies of each dependency. The field `path` has the shortest path, as `a > b`.
+- The scan does not read `peerDependencies` and `optionalDependencies`.
+- When the scan cannot read a dependency, the older rows whose path goes through it stay.
+- `TRANSPORT_PROOFS` names transports that a scan must find. A trial of a pull request fails when one is not in its rows.
 - The transports `iframe`, `jsonp` and `rtc-media` have no global name, so the scan does not find them.
 - An observed row names its source. A new read adds a source and new rows, and the old rows stay. Thus the tables keep the history.
 
