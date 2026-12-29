@@ -14,7 +14,7 @@ import { ARMS } from "./arms.ts";
 import { captureChecks } from "./check-capture.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
-import { rigModule, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
+import { rigModule, type MapCounts, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
 
 const rig = callerOf(rigModule);
@@ -161,6 +161,31 @@ describe("rig.sweep.list", () => {
 
   it("refuses a state that the record does not have", async () => {
     await expect(rig(["rig", "sweep", "list"], { state: "unknown" })).rejects.toThrow(/state/);
+  });
+});
+
+describe("rig.map.counts", () => {
+  it("gives the counts of the baseline for each rung, with the classes of the gaps", async () => {
+    const baseline = JSON.parse(readFileSync(new URL("../../../docs/probe-baseline.json", import.meta.url), "utf8")) as { readonly cells: Readonly<Record<string, string>> };
+    const states = Object.values(baseline.cells);
+    const all = await rig<MapCounts>(["rig", "map", "counts"], {});
+    expect([all.gated, all.gaps]).toEqual(["gated", "gap"].map((state) => states.filter((one) => one === state).length));
+    const kind = await rig<MapCounts>(["rig", "map", "counts"], { rung: "kind" });
+    expect(kind.rungs).toEqual(all.rungs.filter((one) => one.rung === "kind"));
+    expect(kind.gated).toBeGreaterThan(0);
+    await expect(rig(["rig", "map", "counts"], { rung: "moon" })).rejects.toThrow('no rung "moon"');
+  });
+
+  it("puts the count of the gaps in its span, with a duration", async () => {
+    const capture = captureChecks();
+    try {
+      const { gaps } = await rig<MapCounts>(["rig", "map", "counts"], { rung: "kind" });
+      const spans = await capture.telemetry.spans();
+      expect(spans.find((one) => one.name === "rig.check map-counts")?.attributes).toMatchObject({ "rig.rung": "kind", "rig.map.gaps": gaps, "rig.check.outcome": "ok" });
+      expect((await capture.telemetry.metricPoints()).map((one) => one.name)).toContain("rig.check.duration");
+    } finally {
+      await capture.end();
+    }
   });
 });
 

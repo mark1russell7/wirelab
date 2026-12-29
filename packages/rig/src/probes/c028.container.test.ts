@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { valueCodecTargets } from "../targets/value-codecs.ts";
 import { knownFailLines, runProbe } from "./c028.ts";
 import { replyFailLines } from "./replies.ts";
@@ -27,12 +27,12 @@ const arm = currentArm(process.env);
 const ROUTED = ["postgrest-js/filter", "postgrest-js/rpc"];
 const targets = valueCodecTargets.filter((one) => ROUTED.includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C028 at the rung container, on the PostgREST calls", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C028 at the rung ${wireRungOf()}, on the PostgREST calls`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     expect(targets.map((one) => one.id)).toEqual(ROUTED);
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c028-container");
+    writeReport(results, `c028-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { connectWebReplyTargets } from "../targets/connect-web.ts";
 import { wireTargets } from "../targets/wire-targets.ts";
 import { CLASS_ID, knownFailLines, knownWireFails, runProbe, runWireProbe } from "./c032.ts";
@@ -36,13 +36,13 @@ const targets = connectWebReplyTargets;
 const LATER = new Set(["mqtt/offline-subscribe"]);
 const wires = wireTargets.filter((one) => !LATER.has(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C032 at the rung container, on @connectrpc/connect-web and the wire targets", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C032 at the rung ${wireRungOf()}, on @connectrpc/connect-web and the wire targets`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const replies = await runProbe(targets);
     const wired = await runWireProbe(wires);
     const results = [...replies, ...wired];
-    writeReport(results, "c032-container");
+    writeReport(results, `c032-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(replies)).toEqual(knownFailLines(targets.map((one) => one.id)));
     expect(replyFailLines(wired)).toEqual(knownWireFails(wires));

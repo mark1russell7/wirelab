@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { falsyTargets } from "../targets/falsy-values.ts";
@@ -34,7 +34,7 @@ const arm = currentArm(process.env);
 /** The targets of C043 at this rung. Each one connects to a peer on the route. */
 const targets = falsyTargets("wire");
 
-describe.runIf(route !== undefined && arm === undefined)("C043 at the rung container, on socket.io-client, postgrest-js, rxjs, pusher-js and signalr", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C043 at the rung ${wireRungOf()}, on socket.io-client, postgrest-js, rxjs, pusher-js and signalr`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C043 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -44,7 +44,7 @@ describe.runIf(route !== undefined && arm === undefined)("C043 at the rung conta
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c043-container");
+    writeReport(results, `c043-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // Each case connects to its peer at least once. Each connection of a peer came through the proxy.

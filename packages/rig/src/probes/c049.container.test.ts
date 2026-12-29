@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { credentialPathTargets } from "../targets/credential-paths.ts";
 import { knownFailLines, runProbe } from "./c049.ts";
 import { replyFailLines } from "./replies.ts";
@@ -31,11 +31,11 @@ const arm = currentArm(process.env);
 /** The targets of C049: `realtime-js/join-token` and `engine.io-client/fetch-cookie`. Each peer listens on the route. */
 const targets = credentialPathTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C049 at the rung container, on the join token of realtime-js and the cookie of engine.io-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C049 at the rung ${wireRungOf()}, on the join token of realtime-js and the cookie of engine.io-client`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c049-container");
+    writeReport(results, `c049-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

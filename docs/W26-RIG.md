@@ -55,7 +55,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 
 - The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
 - The rig `wirelab.probes-container` holds the classes with a container arm. A fault proxy in a Docker container carries each reply to the client.
-- The rig `wirelab.probes-kind` holds the classes with a kind arm. The same fault proxy runs in a pod of a kind cluster, behind a Service.
+- The rig `wirelab.probes-kind` holds the classes with a kind arm. The same fault proxy runs in a pod of a kind cluster, behind a Service. The peers with a script run in a second pod.
 - The rig `wirelab.probes-planned` holds the classes with a planned probe. The map has this rig only while a probe is planned. Since W26-R116, no probe is planned.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 - An in-process class has the layer `in-process` in the table `classes` of the catalog. The trait `in-process` keeps it at the rung `process` only.
@@ -250,10 +250,14 @@ W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and 
 
 ### The rung `container`
 
-At the rung `container`, the bytes of each call go across a real container network. The scripted peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
+At the rung `container`, the bytes of each call go across a real container network. A peer whose script is data operates in a second container. Each other peer stays in the test process. A fault proxy of `@mark1russell7/rigor-proxy` operates in a container of a stock Node image. The client connects to the published ports of the container, and the proxy connects to the peer through the gateway of Docker. The proxy splits and delays each reply with the plan of `src/container/plan.ts`. These faults keep each byte and the order of the bytes, so the oracle and the expectations do not change.
 
 - `src/container/start-proxy.ts` starts the proxy. The job `container` of `rig.yml` and the arm jobs of `rig-arms.yml` start it.
 - `src/peer-route.ts` reads the route from `RIG_PEER_PORTS`, `RIG_PROXY_PORTS` and `RIG_PROXY_RECORDS`. The two ranges have the same count of ports.
+- `startScriptPeer` of the same file starts a peer whose script is data. `rigor-peer` of `@mark1russell7/rigor-testkit` is the program of its container. The test sends the script to the control server, and reads the records of the peer from it.
+- `start-proxy.ts` starts that container first. It writes `RIG_SCRIPT_CONTROL` and the ranges of the ports of these peers to `GITHUB_ENV`. With no control server, the peer operates in the test process.
+- A peer with code of its own stays in the test process: a ledger, a broker, a SockJS session or a server on TCP. Its script is not data.
+- `route.container.test.ts` holds that a peer with a script is not in the test process. The record of the proxy has the address of the container of the peers.
 - The route is a list of pairs of ports. A pair is one port of the proxy and one port of a peer. The proxy on the first port connects only to the second port.
 - Each peer takes a pair of its own. Thus a request of the client of one peer has no way to a different peer.
 - A cell stops its peer at once. A late request of its client finds no listener on the port of its pair, and the proxy ends that connection with the end `error`.
@@ -496,6 +500,21 @@ The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 
 
 The map has 290 pairs: 98 gated, 192 gaps and no planned pair. At `kind`, 3 pairs are gated and 36 are gaps.
 
+#### The arms of the other classes
+
+W26-R143 gives each other class of the rung `container` a kind arm. The fault of these classes is in the bytes of the peer, or in a call of the client. Thus these arms make no cut.
+
+- The file of the kind arm imports the container arm. The probe, its healthy controls, its known fails and its targets are the same.
+- The client connects to a node port. kube-proxy sends the connection to the pod of the proxy. The proxy connects to the peer through a Service, or through the gateway of the cluster.
+- `peerObjects` of `src/kind/objects.ts` gives the pod of the peers with a script. The proxy gets the address of its Service, and not its name, so no case waits for the DNS.
+- The records of the proxy are in its pod. `src/container/records.ts` reads their counts with kubectl.
+- `holdKindArm` of `src/kind/arm.ts` waits for a pod that serves. After the probe, it holds that the same pod served each case.
+- The report of a kind arm takes the outcome pins of the rung `container` (`pinsAtRung`). An outcome that changes in the cluster fails the gate.
+
+These arms show that each verdict stays the same across the address translation and the pods of a cluster. They add no fault of the cluster itself. For such a fault, a class needs a cut, as C011, C012 and C013 have. The row W26-R120 has the next one: a pod that goes away with no close.
+
+The map has 290 pairs: 134 gated, 156 gaps and no planned pair. At `kind`, 39 pairs are gated and no gap is left. The 156 gaps are at `fabric`, `vm`, `vendor` and `hardware`, 39 at each. `rig map counts` gives these counts.
+
 #### The fleet
 
 Some protocols keep the session in the memory of one server. A client of Socket.IO on HTTP long-polling then needs a balancer that sends each request of a session to the same server. The folder `src/fleet` has the checks of `socket.io-client` against three servers with no shared store:
@@ -513,8 +532,8 @@ The fleet has no class of the catalog, so it is not in `docs/probe-map.json`.
 
 To add a class at the rung `kind`:
 
-1. Give each target of the class the cut of the rung where the target ends a connection.
-2. Write `src/probes/<class>.kind.test.ts`. Import the probe, its known fails and its outcomes from the probe module. Do not copy the oracle.
+1. Does a target of the class end a connection? Give it the cut of the rung at that place.
+2. Write `src/probes/<class>.kind.test.ts`. A class with no cut imports its container arm and calls `holdKindArm`. A class with a cut imports the probe, its known fails and its outcomes from the probe module. Do not copy the oracle.
 3. Add the class to the rig `wirelab.probes-kind` of `docs/probe-map.json`, and update the baseline.
 
 The test `probe-map.test.ts` holds this rule: the rig `wirelab.probes-kind` has exactly the classes with a file `src/probes/<class>.kind.test.ts`. Each of these classes is at the rung `container` too.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { replyTargets } from "../targets/reply-targets.ts";
 import { CLASS_ID, TARGET_IDS, knownFailLines, runProbe } from "./c037.ts";
 import { replyFailLines } from "./replies.ts";
@@ -20,15 +20,15 @@ import { writeReport } from "./report.ts";
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
 
-/** The targets of C037: the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. Each one starts its peer with `startPeer`. */
+/** The targets of C037: the gRPC-web targets of `@connectrpc/connect-web` and `@protobuf-ts/grpcweb-transport`. Each one starts its peer with `startScriptPeer`. */
 const targets = replyTargets.filter((one) => (TARGET_IDS as readonly string[]).includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C037 at the rung container, on connect-web and protobuf-ts", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C037 at the rung ${wireRungOf()}, on connect-web and protobuf-ts`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     expect(targets.map((one) => one.id).sort()).toEqual([...TARGET_IDS].sort());
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c037-container");
+    writeReport(results, `c037-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(TARGET_IDS));
     // The proxy closed a connection for each call at least, and it applied the faults of its plan.

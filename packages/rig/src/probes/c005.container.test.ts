@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { wireOpenResourceTargets } from "../targets/open-resources.ts";
@@ -35,7 +35,7 @@ const arm = currentArm(process.env);
 /** The targets of C005 at this rung. Each one connects to a peer on the route. */
 const targets = wireOpenResourceTargets();
 
-describe.runIf(route !== undefined && arm === undefined)("C005 at the rung container, on engine.io-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C005 at the rung ${wireRungOf()}, on engine.io-client`, () => {
   it("runs only on packages with a public finding of the class", () => {
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
   });
@@ -44,7 +44,7 @@ describe.runIf(route !== undefined && arm === undefined)("C005 at the rung conta
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c005-container");
+    writeReport(results, `c005-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(valueLines(targets).filter((line) => KNOWN[line] !== undefined));
     // Each case opens the handshake and the long poll at least. Each connection of a peer came through the proxy.

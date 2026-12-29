@@ -3,14 +3,14 @@ import { armRunProblems, currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
 import { concatBytes } from "../cuts.ts";
 import { outcomeText } from "../outcome.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, failLines, runProbe } from "./c017.ts";
 import { writeReport } from "./report.ts";
 
 /**
  * The arm of the probe of C017 at the rung `container`. The workflow starts a fault proxy in a Docker container
- * (`src/container/start-proxy.ts`) and sets the route. The scripted peer stays in the test process. Each reply goes
+ * (`src/container/start-proxy.ts`) and sets the route. The scripted peer is in a container of its own. Each reply goes
  * through the proxy in the container, which splits and delays it, and then to the client. The oracle and the
  * expectations are the oracle and the expectations of the rung `process`.
  */
@@ -20,7 +20,7 @@ const arm = currentArm(process.env);
 /** The targets of C017 with a scripted peer. The other targets decode bytes in the test process, with no socket. */
 const targets = connectWebTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C017 at the rung container, on @connectrpc/connect-web", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C017 at the rung ${wireRungOf()}, on @connectrpc/connect-web`, () => {
   it("gives the values of each valid stream through the proxy, so the route works", async () => {
     for (const target of targets) {
       const outcome = await target.run(concatBytes(target.stream().frames.map((frame) => frame.bytes)));
@@ -31,7 +31,7 @@ describe.runIf(route !== undefined && arm === undefined)("C017 at the rung conta
   it("finds the known instance again across the container network", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "container");
+    writeReport(results, `c017-${wireRungOf()}`);
     expect(failLines(results)).toEqual(expect.arrayContaining([...CONNECT_WEB_KNOWN_FAILS]));
     // Each cut inside the stream gives an error, as at the rung process.
     expect(results.filter((one) => one.verdict === "fail" && one.frame !== "after the end marker")).toEqual([]);

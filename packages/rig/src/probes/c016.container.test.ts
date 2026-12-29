@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { connectWebTargets } from "../targets/connect-web.ts";
 import { CLASS_ID, CONNECT_WEB_KNOWN_FAILS, failLines, runProbe } from "./c016.ts";
 import { writeReport } from "./report.ts";
@@ -18,11 +18,11 @@ const arm = currentArm(process.env);
 /** The targets of C016 with a scripted peer. The session targets and the decoders in the test process stay at the rung `process`. */
 const targets = connectWebTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C016 at the rung container, on @connectrpc/connect-web", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C016 at the rung ${wireRungOf()}, on @connectrpc/connect-web`, () => {
   it("finds the known instance again across the container network, and each control gives its values", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c016-container");
+    writeReport(results, `c016-${wireRungOf()}`);
     // The controls (after "none") are in the results too. A control with no value is a fail, so this line holds them.
     expect(failLines(results)).toEqual([...CONNECT_WEB_KNOWN_FAILS]);
     expect(results.filter((one) => one.verdict === "inconclusive").map((one) => `${one.target}: ${one.outcome}`)).toEqual([]);

@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { endiannessTarget } from "../targets/flag-apache-arrow.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c022.ts";
@@ -28,7 +28,7 @@ const arm = currentArm(process.env);
 /** The targets of C022. Each one reads its input from a peer on the route. */
 const targets = [endiannessTarget("wire")];
 
-describe.runIf(route !== undefined && arm === undefined)("C022 at the rung container, on apache-arrow", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C022 at the rung ${wireRungOf()}, on apache-arrow`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C022 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -37,7 +37,7 @@ describe.runIf(route !== undefined && arm === undefined)("C022 at the rung conta
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c022-container");
+    writeReport(results, `c022-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // Each case is one response. The proxy closed a connection for each, and it applied the faults of its plan.

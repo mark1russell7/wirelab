@@ -4,7 +4,7 @@
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
 import { SWEEP_STATES } from "./class-sweep.ts";
-import { rigModule, type ArmsReach, type SweepList } from "./procedures.ts";
+import { rigModule, type ArmsReach, type MapCounts, type SweepList } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -48,6 +48,10 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
       `The change reaches ${String(arms.length)} of ${String(total)} arms.`,
       ...(smoke ? [`Only inputs of the install reach the arms, so the smoke run keeps the arm ${jobs[0] ?? "(none)"}.`] : []),
     ];
+  },
+  "rig.map.counts": (result) => {
+    const { gated, gaps, rungs } = result as MapCounts;
+    return [`${String(gated)} gated pairs, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
   },
   "rig.sweep.list": (result) => {
     const { counts, pairs } = result as SweepList;

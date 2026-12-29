@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { replyMatchingTargets } from "../targets/reply-matching.ts";
 import { knownFailLines, runProbe } from "./c031.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -32,12 +32,12 @@ const arm = currentArm(process.env);
 const ROUTED = ["mqtt/packet-identifiers", "viem@2.58.0/http-batch", "viem@2.58.1/http-batch"];
 const targets = replyMatchingTargets.filter((one) => ROUTED.includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C031 at the rung container, on the PUBACK ids of mqtt and the batches of viem", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C031 at the rung ${wireRungOf()}, on the PUBACK ids of mqtt and the batches of viem`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     expect(targets.map((one) => one.id)).toEqual(ROUTED);
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c031-container");
+    writeReport(results, `c031-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     // Each control gives a value. An error of a control shows a problem of the rig.
     expect(results.filter((one) => one.control && !one.outcome.startsWith("value ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);

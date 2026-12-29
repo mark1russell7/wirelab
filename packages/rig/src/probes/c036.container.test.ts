@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { handshakeTarget } from "../targets/utf8-decoders.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c036.ts";
@@ -31,7 +31,7 @@ const arm = currentArm(process.env);
 /** The targets of C036 at this rung. Each one reads its input from a peer on the route. */
 const targets = [handshakeTarget("wire")];
 
-describe.runIf(route !== undefined && arm === undefined)("C036 at the rung container, on @microsoft/signalr", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C036 at the rung ${wireRungOf()}, on @microsoft/signalr`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C036 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -40,7 +40,7 @@ describe.runIf(route !== undefined && arm === undefined)("C036 at the rung conta
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c036-container");
+    writeReport(results, `c036-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     // Each case gives a handshake line. An error of the transport is a problem of the rig, not a fail of the decoder.
     expect(results.filter((one) => !one.outcome.startsWith("value ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);

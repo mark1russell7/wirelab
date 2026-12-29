@@ -2032,6 +2032,20 @@
         "outcome": "value [\"cut 35 gives the value \\\"\\\"\",\"cut 36 gives the value \\\"\\\"\",\"cut 37 gives the value \\\"r\\\"\",\"cut 38 gives the value \\\"ri\\\"\",\"cut 39 gives the value \\\"rig\\\"\",\"cut 40 gives the value \\\"rig \\\"\",\"cut 41 gives the value \\\"rig t\\\"\",\"cut 42 gives the value \\\"rig te\\\"\",\"cut 43 gives the value \\\"rig tex\\\"\"]"
       }
     ],
+    "c017-container": [
+      {
+        "line": "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers []"
+      },
+      {
+        "line": "connect-web/grpc-web-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\",\"b\"] trailers [[\"grpc-status\",\"0\"]]"
+      },
+      {
+        "line": "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
+        "outcome": "value [\"a\"] trailers [[\"grpc-status\",\"0\"]]"
+      }
+    ],
     "c017-cut-frame": [
       {
         "line": "@protobuf-ts/grpcweb-transport/cut-message | after the end marker frame | 5 of 21 bytes",
@@ -4567,20 +4581,6 @@
       }
     ],
     "connect-web": [
-      {
-        "line": "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
-        "outcome": "value [\"a\",\"b\"] trailers []"
-      },
-      {
-        "line": "connect-web/grpc-web-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
-        "outcome": "value [\"a\",\"b\"] trailers [[\"grpc-status\",\"0\"]]"
-      },
-      {
-        "line": "connect-web/grpc-web-unary | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
-        "outcome": "value [\"a\"] trailers [[\"grpc-status\",\"0\"]]"
-      }
-    ],
-    "container": [
       {
         "line": "connect-web/connect-stream | after the end marker | after the full prefix with 0 payload bytes | 5 | 5",
         "outcome": "value [\"a\",\"b\"] trailers []"

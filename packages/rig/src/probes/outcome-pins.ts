@@ -58,9 +58,20 @@ export const PIN_READER: PinReader<object> = {
 /** The pins of the probes, from `outcome-pins.json`. */
 export const OUTCOME_PINS: OutcomePins = pinsOf(data as PinsFile);
 
+/**
+ * This function gives the pins that hold for the report `report`. A report of the rung `kind` can have no pin of its
+ * own. It then takes the pins of the same class at the rung `container`. The bytes of the peer are the same at the two
+ * rungs, so each outcome is the same. A report with pins of its own keeps only these.
+ */
+export function pinsAtRung(report: string, pins: OutcomePins): OutcomePins {
+  const id = /^(c\d{3})-kind$/.exec(report)?.[1];
+  if (id === undefined || pins.pins.some((pin) => pin.report === report)) return pins;
+  return { ...pins, pins: pins.pins.filter((pin) => pin.report === `${id}-container`).map((pin) => ({ ...pin, report })) };
+}
+
 /** This function gives each problem of the report `report` with the results `results` against the pins `pins`. */
 export function pinProblems(report: string, results: readonly object[], pins: OutcomePins = OUTCOME_PINS): PinProblem[] {
-  return problemsOf(report, results, pins, PIN_READER);
+  return problemsOf(report, results, pinsAtRung(report, pins), PIN_READER);
 }
 
 /** The error of the gate, with the error record that has the trace. */

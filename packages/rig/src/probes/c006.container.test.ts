@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { wireKeptRegistrationTargets } from "../targets/kept-registrations.ts";
@@ -46,7 +46,7 @@ describe("the known fails of C006 at the rung container", () => {
   });
 });
 
-describe.runIf(route !== undefined && arm === undefined)("C006 at the rung container, on graphql-ws and realtime-js", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C006 at the rung ${wireRungOf()}, on graphql-ws and realtime-js`, () => {
   it("runs only on packages with a public finding of the class", () => {
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
   });
@@ -55,7 +55,7 @@ describe.runIf(route !== undefined && arm === undefined)("C006 at the rung conta
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c006-container");
+    writeReport(results, `c006-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(valueLines(targets).filter((line) => KNOWN[line] !== undefined));
     const fails = results.filter((one) => one.verdict === "fail").map((one) => `${replyLine(one)}: ${one.outcome}`);

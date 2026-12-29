@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { stateTarget } from "../targets/state-apache-arrow.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c023.ts";
 import { replyFailLines } from "./replies.ts";
@@ -26,11 +26,11 @@ const arm = currentArm(process.env);
 /** The targets of C023. Each one reads its input from a peer on the route. */
 const targets = [stateTarget("wire")];
 
-describe.runIf(route !== undefined && arm === undefined)("C023 at the rung container, on apache-arrow", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C023 at the rung ${wireRungOf()}, on apache-arrow`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c023-container");
+    writeReport(results, `c023-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // Each case is one response. The proxy closed a connection for each, and it applied the faults of its plan.

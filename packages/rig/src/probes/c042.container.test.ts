@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter, type ProxyCounts } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { aws4fetchTarget, graphqlRequestTarget, partysocketTarget } from "../targets/option-forms.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c042.ts";
@@ -40,12 +40,12 @@ async function expectRouted(before: ProxyCounts, peersBefore: number): Promise<v
   expect(added.faults).toBeGreaterThan(0);
 }
 
-describe.runIf(route !== undefined && arm === undefined)("C042 at the rung container, on graphql-request, aws4fetch and partysocket", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C042 at the rung ${wireRungOf()}, on graphql-request, aws4fetch and partysocket`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c042-container");
+    writeReport(results, `c042-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     await expectRouted(before, peersBefore);

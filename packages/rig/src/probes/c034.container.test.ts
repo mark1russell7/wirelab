@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { connectWebReplyTargets } from "../targets/connect-web.ts";
 import { protobufTsGrpcWebReplyTargets } from "../targets/protobuf-ts-grpcweb.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c034.ts";
@@ -24,11 +24,11 @@ const arm = currentArm(process.env);
  */
 const targets = [...connectWebReplyTargets, ...protobufTsGrpcWebReplyTargets];
 
-describe.runIf(route !== undefined && arm === undefined)("C034 at the rung container, on connect-web and protobuf-ts", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C034 at the rung ${wireRungOf()}, on connect-web and protobuf-ts`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c034-container");
+    writeReport(results, `c034-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets.map((one) => one.id)));
     // The proxy closed a connection for each call at least, and it applied the faults of its plan.

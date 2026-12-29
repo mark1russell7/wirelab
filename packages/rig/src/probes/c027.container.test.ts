@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { NO_REQUEST, rawFieldTargets } from "../targets/raw-fields.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c027.ts";
@@ -32,7 +32,7 @@ const targets = rawFieldTargets;
 /** The outcome of a case in which the peer got no request. */
 const NO_REQUEST_OUTCOME = `value ${JSON.stringify([NO_REQUEST])}`;
 
-describe.runIf(route !== undefined && arm === undefined)("C027 at the rung container, on the raw fields of partysocket and tus-js-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C027 at the rung ${wireRungOf()}, on the raw fields of partysocket and tus-js-client`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C027 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -41,7 +41,7 @@ describe.runIf(route !== undefined && arm === undefined)("C027 at the rung conta
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c027-container");
+    writeReport(results, `c027-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // A room with "#" makes a URL that `ws` refuses, so that case opens no connection. Each other case opens one at least.

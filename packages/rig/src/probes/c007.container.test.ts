@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { settleTargets } from "../targets/settle-targets.ts";
 import type { SettleTarget } from "../targets/target.ts";
 import { CLASS_ID, knownSettleFails, runSettleProbe, settleFailLines, settleRigProblems } from "./c007.ts";
@@ -41,11 +41,11 @@ const targets: readonly SettleTarget[] = settleTargets.flatMap((target) => {
   return scenarios === undefined ? [] : [{ ...target, cases: target.cases.filter((one) => scenarios.includes(one.scenario)) }];
 });
 
-describe.runIf(route !== undefined && arm === undefined)("C007 at the rung container, on the settle targets with a WebSocket peer", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C007 at the rung ${wireRungOf()}, on the settle targets with a WebSocket peer`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runSettleProbe(targets);
-    writeReport(results, "c007-container");
+    writeReport(results, `c007-${wireRungOf()}`);
     expect(settleRigProblems(results)).toEqual([]);
     expect(settleFailLines(results)).toEqual(knownSettleFails(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

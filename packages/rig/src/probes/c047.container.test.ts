@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { transportPathTargets } from "../targets/transport-paths.ts";
 import { knownFailLines, runProbe } from "./c047.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -31,12 +31,12 @@ const arm = currentArm(process.env);
 const ROUTED = ["realtime-js/broadcast-transports", "mqtt/topic-alias-qos"];
 const targets = transportPathTargets.filter((one) => ROUTED.includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C047 at the rung container, on the broadcasts of realtime-js and the Topic Alias of mqtt", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C047 at the rung ${wireRungOf()}, on the broadcasts of realtime-js and the Topic Alias of mqtt`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     expect(targets.map((one) => one.id)).toEqual(ROUTED);
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c047-container");
+    writeReport(results, `c047-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     // Each control gives a value. An error of a control shows a problem of the rig.
     expect(results.filter((one) => one.control && !one.outcome.startsWith("value ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);

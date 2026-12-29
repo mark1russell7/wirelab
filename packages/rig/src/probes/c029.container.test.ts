@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { reservedFieldTargets } from "../targets/reserved-fields.ts";
 import { knownFailLines, runProbe } from "./c029.ts";
 import { replyFailLines } from "./replies.ts";
@@ -25,11 +25,11 @@ const arm = currentArm(process.env);
 /** The targets of C029: `mqtt/publish-fields` and `socket.io-client/recovery-offset`. Each peer listens on the route. */
 const targets = reservedFieldTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C029 at the rung container, on the reserved fields of mqtt and socket.io-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C029 at the rung ${wireRungOf()}, on the reserved fields of mqtt and socket.io-client`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c029-container");
+    writeReport(results, `c029-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

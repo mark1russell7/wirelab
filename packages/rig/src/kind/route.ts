@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
-import { PROXY_SELECTOR } from "./objects.ts";
+import { POD_RECORDS, PROXY_SELECTOR } from "./objects.ts";
 
 /** The kind route: the kubectl program and the kubeconfig of the cluster. */
 export interface KindRoute {
@@ -28,6 +28,9 @@ export function kindRouteOf(env: Readonly<Record<string, string | undefined>>): 
   return { kubectl, kubeconfig };
 }
 
+/** The largest output of one kubectl command. The records of a whole run stay below it. */
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 /** The names of the pods that the cuts of this process deleted, in order. */
 const cuts: string[] = [];
 
@@ -39,7 +42,7 @@ export function kindCuts(): readonly string[] {
 /** This function starts kubectl on the route with `args` and the text `input` on its standard input, and gives its output. */
 export function kubectl(route: KindRoute, args: readonly string[], input?: string): string {
   const io = input === undefined ? { stdio: ["ignore", "pipe", "pipe"] as ["ignore", "pipe", "pipe"] } : { input };
-  return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, ...io });
+  return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, maxBuffer: MAX_OUTPUT_BYTES, ...io });
 }
 
 /** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */
@@ -55,17 +58,36 @@ export function proxyPods(route: KindRoute): { readonly name: string; readonly r
   }));
 }
 
+/** This function gives the one pod that serves the proxy as `pod/<name>`. It throws when no pod or two pods serve. */
+export function servingPod(route: KindRoute): string {
+  const serving = proxyPods(route).filter((one) => one.ready && !one.deleting);
+  const pod = serving[0];
+  if (serving.length !== 1 || pod === undefined) throw new Error(`The rung kind needs one pod that serves the proxy. The cluster has ${String(serving.length)}.`);
+  return pod.name;
+}
+
+/** This function gives the text of the file `name` of the records in the pod that serves the proxy. */
+export function podRecordText(route: KindRoute, name: string): string {
+  return kubectl(route, ["exec", servingPod(route), "--", "sh", "-c", `cat ${POD_RECORDS}/${name} 2>/dev/null || true`]);
+}
+
+/** This function gives the count of the lines of each file of `names` in the pod that serves the proxy, in order. */
+export function podRecordCounts(route: KindRoute, names: readonly string[]): number[] {
+  const text = kubectl(route, ["exec", servingPod(route), "--", "sh", "-c", names.map((name) => `cat ${POD_RECORDS}/${name} 2>/dev/null | wc -l`).join("; ")]);
+  const counts = text.trim().split(/\s+/).map(Number);
+  if (counts.length !== names.length || counts.some((one) => !Number.isInteger(one))) throw new Error(`The counts of the records are not numbers: "${text.trim()}".`);
+  return counts;
+}
+
 /**
  * This function deletes the pod that serves the proxy, and does not wait for the end of the pod. It adds the name of
  * the pod to the record of the cuts. A pod that Kubernetes deletes already is not a candidate. The Deployment has one
  * replica, so one pod serves.
  */
 export function cutProxyPod(route: KindRoute): void {
-  const serving = proxyPods(route).filter((one) => one.ready && !one.deleting);
-  const pod = serving[0];
-  if (serving.length !== 1 || pod === undefined) throw new Error(`A cut needs one pod that serves the proxy. The cluster has ${String(serving.length)}.`);
-  kubectl(route, ["delete", pod.name, "--wait=false"]);
-  cuts.push(pod.name);
+  const pod = servingPod(route);
+  kubectl(route, ["delete", pod, "--wait=false"]);
+  cuts.push(pod);
 }
 
 /** This function waits until one pod serves the proxy: it is ready, and Kubernetes does not delete it. */

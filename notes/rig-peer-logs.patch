@@ -1,0 +1,39 @@
+diff --git a/.github/workflows/rig.yml b/.github/workflows/rig.yml
+index f5dabc2..1770d09 100644
+--- a/.github/workflows/rig.yml
++++ b/.github/workflows/rig.yml
+@@ -121,7 +121,9 @@ jobs:
+         run: pnpm exec vitest run .container.test.ts --no-file-parallelism --reporter=default --reporter=json --outputFile.json="$REPORT"
+       - name: Save the log of the fault proxy
+         if: always()
+-        run: docker logs rig-proxy > "$RIG_PROXY_RECORDS/proxy.log" 2>&1 || echo "The fault proxy has no log."
++        run: |
++          docker logs rig-proxy > "$RIG_PROXY_RECORDS/proxy.log" 2>&1 || echo "The fault proxy has no log."
++          docker logs rig-peer > "$RIG_PROXY_RECORDS/peer.log" 2>&1 || echo "The container of the peers has no log."
+       - name: Upload the report and the records of the proxy
+         if: always()
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+@@ -163,7 +165,7 @@ jobs:
+           RIG_PEER_PORTS: "9600-9631"
+           RIG_PROXY_PORTS: "30200-30231"
+         run: node packages/rig/src/kind/start-cluster.ts
+-      # Each case deletes the pod of the proxy, so the files run one after the other.
++      # Each case of C011, C012 and C013 deletes the pod of the proxy, so the files run one after the other.
+       - name: Run the kind arms of the probes
+         working-directory: packages/rig
+         env:
+@@ -181,6 +183,7 @@ jobs:
+           k get pods,endpointslices,services --output wide > "$RIG_KIND_DIR/state.txt" 2>&1 || true
+           k get events --sort-by=.lastTimestamp > "$RIG_KIND_DIR/events.txt" 2>&1 || true
+           k logs --selector app=rig-proxy --tail=200 > "$RIG_KIND_DIR/proxy.log" 2>&1 || true
++          k logs --selector app=rig-peer --tail=200 > "$RIG_KIND_DIR/peer.log" 2>&1 || true
+       - name: Upload the report and the state of the cluster
+         if: always()
+         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+@@ -193,5 +196,6 @@ jobs:
+             ${{ runner.temp }}/rig-kind/state.txt
+             ${{ runner.temp }}/rig-kind/events.txt
+             ${{ runner.temp }}/rig-kind/proxy.log
++            ${{ runner.temp }}/rig-kind/peer.log
+           if-no-files-found: warn
+           retention-days: 30

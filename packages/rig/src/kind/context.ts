@@ -1,6 +1,7 @@
 /**
  * The build context of the image of the fault proxy of the rung `kind`. The image holds `fault-proxy.ts`, `plan.ts` and
  * `ports.ts` of the rung `container`, and the packages that they import at run time, with their own dependencies. The
+ * image also holds `@mark1russell7/rigor-testkit`, because the pod of the peers starts its program `rigor-peer`. The
  * base is the stock image node 24.21.0 on Alpine, at the digest of the Node lab of `@mark1russell7/harness`.
  *
  * The context copies each package from the install of the workspace, so the image has the versions of the lockfile. The
@@ -23,8 +24,8 @@ export const PROXY_IMAGE = "wirelab-rig-proxy";
 /** The files of the rung `container` that the image runs. */
 export const PROXY_FILES = ["fault-proxy.ts", "plan.ts", "ports.ts"] as const;
 
-/** The packages that the files of the proxy import. */
-export const PROXY_IMPORTS = ["@mark1russell7/rigor-proxy", "@mark1russell7/rigor-chaos"] as const;
+/** The packages that the files of the proxy import, and the package of the program of the peers. */
+export const PROXY_IMPORTS = ["@mark1russell7/rigor-proxy", "@mark1russell7/rigor-chaos", "@mark1russell7/rigor-testkit"] as const;
 
 /** The folder of the packages in the build context. The image holds them in `node_modules`. */
 export const PROXY_VENDOR = "vendor";
