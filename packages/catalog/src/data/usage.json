@@ -49,6 +49,30 @@
   },
   {
     "package": "@anycable/web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 8
+  },
+  {
+    "package": "@anycable/web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2
+  },
+  {
+    "package": "@anycable/web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 214
+  },
+  {
+    "package": "@anycable/web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 94591
+  },
+  {
+    "package": "@anycable/web",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 288718
@@ -102,6 +126,18 @@
     "value": 8297331
   },
   {
+    "package": "@apollo/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 108760
+  },
+  {
+    "package": "@apollo/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 6577505
+  },
+  {
     "package": "@atproto/api",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -124,6 +160,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 355161
+  },
+  {
+    "package": "@atproto/api",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 27776
+  },
+  {
+    "package": "@atproto/api",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 358585
   },
   {
     "package": "@automerge/automerge-repo",
@@ -174,6 +222,18 @@
     "value": 50474
   },
   {
+    "package": "@automerge/automerge-repo",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4196
+  },
+  {
+    "package": "@automerge/automerge-repo",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 76775
+  },
+  {
     "package": "@automerge/automerge-repo-network-websocket",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -222,6 +282,30 @@
     "value": 30877
   },
   {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 700
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 34035
+  },
+  {
     "package": "@aws-sdk/client-s3",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -244,6 +328,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 74293312
+  },
+  {
+    "package": "@aws-sdk/client-s3",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 911204
+  },
+  {
+    "package": "@aws-sdk/client-s3",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 79336156
   },
   {
     "package": "@azure/event-hubs",
@@ -294,6 +390,30 @@
     "value": 368452
   },
   {
+    "package": "@azure/event-hubs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 13
+  },
+  {
+    "package": "@azure/event-hubs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@azure/event-hubs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3645
+  },
+  {
+    "package": "@azure/event-hubs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 383218
+  },
+  {
     "package": "@azure/service-bus",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -342,6 +462,30 @@
     "value": 978438
   },
   {
+    "package": "@azure/service-bus",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 153
+  },
+  {
+    "package": "@azure/service-bus",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 27
+  },
+  {
+    "package": "@azure/service-bus",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2973
+  },
+  {
+    "package": "@azure/service-bus",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1124270
+  },
+  {
     "package": "@azure/web-pubsub-client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -388,6 +532,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 104858
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 7
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11153
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 88441
   },
   {
     "package": "@azure/web-pubsub-client",
@@ -444,6 +612,30 @@
     "value": 42527631
   },
   {
+    "package": "@bufbuild/protobuf",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1748
+  },
+  {
+    "package": "@bufbuild/protobuf",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5205
+  },
+  {
+    "package": "@bufbuild/protobuf",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 337013
+  },
+  {
+    "package": "@bufbuild/protobuf",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 43471592
+  },
+  {
     "package": "@clickhouse/client-web",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -490,6 +682,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 377729
+  },
+  {
+    "package": "@clickhouse/client-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 10
+  },
+  {
+    "package": "@clickhouse/client-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 10
+  },
+  {
+    "package": "@clickhouse/client-web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1263
+  },
+  {
+    "package": "@clickhouse/client-web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 460733
   },
   {
     "package": "@cloudamqp/amqp-client",
@@ -540,6 +756,42 @@
     "value": 99267
   },
   {
+    "package": "@cloudamqp/amqp-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 6
+  },
+  {
+    "package": "@cloudamqp/amqp-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 29
+  },
+  {
+    "package": "@cloudamqp/amqp-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 713
+  },
+  {
+    "package": "@cloudamqp/amqp-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 140557
+  },
+  {
+    "package": "@connectrpc/connect-node",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1002
+  },
+  {
+    "package": "@connectrpc/connect-node",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3683923
+  },
+  {
     "package": "@connectrpc/connect-web",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -586,6 +838,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 7062114
+  },
+  {
+    "package": "@connectrpc/connect-web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1201
+  },
+  {
+    "package": "@connectrpc/connect-web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7135257
   },
   {
     "package": "@converse/headless",
@@ -636,6 +900,30 @@
     "value": 595
   },
   {
+    "package": "@converse/headless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@converse/headless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@converse/headless",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1624
+  },
+  {
+    "package": "@converse/headless",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 737
+  },
+  {
     "package": "@daily-co/daily-js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -684,6 +972,18 @@
     "value": 1368568
   },
   {
+    "package": "@daily-co/daily-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 625038
+  },
+  {
+    "package": "@daily-co/daily-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1319505
+  },
+  {
     "package": "@deepstream/client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -730,6 +1030,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2338
+  },
+  {
+    "package": "@deepstream/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "@deepstream/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@deepstream/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1441
+  },
+  {
+    "package": "@deepstream/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1734
   },
   {
     "package": "@deepstream/client",
@@ -786,6 +1110,30 @@
     "value": 10534
   },
   {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 9
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 7
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 730
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8484
+  },
+  {
     "package": "@electric-sql/client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -832,6 +1180,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2518929
+  },
+  {
+    "package": "@electric-sql/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 21
+  },
+  {
+    "package": "@electric-sql/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 80
+  },
+  {
+    "package": "@electric-sql/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1351
+  },
+  {
+    "package": "@electric-sql/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2244146
   },
   {
     "package": "@eyevinn/webrtc-player",
@@ -882,6 +1254,30 @@
     "value": 6485
   },
   {
+    "package": "@eyevinn/webrtc-player",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1682
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5154
+  },
+  {
     "package": "@eyevinn/whip-web-client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -930,6 +1326,30 @@
     "value": 2051
   },
   {
+    "package": "@eyevinn/whip-web-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "@eyevinn/whip-web-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@eyevinn/whip-web-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 80
+  },
+  {
+    "package": "@eyevinn/whip-web-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3574
+  },
+  {
     "package": "@feathersjs/client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -976,6 +1396,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 6482
+  },
+  {
+    "package": "@feathersjs/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 329103
+  },
+  {
+    "package": "@feathersjs/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8323
   },
   {
     "package": "@feathersjs/client",
@@ -1032,6 +1464,54 @@
     "value": 42008
   },
   {
+    "package": "@foxglove/ws-protocol",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 4
+  },
+  {
+    "package": "@foxglove/ws-protocol",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2
+  },
+  {
+    "package": "@foxglove/ws-protocol",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 98
+  },
+  {
+    "package": "@foxglove/ws-protocol",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 31609
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3237
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 21908
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 12896089
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 86950546
+  },
+  {
     "package": "@helia/verified-fetch",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1078,6 +1558,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 6839
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1385
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4886
   },
   {
     "package": "@hocuspocus/provider",
@@ -1128,6 +1632,18 @@
     "value": 2986504
   },
   {
+    "package": "@hocuspocus/provider",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1314
+  },
+  {
+    "package": "@hocuspocus/provider",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3728989
+  },
+  {
     "package": "@hotwired/turbo",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1174,6 +1690,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1309848
+  },
+  {
+    "package": "@hotwired/turbo",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 16
+  },
+  {
+    "package": "@hotwired/turbo",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 10
+  },
+  {
+    "package": "@hotwired/turbo",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11632243
+  },
+  {
+    "package": "@hotwired/turbo",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 918355
   },
   {
     "package": "@hotwired/turbo",
@@ -1230,6 +1770,30 @@
     "value": 258188
   },
   {
+    "package": "@improbable-eng/grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 150
+  },
+  {
+    "package": "@improbable-eng/grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 453
+  },
+  {
+    "package": "@improbable-eng/grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1014
+  },
+  {
+    "package": "@improbable-eng/grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 189936
+  },
+  {
     "package": "@influxdata/influxdb-client-browser",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1276,6 +1840,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1081
+  },
+  {
+    "package": "@influxdata/influxdb-client-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "@influxdata/influxdb-client-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@influxdata/influxdb-client-browser",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 100
+  },
+  {
+    "package": "@influxdata/influxdb-client-browser",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3009
   },
   {
     "package": "@instantdb/core",
@@ -1326,6 +1914,30 @@
     "value": 444165
   },
   {
+    "package": "@instantdb/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 18
+  },
+  {
+    "package": "@instantdb/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 6
+  },
+  {
+    "package": "@instantdb/core",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 19909
+  },
+  {
+    "package": "@instantdb/core",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 269259
+  },
+  {
     "package": "@jupyterlab/services",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1372,6 +1984,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 225747
+  },
+  {
+    "package": "@jupyterlab/services",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 9937
+  },
+  {
+    "package": "@jupyterlab/services",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 193596
   },
   {
     "package": "@kixelated/hang",
@@ -1422,6 +2046,30 @@
     "value": 75360
   },
   {
+    "package": "@kixelated/hang",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@kixelated/hang",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@kixelated/hang",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 61
+  },
+  {
+    "package": "@kixelated/hang",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8140
+  },
+  {
     "package": "@kixelated/moq",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1468,6 +2116,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 75378
+  },
+  {
+    "package": "@kixelated/moq",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@kixelated/moq",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@kixelated/moq",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 209
+  },
+  {
+    "package": "@kixelated/moq",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8160
   },
   {
     "package": "@libp2p/webrtc",
@@ -1518,6 +2190,18 @@
     "value": 36231
   },
   {
+    "package": "@libp2p/webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2189
+  },
+  {
+    "package": "@libp2p/webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 57331
+  },
+  {
     "package": "@libp2p/websockets",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1564,6 +2248,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 55483
+  },
+  {
+    "package": "@libp2p/websockets",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2309
+  },
+  {
+    "package": "@libp2p/websockets",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 81848
   },
   {
     "package": "@libp2p/webtransport",
@@ -1614,6 +2310,18 @@
     "value": 4205
   },
   {
+    "package": "@libp2p/webtransport",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 535
+  },
+  {
+    "package": "@libp2p/webtransport",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 13957
+  },
+  {
     "package": "@libsql/client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1662,6 +2370,30 @@
     "value": 5724597
   },
   {
+    "package": "@libsql/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 167
+  },
+  {
+    "package": "@libsql/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 171
+  },
+  {
+    "package": "@libsql/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 114418
+  },
+  {
+    "package": "@libsql/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5472811
+  },
+  {
     "package": "@liveblocks/client",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -1684,6 +2416,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 549615
+  },
+  {
+    "package": "@liveblocks/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2869
+  },
+  {
+    "package": "@liveblocks/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 473184
   },
   {
     "package": "@microsoft/fetch-event-source",
@@ -1734,6 +2478,30 @@
     "value": 5563523
   },
   {
+    "package": "@microsoft/fetch-event-source",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 556
+  },
+  {
+    "package": "@microsoft/fetch-event-source",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2851
+  },
+  {
+    "package": "@microsoft/fetch-event-source",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 166662
+  },
+  {
+    "package": "@microsoft/fetch-event-source",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4578620
+  },
+  {
     "package": "@microsoft/signalr",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -1780,6 +2548,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2768656
+  },
+  {
+    "package": "@microsoft/signalr",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 97
+  },
+  {
+    "package": "@microsoft/signalr",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1991
+  },
+  {
+    "package": "@microsoft/signalr",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 22967548
+  },
+  {
+    "package": "@microsoft/signalr",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3343455
   },
   {
     "package": "@microsoft/signalr",
@@ -1837,6 +2629,30 @@
   },
   {
     "package": "@microsoft/signalr-protocol-msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 386975
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 62928
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 99739
@@ -1890,6 +2706,18 @@
     "value": 89120
   },
   {
+    "package": "@moq/hang",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 12222
+  },
+  {
+    "package": "@moq/hang",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 31006
+  },
+  {
     "package": "@moq/net",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -1912,6 +2740,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 98352
+  },
+  {
+    "package": "@moq/net",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7400
+  },
+  {
+    "package": "@moq/net",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 41029
   },
   {
     "package": "@moq/publish",
@@ -1962,6 +2802,18 @@
     "value": 3928
   },
   {
+    "package": "@moq/publish",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 5750
+  },
+  {
+    "package": "@moq/publish",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 6521
+  },
+  {
     "package": "@moq/watch",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2008,6 +2860,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 85508
+  },
+  {
+    "package": "@moq/watch",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 6354
+  },
+  {
+    "package": "@moq/watch",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 28741
   },
   {
     "package": "@msgpack/msgpack",
@@ -2058,6 +2922,30 @@
     "value": 8215907
   },
   {
+    "package": "@msgpack/msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 808
+  },
+  {
+    "package": "@msgpack/msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 18748
+  },
+  {
+    "package": "@msgpack/msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2405243
+  },
+  {
+    "package": "@msgpack/msgpack",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7819426
+  },
+  {
     "package": "@nats-io/nats-core",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2094,6 +2982,30 @@
     "value": 1202349
   },
   {
+    "package": "@nats-io/nats-core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 90
+  },
+  {
+    "package": "@nats-io/nats-core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 205
+  },
+  {
+    "package": "@nats-io/nats-core",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 46862
+  },
+  {
+    "package": "@nats-io/nats-core",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1510359
+  },
+  {
     "package": "@neondatabase/serverless",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -2116,6 +3028,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 8073011
+  },
+  {
+    "package": "@neondatabase/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 198
+  },
+  {
+    "package": "@neondatabase/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 222
+  },
+  {
+    "package": "@neondatabase/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 47483
+  },
+  {
+    "package": "@neondatabase/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7401719
   },
   {
     "package": "@nostr-dev-kit/ndk",
@@ -2166,6 +3102,30 @@
     "value": 12195
   },
   {
+    "package": "@nostr-dev-kit/ndk",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 33
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1499
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 18555
+  },
+  {
     "package": "@novnc/novnc",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2212,6 +3172,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1980351
+  },
+  {
+    "package": "@novnc/novnc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 53
+  },
+  {
+    "package": "@novnc/novnc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 18
+  },
+  {
+    "package": "@novnc/novnc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3150615
+  },
+  {
+    "package": "@novnc/novnc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2846901
   },
   {
     "package": "@open-rpc/client-js",
@@ -2262,6 +3246,30 @@
     "value": 62777
   },
   {
+    "package": "@open-rpc/client-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "@open-rpc/client-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4
+  },
+  {
+    "package": "@open-rpc/client-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1392
+  },
+  {
+    "package": "@open-rpc/client-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 52573
+  },
+  {
     "package": "@opentelemetry/exporter-trace-otlp-http",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -2286,6 +3294,18 @@
     "value": 52679740
   },
   {
+    "package": "@opentelemetry/exporter-trace-otlp-http",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4677994
+  },
+  {
+    "package": "@opentelemetry/exporter-trace-otlp-http",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 52028477
+  },
+  {
     "package": "@opentelemetry/exporter-trace-otlp-proto",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -2308,6 +3328,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 36870880
+  },
+  {
+    "package": "@opentelemetry/exporter-trace-otlp-proto",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 5168
+  },
+  {
+    "package": "@opentelemetry/exporter-trace-otlp-proto",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 36949350
   },
   {
     "package": "@orpc/client",
@@ -2358,6 +3390,18 @@
     "value": 3613759
   },
   {
+    "package": "@orpc/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2895
+  },
+  {
+    "package": "@orpc/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4130198
+  },
+  {
     "package": "@planetscale/database",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2404,6 +3448,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 750449
+  },
+  {
+    "package": "@planetscale/database",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "@planetscale/database",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@planetscale/database",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 125978
+  },
+  {
+    "package": "@planetscale/database",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 739815
   },
   {
     "package": "@powersync/web",
@@ -2454,6 +3522,30 @@
     "value": 192592
   },
   {
+    "package": "@powersync/web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@powersync/web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@powersync/web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1719
+  },
+  {
+    "package": "@powersync/web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 299167
+  },
+  {
     "package": "@protobuf-ts/grpcweb-transport",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2502,6 +3594,30 @@
     "value": 635680
   },
   {
+    "package": "@protobuf-ts/grpcweb-transport",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 82
+  },
+  {
+    "package": "@protobuf-ts/grpcweb-transport",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1637
+  },
+  {
+    "package": "@protobuf-ts/grpcweb-transport",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2992
+  },
+  {
+    "package": "@protobuf-ts/grpcweb-transport",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 443796
+  },
+  {
     "package": "@protobuf-ts/twirp-transport",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2548,6 +3664,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 205355
+  },
+  {
+    "package": "@protobuf-ts/twirp-transport",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 5
+  },
+  {
+    "package": "@protobuf-ts/twirp-transport",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 12
+  },
+  {
+    "package": "@protobuf-ts/twirp-transport",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 325
+  },
+  {
+    "package": "@protobuf-ts/twirp-transport",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 177758
   },
   {
     "package": "@rails/actioncable",
@@ -2599,6 +3739,30 @@
   },
   {
     "package": "@rails/actioncable",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 32
+  },
+  {
+    "package": "@rails/actioncable",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 27
+  },
+  {
+    "package": "@rails/actioncable",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 381175
+  },
+  {
+    "package": "@rails/actioncable",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1786703
+  },
+  {
+    "package": "@rails/actioncable",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 2236623
@@ -2626,6 +3790,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 305117
+  },
+  {
+    "package": "@rocicorp/zero",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "@rocicorp/zero",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@rocicorp/zero",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4669
+  },
+  {
+    "package": "@rocicorp/zero",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 274547
   },
   {
     "package": "@skyware/jetstream",
@@ -2676,6 +3864,30 @@
     "value": 1057
   },
   {
+    "package": "@skyware/jetstream",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 4
+  },
+  {
+    "package": "@skyware/jetstream",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "@skyware/jetstream",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 56
+  },
+  {
+    "package": "@skyware/jetstream",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3310
+  },
+  {
     "package": "@solana/kit",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2724,6 +3936,18 @@
     "value": 3341248
   },
   {
+    "package": "@solana/kit",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 15810
+  },
+  {
+    "package": "@solana/kit",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3335957
+  },
+  {
     "package": "@stomp/rx-stomp",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2770,6 +3994,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 105022
+  },
+  {
+    "package": "@stomp/rx-stomp",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 11
+  },
+  {
+    "package": "@stomp/rx-stomp",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 9
+  },
+  {
+    "package": "@stomp/rx-stomp",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 345076
+  },
+  {
+    "package": "@stomp/rx-stomp",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 71365
   },
   {
     "package": "@stomp/rx-stomp",
@@ -2827,6 +4075,30 @@
   },
   {
     "package": "@stomp/stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 119
+  },
+  {
+    "package": "@stomp/stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 44
+  },
+  {
+    "package": "@stomp/stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3124240
+  },
+  {
+    "package": "@stomp/stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 566679
+  },
+  {
+    "package": "@stomp/stompjs",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 652922
@@ -2880,6 +4152,54 @@
     "value": 3780230
   },
   {
+    "package": "@streamparser/json",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 35
+  },
+  {
+    "package": "@streamparser/json",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 111
+  },
+  {
+    "package": "@streamparser/json",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 13789
+  },
+  {
+    "package": "@streamparser/json",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4001050
+  },
+  {
+    "package": "@supabase/phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 12
+  },
+  {
+    "package": "@supabase/phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4139
+  },
+  {
+    "package": "@supabase/phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 15121012
+  },
+  {
+    "package": "@supabase/phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 52343206
+  },
+  {
     "package": "@supabase/postgrest-js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2928,6 +4248,18 @@
     "value": 72314222
   },
   {
+    "package": "@supabase/postgrest-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 19599612
+  },
+  {
+    "package": "@supabase/postgrest-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 66304354
+  },
+  {
     "package": "@supabase/realtime-js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -2974,6 +4306,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 72086012
+  },
+  {
+    "package": "@supabase/realtime-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 20096648
+  },
+  {
+    "package": "@supabase/realtime-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 65915840
   },
   {
     "package": "@supabase/realtime-js",
@@ -3030,6 +4374,30 @@
     "value": 27203
   },
   {
+    "package": "@tidbcloud/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 4
+  },
+  {
+    "package": "@tidbcloud/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@tidbcloud/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 40445
+  },
+  {
+    "package": "@tidbcloud/serverless",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 19413
+  },
+  {
     "package": "@trpc/client",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -3052,6 +4420,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 6940434
+  },
+  {
+    "package": "@trpc/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 14851
+  },
+  {
+    "package": "@trpc/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7070036
   },
   {
     "package": "@upstash/redis",
@@ -3102,6 +4482,30 @@
     "value": 8167407
   },
   {
+    "package": "@upstash/redis",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 450
+  },
+  {
+    "package": "@upstash/redis",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 497
+  },
+  {
+    "package": "@upstash/redis",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 131013
+  },
+  {
+    "package": "@upstash/redis",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7751965
+  },
+  {
     "package": "@urql/core",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3148,6 +4552,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 7829468
+  },
+  {
+    "package": "@urql/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 65
+  },
+  {
+    "package": "@urql/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 61
+  },
+  {
+    "package": "@urql/core",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3209
+  },
+  {
+    "package": "@urql/core",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 7714622
   },
   {
     "package": "@videojs/http-streaming",
@@ -3198,6 +4626,30 @@
     "value": 1310861
   },
   {
+    "package": "@videojs/http-streaming",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 15
+  },
+  {
+    "package": "@videojs/http-streaming",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 479
+  },
+  {
+    "package": "@videojs/http-streaming",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2996723
+  },
+  {
+    "package": "@videojs/http-streaming",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1098872
+  },
+  {
     "package": "@vueuse/core",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3244,6 +4696,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 19017280
+  },
+  {
+    "package": "@vueuse/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 377
+  },
+  {
+    "package": "@vueuse/core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 575
+  },
+  {
+    "package": "@vueuse/core",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 482487
+  },
+  {
+    "package": "@vueuse/core",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 20930636
   },
   {
     "package": "@xmpp/client",
@@ -3294,6 +4770,30 @@
     "value": 25167
   },
   {
+    "package": "@xmpp/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 36
+  },
+  {
+    "package": "@xmpp/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 10
+  },
+  {
+    "package": "@xmpp/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 9246
+  },
+  {
+    "package": "@xmpp/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 29677
+  },
+  {
     "package": "@xterm/addon-attach",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3342,6 +4842,30 @@
     "value": 157935
   },
   {
+    "package": "@xterm/addon-attach",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 13
+  },
+  {
+    "package": "@xterm/addon-attach",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 57
+  },
+  {
+    "package": "@xterm/addon-attach",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 858
+  },
+  {
+    "package": "@xterm/addon-attach",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 184920
+  },
+  {
     "package": "@y-sweet/client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3388,6 +4912,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 6966
+  },
+  {
+    "package": "@y-sweet/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "@y-sweet/client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "@y-sweet/client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 59
+  },
+  {
+    "package": "@y-sweet/client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8597
   },
   {
     "package": "ably",
@@ -3439,6 +4987,30 @@
   },
   {
     "package": "ably",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 82
+  },
+  {
+    "package": "ably",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 25
+  },
+  {
+    "package": "ably",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 188082
+  },
+  {
+    "package": "ably",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1268893
+  },
+  {
+    "package": "ably",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 1443341
@@ -3466,6 +5038,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 229726
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 171711
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 312612
   },
   {
     "package": "apache-arrow",
@@ -3516,6 +5100,30 @@
     "value": 10475992
   },
   {
+    "package": "apache-arrow",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 278
+  },
+  {
+    "package": "apache-arrow",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4929
+  },
+  {
+    "package": "apache-arrow",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1239726
+  },
+  {
+    "package": "apache-arrow",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 12659319
+  },
+  {
     "package": "autobahn",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3562,6 +5170,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 11511
+  },
+  {
+    "package": "autobahn",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 12
+  },
+  {
+    "package": "autobahn",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "autobahn",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 331
+  },
+  {
+    "package": "autobahn",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8309
   },
   {
     "package": "autobahn-browser",
@@ -3612,6 +5244,30 @@
     "value": 5940
   },
   {
+    "package": "autobahn-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "autobahn-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "autobahn-browser",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1012
+  },
+  {
+    "package": "autobahn-browser",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4119
+  },
+  {
     "package": "avsc",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3658,6 +5314,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 3345954
+  },
+  {
+    "package": "avsc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 238
+  },
+  {
+    "package": "avsc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 598
+  },
+  {
+    "package": "avsc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 937
+  },
+  {
+    "package": "avsc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2667876
   },
   {
     "package": "aws-amplify",
@@ -3708,6 +5388,18 @@
     "value": 2664474
   },
   {
+    "package": "aws-amplify",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1732628
+  },
+  {
+    "package": "aws-amplify",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2537774
+  },
+  {
     "package": "aws-iot-device-sdk-v2",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3754,6 +5446,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 129422
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1526
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 106284
   },
   {
     "package": "aws-iot-device-sdk-v2",
@@ -3810,6 +5514,30 @@
     "value": 16135952
   },
   {
+    "package": "aws4fetch",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 456
+  },
+  {
+    "package": "aws4fetch",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3051
+  },
+  {
+    "package": "aws4fetch",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11211
+  },
+  {
+    "package": "aws4fetch",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 19527917
+  },
+  {
     "package": "birpc",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3856,6 +5584,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 18013515
+  },
+  {
+    "package": "birpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 143
+  },
+  {
+    "package": "birpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1265
+  },
+  {
+    "package": "birpc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1231857
+  },
+  {
+    "package": "birpc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 17629644
   },
   {
     "package": "bittorrent-tracker",
@@ -3906,6 +5658,30 @@
     "value": 36024
   },
   {
+    "package": "bittorrent-tracker",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 108
+  },
+  {
+    "package": "bittorrent-tracker",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 139
+  },
+  {
+    "package": "bittorrent-tracker",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 812
+  },
+  {
+    "package": "bittorrent-tracker",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 54079
+  },
+  {
     "package": "bson",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -3952,6 +5728,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 21866351
+  },
+  {
+    "package": "bson",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 67232
+  },
+  {
+    "package": "bson",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 21012565
   },
   {
     "package": "capnp-es",
@@ -4002,6 +5790,30 @@
     "value": 1030376
   },
   {
+    "package": "capnp-es",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "capnp-es",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5
+  },
+  {
+    "package": "capnp-es",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 824
+  },
+  {
+    "package": "capnp-es",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1831979
+  },
+  {
     "package": "capnp-ts",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4048,6 +5860,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 751449
+  },
+  {
+    "package": "capnp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 537
+  },
+  {
+    "package": "capnp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 675878
   },
   {
     "package": "capnweb",
@@ -4098,6 +5922,30 @@
     "value": 4218283
   },
   {
+    "package": "capnweb",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "capnweb",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2
+  },
+  {
+    "package": "capnweb",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2402
+  },
+  {
+    "package": "capnweb",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5782478
+  },
+  {
     "package": "cbor-x",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4146,6 +5994,18 @@
     "value": 5491047
   },
   {
+    "package": "cbor-x",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 8019
+  },
+  {
+    "package": "cbor-x",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5105789
+  },
+  {
     "package": "centrifuge",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4192,6 +6052,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2174956
+  },
+  {
+    "package": "centrifuge",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 32712245
+  },
+  {
+    "package": "centrifuge",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2668692
   },
   {
     "package": "centrifuge",
@@ -4249,6 +6121,30 @@
   },
   {
     "package": "cometd",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 4
+  },
+  {
+    "package": "cometd",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4
+  },
+  {
+    "package": "cometd",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 183543
+  },
+  {
+    "package": "cometd",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 17695
+  },
+  {
+    "package": "cometd",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 22297
@@ -4302,6 +6198,30 @@
     "value": 4209696
   },
   {
+    "package": "comlink",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 903
+  },
+  {
+    "package": "comlink",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2140
+  },
+  {
+    "package": "comlink",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 819700
+  },
+  {
+    "package": "comlink",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4346795
+  },
+  {
     "package": "convex",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -4324,6 +6244,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2758722
+  },
+  {
+    "package": "convex",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 340018
+  },
+  {
+    "package": "convex",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3166530
   },
   {
     "package": "dashjs",
@@ -4374,6 +6306,30 @@
     "value": 1286540
   },
   {
+    "package": "dashjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 47
+  },
+  {
+    "package": "dashjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 165
+  },
+  {
+    "package": "dashjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 33659532
+  },
+  {
+    "package": "dashjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1044049
+  },
+  {
     "package": "ddp.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4420,6 +6376,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1595
+  },
+  {
+    "package": "ddp.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 16
+  },
+  {
+    "package": "ddp.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 21
+  },
+  {
+    "package": "ddp.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 115
+  },
+  {
+    "package": "ddp.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1434
   },
   {
     "package": "ddp.js",
@@ -4476,6 +6456,30 @@
     "value": 20370676
   },
   {
+    "package": "dns-packet",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 989
+  },
+  {
+    "package": "dns-packet",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 77815
+  },
+  {
+    "package": "dns-packet",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1186
+  },
+  {
+    "package": "dns-packet",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 18640267
+  },
+  {
     "package": "engine.io-client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4522,6 +6526,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 23488904
+  },
+  {
+    "package": "engine.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 529
+  },
+  {
+    "package": "engine.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 20451
+  },
+  {
+    "package": "engine.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 518340
+  },
+  {
+    "package": "engine.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 23736142
   },
   {
     "package": "engine.io-client",
@@ -4578,6 +6606,30 @@
     "value": 4602004
   },
   {
+    "package": "ethers",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 6486
+  },
+  {
+    "package": "ethers",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 7454
+  },
+  {
+    "package": "ethers",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 13407280
+  },
+  {
+    "package": "ethers",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4109575
+  },
+  {
     "package": "event-source-polyfill",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4624,6 +6676,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2810578
+  },
+  {
+    "package": "event-source-polyfill",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 239
+  },
+  {
+    "package": "event-source-polyfill",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2516
+  },
+  {
+    "package": "event-source-polyfill",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 204747
+  },
+  {
+    "package": "event-source-polyfill",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2373324
   },
   {
     "package": "eventsource",
@@ -4674,6 +6750,18 @@
     "value": 103058123
   },
   {
+    "package": "eventsource",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 490066
+  },
+  {
+    "package": "eventsource",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 116551232
+  },
+  {
     "package": "eventsource-parser",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4720,6 +6808,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 121418058
+  },
+  {
+    "package": "eventsource-parser",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 170572
+  },
+  {
+    "package": "eventsource-parser",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 135467780
   },
   {
     "package": "faye",
@@ -4771,9 +6871,57 @@
   },
   {
     "package": "faye",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 301
+  },
+  {
+    "package": "faye",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2469
+  },
+  {
+    "package": "faye",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2612
+  },
+  {
+    "package": "faye",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1910614
+  },
+  {
+    "package": "faye",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 2187172
+  },
+  {
+    "package": "faye-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 155
+  },
+  {
+    "package": "faye-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3331
+  },
+  {
+    "package": "faye-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2298
+  },
+  {
+    "package": "faye-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 39644124
   },
   {
     "package": "firebase",
@@ -4798,6 +6946,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 14395629
+  },
+  {
+    "package": "firebase",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 245834750
+  },
+  {
+    "package": "firebase",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 17246215
   },
   {
     "package": "flatbuffers",
@@ -4848,6 +7008,30 @@
     "value": 17749449
   },
   {
+    "package": "flatbuffers",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2457
+  },
+  {
+    "package": "flatbuffers",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 11853
+  },
+  {
+    "package": "flatbuffers",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 906832
+  },
+  {
+    "package": "flatbuffers",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 22080213
+  },
+  {
     "package": "flv.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4894,6 +7078,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 41344
+  },
+  {
+    "package": "flv.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 446
+  },
+  {
+    "package": "flv.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 131
+  },
+  {
+    "package": "flv.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 8412674
+  },
+  {
+    "package": "flv.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 42732
   },
   {
     "package": "graffle",
@@ -4944,6 +7152,30 @@
     "value": 4125
   },
   {
+    "package": "graffle",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "graffle",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "graffle",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 145
+  },
+  {
+    "package": "graffle",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4084
+  },
+  {
     "package": "graphql-http",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -4990,6 +7222,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2411958
+  },
+  {
+    "package": "graphql-http",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4726
+  },
+  {
+    "package": "graphql-http",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2285961
   },
   {
     "package": "graphql-request",
@@ -5040,6 +7284,30 @@
     "value": 12009128
   },
   {
+    "package": "graphql-request",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 655
+  },
+  {
+    "package": "graphql-request",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1176
+  },
+  {
+    "package": "graphql-request",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 29857
+  },
+  {
+    "package": "graphql-request",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 9605323
+  },
+  {
     "package": "graphql-sse",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5086,6 +7354,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 484906
+  },
+  {
+    "package": "graphql-sse",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 29
+  },
+  {
+    "package": "graphql-sse",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 38
+  },
+  {
+    "package": "graphql-sse",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2006
+  },
+  {
+    "package": "graphql-sse",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 435963
   },
   {
     "package": "graphql-ws",
@@ -5136,6 +7428,30 @@
     "value": 16040737
   },
   {
+    "package": "graphql-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 192
+  },
+  {
+    "package": "graphql-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1379
+  },
+  {
+    "package": "graphql-ws",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 35395
+  },
+  {
+    "package": "graphql-ws",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 13494187
+  },
+  {
     "package": "grpc-web",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5182,6 +7498,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 279120
+  },
+  {
+    "package": "grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 35
+  },
+  {
+    "package": "grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5
+  },
+  {
+    "package": "grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 875
+  },
+  {
+    "package": "grpc-web",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 227806
   },
   {
     "package": "guacamole-common-js",
@@ -5232,6 +7572,30 @@
     "value": 90853
   },
   {
+    "package": "guacamole-common-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 9
+  },
+  {
+    "package": "guacamole-common-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "guacamole-common-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7812
+  },
+  {
+    "package": "guacamole-common-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 138827
+  },
+  {
     "package": "gun",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5278,6 +7642,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 81170
+  },
+  {
+    "package": "gun",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 126
+  },
+  {
+    "package": "gun",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 195
+  },
+  {
+    "package": "gun",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 174081
+  },
+  {
+    "package": "gun",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 84782
   },
   {
     "package": "helia",
@@ -5328,6 +7716,18 @@
     "value": 23902
   },
   {
+    "package": "helia",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2446
+  },
+  {
+    "package": "helia",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 19349
+  },
+  {
     "package": "hls.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5374,6 +7774,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 14796794
+  },
+  {
+    "package": "hls.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 982
+  },
+  {
+    "package": "hls.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2269
+  },
+  {
+    "package": "hls.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 8812723574
+  },
+  {
+    "package": "hls.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 15468832
   },
   {
     "package": "home-assistant-js-websocket",
@@ -5424,6 +7848,18 @@
     "value": 41261
   },
   {
+    "package": "home-assistant-js-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 31214
+  },
+  {
+    "package": "home-assistant-js-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 55797
+  },
+  {
     "package": "irc-framework",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5472,6 +7908,30 @@
     "value": 3629
   },
   {
+    "package": "irc-framework",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 14
+  },
+  {
+    "package": "irc-framework",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "irc-framework",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 236
+  },
+  {
+    "package": "irc-framework",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4145
+  },
+  {
     "package": "isomorphic-ws",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5518,6 +7978,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 28861366
+  },
+  {
+    "package": "isomorphic-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1076
+  },
+  {
+    "package": "isomorphic-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 25195
+  },
+  {
+    "package": "isomorphic-ws",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 76436
+  },
+  {
+    "package": "isomorphic-ws",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 25215277
   },
   {
     "package": "isomorphic-ws",
@@ -5574,6 +8058,18 @@
     "value": 9483
   },
   {
+    "package": "janus-gateway",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 205920
+  },
+  {
+    "package": "janus-gateway",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 8578
+  },
+  {
     "package": "jayson",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5622,6 +8118,30 @@
     "value": 3134108
   },
   {
+    "package": "jayson",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 41
+  },
+  {
+    "package": "jayson",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 7
+  },
+  {
+    "package": "jayson",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 34665
+  },
+  {
+    "package": "jayson",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2726631
+  },
+  {
     "package": "jmap-client-ts",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5668,6 +8188,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 22
+  },
+  {
+    "package": "jmap-client-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "jmap-client-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "jmap-client-ts",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7
+  },
+  {
+    "package": "jmap-client-ts",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 253
   },
   {
     "package": "jmap-jam",
@@ -5718,6 +8262,30 @@
     "value": 3966
   },
   {
+    "package": "jmap-jam",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "jmap-jam",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "jmap-jam",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 83
+  },
+  {
+    "package": "jmap-jam",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 24954
+  },
+  {
     "package": "jsmpeg",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5764,6 +8332,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1854
+  },
+  {
+    "package": "jsmpeg",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 10
+  },
+  {
+    "package": "jsmpeg",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "jsmpeg",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 13671
+  },
+  {
+    "package": "jsmpeg",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1059
   },
   {
     "package": "json-rpc-2.0",
@@ -5814,6 +8406,30 @@
     "value": 12359956
   },
   {
+    "package": "json-rpc-2.0",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 187
+  },
+  {
+    "package": "json-rpc-2.0",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 272
+  },
+  {
+    "package": "json-rpc-2.0",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1214
+  },
+  {
+    "package": "json-rpc-2.0",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 16234746
+  },
+  {
     "package": "jssip",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5862,6 +8478,18 @@
     "value": 229539
   },
   {
+    "package": "jssip",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 38997
+  },
+  {
+    "package": "jssip",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 416931
+  },
+  {
     "package": "laravel-echo",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -5908,6 +8536,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1159610
+  },
+  {
+    "package": "laravel-echo",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11113174
+  },
+  {
+    "package": "laravel-echo",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1200847
   },
   {
     "package": "laravel-echo",
@@ -5964,6 +8604,30 @@
     "value": 826
   },
   {
+    "package": "lib-jitsi-meet",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "lib-jitsi-meet",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "lib-jitsi-meet",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 683
+  },
+  {
+    "package": "lib-jitsi-meet",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 395
+  },
+  {
     "package": "libp2p",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6012,6 +8676,18 @@
     "value": 114276
   },
   {
+    "package": "libp2p",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 9807
+  },
+  {
+    "package": "libp2p",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 147920
+  },
+  {
     "package": "livekit-client",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -6034,6 +8710,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 7733700
+  },
+  {
+    "package": "livekit-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 356
+  },
+  {
+    "package": "livekit-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 184
+  },
+  {
+    "package": "livekit-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 9481920
+  },
+  {
+    "package": "livekit-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 9368028
   },
   {
     "package": "masto",
@@ -6060,6 +8760,30 @@
     "value": 31697
   },
   {
+    "package": "masto",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 4
+  },
+  {
+    "package": "masto",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "masto",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2051
+  },
+  {
+    "package": "masto",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 17241
+  },
+  {
     "package": "matrix-js-sdk",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -6082,6 +8806,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 504757
+  },
+  {
+    "package": "matrix-js-sdk",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 24682
+  },
+  {
+    "package": "matrix-js-sdk",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 565837
   },
   {
     "package": "mediasoup-client",
@@ -6132,6 +8868,18 @@
     "value": 173730
   },
   {
+    "package": "mediasoup-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3339
+  },
+  {
+    "package": "mediasoup-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 181236
+  },
+  {
     "package": "meros",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6178,6 +8926,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 11262212
+  },
+  {
+    "package": "meros",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 40
+  },
+  {
+    "package": "meros",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2215
+  },
+  {
+    "package": "meros",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 566
+  },
+  {
+    "package": "meros",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 9215160
   },
   {
     "package": "monaco-languageclient",
@@ -6228,6 +9000,30 @@
     "value": 102107
   },
   {
+    "package": "monaco-languageclient",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "monaco-languageclient",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "monaco-languageclient",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1292
+  },
+  {
+    "package": "monaco-languageclient",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 122610
+  },
+  {
     "package": "mpegts.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6276,6 +9072,30 @@
     "value": 83684
   },
   {
+    "package": "mpegts.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 104
+  },
+  {
+    "package": "mpegts.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1102
+  },
+  {
+    "package": "mpegts.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 5116212
+  },
+  {
+    "package": "mpegts.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 124421
+  },
+  {
     "package": "mqtt",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6322,6 +9142,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 4486355
+  },
+  {
+    "package": "mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2056014
+  },
+  {
+    "package": "mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4355773
   },
   {
     "package": "mqtt",
@@ -6378,6 +9210,18 @@
     "value": 61317419
   },
   {
+    "package": "msgpackr",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 8951
+  },
+  {
+    "package": "msgpackr",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 42766559
+  },
+  {
     "package": "nats.ws",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6426,6 +9270,30 @@
     "value": 60800
   },
   {
+    "package": "nats.ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 62
+  },
+  {
+    "package": "nats.ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 24
+  },
+  {
+    "package": "nats.ws",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1084542
+  },
+  {
+    "package": "nats.ws",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 297606
+  },
+  {
     "package": "neo4j-driver",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -6448,6 +9316,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1475572
+  },
+  {
+    "package": "neo4j-driver",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 135
+  },
+  {
+    "package": "neo4j-driver",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 76
+  },
+  {
+    "package": "neo4j-driver",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7620
+  },
+  {
+    "package": "neo4j-driver",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1159305
   },
   {
     "package": "neo4j-driver-lite",
@@ -6474,6 +9366,30 @@
     "value": 7618
   },
   {
+    "package": "neo4j-driver-lite",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "neo4j-driver-lite",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "neo4j-driver-lite",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 582
+  },
+  {
+    "package": "neo4j-driver-lite",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 9769
+  },
+  {
     "package": "nostr-tools",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -6498,6 +9414,18 @@
     "value": 643156
   },
   {
+    "package": "nostr-tools",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 332626
+  },
+  {
+    "package": "nostr-tools",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 916527
+  },
+  {
     "package": "o.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6544,6 +9472,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 69
+  },
+  {
+    "package": "o.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "o.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "o.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11
+  },
+  {
+    "package": "o.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 163
   },
   {
     "package": "oboe",
@@ -6594,6 +9546,30 @@
     "value": 473248
   },
   {
+    "package": "oboe",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 116
+  },
+  {
+    "package": "oboe",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1261
+  },
+  {
+    "package": "oboe",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 6272
+  },
+  {
+    "package": "oboe",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 440981
+  },
+  {
     "package": "obs-websocket-js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6640,6 +9616,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 54750
+  },
+  {
+    "package": "obs-websocket-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 421701
+  },
+  {
+    "package": "obs-websocket-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 56890
   },
   {
     "package": "odata-query",
@@ -6690,6 +9678,30 @@
     "value": 192979
   },
   {
+    "package": "odata-query",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 9
+  },
+  {
+    "package": "odata-query",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 24
+  },
+  {
+    "package": "odata-query",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1172
+  },
+  {
+    "package": "odata-query",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 166221
+  },
+  {
     "package": "openvidu-browser",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6738,6 +9750,30 @@
     "value": 5424
   },
   {
+    "package": "openvidu-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 9
+  },
+  {
+    "package": "openvidu-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "openvidu-browser",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 5210
+  },
+  {
+    "package": "openvidu-browser",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4930
+  },
+  {
     "package": "paho-mqtt",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6784,6 +9820,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 150822
+  },
+  {
+    "package": "paho-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 106
+  },
+  {
+    "package": "paho-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 485
+  },
+  {
+    "package": "paho-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 21899385
+  },
+  {
+    "package": "paho-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 106539
   },
   {
     "package": "paho-mqtt",
@@ -6841,6 +9901,30 @@
   },
   {
     "package": "partysocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 153
+  },
+  {
+    "package": "partysocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 255
+  },
+  {
+    "package": "partysocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 9894
+  },
+  {
+    "package": "partysocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5023249
+  },
+  {
+    "package": "partysocket",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 4938223
@@ -6894,6 +9978,30 @@
     "value": 138530
   },
   {
+    "package": "peerjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 215
+  },
+  {
+    "package": "peerjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 159
+  },
+  {
+    "package": "peerjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3309935
+  },
+  {
+    "package": "peerjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 237344
+  },
+  {
     "package": "penpal",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6942,6 +10050,30 @@
     "value": 506405
   },
   {
+    "package": "penpal",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 15
+  },
+  {
+    "package": "penpal",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5
+  },
+  {
+    "package": "penpal",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 108313
+  },
+  {
+    "package": "penpal",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 349778
+  },
+  {
     "package": "phoenix",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -6988,6 +10120,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2247514
+  },
+  {
+    "package": "phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 666237
+  },
+  {
+    "package": "phoenix",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2005792
   },
   {
     "package": "phoenix",
@@ -7044,6 +10188,30 @@
     "value": 6016
   },
   {
+    "package": "post-me",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 22
+  },
+  {
+    "package": "post-me",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 62
+  },
+  {
+    "package": "post-me",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 74
+  },
+  {
+    "package": "post-me",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 6789
+  },
+  {
     "package": "pouchdb-browser",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7092,6 +10260,30 @@
     "value": 18355
   },
   {
+    "package": "pouchdb-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 6
+  },
+  {
+    "package": "pouchdb-browser",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4
+  },
+  {
+    "package": "pouchdb-browser",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 238
+  },
+  {
+    "package": "pouchdb-browser",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 26243
+  },
+  {
     "package": "precompiled-mqtt",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7138,6 +10330,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1186
+  },
+  {
+    "package": "precompiled-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 8
+  },
+  {
+    "package": "precompiled-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 6
+  },
+  {
+    "package": "precompiled-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 48
+  },
+  {
+    "package": "precompiled-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1246
   },
   {
     "package": "precompiled-mqtt",
@@ -7195,6 +10411,30 @@
   },
   {
     "package": "primus",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 31
+  },
+  {
+    "package": "primus",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3735
+  },
+  {
+    "package": "primus",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2728
+  },
+  {
+    "package": "primus",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 132167
+  },
+  {
+    "package": "primus",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 136024
@@ -7248,6 +10488,30 @@
     "value": 124020394
   },
   {
+    "package": "protobufjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 618
+  },
+  {
+    "package": "protobufjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2462
+  },
+  {
+    "package": "protobufjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 325692013
+  },
+  {
+    "package": "protobufjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 133203194
+  },
+  {
     "package": "pubnub",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7294,6 +10558,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 436097
+  },
+  {
+    "package": "pubnub",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 48636
+  },
+  {
+    "package": "pubnub",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 297555
   },
   {
     "package": "pubnub",
@@ -7351,6 +10627,30 @@
   },
   {
     "package": "pusher-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 232
+  },
+  {
+    "package": "pusher-js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 174
+  },
+  {
+    "package": "pusher-js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 21143831
+  },
+  {
+    "package": "pusher-js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4258652
+  },
+  {
+    "package": "pusher-js",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 4310338
@@ -7402,6 +10702,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 813889
+  },
+  {
+    "package": "react-use-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 103
+  },
+  {
+    "package": "react-use-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5
+  },
+  {
+    "package": "react-use-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2557
+  },
+  {
+    "package": "react-use-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 619625
   },
   {
     "package": "react-use-websocket",
@@ -7459,6 +10783,30 @@
   },
   {
     "package": "reconnecting-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 586
+  },
+  {
+    "package": "reconnecting-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 967
+  },
+  {
+    "package": "reconnecting-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 435663
+  },
+  {
+    "package": "reconnecting-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 647702
+  },
+  {
+    "package": "reconnecting-websocket",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 776570
@@ -7512,6 +10860,30 @@
     "value": 5473808
   },
   {
+    "package": "relay-runtime",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 11
+  },
+  {
+    "package": "relay-runtime",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 13
+  },
+  {
+    "package": "relay-runtime",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11812
+  },
+  {
+    "package": "relay-runtime",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 4271102
+  },
+  {
     "package": "rhea",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7558,6 +10930,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1442456
+  },
+  {
+    "package": "rhea",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 41
+  },
+  {
+    "package": "rhea",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 256
+  },
+  {
+    "package": "rhea",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 3477
+  },
+  {
+    "package": "rhea",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1658223
   },
   {
     "package": "rhea",
@@ -7615,6 +11011,30 @@
   },
   {
     "package": "rhea-promise",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 10
+  },
+  {
+    "package": "rhea-promise",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 250
+  },
+  {
+    "package": "rhea-promise",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 465
+  },
+  {
+    "package": "rhea-promise",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1461517
+  },
+  {
+    "package": "rhea-promise",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 1208576
@@ -7666,6 +11086,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 8039
+  },
+  {
+    "package": "robust-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 12
+  },
+  {
+    "package": "robust-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "robust-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1349
+  },
+  {
+    "package": "robust-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5446
   },
   {
     "package": "robust-websocket",
@@ -7722,6 +11166,30 @@
     "value": 29712
   },
   {
+    "package": "roslib",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 7
+  },
+  {
+    "package": "roslib",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "roslib",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 44318
+  },
+  {
+    "package": "roslib",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 36635
+  },
+  {
     "package": "rpc-websockets",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7768,6 +11236,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 3144943
+  },
+  {
+    "package": "rpc-websockets",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 37835
+  },
+  {
+    "package": "rpc-websockets",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2854329
   },
   {
     "package": "rsocket-core",
@@ -7818,6 +11298,30 @@
     "value": 249104
   },
   {
+    "package": "rsocket-core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 7
+  },
+  {
+    "package": "rsocket-core",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1
+  },
+  {
+    "package": "rsocket-core",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 337
+  },
+  {
+    "package": "rsocket-core",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 79500
+  },
+  {
     "package": "rsocket-websocket-client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7866,6 +11370,30 @@
     "value": 229914
   },
   {
+    "package": "rsocket-websocket-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "rsocket-websocket-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "rsocket-websocket-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 279
+  },
+  {
+    "package": "rsocket-websocket-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 65300
+  },
+  {
     "package": "rxdb",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -7912,6 +11440,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 133963
+  },
+  {
+    "package": "rxdb",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 22405
+  },
+  {
+    "package": "rxdb",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 141850
   },
   {
     "package": "rxjs",
@@ -7963,6 +11503,30 @@
   },
   {
     "package": "rxjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 20631
+  },
+  {
+    "package": "rxjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 131058
+  },
+  {
+    "package": "rxjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 53408269
+  },
+  {
+    "package": "rxjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 135220145
+  },
+  {
+    "package": "rxjs",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 139371879
@@ -7992,6 +11556,18 @@
     "value": 458722
   },
   {
+    "package": "shaka-player",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 77706140
+  },
+  {
+    "package": "shaka-player",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 435843
+  },
+  {
     "package": "sharedb",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -8014,6 +11590,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 40103
+  },
+  {
+    "package": "sharedb",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 6744
+  },
+  {
+    "package": "sharedb",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 32608
   },
   {
     "package": "simple-peer",
@@ -8064,6 +11652,30 @@
     "value": 594679
   },
   {
+    "package": "simple-peer",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 371
+  },
+  {
+    "package": "simple-peer",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 1480
+  },
+  {
+    "package": "simple-peer",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 318359
+  },
+  {
+    "package": "simple-peer",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 478744
+  },
+  {
     "package": "simpleddp",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8110,6 +11722,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 3442
+  },
+  {
+    "package": "simpleddp",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 14
+  },
+  {
+    "package": "simpleddp",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "simpleddp",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 100
+  },
+  {
+    "package": "simpleddp",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3995
   },
   {
     "package": "simpleddp",
@@ -8166,6 +11802,30 @@
     "value": 266892
   },
   {
+    "package": "sip.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 110
+  },
+  {
+    "package": "sip.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 18
+  },
+  {
+    "package": "sip.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4895097
+  },
+  {
+    "package": "sip.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 459995
+  },
+  {
     "package": "socket.io-client",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8212,6 +11872,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 21332221
+  },
+  {
+    "package": "socket.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 6525
+  },
+  {
+    "package": "socket.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 11411
+  },
+  {
+    "package": "socket.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7282067
+  },
+  {
+    "package": "socket.io-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 21888616
   },
   {
     "package": "socket.io-client",
@@ -8269,6 +11953,18 @@
   },
   {
     "package": "socketcluster-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1454
+  },
+  {
+    "package": "socketcluster-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 107046
+  },
+  {
+    "package": "socketcluster-client",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 150141
@@ -8320,6 +12016,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 23831
+  },
+  {
+    "package": "sockette",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 54
+  },
+  {
+    "package": "sockette",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 10
+  },
+  {
+    "package": "sockette",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 241
+  },
+  {
+    "package": "sockette",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 27989
   },
   {
     "package": "sockette",
@@ -8377,6 +12097,30 @@
   },
   {
     "package": "sockjs-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1012
+  },
+  {
+    "package": "sockjs-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 15018
+  },
+  {
+    "package": "sockjs-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 32822786
+  },
+  {
+    "package": "sockjs-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2882608
+  },
+  {
+    "package": "sockjs-client",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 2724143
@@ -8430,6 +12174,30 @@
     "value": 75921
   },
   {
+    "package": "solclientjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 15
+  },
+  {
+    "package": "solclientjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "solclientjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 796
+  },
+  {
+    "package": "solclientjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 73051
+  },
+  {
     "package": "sse.js",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8476,6 +12244,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 248690
+  },
+  {
+    "package": "sse.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 22277
+  },
+  {
+    "package": "sse.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 222406
   },
   {
     "package": "stanza",
@@ -8526,6 +12306,30 @@
     "value": 12649
   },
   {
+    "package": "stanza",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 9
+  },
+  {
+    "package": "stanza",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 7
+  },
+  {
+    "package": "stanza",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1138
+  },
+  {
+    "package": "stanza",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 25828
+  },
+  {
     "package": "stompjs",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8572,6 +12376,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 70786
+  },
+  {
+    "package": "stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 300
+  },
+  {
+    "package": "stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 69
+  },
+  {
+    "package": "stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2669979
+  },
+  {
+    "package": "stompjs",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 62001
   },
   {
     "package": "stompjs",
@@ -8628,6 +12456,30 @@
     "value": 17204
   },
   {
+    "package": "strophe.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "strophe.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "strophe.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 53614
+  },
+  {
+    "package": "strophe.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 14824
+  },
+  {
     "package": "subscriptions-transport-ws",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8674,6 +12526,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2695014
+  },
+  {
+    "package": "subscriptions-transport-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 180
+  },
+  {
+    "package": "subscriptions-transport-ws",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 924
+  },
+  {
+    "package": "subscriptions-transport-ws",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 27365
+  },
+  {
+    "package": "subscriptions-transport-ws",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2467616
   },
   {
     "package": "surrealdb",
@@ -8724,6 +12600,30 @@
     "value": 63892
   },
   {
+    "package": "surrealdb",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 56
+  },
+  {
+    "package": "surrealdb",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "surrealdb",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 695
+  },
+  {
+    "package": "surrealdb",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 66577
+  },
+  {
     "package": "thrift",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8770,6 +12670,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 2123260
+  },
+  {
+    "package": "thrift",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 18
+  },
+  {
+    "package": "thrift",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 10
+  },
+  {
+    "package": "thrift",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2396
+  },
+  {
+    "package": "thrift",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1793021
   },
   {
     "package": "thruway.js",
@@ -8820,6 +12744,30 @@
     "value": 40
   },
   {
+    "package": "thruway.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "thruway.js",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "thruway.js",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 16
+  },
+  {
+    "package": "thruway.js",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 150
+  },
+  {
     "package": "trystero",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -8842,6 +12790,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 32692
+  },
+  {
+    "package": "trystero",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "trystero",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "trystero",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 207501
+  },
+  {
+    "package": "trystero",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 87944
   },
   {
     "package": "tsdav",
@@ -8878,6 +12850,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 294577
+  },
+  {
+    "package": "tsdav",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2188
+  },
+  {
+    "package": "tsdav",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 396225
   },
   {
     "package": "tus-js-client",
@@ -8928,6 +12912,30 @@
     "value": 3264115
   },
   {
+    "package": "tus-js-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 154
+  },
+  {
+    "package": "tus-js-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 300
+  },
+  {
+    "package": "tus-js-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 35485136
+  },
+  {
+    "package": "tus-js-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 3179160
+  },
+  {
     "package": "twilio-video",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -8976,6 +12984,30 @@
     "value": 308958
   },
   {
+    "package": "twilio-video",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 41
+  },
+  {
+    "package": "twilio-video",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 6
+  },
+  {
+    "package": "twilio-video",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 7150
+  },
+  {
+    "package": "twilio-video",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 224933
+  },
+  {
     "package": "twirp-ts",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9022,6 +13054,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 82359
+  },
+  {
+    "package": "twirp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 7
+  },
+  {
+    "package": "twirp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 6
+  },
+  {
+    "package": "twirp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 545
+  },
+  {
+    "package": "twirp-ts",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 78897
   },
   {
     "package": "u8-mqtt",
@@ -9073,9 +13129,57 @@
   },
   {
     "package": "u8-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1
+  },
+  {
+    "package": "u8-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "u8-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 317
+  },
+  {
+    "package": "u8-mqtt",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 5118
+  },
+  {
+    "package": "u8-mqtt",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 410
+  },
+  {
+    "package": "undici",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2913
+  },
+  {
+    "package": "undici",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 13153
+  },
+  {
+    "package": "undici",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2921285
+  },
+  {
+    "package": "undici",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 386383811
   },
   {
     "package": "viem",
@@ -9100,6 +13204,18 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 9830046
+  },
+  {
+    "package": "viem",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1646120
+  },
+  {
+    "package": "viem",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 9882898
   },
   {
     "package": "vscode-jsonrpc",
@@ -9150,6 +13266,30 @@
     "value": 34639920
   },
   {
+    "package": "vscode-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 109
+  },
+  {
+    "package": "vscode-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 5370
+  },
+  {
+    "package": "vscode-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 11356
+  },
+  {
+    "package": "vscode-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 36245834
+  },
+  {
     "package": "vscode-ws-jsonrpc",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9198,6 +13338,30 @@
     "value": 209967
   },
   {
+    "package": "vscode-ws-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 3
+  },
+  {
+    "package": "vscode-ws-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 2
+  },
+  {
+    "package": "vscode-ws-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1555
+  },
+  {
+    "package": "vscode-ws-jsonrpc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 201594
+  },
+  {
     "package": "wampy",
     "source": "measures-2026-11-16",
     "metric": "jsdelivr-hits-month",
@@ -9220,6 +13384,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 6849
+  },
+  {
+    "package": "wampy",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 2
+  },
+  {
+    "package": "wampy",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 4
+  },
+  {
+    "package": "wampy",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 676
+  },
+  {
+    "package": "wampy",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 2853
   },
   {
     "package": "web3",
@@ -9270,6 +13458,30 @@
     "value": 759394
   },
   {
+    "package": "web3",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1040
+  },
+  {
+    "package": "web3",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 16388
+  },
+  {
+    "package": "web3",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 1850878
+  },
+  {
+    "package": "web3",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 668181
+  },
+  {
     "package": "webdav",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9318,6 +13530,42 @@
     "value": 261828
   },
   {
+    "package": "webdav",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4059
+  },
+  {
+    "package": "webdav",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 211382
+  },
+  {
+    "package": "websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 1968
+  },
+  {
+    "package": "websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 31050
+  },
+  {
+    "package": "websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 103736
+  },
+  {
+    "package": "websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1675863
+  },
+  {
     "package": "websocket-ts",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9364,6 +13612,30 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 36031
+  },
+  {
+    "package": "websocket-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 0
+  },
+  {
+    "package": "websocket-ts",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 0
+  },
+  {
+    "package": "websocket-ts",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 419
+  },
+  {
+    "package": "websocket-ts",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 36494
   },
   {
     "package": "websocket-ts",
@@ -9421,6 +13693,30 @@
   },
   {
     "package": "webstomp-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 52
+  },
+  {
+    "package": "webstomp-client",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 15
+  },
+  {
+    "package": "webstomp-client",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 933770
+  },
+  {
+    "package": "webstomp-client",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 17590
+  },
+  {
+    "package": "webstomp-client",
     "source": "npm-check-2026-11-13",
     "metric": "npm-downloads-week",
     "value": 20908
@@ -9474,6 +13770,42 @@
     "value": 38367
   },
   {
+    "package": "webtorrent",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 115
+  },
+  {
+    "package": "webtorrent",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 3
+  },
+  {
+    "package": "webtorrent",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 251385
+  },
+  {
+    "package": "webtorrent",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 51539
+  },
+  {
+    "package": "ws",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 163828
+  },
+  {
+    "package": "ws",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 433710006
+  },
+  {
     "package": "y-webrtc",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9522,6 +13854,30 @@
     "value": 370799
   },
   {
+    "package": "y-webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 157
+  },
+  {
+    "package": "y-webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 125
+  },
+  {
+    "package": "y-webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 2352
+  },
+  {
+    "package": "y-webrtc",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 249627
+  },
+  {
     "package": "y-websocket",
     "source": "measures-2026-11-16",
     "metric": "deps-dev-dependents-direct",
@@ -9568,5 +13924,29 @@
     "source": "measures-2026-11-17",
     "metric": "npm-downloads-week",
     "value": 1273709
+  },
+  {
+    "package": "y-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-direct",
+    "value": 137
+  },
+  {
+    "package": "y-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "deps-dev-dependents-indirect",
+    "value": 70
+  },
+  {
+    "package": "y-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "jsdelivr-hits-month",
+    "value": 4074
+  },
+  {
+    "package": "y-websocket",
+    "source": "measures-2026-12-29",
+    "metric": "npm-downloads-week",
+    "value": 1716256
   }
 ]

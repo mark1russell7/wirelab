@@ -27,5 +27,11 @@
     "id": "imports-2026-12-22",
     "at": "2026-12-22T03:05:13Z",
     "what": "The code search of GitHub: the public files that name a client module, and the public manifests that name its package."
+  },
+  {
+    "id": "measures-2026-12-29",
+    "at": "2026-12-29T07:18:01Z",
+    "what": "The npm downloads API (last week), the deps.dev dependents of the default version and the jsDelivr hits (last month), through polite-crawler.",
+    "note": "213 packages. Unknown: 0 to downloads, 61 to deps.dev, 0 to jsDelivr. Failed requests: 3."
   }
 ]
