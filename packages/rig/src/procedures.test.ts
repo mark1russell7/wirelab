@@ -224,10 +224,19 @@ describe("rig.cluster.records", () => {
     expect(out.join("\n")).toContain("fleet, the start of the fleet: timed out\n  rig-fleet-");
   });
 
-  it("refuses a folder with no records and a file of another format, because they prove nothing", async () => {
+  it("refuses a folder with no records, because it proves nothing", async () => {
     await expect(rig(["rig", "cluster", "records"], { folder })).rejects.toThrow("no file with records of the cluster");
-    writeRecords("1", "rig-c013-cluster-kind.json", { format: "another/1", records: [] });
-    await expect(rig(["rig", "cluster", "records"], { folder })).rejects.toThrow(`does not have the format ${CLUSTER_RECORDS_FORMAT}`);
+  });
+
+  it("names a file that it cannot read, and reads the other files", async () => {
+    writeRecords("1", "rig-c011-cluster-kind.json", { format: "another/1", records: [] });
+    writeRecords("1", "rig-c012-cluster-kind.json", {});
+    writeFileSync(join(folder, "1", "rig-kind", "rig-c012-cluster-kind.json"), '{"format":"rig-clu');
+    writeRecords("1", "rig-c013-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green] });
+    const { records, files, unread } = await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    expect([records, files.map((one) => one.arm), unread.map((one) => one.file.slice(-26))]).toEqual([1, ["C013"], ["rig-c011-cluster-kind.json", "rig-c012-cluster-kind.json"]]);
+    expect(unread[0]?.error).toContain(`does not have the format ${CLUSTER_RECORDS_FORMAT}`);
+    expect((await command("rig", "cluster", "records", folder)).out.join("\n")).toContain("rig-c012-cluster-kind.json is not a file of records");
   });
 
   it("puts the count of the failures in its span", async () => {

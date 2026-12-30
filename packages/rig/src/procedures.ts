@@ -486,6 +486,14 @@ export interface ClusterRecordsRead {
   readonly records: number;
   readonly failures: number;
   readonly files: ClusterFileSummary[];
+  /** The files that have no records of the format, for example the cut file of a job that GitHub stopped. */
+  readonly unread: UnreadFile[];
+}
+
+/** A file whose content the procedure cannot read. */
+export interface UnreadFile {
+  readonly file: string;
+  readonly error: string;
 }
 
 const clusterRecordsInput = z.object({
@@ -509,6 +517,7 @@ const clusterRecordsOutput = z.object({
       readMs: z.number().describe("The time that the reads of the cluster took"),
     }),
   ),
+  unread: z.array(z.object({ file: z.string(), error: z.string() })).describe("The files whose content is not a list of records"),
 });
 
 /**
@@ -531,16 +540,18 @@ export const clusterRecordsProcedure: Procedure<ClusterRecordsInput, ClusterReco
       const names = (await readdir(folder, { recursive: true })).filter((one) => one.endsWith(CLUSTER_RECORDS_SUFFIX)).toSorted();
       if (names.length === 0) throw new Error(`The folder ${folder} has no file with records of the cluster (*${CLUSTER_RECORDS_SUFFIX}).`);
       const files: ClusterFileSummary[] = [];
+      const unread: UnreadFile[] = [];
       for (const file of names) {
         try {
           files.push({ file, ...clusterSummaryOf(clusterRecordsOf(await readFile(join(folder, file), "utf8"))) });
         } catch (error) {
-          throw new Error(`${file}: ${errorMessage(error)}`, { cause: error });
+          unread.push({ file, error: errorMessage(error) });
         }
       }
-      const result = { records: files.reduce((sum, one) => sum + one.records, 0), failures: files.reduce((sum, one) => sum + one.failures.length, 0), files };
+      const result = { records: files.reduce((sum, one) => sum + one.records, 0), failures: files.reduce((sum, one) => sum + one.failures.length, 0), files, unread };
       span.setAttribute("rig.cluster.records", result.records);
       span.setAttribute("rig.cluster.failures", result.failures);
+      span.setAttribute("rig.cluster.unread", unread.length);
       return result;
     }),
 });

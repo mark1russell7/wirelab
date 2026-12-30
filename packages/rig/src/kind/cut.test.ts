@@ -1,5 +1,8 @@
 import { once } from "node:events";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { connect, createServer, type AddressInfo, type Socket } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureChecks } from "../check-capture.ts";
 import { peerListen } from "../peer-route.ts";
@@ -143,6 +146,22 @@ describe.skipIf(process.platform === "win32")("a cut whose old pod still accepts
     } finally {
       await capture.end();
       await peer.close();
+      await route.close();
+    }
+  });
+
+  it("reads the state again after a read that failed, and tells the failure at the limit", async () => {
+    const route = await startTestRoute({});
+    const folder = mkdtempSync(join(tmpdir(), "rig-flaky-"));
+    try {
+      const kind = kindOf(route);
+      const flaky = join(folder, "kubectl");
+      writeFileSync(flaky, `#!/bin/sh\nif [ -f '${folder}/second' ]; then exec '${kind.kubectl}' "$@"; fi\ntouch '${folder}/second'; echo 'the server is busy' >&2; exit 1\n`, { mode: 0o755 });
+      await untilRouteServes({ ...kind, kubectl: flaky }, "127.0.0.1", route.proxyPort, 10_000);
+      writeFileSync(flaky, "#!/bin/sh\necho 'the server is busy' >&2; exit 1\n", { mode: 0o755 });
+      await expect(untilRouteServes({ ...kind, kubectl: flaky }, "127.0.0.1", route.proxyPort, 300)).rejects.toThrow("in 300 ms. kubectl get pods,endpointslices failed: the server is busy");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
       await route.close();
     }
   });

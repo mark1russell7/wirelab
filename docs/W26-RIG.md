@@ -543,16 +543,18 @@ Before these records, a cell with no result did not tell the state of its pods. 
 
 #### Two failures of the job
 
-The last 30 runs of the job before 2026-12-30 have 27 green runs and 3 red runs. One red run found a true fault of its change. The two other runs are 52602371389 and 52648080109.
+The last 30 runs of the job before 2026-12-30 have 27 green runs and 3 red runs, from the list of the jobs on GitHub. The red run 52501308040 found a true fault of its change. The run 52648080109 has two failures: one cell of C013, and the start of the fleet. The run 52602371389 has one failure: C013 gave no result in 600 s, and its log has no state of the cluster.
 
-| Cause | Failures | What tells it |
+The table has these three failures. The proof is the log of each job.
+
+| Cause | Failures | What the log tells |
 | --- | ---: | --- |
-| The pull of an image | 0 | Each event tells that the image was on the node. |
-| A pod that waits for memory | 0 | No event tells of a pod without a node or of a lack of memory. |
+| The pull of an image | 0 | In run 52648080109, each event tells that the image was on the node. |
+| A pod that waits for memory | 0 | In run 52648080109, no event tells of a pod without a node or of a lack of memory. |
 | A probe of Kubernetes that is too early | 0 | A readiness probe failed one time for a new pod, and the pod was ready after it. |
-| A wait of the rig that ended too early | 1 | The backoff cell of C013 waited less than 0.2 s for a new pod. The next cell got no answer. |
+| A wait of the rig that ended too early | 1 | Three cells of C013 took 3.2 s, and each one has a pause of 1 s. Thus the wait for the new pod took less than 0.2 s. The next cell got no answer. |
 | A pod with a node and no network for 30 s | 1 | One pod of the fleet was in the state `ContainerCreating` at the limit of 25 s. Its two siblings started at once. |
-| Not known | 1 | C013 in run 52602371389 has no record. Its symptom agrees with the wait that ended too early. |
+| Not known | 1 | The log of run 52602371389 names no cell. It cannot exclude any cause of this table. |
 
 The wait ended too early because the old pod still listened. A pod that stops closes its connections first, and its port some milliseconds later. A TCP connection in that time opens, and it tells nothing about the new pod. Thus the wait now reads the state of the pods and of the Service. The limit of the wait did not change.
 

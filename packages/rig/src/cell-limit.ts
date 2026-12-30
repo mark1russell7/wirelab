@@ -70,23 +70,19 @@ export async function limitCell<T>(cell: Cell, work: () => Promise<T>, limitMs?:
   const rung = wireRungOf(env);
   const limit = limitMs ?? cellLimitOf(cell.class, rung);
   const start = performance.now();
-  return observeWork("cell", { "rig.class": cell.class, "rig.cell": cell.line, "rig.rung": rung }, async () => {
+  /** This function adds the record of the cluster after the cell. The limit and the span of the cell do not have its time. */
+  const record = (failure?: string): Promise<void> =>
+    recordCluster({ arm: cell.class, cell: cell.line, ms: performance.now() - start, ...(failure === undefined ? {} : { failure }) }, env);
+  /** This function starts the work with the limit. */
+  const limited = async (): Promise<T> => {
     let timer: NodeJS.Timeout | undefined;
-    /** This function adds the record of the cluster at the end of the cell. The limit does not include its time. */
-    const record = (failure?: string): Promise<void> => {
-      clearTimeout(timer);
-      return recordCluster({ arm: cell.class, cell: cell.line, ms: performance.now() - start, ...(failure === undefined ? {} : { failure }) }, env);
-    };
     const late = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => reject(new CellLimitError(cellLimitText(cell, rung, limit, lastRouteEvents(start)))), limit);
     });
     try {
       // After the limit, `race` drops a late error of the work.
-      const result = await Promise.race([work(), late]);
-      await record();
-      return result;
+      return await Promise.race([work(), late]);
     } catch (error) {
-      await record(errorMessage(error));
       // A cell can start a scenario in a worker, with a limit of its own. The error then names the two.
       const place = `${cell.class}, ${cell.line}: `;
       if (error instanceof CellLimitError && !error.message.startsWith(place)) throw new CellLimitError(`${place}${error.message}`, { cause: error });
@@ -94,5 +90,14 @@ export async function limitCell<T>(cell: Cell, work: () => Promise<T>, limitMs?:
     } finally {
       clearTimeout(timer);
     }
-  });
+  };
+  let result: T;
+  try {
+    result = await observeWork("cell", { "rig.class": cell.class, "rig.cell": cell.line, "rig.rung": rung }, limited);
+  } catch (error) {
+    await record(errorMessage(error));
+    throw error;
+  }
+  await record();
+  return result;
 }

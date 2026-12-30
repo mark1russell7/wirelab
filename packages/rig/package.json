@@ -56,6 +56,7 @@
     "@procedures/browser": "^0.68.19",
     "@procedures/cli-kit": "^0.73.0",
     "@procedures/client": "^0.73.0",
+    "@procedures/shell": "^0.68.19",
     "@protobuf-ts/grpcweb-transport": "2.11.1",
     "@protobuf-ts/runtime": "2.11.1",
     "@protobuf-ts/runtime-rpc": "2.11.1",

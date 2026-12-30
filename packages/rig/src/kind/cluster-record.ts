@@ -11,10 +11,10 @@
  *
  * A record does not change the result of a cell. When the cluster gives no answer, the record has the text of that error.
  */
-import { execFile } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { errorMessage } from "@mark1russell7/text";
+import { runCommand } from "@procedures/shell/command";
 import { observeWork } from "../check-telemetry.ts";
 import { imageUsesOf, STATE_KINDS, type ClusterState } from "./cluster-state.ts";
 import { kindRouteOf, readClusterState, takeRouteWaits, type RouteWait } from "./route.ts";
@@ -92,13 +92,11 @@ export function newEventsOnly(state: ClusterState, known: ReadonlySet<string>, s
 const JOURNAL_LINES = 2_000;
 
 /** This function reads the journal of the last `ms` of `node`. A node of kind is a container with the name of the node. */
-function journalOf(node: string, ms: number): Promise<NodeJournal> {
+async function journalOf(node: string, ms: number): Promise<NodeJournal> {
   const args = ["exec", node, "journalctl", "--unit=kubelet", "--unit=containerd", `--since=-${String(Math.ceil(ms / 1000) + 5)}s`, `--lines=${String(JOURNAL_LINES)}`, "--output=short-iso-precise", "--no-pager"];
-  return new Promise((resolve) => {
-    execFile("docker", args, { encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 * 1024 }, (error, stdout) => {
-      resolve({ node, lines: stdout.split("\n").filter((line) => line !== ""), ...(error === null ? {} : { error: errorMessage(error) }) });
-    });
-  });
+  const { success, stdout, stderr, error, timedOut } = await runCommand("docker", { args, timeout: 30_000 });
+  const why = timedOut === true ? "The journal gave no end in 30 s." : (error ?? stderr.trim());
+  return { node, lines: stdout.split("\n").filter((line) => line !== ""), ...(success ? {} : { error: why }) };
 }
 
 /** The records of this process, by the path of their file. */
@@ -110,21 +108,34 @@ const known = new Set<string>();
 /** The nodes of the pods of each record of this process. A failed read of the cluster gives no node. */
 const nodes = new Set<string>();
 
-/** The start of this process on the clock of the events, which has whole seconds. The arms before it have files of their own. */
-const PROCESS_START = Math.floor(performance.timeOrigin / 1000) * 1000;
+/**
+ * The time of the first events of the file. It is 30 s before the start of this process, because the arm before it can
+ * cut a pod in its last cell. The new pod then starts between the two arms. An event can thus be in the files of two arms.
+ */
+const EVENTS_SINCE = performance.timeOrigin - 30_000;
+
+/**
+ * The kubectl programs whose last read failed. After such a read, only a cell with a failure reads the cluster again.
+ * Thus a cluster that gives no answer does not add the limit of a read to each cell.
+ */
+const silent = new Set<string>();
 
 /** This function reads the cluster and gives the record of `work`. It does not throw. */
 async function recordOfWork(work: RecordedWork, env: Env): Promise<ClusterRecord> {
   const start = performance.now();
   let state: ClusterState | undefined;
   let stateError: string | undefined;
+  const kubectl = env["RIG_KIND_KUBECTL"] ?? "";
   try {
     const kind = kindRouteOf(env);
     if (kind === undefined) throw new Error("The rung is not kind.");
-    state = newEventsOnly(await readClusterState(kind, STATE_KINDS), known, PROCESS_START);
+    if (silent.has(kubectl) && work.failure === undefined) throw new Error("The read before this one failed, so this cell has no read.");
+    state = newEventsOnly(await readClusterState(kind, STATE_KINDS), known, EVENTS_SINCE);
+    silent.delete(kubectl);
     for (const one of state.events) known.add(one.id);
     for (const one of state.pods) if (one.node !== undefined) nodes.add(one.node);
   } catch (error) {
+    silent.add(kubectl);
     stateError = errorMessage(error);
   }
   const readMs = Math.round(performance.now() - start);

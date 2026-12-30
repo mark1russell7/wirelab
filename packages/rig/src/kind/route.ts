@@ -15,6 +15,7 @@ import { execFile, execFileSync } from "node:child_process";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
+import { runCommand } from "@procedures/shell/command";
 import { observeWork } from "../check-telemetry.ts";
 import { heldRouteSockets, noteRouteEvent, resetRouteSockets } from "../route-events.ts";
 import { clusterStateOf, notServing, type ClusterState } from "./cluster-state.ts";
@@ -54,19 +55,15 @@ export function kubectl(route: KindRoute, args: readonly string[], input?: strin
   return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, maxBuffer: MAX_OUTPUT_BYTES, ...io });
 }
 
-/** This function starts kubectl on the route with `args` and gives its output. The process does other work in that time. */
-function kubectlLater(route: KindRoute, args: readonly string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    execFile(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout) => {
-      if (error === null) resolve(stdout);
-      else reject(error);
-    });
-  });
-}
-
-/** This function reads the state of the cluster of the route: the objects of `kinds`, a list as in `STATE_KINDS`. */
-export async function readClusterState(route: KindRoute, kinds: string): Promise<ClusterState> {
-  return clusterStateOf(await kubectlLater(route, ["get", kinds, "--output", "json"]));
+/**
+ * This function reads the state of the cluster of the route: the objects of `kinds`, a list as in `STATE_KINDS`. The
+ * process does other work in that time. A read that takes longer than `limitMs` is an error.
+ */
+export async function readClusterState(route: KindRoute, kinds: string, limitMs = 30_000): Promise<ClusterState> {
+  const args = ["--kubeconfig", route.kubeconfig, "get", kinds, "--output", "json"];
+  const { success, stdout, stderr, timedOut, error } = await runCommand(route.kubectl, { args, timeout: limitMs, maxOutputBytes: MAX_OUTPUT_BYTES });
+  if (!success) throw new Error(`kubectl get ${kinds} failed: ${timedOut === true ? `no answer in ${String(limitMs)} ms` : (error ?? stderr.trim())}`);
+  return clusterStateOf(stdout);
 }
 
 /** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */
@@ -206,13 +203,24 @@ export function takeRouteWaits(): RouteWait[] {
   return waits.splice(0);
 }
 
+/** This function tells why the route does not serve, or gives undefined when it does. A failed read is a reason too. */
+async function whyNotServing(route: KindRoute, limitMs: number): Promise<string | undefined> {
+  try {
+    return notServing(await readClusterState(route, "pods,endpointslices", limitMs), PROXY_APP, new Date().toISOString());
+  } catch (error) {
+    return errorMessage(error);
+  }
+}
+
 /**
  * This function waits until the route serves `host:port` through a pod that stays. It waits for three states in order.
  * One pod of the proxy is ready and Kubernetes does not delete it. The Service has the address of that pod only. A TCP
  * connection opens. The first two states come from the API of the cluster, so the pod of a cut cannot give them.
- * The last state comes from the rules of kube-proxy, which follow the address some time later.
+ * The last state comes from the rules of kube-proxy, which follow the address some time later. In that time the rules can
+ * still send a connection to the old pod. Its process ended before the new pod was ready, because the process ends some
+ * milliseconds after the signal. Thus no process accepts that connection, and the function tries again.
  *
- * The function reads the state again each 250 ms. When `limitMs` passes first, it throws an error with the state of
+ * The function reads the state again each 250 ms, also after a read that fails. When `limitMs` passes first, it throws an error with the state of
  * each pod of the proxy.
  */
 export async function untilRouteServes(route: KindRoute, host: string, port: number, limitMs: number): Promise<void> {
@@ -221,7 +229,7 @@ export async function untilRouteServes(route: KindRoute, host: string, port: num
     const end = start + limitMs;
     const late = (why: string): Error => new Error(`The route did not serve ${host}:${String(port)} in ${String(limitMs)} ms. ${why}`);
     for (;;) {
-      const why = notServing(await readClusterState(route, "pods,endpointslices"), PROXY_APP, new Date().toISOString());
+      const why = await whyNotServing(route, Math.max(1_000, end - Date.now()));
       if (why === undefined) break;
       if (Date.now() >= end) throw late(why);
       await delay(250);

@@ -54,7 +54,7 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
     return [`${String(gated)} gated pairs, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
   },
   "rig.cluster.records": (result) => {
-    const { records, failures, files } = result as ClusterRecordsRead;
+    const { records, failures, files, unread } = result as ClusterRecordsRead;
     return [
       ...files.map((one) =>
         [
@@ -65,6 +65,7 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
         ].join(", "),
       ),
       ...files.flatMap((file) => file.failures.flatMap((one) => [`${file.arm}, ${one.cell}: ${one.failure}`, ...one.pods.map((pod) => `  ${pod}`)])),
+      ...unread.map((one) => `${one.file} is not a file of records: ${one.error}`),
       `${String(records)} records in ${String(files.length)} files, ${String(failures)} with no result.`,
     ];
   },
