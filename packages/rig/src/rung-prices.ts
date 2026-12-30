@@ -43,10 +43,10 @@ export const RUNG_PRICES: readonly RungPrice[] = [
   },
   {
     rung: "fabric",
-    seconds: 882,
-    basis: "neighbor",
-    source: "https://github.com/metrograph-labs/systems/actions/runs/52640392669",
-    text: "The fabric job of the network labs. It includes the build of an image that this rig does not need.",
+    seconds: 96,
+    basis: "measured",
+    source: "https://github.com/mark1russell7/wirelab/actions/runs/52722748613",
+    text: "The time that the rung adds to the job of the container rung: the start of the fabric, and 39 classes on four lanes.",
   },
   {
     rung: "vm",
