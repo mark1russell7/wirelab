@@ -100,3 +100,9 @@ export function laneOf(env: Readonly<Record<string, string | undefined>>): Lane 
   if (lane === undefined) throw new Error(`The test process ${env["VITEST_POOL_ID"] ?? "with no number"} has no lane. ${LANES_VARIABLE} has ${String(lanes.length)} lanes.`);
   return lane;
 }
+
+/**
+ * This function gives the interfaces of the paths in `route`, the output of `ip route`. A route with one path on each of
+ * two spines has two interfaces, so a check of one interface compares the whole list.
+ */
+export const devicesOf = (route: string): string[] => [...route.matchAll(/\bdev (\S+)/g)].map(([, device = ""]) => device);

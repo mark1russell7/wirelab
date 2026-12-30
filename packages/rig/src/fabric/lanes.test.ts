@@ -4,7 +4,7 @@ import { connect, createServer, type AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { containerRouteOf, scriptRouteOf } from "../peer-route.ts";
-import { FIRST_PORTS, LANE_COUNT, LANE_PORTS, laneOf, laneRoutes, LANES_VARIABLE, proxyEnvOf } from "./lanes.ts";
+import { devicesOf, FIRST_PORTS, LANE_COUNT, LANE_PORTS, laneOf, laneRoutes, LANES_VARIABLE, proxyEnvOf } from "./lanes.ts";
 
 const lanes = laneRoutes({ proxyHost: "172.17.0.4", control: "http://172.17.0.5:9190", peerHost: "10.2.0.2", folder: "/records" });
 
@@ -34,6 +34,14 @@ describe("the lanes of the rung fabric", () => {
     expect(laneOf({ ...env, VITEST_POOL_ID: "2" })).toEqual(lanes[1]);
     expect(() => laneOf({ ...env, VITEST_POOL_ID: "5" })).toThrow("The test process 5 has no lane");
     expect(() => laneOf({ VITEST_POOL_ID: "1" })).toThrow("has 0 lanes");
+  });
+});
+
+describe("the paths of a route", () => {
+  it("gives each interface of the route, so two paths are not one path", () => {
+    expect(devicesOf("10.2.0.2 via 10.1.0.1 dev eth1 src 10.1.0.2 uid 0 \\    cache")).toEqual(["eth1"]);
+    expect(devicesOf("10.2.0.0/24 proto bgp metric 20 \\  nexthop via 10.0.1.1 dev eth1 weight 1 \\  nexthop via 10.0.2.1 dev eth2 weight 1")).toEqual(["eth1", "eth2"]);
+    expect(devicesOf("")).toEqual([]);
   });
 });
 

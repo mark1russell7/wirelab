@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks } from "../check-capture.ts";
-import { armProblems, armsEnvOf, checkArms, classOfArm, fabricClasses, readArms, type ArmRecord } from "./arms.ts";
+import { armProblems, armsEnvOf, checkArms, classOfArm, fabricClasses, readArms, runArms, type ArmRecord } from "./arms.ts";
 import { laneRoutes, LANES_VARIABLE } from "./lanes.ts";
 
 let folder: string;
@@ -47,9 +47,18 @@ describe("the arms of the rung fabric", () => {
 
   it("get no route and no variable of the outer test run, and they get the lanes", () => {
     const lanes = laneRoutes({ proxyHost: "a", control: "http://b:1", peerHost: "c", folder });
-    const env = armsEnvOf({ PATH: "/bin", VITEST_POOL_ID: "1", RIG: "1", RIG_PROXY_PORTS: "9200-9455", RIG_SCRIPT_CONTROL: "http://127.0.0.1:9190", RIG_REPORT: "/tmp/rig.json" }, { classes: [], lanes, folder });
+    const env = armsEnvOf({ PATH: "/bin", VITEST_POOL_ID: "1", RIG: "1", RIG_PROXY_PORTS: "9200-9455", RIG_SCRIPT_CONTROL: "http://127.0.0.1:9190", RIG_REPORT: "/tmp/rig.json" }, { lanes, folder });
     expect(env).toMatchObject({ PATH: "/bin", RIG: "1", RIG_REPORT: join(folder, "rig.json"), [LANES_VARIABLE]: JSON.stringify(lanes) });
     expect(Object.keys(env).filter((name) => /^(VITEST|RIG_PROXY|RIG_SCRIPT)/.test(name))).toEqual([]);
+  });
+});
+
+describe("the limit of the run", () => {
+  it("stops the test run at its limit and gives -1", async () => {
+    const lanes = laneRoutes({ proxyHost: "127.0.0.1", control: "http://127.0.0.1:9", peerHost: "127.0.0.1", folder });
+    // A start of vitest takes longer than 1 ms, so this run cannot end before its limit.
+    expect(await runArms({ classes: ["C002"], lanes, folder, limitMs: 1 })).toBe(-1);
+    expect(readArms(folder, ["C002"]).flatMap(armProblems).map((one) => one.kind)).toContain("no-run");
   });
 });
 

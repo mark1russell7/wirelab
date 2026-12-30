@@ -581,9 +581,11 @@ The arms operate on four lanes at the same time. A lane is one fault proxy with 
 | `no-planted-bug` | The probe did not find the known bug of its class in the pinned release. |
 | `not-quiet` | The probe has no result where it was quiet on correct code. |
 | `no-crossing` | No connection brought bytes from the far end of the fabric. |
-| `around-the-fabric` | A connection went to a peer that is not at the far end. |
+| `around-the-fabric` | The route of a lane named a peer that is not at the far end. |
 
-Two more cases examine the fabric itself. One case compares the bytes of the connections with the counter of the port of `leaf1`. The last case drops each packet in `spine1` while a response is open. BFD finds the loss, the routes go to `spine2`, and the response arrives complete.
+A proxy records the address of its target, and not the path of the packets. Thus the start of the rung also reads the path from the kernel of each end. It stops when a path is not on the interface of the fabric.
+
+Two more cases examine the fabric itself. One case compares the bytes of the connections with the counter of the port of `leaf1`. The last case drops each packet in `spine1` while a response is open. At that time, `spine1` is the only path. BFD finds the loss, the routes go to `spine2`, and the response arrives complete.
 
 The record `fabric/arms.json` of the artifact `rig-container` has the numbers of each class. `rig fabric check` reads the same folder again.
 

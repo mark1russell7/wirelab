@@ -34,7 +34,7 @@ import { ensureTool } from "@mark1russell7/kind";
 import { errorMessage } from "@mark1russell7/text";
 import { observeWork } from "../check-telemetry.ts";
 import { controlOf, PEER_CLI } from "../container/peer-container.ts";
-import { allLanes, CONTROL_PORT, FIRST_PORTS, laneRoutes, proxyEnvOf, type Lane } from "./lanes.ts";
+import { allLanes, CONTROL_PORT, devicesOf, FIRST_PORTS, laneRoutes, proxyEnvOf, type Lane } from "./lanes.ts";
 
 /** The pinned release of containerlab. The hash is the digest of the asset in the release of `srl-labs/containerlab`. */
 const CONTAINERLAB = {
@@ -122,6 +122,16 @@ async function addressEnd(name: string, address: string, leaf: string, remote: s
   await inNetworkOf(name, ["ip", "route", "replace", remote, "via", leaf, "dev", FABRIC_DEVICE]);
 }
 
+/**
+ * This function throws when the path from the end `name` to `target` is not on the interface of the fabric. It reads the
+ * path from the kernel of the end. Each end is also on the bridge of Docker. The records of a proxy have only the address of the target,
+ * so they do not show such a path.
+ */
+async function holdPath(name: string, target: string): Promise<void> {
+  const route = await inNetworkOf(name, ["ip", "-o", "route", "get", target]);
+  if (devicesOf(route).join() !== FABRIC_DEVICE) throw new Error(`The path from ${name} to ${target} is not on the fabric: ${route.trim()}`);
+}
+
 const routerOf = (router: string): string => `clab-${LAB}-${router}`;
 
 const vtysh = (leaf: string, view: string): Promise<string> => docker("exec", routerOf(leaf), "vtysh", "-c", view);
@@ -200,6 +210,8 @@ export function openRigFabric(workspace: string, folder: string): Promise<RigFab
       await untilStarted(FAR, (line) => controlOf(line) !== undefined);
       for (const name of containers.slice(2)) await untilStarted(name, (line) => line === "ready");
       await untilReady("converged route", fabricLacks);
+      await holdPath(NEAR, FABRIC_TARGET);
+      await holdPath(FAR, FABRIC_CLIENT);
       return {
         lanes,
         routes: async () => Object.fromEntries(await Promise.all(LEAVES.map(async (leaf) => [leaf.name, (await routeOf(leaf)).trim()] as const))),

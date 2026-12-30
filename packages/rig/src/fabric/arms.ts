@@ -56,13 +56,15 @@ export interface ArmsRun {
   readonly lanes: readonly Lane[];
   /** The folder of the records of the run. */
   readonly folder: string;
+  /** The limit of the run in ms. At the limit, each process of the run stops. */
+  readonly limitMs: number;
 }
 
 /**
  * This function gives the environment of the test run from `env`. The run is a test run in a test run, so it does not
  * get the variables of the outer vitest. The trace of the caller goes with it.
  */
-export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run: ArmsRun): Record<string, string> {
+export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run: Pick<ArmsRun, "folder" | "lanes">): Record<string, string> {
   const carrier: Record<string, string> = {};
   propagation.inject(context.active(), carrier);
   const kept = Object.entries(env).filter((one): one is [string, string] => one[1] !== undefined && !/^(VITEST|RIG_(PROXY|PEER|SCRIPT|RUNG|ARM))/.test(one[0]));
@@ -74,7 +76,11 @@ export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run
   };
 }
 
-/** This function starts the arms of `run.classes` on the lanes, and gives the exit code of the test run. Its output goes to a file. */
+/**
+ * This function starts the arms of `run.classes` on the lanes, and gives the exit code of the test run. Its output goes
+ * to a file. A run that passes its limit gives -1, and the file `arms.log` then shows the arms that ended. No process of
+ * the run stays, so no arm operates on a fabric that is gone.
+ */
 export function runArms(run: ArmsRun): Promise<number> {
   return observeWork("fabric-arms-run", { "rig.fabric.classes": run.classes.length, "rig.fabric.lanes": run.lanes.length }, async (span) => {
     const args = [
@@ -88,7 +94,12 @@ export function runArms(run: ArmsRun): Promise<number> {
       ...run.classes.map((id) => `src/probes/${id.toLowerCase()}.container.test.ts`),
     ];
     const log = createWriteStream(join(run.folder, FILES.log));
-    const child = spawn(process.execPath, args, { cwd: RIG, env: armsEnvOf(process.env, run), stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, args, { cwd: RIG, env: armsEnvOf(process.env, run), stdio: ["ignore", "pipe", "pipe"], detached: true });
+    // The run is a process group of its own, because the workers of vitest are children of the child.
+    const timer = setTimeout(() => {
+      span.setAttribute("rig.fabric.limit.reached", true);
+      if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+    }, run.limitMs);
     child.stdout.pipe(log, { end: false });
     child.stderr.pipe(log, { end: false });
     try {
@@ -99,6 +110,7 @@ export function runArms(run: ArmsRun): Promise<number> {
       span.setAttribute("process.exit.code", code);
       return code;
     } finally {
+      clearTimeout(timer);
       log.end();
     }
   });
