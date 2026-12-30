@@ -246,7 +246,7 @@ W26-R141 closes the rest of the pairs. Each file below is in `src/targets`, and 
 - A fail has a finding when the probe of its class is proven. The sweeps gave F0288 to F0311.
 - A fail of a class with no proven probe waits in a row of `docs/ROADMAP.md`. `SWEEP_WAITS` has the rows W26-R131 to W26-R140. When the class is proven, a test fails until each line has its finding.
 - `sweep-reasons.ts` gives the reason of each other pair. Where the published code can show a reason, a test reads that code.
-- The sweeps of the process rung run in `rig.yml`, and each sweep writes its own report into the artifact. `notes/rig-suite-matrix.patch` splits that job into three parts.
+- The sweeps of the process rung run in `rig.yml`, and each sweep writes its own report into the artifact. That job runs in three parts, and each part has its own artifact.
 
 ### The rung `container`
 
