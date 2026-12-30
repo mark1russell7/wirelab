@@ -1,7 +1,7 @@
 /**
  * The price of one run of each rung. The query `rig map gaps` sorts the gaps of a class by these prices.
  *
- * A price is the time of a job in a CI run, and never a time of one computer of a person. A rung with no run has no price.
+ * A price is the time of a job in a CI run. A time from a local computer is not a price. A rung with no run has no price.
  */
 
 /** The basis of a price: a run of this rig, a run of a neighbor repository, or no run. */
