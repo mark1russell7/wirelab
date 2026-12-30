@@ -80,7 +80,7 @@ export function runArms(run: ArmsRun): Promise<number> {
     const args = [
       join("node_modules", "vitest", "vitest.mjs"),
       "run",
-      "--config=vitest.fabric.config.ts",
+      "--config=src/fabric/vitest-config.test-kit.ts",
       `--maxWorkers=${String(run.lanes.length)}`,
       "--reporter=default",
       "--reporter=json",

@@ -3,30 +3,13 @@
  *
  * A gap is a pair of a bug class and a rung where the class has a layer and no probe operates. `orderedGaps` sorts the
  * gaps. The class with the most real bugs in the catalog comes first. For one class, the rung with the lowest price of one
- * run comes first. `rung-prices.json` has the prices, each with its run.
+ * run comes first. `rung-prices.ts` has the prices, each with its run.
  *
  * A pair that is not in the coverage cannot exist, because the rung has no layer that the class needs. The list `absent` of
  * the map gives the reason of each such pair. `absenceProblems` refuses a pair with no reason, and an empty reason.
  */
 import { rigCoverage, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
-import prices from "./rung-prices.json" with { type: "json" };
-
-/** The basis of a price: a run of this rig, a run of a neighbor repository, or no run. */
-export const PRICE_BASES = ["measured", "neighbor", "none"] as const;
-
-/** The price of one run of a rung with each of its classes. */
-export interface RungPrice {
-  readonly rung: string;
-  /** The time of the job in seconds, or null when no run exists. */
-  readonly seconds: number | null;
-  readonly basis: (typeof PRICE_BASES)[number];
-  /** The URL of the run. */
-  readonly source?: string | undefined;
-  readonly text: string;
-}
-
-/** The price of one run of each rung. */
-export const RUNG_PRICES: readonly RungPrice[] = prices as readonly RungPrice[];
+import { RUNG_PRICES, type RungPrice } from "./rung-prices.ts";
 
 /** One entry of the list `absent` of the map: the reason why the classes with a need have no pair at some rungs. */
 export interface AbsentEntry {

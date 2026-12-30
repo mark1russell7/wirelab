@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { absenceProblems, absentPairs, bugsByClass, orderedGaps, PRICE_BASES, RUNG_PRICES, type AbsentEntry, type ProbeMap, type RungPrice } from "./map-gaps.ts";
+import { absenceProblems, absentPairs, bugsByClass, orderedGaps, type AbsentEntry, type ProbeMap } from "./map-gaps.ts";
+import { PRICE_BASES, RUNG_PRICES, type RungPrice } from "./rung-prices.ts";
 
 /** A map with a wire class A with a probe at the first rung, a wire class B, and a class C that exists only at the first rung. */
 function mapWith(absent: readonly AbsentEntry[]): ProbeMap {

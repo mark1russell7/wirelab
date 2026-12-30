@@ -566,7 +566,7 @@ The bytes of a reply go through these parts, in this order:
 
 #### No copy of a probe
 
-The rung has no file for each class. The test `src/fabric/fabric.container.test.ts` starts the fabric. It then starts the file `src/probes/<class>.container.test.ts` of each class in a test run of its own. That run has the configuration `vitest.fabric.config.ts`, which only gives each arm a route across the fabric. The probe, its controls, its known fails and its outcome pins are the ones of the rung `container`.
+The rung has no file for each class. The test `src/fabric/fabric.container.test.ts` starts the fabric. It then starts the file `src/probes/<class>.container.test.ts` of each class in a test run of its own. That run has the configuration `src/fabric/vitest-config.test-kit.ts`, which only gives each arm a route across the fabric. The probe, its controls, its known fails and its outcome pins are the ones of the rung `container`.
 
 The arms operate on four lanes at the same time. A lane is one fault proxy with its own ports and its own records. Thus the count of the records of an arm stays correct.
 
@@ -595,7 +595,7 @@ A pair cannot exist when the rung has no layer for the class. The list `absent` 
 
 #### The order of the gaps
 
-`rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.json` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
+`rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.ts` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
 
 The map has 290 pairs: 173 gated, 117 gaps and no planned pair. At `fabric`, 39 pairs are gated and no gap is left. The 117 gaps are at `vm`, `vendor` and `hardware`, 39 at each.
 
