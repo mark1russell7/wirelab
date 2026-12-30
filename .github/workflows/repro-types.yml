@@ -16,7 +16,7 @@ on:
 
 # A newer commit of a pull request cancels the older run. Each run of main finishes.
 concurrency:
-  group: repro-types-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: repro-types-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

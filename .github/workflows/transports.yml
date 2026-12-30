@@ -1,6 +1,6 @@
 # The transports of each package of the catalog. The job starts scripts/transports.ts. The script gets the tarball of
 # the latest version of each package with npm pack, without its scripts, and reads the global names of its published
-# files with codeatlas facts. It does the same for each dependency of a package. It keeps the new sources.json,
+# files with codeatlas facts. It does the same for each dependency, and for the dependencies of each dependency. It keeps the new sources.json,
 # package-transports.json and dependency-transports.json as an artifact. The scan unpacks about 200 packages and their
 # dependencies, and the computer of the campaign is shared, so the scan runs here.
 #
@@ -13,7 +13,8 @@ on:
   # Each Wednesday at 07:16 UTC, the day after the measures of use.
   schedule:
     - cron: "16 7 * * 3"
-  # A pull request that changes the scan scans the first 5 packages, as a short trial. It never pushes.
+  # A pull request that changes the scan scans the first 5 packages and the packages of
+  # TRANSPORT_PROOFS, as a short trial. It fails when one of those transports is not in the rows. It never pushes.
   pull_request:
     paths:
       - .github/workflows/transports.yml
@@ -25,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Scan only the first packages of the catalog, for a short trial. Empty scans all packages.
+        description: Scan only the first packages of the catalog and the packages of TRANSPORT_PROOFS, for a short trial. Empty scans all packages.
         required: false
         default: ""
         type: string
@@ -139,3 +140,24 @@ jobs:
             echo
             echo "Branch: \`${branch}\`. Open the pull request: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # GitHub gives a run with a skipped job the conclusion success. This job writes each skip and its condition to the step summary.
+  skip-reasons:
+    name: Skip reasons
+    if: ${{ !cancelled() }}
+    needs: [push]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Write the reason of each skip
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          CONDITIONS: |
+            push: needs.transports.outputs.changed == 'true' && (github.event_name == 'schedule' || (inputs.push && inputs.only == ''))
+        run: |
+          jq -r --arg conditions "$CONDITIONS" '
+            ($conditions | split("\n") | map(select(. != "") | capture("^(?<key>[^:]+): (?<value>.*)$")) | from_entries) as $starts
+            | to_entries | map(select(.value.result == "skipped") | "- This run skipped the job `\(.key)`. The job starts only when: `\($starts[.key])`")
+            | if length == 0 then "This run skipped no job." else .[] end
+          ' <<< "$NEEDS" >> "$GITHUB_STEP_SUMMARY"
