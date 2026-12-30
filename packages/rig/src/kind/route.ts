@@ -12,6 +12,7 @@
  * wait for a route that serves, for the records of the cluster (`cluster-record.ts`).
  */
 import { execFile, execFileSync } from "node:child_process";
+import { existsSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
@@ -63,7 +64,20 @@ export async function readClusterState(route: KindRoute, kinds: string, limitMs 
   const args = ["--kubeconfig", route.kubeconfig, "get", kinds, "--output", "json"];
   const { success, stdout, stderr, timedOut, error } = await runCommand(route.kubectl, { args, timeout: limitMs, maxOutputBytes: MAX_OUTPUT_BYTES });
   if (!success) throw new Error(`kubectl get ${kinds} failed: ${timedOut === true ? `no answer in ${String(limitMs)} ms` : (error ?? stderr.trim())}`);
+  recordAnswer(kinds, stdout);
   return clusterStateOf(stdout);
+}
+
+/**
+ * This function writes one answer of kubectl beside the reports, as the fixture of the tests. It is temporary: the next
+ * commit has the fixture and removes this function. An answer with a pod that Kubernetes deletes replaces the first one.
+ */
+function recordAnswer(kinds: string, answer: string): void {
+  const report = process.env["RIG_REPORT"];
+  if (process.env["RIG_RUNG"] !== "kind" || report === undefined || report === "") return;
+  const path = `${report.replace(/\.json$/, "")}-c000-answer-${kinds.includes("events") ? "cell" : "wait"}-kind.json`;
+  if (existsSync(path) && !answer.includes('"deletionTimestamp"')) return;
+  writeFileSync(path, answer);
 }
 
 /** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */
