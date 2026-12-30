@@ -18,6 +18,12 @@ import { kindRouteOf } from "./route.ts";
 const LATE_POD = fileURLToPath(new URL("./fixtures/fleet-late-pod.json", import.meta.url));
 const latePod = clusterStateOf(readFileSync(LATE_POD, "utf8"));
 
+/**
+ * An answer of `kubectl get pods,endpointslices,events --output json` from run 52676124761 of `rig.yml`. The cluster
+ * deleted the fleet at that time. The file has no annotation, no volume and no environment value, and few of the events.
+ */
+const recorded = clusterStateOf(readFileSync(new URL("./fixtures/cluster-answer.json", import.meta.url), "utf8"));
+
 /** The time when the wait for the fleet of that run ended. */
 const AT = "2026-12-30T00:50:27Z";
 
@@ -84,6 +90,21 @@ describe("the state of the cluster from an answer of kubectl", () => {
       ["c:1", "pulled", 62_500],
       ["d:1", "pull failed", undefined],
     ]);
+  });
+
+  it("reads a recorded answer: the pods that end, the pods that serve, the addresses and the events", () => {
+    expect(recorded.pods.map((one) => [one.app, one.phase, one.ready, one.deleting, one.containers.map((container) => container.state)])).toEqual([
+      ...Array.from({ length: 3 }, () => ["rig-fleet", "Succeeded", false, true, ["terminated"]]),
+      ["rig-peer", "Running", true, false, ["running"]],
+      ["rig-proxy", "Running", true, false, ["running"]],
+    ]);
+    expect(recorded.pods[0]?.missing[0]).toEqual({ type: "PodReadyToStartContainers", since: "2026-12-30T04:14:17Z", reason: "PodSandboxNotReady", message: "pod sandbox is not ready" });
+    expect(recorded.services.map((one) => [one.service, one.addresses.length])).toEqual([["kubernetes", 1], ["rig-peer-control", 1], ["rig-peer", 1], ["rig-proxy", 1]]);
+    expect(new Set(recorded.events.map((one) => one.reason))).toEqual(new Set(["Scheduled", "Pulled", "Created", "Started", "Unhealthy", "Killing"]));
+    expect(recorded.images.map((one) => one.source)).toEqual(["on the node", "on the node"]);
+    expect(recorded.events.every((one) => Number.isFinite(Date.parse(one.last ?? "")))).toBe(true);
+    expect(notServing(recorded, "rig-proxy", AT)).toBeUndefined();
+    expect(notServing(recorded, "rig-fleet", AT)).toMatch(/^0 pods of rig-fleet serve\. rig-fleet-66c69bf4cf-8s5fn: Kubernetes deletes it, phase Succeeded/);
   });
 
   it("refuses an answer that is not a list", () => {

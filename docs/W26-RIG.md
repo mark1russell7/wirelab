@@ -538,6 +538,7 @@ Before these records, a cell with no result did not tell the state of its pods. 
 - A record has the time of each wait for the route, and the time that the read of the cluster took.
 - A record of a failure also has the journal of the kubelet and of containerd of each node, for the time of the cell.
 - A fault of the read does not change the result of a cell. The record then has the text of the error.
+- The first run with the records (52676124761) has 612 records in 41 files, and each cell gave a result. The reads took 56 s of the 11 minutes of the job. The longest read took 167 ms.
 
 `src/kind/cluster-state.ts` makes the state from one answer of `kubectl get --output json`, with no process. `src/kind/cluster-record.ts` writes the file. The command `rig cluster records <folder>` reads the files of downloaded runs. It gives each cell with no result, the state of the pods at that time and the longest times.
 
@@ -556,7 +557,7 @@ The table has these three failures. The proof is the log of each job.
 | A pod with a node and no network for 30 s | 1 | One pod of the fleet was in the state `ContainerCreating` at the limit of 25 s. Its two siblings started at once. |
 | Not known | 1 | The log of run 52602371389 names no cell. It cannot exclude any cause of this table. |
 
-The wait ended too early because the old pod still listened. A pod that stops closes its connections first, and its port some milliseconds later. A TCP connection in that time opens, and it tells nothing about the new pod. Thus the wait now reads the state of the pods and of the Service. The limit of the wait did not change.
+The wait ended too early because the old pod still listened. A pod that stops closes its connections first, and its port some milliseconds later. A TCP connection in that time opens, and it tells nothing about the new pod. Thus the wait now reads the state of the pods and of the Service. In run 52676124761, the wait after the cut took 2.4 s. The limit of the wait is 8 s, as before.
 
 The next cell of `socket.io-client` then waited for ever, because it did not listen for `connect_error`. Now a failed connection ends the cell with its error.
 
