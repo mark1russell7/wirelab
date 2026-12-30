@@ -51,7 +51,7 @@ interface Pair {
 /** This function gives the price of a gap for the order. A rung with no run is the last one. */
 const priceOf = (gap: OrderedGap): number => gap.seconds ?? Number.MAX_SAFE_INTEGER;
 
-const textOf = (pair: Pair): string => `${pair.class}@${pair.rung}`;
+const pairName = (pair: Pair): string => `${pair.class}@${pair.rung}`;
 
 /** This function gives each pair of the map that has a state: gated, planned or gap. */
 function coveredPairs(map: ProbeMap): (Pair & { readonly state: string })[] {
@@ -89,8 +89,8 @@ function entriesOf(map: ProbeMap, pair: Pair): AbsentEntry[] {
 
 /** This function gives each pair of a class and a rung of the map that has no state. */
 function missingPairs(map: ProbeMap): Pair[] {
-  const covered = new Set(coveredPairs(map).map(textOf));
-  return (map.dimensions["class"] ?? []).flatMap((id) => (map.dimensions["env"] ?? []).map((rung) => ({ class: id, rung }))).filter((pair) => !covered.has(textOf(pair)));
+  const covered = new Set(coveredPairs(map).map(pairName));
+  return (map.dimensions["class"] ?? []).flatMap((id) => (map.dimensions["env"] ?? []).map((rung) => ({ class: id, rung }))).filter((pair) => !covered.has(pairName(pair)));
 }
 
 /** This function gives each pair that cannot exist, with the reason of the map. A pair with no reason has an empty text. */
@@ -119,11 +119,11 @@ export function absenceProblems(map: ProbeMap): AbsenceProblem[] {
   }
   for (const pair of missingPairs(map)) {
     const { length } = entriesOf(map, pair);
-    if (length === 0) add("no-reason", `${textOf(pair)} has no state and no reason.`);
-    if (length > 1) add("two-reasons", `${textOf(pair)} has ${String(length)} reasons.`);
+    if (length === 0) add("no-reason", `${pairName(pair)} has no state and no reason.`);
+    if (length > 1) add("two-reasons", `${pairName(pair)} has ${String(length)} reasons.`);
   }
   for (const pair of coveredPairs(map)) {
-    if (entriesOf(map, pair).length > 0) add("pair-exists", `${textOf(pair)} has the state ${pair.state} and also a reason why it cannot exist.`);
+    if (entriesOf(map, pair).length > 0) add("pair-exists", `${pairName(pair)} has the state ${pair.state} and also a reason why it cannot exist.`);
   }
   const absent = missingPairs(map);
   for (const entry of map.absent ?? []) {
