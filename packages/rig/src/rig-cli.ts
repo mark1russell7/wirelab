@@ -4,7 +4,7 @@
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
 import { SWEEP_STATES } from "./class-sweep.ts";
-import { rigModule, type ArmsReach, type MapCounts, type SweepList } from "./procedures.ts";
+import { rigModule, type ArmsReach, type ClusterRecordsRead, type MapCounts, type SweepList } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -52,6 +52,21 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
   "rig.map.counts": (result) => {
     const { gated, gaps, rungs } = result as MapCounts;
     return [`${String(gated)} gated pairs, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
+  },
+  "rig.cluster.records": (result) => {
+    const { records, failures, files } = result as ClusterRecordsRead;
+    return [
+      ...files.map((one) =>
+        [
+          `${one.file}: ${String(one.records)} records, ${String(one.failures.length)} with no result`,
+          ...(one.longestWaitMs === undefined ? [] : [`longest wait for the route ${String(one.longestWaitMs)} ms`]),
+          ...(one.slowestStart === undefined ? [] : [`slowest start ${String(one.slowestStart.seconds)} s`]),
+          `${String(one.pulled)} pulls, ${String(one.pullsFailed)} failed`,
+        ].join(", "),
+      ),
+      ...files.flatMap((file) => file.failures.flatMap((one) => [`${file.arm}, ${one.cell}: ${one.failure}`, ...one.pods.map((pod) => `  ${pod}`)])),
+      `${String(records)} records in ${String(files.length)} files, ${String(failures)} with no result.`,
+    ];
   },
   "rig.sweep.list": (result) => {
     const { counts, pairs } = result as SweepList;

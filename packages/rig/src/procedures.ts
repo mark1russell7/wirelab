@@ -8,10 +8,12 @@
  * No probe imports this file, because this file reads the catalog. An arm whose probe imports it starts on each change
  * of the catalog (`arm-reach.ts`).
  */
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
 import { rigCoverage, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
+import { errorMessage } from "@mark1russell7/text";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
 import { catalog } from "@wirelab/catalog";
@@ -19,6 +21,8 @@ import { z } from "zod";
 import { gitIn, reachOfChange, type Git } from "./arm-change.ts";
 import { CHECK_SCOPE, observeWork, type CheckResult } from "./check-telemetry.ts";
 import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
+import { CLUSTER_RECORDS_SUFFIX } from "./kind/cluster-record.ts";
+import { clusterRecordsOf, clusterSummaryOf, type ClusterSummary } from "./kind/cluster-summary.ts";
 import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
@@ -467,5 +471,79 @@ export const mapCountsProcedure: Procedure<MapCountsInput, MapCounts> = definePr
     }),
 });
 
+/** The input of `rig.cluster.records`. */
+export interface ClusterRecordsInput {
+  readonly folder: string;
+}
+
+/** The summary of one file of records, with the path of the file in the folder. */
+export interface ClusterFileSummary extends ClusterSummary {
+  readonly file: string;
+}
+
+/** The records of the cluster in a folder of downloaded runs. */
+export interface ClusterRecordsRead {
+  readonly records: number;
+  readonly failures: number;
+  readonly files: ClusterFileSummary[];
+}
+
+const clusterRecordsInput = z.object({
+  folder: z.string().min(1).describe("The folder of one downloaded run, or a folder of many runs"),
+});
+
+const clusterRecordsOutput = z.object({
+  records: z.number().int().describe("The count of the records of all files"),
+  failures: z.number().int().describe("The count of the cells and starts with no result"),
+  files: z.array(
+    z.object({
+      file: z.string(),
+      arm: z.string(),
+      records: z.number().int(),
+      failures: z.array(z.object({ cell: z.string(), failure: z.string(), pods: z.array(z.string()).describe("One line for each pod at the time of the failure") })),
+      longestWaitMs: z.number().optional().describe("The longest wait for a route that serves"),
+      slowestStart: z.object({ pod: z.string(), seconds: z.number() }).optional().describe("The longest time from the node of a pod to the start of its container"),
+      pulled: z.number().int().describe("The count of the images that a node pulled"),
+      pullsFailed: z.number().int().describe("The count of the pulls that failed"),
+      longestPullMs: z.number().optional(),
+      readMs: z.number().describe("The time that the reads of the cluster took"),
+    }),
+  ),
+});
+
+/**
+ * The procedure `rig.cluster.records` reads the records of the rung `kind` from the artifacts of one run or of many
+ * runs. It gives the cells with no result and the state of the pods at that time. A folder with no records is an error,
+ * because a run with no records proves nothing.
+ */
+export const clusterRecordsProcedure: Procedure<ClusterRecordsInput, ClusterRecordsRead> = defineProcedure({
+  path: ["rig", "cluster", "records"],
+  input: clusterRecordsInput,
+  output: clusterRecordsOutput,
+  metadata: {
+    description: "Give the cells of the rung kind with no result, and the state of the pods at that time",
+    args: ["folder"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+    fsRoot: { paths: ["folder"] },
+  },
+  handler: ({ folder }) =>
+    observeWork("cluster-records", {}, async (span) => {
+      const names = (await readdir(folder, { recursive: true })).filter((one) => one.endsWith(CLUSTER_RECORDS_SUFFIX)).toSorted();
+      if (names.length === 0) throw new Error(`The folder ${folder} has no file with records of the cluster (*${CLUSTER_RECORDS_SUFFIX}).`);
+      const files: ClusterFileSummary[] = [];
+      for (const file of names) {
+        try {
+          files.push({ file, ...clusterSummaryOf(clusterRecordsOf(await readFile(join(folder, file), "utf8"))) });
+        } catch (error) {
+          throw new Error(`${file}: ${errorMessage(error)}`, { cause: error });
+        }
+      }
+      const result = { records: files.reduce((sum, one) => sum + one.records, 0), failures: files.reduce((sum, one) => sum + one.failures.length, 0), files };
+      span.setAttribute("rig.cluster.records", result.records);
+      span.setAttribute("rig.cluster.failures", result.failures);
+      return result;
+    }),
+});
+
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure, clusterRecordsProcedure]);

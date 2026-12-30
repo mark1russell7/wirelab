@@ -5,7 +5,7 @@
 import { setTimeout as delay } from "node:timers/promises";
 import ReconnectingWebSocket from "partysocket/ws";
 import { WebSocketServer } from "ws";
-import { cutProxyPod, kindRouteOf, untilServed } from "../kind/route.ts";
+import { cutProxyPod, kindRouteOf, untilRouteServes } from "../kind/route.ts";
 import { outcomeOf, type Outcome } from "../outcome.ts";
 import { peerAddressOf, peerListen } from "../peer-route.ts";
 import { openWsPeer } from "./escape-peer.ts";
@@ -103,7 +103,11 @@ const once = (socket: ReconnectingWebSocket, type: "open" | "close"): Promise<vo
 /** The kind route of this process, or undefined off the rung `kind`. */
 const kindRoute = kindRouteOf(process.env);
 
-/** The longest wait for a new pod after a cut, in milliseconds. It ends before the backoff wait of 10 s. */
+/**
+ * The longest wait for a new pod after a cut, in milliseconds. It ends before the backoff wait of 10 s. In 30 runs of the
+ * job `kind`, a new pod started in 3 s or less, and one pod started after 30 s. Such a pod gives the cell an error that
+ * tells its state.
+ */
 const SERVED_MS = 8_000;
 
 /** The cells of the lifecycle target of `partysocket/ws`. */
@@ -138,7 +142,7 @@ export const partysocketLifecycleTarget: LifecycleTarget = {
           cutProxyPod(kindRoute);
           await closed;
           const { hostname, port } = new URL(url);
-          await untilServed(hostname, Number(port), SERVED_MS);
+          await untilRouteServes(kindRoute, hostname, Number(port), SERVED_MS);
         } else await once(socket, cell.phase === "backoff" ? "close" : "open");
         if (cell.call === "close") socket.close();
         else socket.reconnect();

@@ -12,9 +12,11 @@ import { callerOf } from "@procedures/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ARMS } from "./arms.ts";
 import { captureChecks } from "./check-capture.ts";
+import { CLUSTER_RECORDS_FORMAT, type ClusterRecord } from "./kind/cluster-record.ts";
+import { clusterStateOf } from "./kind/cluster-state.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
-import { rigModule, type MapCounts, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
+import { rigModule, type ClusterRecordsRead, type MapCounts, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
 
 const rig = callerOf(rigModule);
@@ -183,6 +185,57 @@ describe("rig.map.counts", () => {
       const spans = await capture.telemetry.spans();
       expect(spans.find((one) => one.name === "rig.check map-counts")?.attributes).toMatchObject({ "rig.rung": "kind", "rig.map.gaps": gaps, "rig.check.outcome": "ok" });
       expect((await capture.telemetry.metricPoints()).map((one) => one.name)).toContain("rig.check.duration");
+    } finally {
+      await capture.end();
+    }
+  });
+});
+
+describe("rig.cluster.records", () => {
+  const state = clusterStateOf(readFileSync(new URL("./kind/fixtures/fleet-late-pod.json", import.meta.url), "utf8"));
+  const at = "2026-12-30T00:50:27Z";
+  const green: ClusterRecord = { arm: "C013", cell: "a | b", ms: 1_000, at, readMs: 80, waits: [{ port: 30_200, ms: 1_900 }, { port: 30_201, ms: 2_400 }], state };
+  const red: ClusterRecord = { arm: "fleet", cell: "the start of the fleet", ms: 25_000, failure: "timed out", at, readMs: 90, waits: [], state, journals: [] };
+
+  /** This function writes the file of records `name` of the run `run`. */
+  function writeRecords(run: string, name: string, content: object): void {
+    const dir = join(folder, run, "rig-kind");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, name), JSON.stringify(content));
+  }
+
+  it("gives each cell with no result of each run, with the state of the pods, and the longest times", async () => {
+    writeRecords("1", "rig-c013-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green, green] });
+    writeRecords("2", "rig-c000-fleet-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "fleet", records: [red, { ...red, cell: "no answer", state: undefined, stateError: "no server" }] });
+    const read = await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    expect([read.records, read.failures]).toEqual([4, 2]);
+    expect(read.files.map((one) => [one.file, one.arm, one.records, one.longestWaitMs, one.pulled, one.pullsFailed, one.readMs])).toEqual([
+      [join("1", "rig-kind", "rig-c013-cluster-kind.json"), "C013", 2, 2_400, 0, 0, 160],
+      [join("2", "rig-kind", "rig-c000-fleet-cluster-kind.json"), "fleet", 2, undefined, 0, 0, 180],
+    ]);
+    expect(read.files[0]?.slowestStart?.seconds).toBe(0);
+    const failures = read.files[1]?.failures ?? [];
+    expect(failures.map((one) => [one.cell, one.failure])).toEqual([["the start of the fleet", "timed out"], ["no answer", "timed out"]]);
+    expect(failures[0]?.pods[2]).toMatch(/^rig-fleet-6d7d974fd7-slcqf: not ready, phase Pending, no address, on its node for 25 s/);
+    expect(failures[1]?.pods).toEqual(["no state: no server"]);
+    const { code, out } = await command("rig", "cluster", "records", folder);
+    expect(code).toBe(0);
+    expect(out.join("\n")).toContain("4 records in 2 files, 2 with no result.");
+    expect(out.join("\n")).toContain("fleet, the start of the fleet: timed out\n  rig-fleet-");
+  });
+
+  it("refuses a folder with no records and a file of another format, because they prove nothing", async () => {
+    await expect(rig(["rig", "cluster", "records"], { folder })).rejects.toThrow("no file with records of the cluster");
+    writeRecords("1", "rig-c013-cluster-kind.json", { format: "another/1", records: [] });
+    await expect(rig(["rig", "cluster", "records"], { folder })).rejects.toThrow(`does not have the format ${CLUSTER_RECORDS_FORMAT}`);
+  });
+
+  it("puts the count of the failures in its span", async () => {
+    writeRecords("1", "rig-c000-fleet-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "fleet", records: [red] });
+    const capture = captureChecks();
+    try {
+      await rig(["rig", "cluster", "records"], { folder });
+      expect((await capture.telemetry.spans()).find((one) => one.name === "rig.check cluster-records")?.attributes).toMatchObject({ "rig.cluster.records": 1, "rig.cluster.failures": 1 });
     } finally {
       await capture.end();
     }

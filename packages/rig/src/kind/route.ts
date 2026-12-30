@@ -8,7 +8,8 @@
  * sends that packet again. A client that sends no data then keeps an open socket for ever. Thus the cut waits for the
  * end of the pod, and then it resets each connection of this process that the pod did not close.
  *
- * The module keeps a record of each cut: the name of the pod that each deletion removed.
+ * The module keeps a record of each cut: the name of the pod that each deletion removed. It also keeps the time of each
+ * wait for a route that serves, for the records of the cluster (`cluster-record.ts`).
  */
 import { execFile, execFileSync } from "node:child_process";
 import { connect } from "node:net";
@@ -16,7 +17,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
 import { observeWork } from "../check-telemetry.ts";
 import { heldRouteSockets, noteRouteEvent, resetRouteSockets } from "../route-events.ts";
-import { POD_RECORDS, PROXY_SELECTOR } from "./objects.ts";
+import { clusterStateOf, notServing, type ClusterState } from "./cluster-state.ts";
+import { POD_RECORDS, PROXY_APP, PROXY_SELECTOR } from "./objects.ts";
 
 /** The kind route: the kubectl program and the kubeconfig of the cluster. */
 export interface KindRoute {
@@ -52,17 +54,25 @@ export function kubectl(route: KindRoute, args: readonly string[], input?: strin
   return execFileSync(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, maxBuffer: MAX_OUTPUT_BYTES, ...io });
 }
 
+/** This function starts kubectl on the route with `args` and gives its output. The process does other work in that time. */
+function kubectlLater(route: KindRoute, args: readonly string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(route.kubectl, ["--kubeconfig", route.kubeconfig, ...args], { encoding: "utf8", timeout: 30_000, maxBuffer: MAX_OUTPUT_BYTES }, (error, stdout) => {
+      if (error === null) resolve(stdout);
+      else reject(error);
+    });
+  });
+}
+
+/** This function reads the state of the cluster of the route: the objects of `kinds`, a list as in `STATE_KINDS`. */
+export async function readClusterState(route: KindRoute, kinds: string): Promise<ClusterState> {
+  return clusterStateOf(await kubectlLater(route, ["get", kinds, "--output", "json"]));
+}
+
 /** This function gives each pod of the proxy: its name as `pod/<name>`, its ready state, and if Kubernetes deletes it. */
 export function proxyPods(route: KindRoute): { readonly name: string; readonly ready: boolean; readonly deleting: boolean }[] {
-  const text = kubectl(route, ["get", "pods", "--selector", PROXY_SELECTOR, "--output", "json"]);
-  const list = JSON.parse(text) as {
-    items: { metadata: { name: string; deletionTimestamp?: string }; status: { conditions?: { type: string; status: string }[] } }[];
-  };
-  return list.items.map((one) => ({
-    name: `pod/${one.metadata.name}`,
-    ready: one.status.conditions?.some((condition) => condition.type === "Ready" && condition.status === "True") === true,
-    deleting: one.metadata.deletionTimestamp !== undefined,
-  }));
+  const { pods } = clusterStateOf(kubectl(route, ["get", "pods", "--selector", PROXY_SELECTOR, "--output", "json"]));
+  return pods.map(({ name, ready, deleting }) => ({ name: `pod/${name}`, ready, deleting }));
 }
 
 /** This function gives the one pod that serves the proxy as `pod/<name>`. It throws when no pod or two pods serve. */
@@ -144,15 +154,6 @@ export function cutProxyPod(route: KindRoute): PodCut {
   return { pod, reset };
 }
 
-/** This function waits until one pod serves the proxy: it is ready, and Kubernetes does not delete it. */
-export async function untilOnePodServes(route: KindRoute, limitMs: number): Promise<void> {
-  const end = Date.now() + limitMs;
-  while (proxyPods(route).filter((one) => one.ready && !one.deleting).length !== 1) {
-    if (Date.now() >= end) throw new Error(`No pod served the proxy in ${String(limitMs)} ms.`);
-    await delay(250);
-  }
-}
-
 /** This function tries one TCP connection to `host:port`, and gives true when it opens in `limitMs`. */
 function tcpOpens(host: string, port: number, limitMs: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -167,17 +168,68 @@ function tcpOpens(host: string, port: number, limitMs: number): Promise<boolean>
   });
 }
 
-/**
- * This function waits until the route serves `host:port` again after a cut. A try in the gap gets a refusal, or no
- * answer in 1 s. The function tries again each 200 ms. It throws when `limitMs` passes first.
- *
- * A TCP connection that opens comes to the proxy of a new pod, and the proxy connects to the peer. The connection
- * sends no byte, so a WebSocket peer gets no upgrade from it.
- */
-export async function untilServed(host: string, port: number, limitMs: number): Promise<void> {
-  const end = Date.now() + limitMs;
+/** This function tries a TCP connection to `host:port` until one opens. It gives false when the time `end` comes first. */
+async function opensBefore(host: string, port: number, end: number): Promise<boolean> {
   while (!(await tcpOpens(host, port, Math.min(1_000, Math.max(1, end - Date.now()))))) {
-    if (Date.now() >= end) throw new Error(`The route did not serve ${host}:${String(port)} in ${String(limitMs)} ms.`);
+    if (Date.now() >= end) return false;
     await delay(200);
   }
+  return true;
+}
+
+/**
+ * This function waits until a TCP connection to `host:port` opens. A try gets a refusal, or no answer in 1 s. The
+ * function tries again each 200 ms. It throws when `limitMs` passes first. The connection sends no byte, so a WebSocket
+ * peer gets no upgrade from it.
+ *
+ * A connection that opens tells only that some process listens. After a cut, the process of the old pod can still accept
+ * a connection while it stops. Thus only a route with no cut before it uses this function alone. After a cut, use
+ * `untilRouteServes`.
+ */
+export async function untilServed(host: string, port: number, limitMs: number): Promise<void> {
+  if (!(await opensBefore(host, port, Date.now() + limitMs))) throw new Error(`The route did not serve ${host}:${String(port)} in ${String(limitMs)} ms.`);
+}
+
+/** One wait for a route that serves. */
+export interface RouteWait {
+  /** The port of the proxy. */
+  readonly port: number;
+  /** The time of the wait in ms. */
+  readonly ms: number;
+}
+
+/** The waits that no record has yet, in order. */
+const waits: RouteWait[] = [];
+
+/** This function gives the waits since its last call, in order. */
+export function takeRouteWaits(): RouteWait[] {
+  return waits.splice(0);
+}
+
+/**
+ * This function waits until the route serves `host:port` through a pod that stays. It waits for three states in order:
+ * one pod of the proxy is ready and Kubernetes does not delete it, the Service has the address of that pod only, and a
+ * TCP connection opens. The first two states come from the API of the cluster, so the pod of a cut cannot give them.
+ * The last state comes from the rules of kube-proxy, which follow the address some time later.
+ *
+ * The function reads the state again each 250 ms. When `limitMs` passes first, it throws an error with the state of
+ * each pod of the proxy.
+ */
+export async function untilRouteServes(route: KindRoute, host: string, port: number, limitMs: number): Promise<void> {
+  await observeWork("route-wait", { "rig.port": port }, async (span) => {
+    const start = Date.now();
+    const end = start + limitMs;
+    const late = (why: string): Error => new Error(`The route did not serve ${host}:${String(port)} in ${String(limitMs)} ms. ${why}`);
+    for (;;) {
+      const why = notServing(await readClusterState(route, "pods,endpointslices"), PROXY_APP, new Date().toISOString());
+      if (why === undefined) break;
+      if (Date.now() >= end) throw late(why);
+      await delay(250);
+    }
+    if (!(await opensBefore(host, port, end))) throw late("One pod is ready and the Service has its address, but no TCP connection opened.");
+    const ms = Date.now() - start;
+    waits.push({ port, ms });
+    span.setAttribute("rig.route.wait_ms", ms);
+    noteRouteEvent("pod", `the route served the port ${String(port)} of the proxy after ${String(ms)} ms`);
+  });
 }

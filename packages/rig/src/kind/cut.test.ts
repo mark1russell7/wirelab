@@ -1,10 +1,10 @@
 import { once } from "node:events";
-import { connect, createServer, type Socket } from "node:net";
+import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { captureChecks } from "../check-capture.ts";
 import { peerListen } from "../peer-route.ts";
 import { startTestRoute, type TestRoute } from "../route.test-kit.ts";
-import { cutProxyPod, kindRouteOf } from "./route.ts";
+import { cutProxyPod, kindRouteOf, takeRouteWaits, untilRouteServes, untilServed } from "./route.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -115,6 +115,87 @@ describe.skipIf(process.platform === "win32")("a cut whose pod is gone before th
     } finally {
       await capture.end();
       await peer.close();
+      await route.close();
+    }
+  });
+});
+
+describe.skipIf(process.platform === "win32")("a cut whose old pod still accepts connections while the new pod starts", () => {
+  it("does not end the wait for the route before the new pod serves", async () => {
+    const route = await startTestRoute({ newPodAfterS: 1.5 });
+    const peer = await startSilentPeer(route);
+    const capture = captureChecks();
+    try {
+      const kind = kindOf(route);
+      await untilRouteServes(kind, "127.0.0.1", route.proxyPort, 10_000);
+      takeRouteWaits();
+      cutProxyPod(kind);
+      // This wait alone ends at once: the old pod accepts the connection.
+      await untilServed("127.0.0.1", route.proxyPort, 10_000);
+      expect(peer.sockets).toHaveLength(1);
+      await untilRouteServes(kind, "127.0.0.1", route.proxyPort, 10_000);
+      const [wait] = takeRouteWaits();
+      expect(wait?.port).toBe(route.proxyPort);
+      expect(wait?.ms).toBeGreaterThan(1_000);
+      await (await openThrough(route, peer)).destroy();
+      const spans = (await capture.telemetry.spans()).filter((one) => one.name === "rig.check route-wait");
+      expect(spans.map((one) => one.attributes["rig.route.wait_ms"])).toEqual([expect.any(Number), wait?.ms]);
+    } finally {
+      await capture.end();
+      await peer.close();
+      await route.close();
+    }
+  });
+
+  it("gives an error with the state of each pod when no new pod serves", async () => {
+    const route = await startTestRoute({ newPodAfterS: 5 });
+    try {
+      const kind = kindOf(route);
+      cutProxyPod(kind);
+      await expect(untilRouteServes(kind, "127.0.0.1", route.proxyPort, 300)).rejects.toThrow(
+        /in 300 ms\. 0 pods of rig-proxy serve\. old: Kubernetes deletes it, .*; new: not ready, phase Pending, no address/,
+      );
+    } finally {
+      await route.close();
+    }
+  });
+
+  it("gives a result for the cell after the backoff cell of partysocket, as in the arm of C013", async () => {
+    const route = await startTestRoute({ newPodAfterS: 1.5, pairs: 2 });
+    for (const [name, value] of Object.entries(route.env)) vi.stubEnv(name, value);
+    vi.resetModules();
+    const { partysocketLifecycleTarget } = await import("../targets/partysocket.ts");
+    const { socketIoNamespaceTarget } = await import("../targets/socket-io.ts");
+    const { lifecycleRigProblems, runLifecycleProbe } = await import("../probes/c013.ts");
+    try {
+      const results = await runLifecycleProbe([
+        { ...partysocketLifecycleTarget, cells: partysocketLifecycleTarget.cells.filter((one) => one.phase === "backoff") },
+        { ...socketIoNamespaceTarget, cells: socketIoNamespaceTarget.cells.filter((one) => one.control === true) },
+      ]);
+      expect(lifecycleRigProblems(results)).toEqual([]);
+      expect(results.map((one) => one.verdict)).toEqual(["fail", "pass"]);
+    } finally {
+      await route.close();
+    }
+  }, 90_000);
+});
+
+describe("a namespace of socket.io-client whose connection fails", () => {
+  it("ends its cell with the error of the connection, and does not wait for ever", async () => {
+    // The port of the proxy refuses each connection, because no program listens on it.
+    const free = createServer();
+    await new Promise<void>((resolve) => free.listen(0, "127.0.0.1", resolve));
+    const refused = String((free.address() as AddressInfo).port);
+    await new Promise<void>((resolve) => free.close(() => resolve()));
+    const route = await startTestRoute();
+    for (const [name, value] of Object.entries({ ...route.env, RIG_RUNG: "container", RIG_PROXY_PORTS: `${refused}-${refused}` })) vi.stubEnv(name, value);
+    vi.resetModules();
+    const { socketIoNamespaceTarget } = await import("../targets/socket-io.ts");
+    const [cell] = socketIoNamespaceTarget.cells;
+    if (cell === undefined) throw new Error("The target has cells.");
+    try {
+      await expect(socketIoNamespaceTarget.run(cell)).rejects.toThrow("websocket error");
+    } finally {
       await route.close();
     }
   });
