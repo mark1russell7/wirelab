@@ -492,9 +492,9 @@ W26-R119 gives C011 and C013 a kind arm each. The targets are the targets of the
 - F0001 and F0110 come again with the outcomes of the rung `container`, and each control passes.
 - F0079 does not come again. It needs a connection that opens during the retry wait of 1 s. At this rung, no pod serves in that wait, so `connect()` fails. The retry timer then stops the try, and has no new connection to close. The arm pins the pass.
 - The backoff cell of `partysocket/ws` in C013 cuts the first connection. It waits until a new pod serves the route, then calls `reconnect()` in the backoff wait of 10 s. F0048 comes again.
-- A route serves again when a TCP connection to its proxy port opens (`untilServed` of `src/kind/route.ts`). The connection sends no byte, so the peer gets no upgrade.
+- A route serves again after three states in order (`untilRouteServes` of `src/kind/route.ts`). One pod is ready and Kubernetes does not delete it. The Service has the address of that pod only. A TCP connection to the proxy port opens. The connection sends no byte, so the peer gets no upgrade.
 - The other cells of C013 have no loss of a connection, so they have no cut. Their known fails come again with the observations of the rung `container`.
-- Each arm waits for one pod that serves before its first case.
+- Each arm waits for a route that serves before its first case, in the same way.
 
 The first green run took 36 s for C011 and 17 s for C013. The job `kind` took 7 min with the 3 arms, so the arms stay in one job.
 
@@ -508,7 +508,7 @@ W26-R143 gives each other class of the rung `container` a kind arm. The fault of
 - The client connects to a node port. kube-proxy sends the connection to the pod of the proxy. The proxy connects to the peer through a Service, or through the gateway of the cluster.
 - `peerObjects` of `src/kind/objects.ts` gives the pod of the peers with a script. The proxy gets the address of its Service, and not its name, so no case waits for the DNS.
 - The records of the proxy are in its pod. `src/container/records.ts` reads their counts with kubectl.
-- `holdKindArm` of `src/kind/arm.test-kit.ts` waits for a pod that serves. After the probe, it holds that the same pod served each case.
+- `holdKindArm` of `src/kind/arm.test-kit.ts` waits for a route that serves. After the probe, it holds that the same pod served each case.
 - The report of a kind arm takes the outcome pins of the rung `container` (`pinsAtRung`). An outcome that changes in the cluster fails the gate.
 
 These arms show that each verdict stays the same across the address translation and the pods of a cluster. They add no fault of the cluster itself. For such a fault, a class needs a cut, as C011, C012 and C013 have. The row W26-R120 has the next one: a pod that goes away with no close.
@@ -528,6 +528,40 @@ A cell is one run of one target. A cell can wait for an event that never comes. 
 A cut can lose the close of a connection. The network of the pod can go before the last packet arrives, and then no host sends it again. A client that sends no data waits for ever. Thus `cutProxyPod` waits for the end of the pod. It then resets each connection from before the cut that did not close, at the client and at the peer. The span `rig.check pod-cut` has the count of these connections.
 
 `src/kind/cut.test.ts` makes this bad order each time, with a relay in the place of the proxy. A client that waits with no reset is a fault class of its own, and the row W26-R120 has its probe.
+
+#### The records of the cluster
+
+Before these records, a cell with no result did not tell the state of its pods. Now each kind arm writes the file `rig-c0<id>-cluster-kind.json`, and the artifact of the job `kind` keeps it. The name of an arm with no class id starts with `rig-c000-`, for example `rig-c000-fleet-cluster-kind.json`.
+
+- `limitCell` adds one record at the end of each cell, and at each failure. The arms and the server group add one when their start fails.
+- A record has each pod with its conditions, its address and the state of its container. It has the addresses of each Service and the new events. It tells for each image if the node had it, and the time of a pull.
+- A record has the time of each wait for the route, and the time that the read of the cluster took.
+- A record of a failure also has the journal of the kubelet and of containerd of each node, for the time of the cell.
+- A fault of the read does not change the result of a cell. The record then has the text of the error.
+- The first run with the records (52676124761) has 612 records in 41 files, and each cell gave a result. The reads took 56 s of the 11 minutes of the job. The longest read took 167 ms.
+
+`src/kind/cluster-state.ts` makes the state from one answer of `kubectl get --output json`, with no process. `src/kind/cluster-record.ts` writes the file. The command `rig cluster records <folder>` reads the files of downloaded runs. It gives each cell with no result, the state of the pods at that time and the longest times.
+
+#### Two failures of the job
+
+The last 30 runs of the job before 2026-12-30 have 27 green runs and 3 red runs, from the list of the jobs on GitHub. The red run 52501308040 found a true fault of its change. The run 52648080109 has two failures: one cell of C013, and the start of the server group. The run 52602371389 has one failure: C013 gave no result in 600 s, and its log has no state of the cluster.
+
+The table has these three failures. The proof is the log of each job.
+
+| Cause | Failures | What the log tells |
+| --- | ---: | --- |
+| The pull of an image | 0 | In run 52648080109, each event tells that the image was on the node. |
+| A pod that waits for memory | 0 | In run 52648080109, no event tells of a pod without a node or of a lack of memory. |
+| A probe of Kubernetes that is too early | 0 | A readiness probe failed one time for a new pod, and the pod was ready after it. |
+| A wait of the rig that ended too early | 1 | Three cells of C013 took 3.2 s, and each one has a pause of 1 s. Thus the wait for the new pod took less than 0.2 s. The next cell got no answer. |
+| A pod with a node and no network for 30 s | 1 | One pod of the server group was in the state `ContainerCreating` at the limit of 25 s. Its two siblings started at once. |
+| Not known | 1 | The log of run 52602371389 names no cell. It cannot exclude any cause of this table. |
+
+The wait ended too early because the old pod still listened. A pod that stops closes its connections first, and its port some milliseconds later. A TCP connection in that time opens, and it tells nothing about the new pod. Thus the wait now reads the state of the pods and of the Service. In run 52676124761, the wait after the cut took 2.4 s. The limit of the wait is 8 s, as before.
+
+The next cell of `socket.io-client` then waited for ever, because it did not listen for `connect_error`. Now a failed connection ends the cell with its error.
+
+The cause of the late pod of the server group is open. Its limit stays at 25 s, because no measurement gives a different one. The first record of such a failure has the journal of the node, and the second one tells when the pod started.
 
 #### The fleet
 

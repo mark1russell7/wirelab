@@ -1,0 +1,2527 @@
+{
+ "apiVersion": "v1",
+ "items": [
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "deletionGracePeriodSeconds": 5,
+    "deletionTimestamp": "2026-12-30T04:14:22Z",
+    "generateName": "rig-fleet-66c69bf4cf-",
+    "generation": 2,
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "66c69bf4cf"
+    },
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "2035",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:7fbb60f33490"
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "message": "pod sandbox is not ready",
+      "observedGeneration": 2,
+      "reason": "PodSandboxNotReady",
+      "status": "False",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:06Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:06Z",
+      "observedGeneration": 2,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "containerID": "containerd://a293e0def01b22ac6b835e330c25e3b3a379165b5ee38ddfd48fd5c08d66d49b",
+      "image": "docker.io/library/wirelab-rig-proxy:7fbb60f33490",
+      "imageID": "docker.io/library/import-2026-12-30@sha256:b0884ac5337f1b9e9a79cd8693af2fe93158d24aa65523d2e4b98ea42fd9e00e",
+      "lastState": {},
+      "name": "server",
+      "ready": false,
+      "restartCount": 0,
+      "started": false,
+      "state": {
+       "terminated": {
+        "containerID": "containerd://a293e0def01b22ac6b835e330c25e3b3a379165b5ee38ddfd48fd5c08d66d49b",
+        "exitCode": 0,
+        "finishedAt": "2026-12-30T04:14:17Z",
+        "reason": "Completed",
+        "startedAt": "2026-12-30T04:14:07Z"
+       }
+      }
+     }
+    ],
+    "hostIP": "172.18.0.2",
+    "hostIPs": [
+     {
+      "ip": "172.18.0.2"
+     }
+    ],
+    "observedGeneration": 2,
+    "phase": "Succeeded",
+    "podIP": "10.244.1.21",
+    "podIPs": [
+     {
+      "ip": "10.244.1.21"
+     }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {},
+    "startTime": "2026-12-30T04:14:06Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:10Z",
+    "deletionGracePeriodSeconds": 5,
+    "deletionTimestamp": "2026-12-30T04:14:22Z",
+    "generateName": "rig-fleet-66c69bf4cf-",
+    "generation": 2,
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "66c69bf4cf"
+    },
+    "name": "rig-fleet-66c69bf4cf-k69fc",
+    "namespace": "default",
+    "resourceVersion": "2033",
+    "uid": "ba098b42-3b87-4b0f-b115-3828d18e2f75"
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:7fbb60f33490"
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "message": "pod sandbox is not ready",
+      "observedGeneration": 2,
+      "reason": "PodSandboxNotReady",
+      "status": "False",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:10Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:10Z",
+      "observedGeneration": 2,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "containerID": "containerd://857a80373e5ac65c0aaff5f9231df03e6f310bdb6ec07d087988221b164fbf3c",
+      "image": "docker.io/library/wirelab-rig-proxy:7fbb60f33490",
+      "imageID": "docker.io/library/import-2026-12-30@sha256:b0884ac5337f1b9e9a79cd8693af2fe93158d24aa65523d2e4b98ea42fd9e00e",
+      "lastState": {},
+      "name": "server",
+      "ready": false,
+      "restartCount": 0,
+      "started": false,
+      "state": {
+       "terminated": {
+        "containerID": "containerd://857a80373e5ac65c0aaff5f9231df03e6f310bdb6ec07d087988221b164fbf3c",
+        "exitCode": 0,
+        "finishedAt": "2026-12-30T04:14:17Z",
+        "reason": "Completed",
+        "startedAt": "2026-12-30T04:14:10Z"
+       }
+      }
+     }
+    ],
+    "hostIP": "172.18.0.2",
+    "hostIPs": [
+     {
+      "ip": "172.18.0.2"
+     }
+    ],
+    "observedGeneration": 2,
+    "phase": "Succeeded",
+    "podIP": "10.244.1.24",
+    "podIPs": [
+     {
+      "ip": "10.244.1.24"
+     }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {},
+    "startTime": "2026-12-30T04:14:10Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:11Z",
+    "deletionGracePeriodSeconds": 5,
+    "deletionTimestamp": "2026-12-30T04:14:22Z",
+    "generateName": "rig-fleet-66c69bf4cf-",
+    "generation": 2,
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "66c69bf4cf"
+    },
+    "name": "rig-fleet-66c69bf4cf-sr252",
+    "namespace": "default",
+    "resourceVersion": "2034",
+    "uid": "1df2a7c7-f97e-4aab-9f74-d037bcbacb1a"
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:7fbb60f33490"
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "message": "pod sandbox is not ready",
+      "observedGeneration": 2,
+      "reason": "PodSandboxNotReady",
+      "status": "False",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:11Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:17Z",
+      "observedGeneration": 2,
+      "reason": "PodCompleted",
+      "status": "False",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:14:11Z",
+      "observedGeneration": 2,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "containerID": "containerd://2bd81b41babbaf4423948fe2fb1fd4cb90a72ee5481a8bea69c8f2e9b8def03c",
+      "image": "docker.io/library/wirelab-rig-proxy:7fbb60f33490",
+      "imageID": "docker.io/library/import-2026-12-30@sha256:b0884ac5337f1b9e9a79cd8693af2fe93158d24aa65523d2e4b98ea42fd9e00e",
+      "lastState": {},
+      "name": "server",
+      "ready": false,
+      "restartCount": 0,
+      "started": false,
+      "state": {
+       "terminated": {
+        "containerID": "containerd://2bd81b41babbaf4423948fe2fb1fd4cb90a72ee5481a8bea69c8f2e9b8def03c",
+        "exitCode": 0,
+        "finishedAt": "2026-12-30T04:14:17Z",
+        "reason": "Completed",
+        "startedAt": "2026-12-30T04:14:11Z"
+       }
+      }
+     }
+    ],
+    "hostIP": "172.18.0.2",
+    "hostIPs": [
+     {
+      "ip": "172.18.0.2"
+     }
+    ],
+    "observedGeneration": 2,
+    "phase": "Succeeded",
+    "podIP": "10.244.1.25",
+    "podIPs": [
+     {
+      "ip": "10.244.1.25"
+     }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {},
+    "startTime": "2026-12-30T04:14:11Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:08:55Z",
+    "generateName": "rig-peer-79f6688949-",
+    "generation": 1,
+    "labels": {
+     "app": "rig-peer",
+     "pod-template-hash": "79f6688949"
+    },
+    "name": "rig-peer-79f6688949-5lhwq",
+    "namespace": "default",
+    "resourceVersion": "585",
+    "uid": "538da3f4-7766-4ab0-b79a-ee52d902541a"
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "peer",
+      "image": "wirelab-rig-proxy:7fbb60f33490"
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:08:56Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:08:55Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:08:56Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:08:56Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:08:55Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "containerID": "containerd://5a1f58b687a8c78afe59851ade1475043228930e8fa2595425e1bf57c98abd66",
+      "image": "docker.io/library/wirelab-rig-proxy:7fbb60f33490",
+      "imageID": "docker.io/library/import-2026-12-30@sha256:b0884ac5337f1b9e9a79cd8693af2fe93158d24aa65523d2e4b98ea42fd9e00e",
+      "lastState": {},
+      "name": "peer",
+      "ready": true,
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-30T04:08:56Z"
+       }
+      }
+     }
+    ],
+    "hostIP": "172.18.0.2",
+    "hostIPs": [
+     {
+      "ip": "172.18.0.2"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "10.244.1.2",
+    "podIPs": [
+     {
+      "ip": "10.244.1.2"
+     }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {},
+    "startTime": "2026-12-30T04:08:55Z"
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:13:48Z",
+    "generateName": "rig-proxy-b5f846bd-",
+    "generation": 1,
+    "labels": {
+     "app": "rig-proxy",
+     "pod-template-hash": "b5f846bd"
+    },
+    "name": "rig-proxy-b5f846bd-v6nkt",
+    "namespace": "default",
+    "resourceVersion": "1797",
+    "uid": "37db2445-9262-4ae8-baee-b575d7bb5af5"
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "proxy",
+      "image": "wirelab-rig-proxy:7fbb60f33490"
+     }
+    ]
+   },
+   "status": {
+    "conditions": [
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:13:49Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodReadyToStartContainers"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:13:48Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Initialized"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:13:50Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "Ready"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:13:50Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "ContainersReady"
+     },
+     {
+      "lastProbeTime": null,
+      "lastTransitionTime": "2026-12-30T04:13:48Z",
+      "observedGeneration": 1,
+      "status": "True",
+      "type": "PodScheduled"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "containerID": "containerd://1c242563a320d9d40595984ed5e9145a5e3f20868c7582c845ade2059e92c227",
+      "image": "docker.io/library/wirelab-rig-proxy:7fbb60f33490",
+      "imageID": "docker.io/library/import-2026-12-30@sha256:b0884ac5337f1b9e9a79cd8693af2fe93158d24aa65523d2e4b98ea42fd9e00e",
+      "lastState": {},
+      "name": "proxy",
+      "ready": true,
+      "restartCount": 0,
+      "started": true,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-30T04:13:49Z"
+       }
+      }
+     }
+    ],
+    "hostIP": "172.18.0.2",
+    "hostIPs": [
+     {
+      "ip": "172.18.0.2"
+     }
+    ],
+    "observedGeneration": 1,
+    "phase": "Running",
+    "podIP": "10.244.1.20",
+    "podIPs": [
+     {
+      "ip": "10.244.1.20"
+     }
+    ],
+    "qosClass": "BestEffort",
+    "resources": {},
+    "startTime": "2026-12-30T04:13:48Z"
+   }
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "172.18.0.3"
+     ],
+     "conditions": {
+      "ready": true
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:08:23Z",
+    "generation": 1,
+    "labels": {
+     "kubernetes.io/service-name": "kubernetes"
+    },
+    "name": "kubernetes",
+    "namespace": "default",
+    "resourceVersion": "218",
+    "uid": "39a6bc7d-a792-485b-a24f-d947c0a7f6b4"
+   },
+   "ports": [
+    {
+     "name": "https",
+     "port": 6443,
+     "protocol": "TCP"
+    }
+   ]
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.1.2"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "wirelab-rig-worker",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-peer-79f6688949-5lhwq",
+      "namespace": "default",
+      "uid": "538da3f4-7766-4ab0-b79a-ee52d902541a"
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:08:55Z",
+    "generateName": "rig-peer-control-",
+    "generation": 3,
+    "labels": {
+     "app": "rig-peer",
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "rig-peer-control"
+    },
+    "name": "rig-peer-control-jw4t6",
+    "namespace": "default",
+    "resourceVersion": "587",
+    "uid": "39267c24-9a2d-4495-a029-f81ec97f1cb5"
+   },
+   "ports": [
+    {
+     "name": "control",
+     "port": 9190,
+     "protocol": "TCP"
+    }
+   ]
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.1.2"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "wirelab-rig-worker",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-peer-79f6688949-5lhwq",
+      "namespace": "default",
+      "uid": "538da3f4-7766-4ab0-b79a-ee52d902541a"
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:08:55Z",
+    "generateName": "rig-peer-",
+    "generation": 3,
+    "labels": {
+     "app": "rig-peer",
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "rig-peer"
+    },
+    "name": "rig-peer-qs7vf",
+    "namespace": "default",
+    "resourceVersion": "590",
+    "uid": "9662c8b2-2be7-4950-982b-9d4c98c11748"
+   },
+   "ports": [
+    {
+     "name": "p10613",
+     "port": 10613,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10726",
+     "port": 10726,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10601",
+     "port": 10601,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10617",
+     "port": 10617,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10693",
+     "port": 10693,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10699",
+     "port": 10699,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10634",
+     "port": 10634,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10681",
+     "port": 10681,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10653",
+     "port": 10653,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10717",
+     "port": 10717,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10645",
+     "port": 10645,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10667",
+     "port": 10667,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10663",
+     "port": 10663,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10725",
+     "port": 10725,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10664",
+     "port": 10664,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10692",
+     "port": 10692,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10678",
+     "port": 10678,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10650",
+     "port": 10650,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10639",
+     "port": 10639,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10670",
+     "port": 10670,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10702",
+     "port": 10702,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10649",
+     "port": 10649,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10611",
+     "port": 10611,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10675",
+     "port": 10675,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10679",
+     "port": 10679,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10610",
+     "port": 10610,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10704",
+     "port": 10704,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10619",
+     "port": 10619,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10682",
+     "port": 10682,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10708",
+     "port": 10708,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10706",
+     "port": 10706,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10723",
+     "port": 10723,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10609",
+     "port": 10609,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10622",
+     "port": 10622,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10625",
+     "port": 10625,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10615",
+     "port": 10615,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10711",
+     "port": 10711,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10633",
+     "port": 10633,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10637",
+     "port": 10637,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10676",
+     "port": 10676,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10697",
+     "port": 10697,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10632",
+     "port": 10632,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10720",
+     "port": 10720,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10630",
+     "port": 10630,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10627",
+     "port": 10627,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10722",
+     "port": 10722,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10687",
+     "port": 10687,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10660",
+     "port": 10660,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10607",
+     "port": 10607,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10643",
+     "port": 10643,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10659",
+     "port": 10659,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10641",
+     "port": 10641,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10628",
+     "port": 10628,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10646",
+     "port": 10646,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10647",
+     "port": 10647,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10600",
+     "port": 10600,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10631",
+     "port": 10631,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10624",
+     "port": 10624,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10658",
+     "port": 10658,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10701",
+     "port": 10701,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10606",
+     "port": 10606,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10672",
+     "port": 10672,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10651",
+     "port": 10651,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10654",
+     "port": 10654,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10684",
+     "port": 10684,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10665",
+     "port": 10665,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10623",
+     "port": 10623,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10698",
+     "port": 10698,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10694",
+     "port": 10694,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10685",
+     "port": 10685,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10683",
+     "port": 10683,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10713",
+     "port": 10713,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10608",
+     "port": 10608,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10635",
+     "port": 10635,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10705",
+     "port": 10705,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10620",
+     "port": 10620,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10712",
+     "port": 10712,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10618",
+     "port": 10618,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10669",
+     "port": 10669,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10616",
+     "port": 10616,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10703",
+     "port": 10703,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10718",
+     "port": 10718,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10724",
+     "port": 10724,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10671",
+     "port": 10671,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10662",
+     "port": 10662,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10707",
+     "port": 10707,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10691",
+     "port": 10691,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10614",
+     "port": 10614,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10727",
+     "port": 10727,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10716",
+     "port": 10716,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10612",
+     "port": 10612,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10655",
+     "port": 10655,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10626",
+     "port": 10626,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10605",
+     "port": 10605,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10661",
+     "port": 10661,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10674",
+     "port": 10674,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10638",
+     "port": 10638,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10680",
+     "port": 10680,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10656",
+     "port": 10656,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10690",
+     "port": 10690,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10668",
+     "port": 10668,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10621",
+     "port": 10621,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10636",
+     "port": 10636,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10696",
+     "port": 10696,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10715",
+     "port": 10715,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10710",
+     "port": 10710,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10602",
+     "port": 10602,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10629",
+     "port": 10629,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10677",
+     "port": 10677,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10657",
+     "port": 10657,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10700",
+     "port": 10700,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10686",
+     "port": 10686,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10709",
+     "port": 10709,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10719",
+     "port": 10719,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10603",
+     "port": 10603,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10673",
+     "port": 10673,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10721",
+     "port": 10721,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10640",
+     "port": 10640,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10642",
+     "port": 10642,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10652",
+     "port": 10652,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10695",
+     "port": 10695,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10648",
+     "port": 10648,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10604",
+     "port": 10604,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10644",
+     "port": 10644,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10689",
+     "port": 10689,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10688",
+     "port": 10688,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10666",
+     "port": 10666,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p10714",
+     "port": 10714,
+     "protocol": "TCP"
+    }
+   ]
+  },
+  {
+   "addressType": "IPv4",
+   "apiVersion": "discovery.k8s.io/v1",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.1.20"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "nodeName": "wirelab-rig-worker",
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-proxy-b5f846bd-v6nkt",
+      "namespace": "default",
+      "uid": "37db2445-9262-4ae8-baee-b575d7bb5af5"
+     }
+    }
+   ],
+   "kind": "EndpointSlice",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:08:56Z",
+    "generateName": "rig-proxy-",
+    "generation": 75,
+    "labels": {
+     "app": "rig-proxy",
+     "endpointslice.kubernetes.io/managed-by": "endpointslice-controller.k8s.io",
+     "kubernetes.io/service-name": "rig-proxy"
+    },
+    "name": "rig-proxy-f5wx9",
+    "namespace": "default",
+    "resourceVersion": "1799",
+    "uid": "2adc3a90-7bfd-44c6-bc95-86cb957be6ee"
+   },
+   "ports": [
+    {
+     "name": "p30227",
+     "port": 30227,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30385",
+     "port": 30385,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30356",
+     "port": 30356,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30416",
+     "port": 30416,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30223",
+     "port": 30223,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30345",
+     "port": 30345,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30342",
+     "port": 30342,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30212",
+     "port": 30212,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30392",
+     "port": 30392,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30318",
+     "port": 30318,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30358",
+     "port": 30358,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30379",
+     "port": 30379,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30328",
+     "port": 30328,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30343",
+     "port": 30343,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30340",
+     "port": 30340,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30399",
+     "port": 30399,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30363",
+     "port": 30363,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30301",
+     "port": 30301,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30308",
+     "port": 30308,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30316",
+     "port": 30316,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30362",
+     "port": 30362,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30351",
+     "port": 30351,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30386",
+     "port": 30386,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30228",
+     "port": 30228,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30410",
+     "port": 30410,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30373",
+     "port": 30373,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30393",
+     "port": 30393,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30376",
+     "port": 30376,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30409",
+     "port": 30409,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30207",
+     "port": 30207,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30401",
+     "port": 30401,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30400",
+     "port": 30400,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30219",
+     "port": 30219,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30336",
+     "port": 30336,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30309",
+     "port": 30309,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30355",
+     "port": 30355,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30411",
+     "port": 30411,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30397",
+     "port": 30397,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30225",
+     "port": 30225,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30369",
+     "port": 30369,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30391",
+     "port": 30391,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30377",
+     "port": 30377,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30329",
+     "port": 30329,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30364",
+     "port": 30364,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30221",
+     "port": 30221,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30216",
+     "port": 30216,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30208",
+     "port": 30208,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30323",
+     "port": 30323,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30324",
+     "port": 30324,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30403",
+     "port": 30403,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30380",
+     "port": 30380,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30370",
+     "port": 30370,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30381",
+     "port": 30381,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30388",
+     "port": 30388,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30211",
+     "port": 30211,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30231",
+     "port": 30231,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30421",
+     "port": 30421,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30348",
+     "port": 30348,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30413",
+     "port": 30413,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30425",
+     "port": 30425,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30210",
+     "port": 30210,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30321",
+     "port": 30321,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30382",
+     "port": 30382,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30349",
+     "port": 30349,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30229",
+     "port": 30229,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30387",
+     "port": 30387,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30302",
+     "port": 30302,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30346",
+     "port": 30346,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30204",
+     "port": 30204,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30315",
+     "port": 30315,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30215",
+     "port": 30215,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30200",
+     "port": 30200,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30310",
+     "port": 30310,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30357",
+     "port": 30357,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30365",
+     "port": 30365,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30389",
+     "port": 30389,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30312",
+     "port": 30312,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30320",
+     "port": 30320,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30352",
+     "port": 30352,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30313",
+     "port": 30313,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30412",
+     "port": 30412,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30339",
+     "port": 30339,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30422",
+     "port": 30422,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30330",
+     "port": 30330,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30360",
+     "port": 30360,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30417",
+     "port": 30417,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30202",
+     "port": 30202,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30322",
+     "port": 30322,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30230",
+     "port": 30230,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30415",
+     "port": 30415,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30335",
+     "port": 30335,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30366",
+     "port": 30366,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30337",
+     "port": 30337,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30327",
+     "port": 30327,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30213",
+     "port": 30213,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30220",
+     "port": 30220,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30406",
+     "port": 30406,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30201",
+     "port": 30201,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30367",
+     "port": 30367,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30353",
+     "port": 30353,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30332",
+     "port": 30332,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30404",
+     "port": 30404,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30344",
+     "port": 30344,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30209",
+     "port": 30209,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30426",
+     "port": 30426,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30418",
+     "port": 30418,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30303",
+     "port": 30303,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30307",
+     "port": 30307,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30304",
+     "port": 30304,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30217",
+     "port": 30217,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30300",
+     "port": 30300,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30374",
+     "port": 30374,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30341",
+     "port": 30341,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30347",
+     "port": 30347,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30427",
+     "port": 30427,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30378",
+     "port": 30378,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30224",
+     "port": 30224,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30408",
+     "port": 30408,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30326",
+     "port": 30326,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30368",
+     "port": 30368,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30354",
+     "port": 30354,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30203",
+     "port": 30203,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30333",
+     "port": 30333,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30361",
+     "port": 30361,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30214",
+     "port": 30214,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30390",
+     "port": 30390,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30222",
+     "port": 30222,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30394",
+     "port": 30394,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30331",
+     "port": 30331,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30314",
+     "port": 30314,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30384",
+     "port": 30384,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30350",
+     "port": 30350,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30407",
+     "port": 30407,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30383",
+     "port": 30383,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30317",
+     "port": 30317,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30206",
+     "port": 30206,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30359",
+     "port": 30359,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30424",
+     "port": 30424,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30311",
+     "port": 30311,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30205",
+     "port": 30205,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30334",
+     "port": 30334,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30306",
+     "port": 30306,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30325",
+     "port": 30325,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30371",
+     "port": 30371,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30396",
+     "port": 30396,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30423",
+     "port": 30423,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30414",
+     "port": 30414,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30375",
+     "port": 30375,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30398",
+     "port": 30398,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30402",
+     "port": 30402,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30305",
+     "port": 30305,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30395",
+     "port": 30395,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30372",
+     "port": 30372,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30226",
+     "port": 30226,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30218",
+     "port": 30218,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30420",
+     "port": 30420,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30319",
+     "port": 30319,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30338",
+     "port": 30338,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30419",
+     "port": 30419,
+     "protocol": "TCP"
+    },
+    {
+     "name": "p30405",
+     "port": 30405,
+     "protocol": "TCP"
+    }
+   ]
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1838",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Successfully assigned default/rig-fleet-66c69bf4cf-4njw5 to wirelab-rig-worker",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecd9d2b8fe14",
+    "namespace": "default",
+    "resourceVersion": "1851",
+    "uid": "b458b7c1-0756-451c-b04e-b775ef997c04"
+   },
+   "reason": "Scheduled",
+   "reportingComponent": "default-scheduler",
+   "reportingInstance": "",
+   "source": {
+    "component": "default-scheduler"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1844",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Container image \"wirelab-rig-proxy:7fbb60f33490\" already present on machine and can be accessed by the pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecd9edb46cdf",
+    "namespace": "default",
+    "resourceVersion": "1864",
+    "uid": "89499400-2849-4926-8441-8aacef6b5581"
+   },
+   "reason": "Pulled",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1844",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Container created",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecd9effd4802",
+    "namespace": "default",
+    "resourceVersion": "1870",
+    "uid": "0a4d7388-8dea-4fb7-aa51-ad5627dbeb3a"
+   },
+   "reason": "Created",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:07Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1844",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:07Z",
+   "message": "Container started",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:07Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecd9f5d676c0",
+    "namespace": "default",
+    "resourceVersion": "1879",
+    "uid": "8ee16ba6-59cb-4044-8641-76966134734d"
+   },
+   "reason": "Started",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 2,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:07Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1844",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:07Z",
+   "message": "Readiness probe failed: Get \"http://10.244.1.22:8080/healthz\": dial tcp 10.244.1.22:8080: connect: connection refused",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:07Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecd9f6576b66",
+    "namespace": "default",
+    "resourceVersion": "1894",
+    "uid": "f3d1636b-37cf-48b5-8dd8-5eb156a8faac"
+   },
+   "reason": "Unhealthy",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Warning"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:10Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-4njw5",
+    "namespace": "default",
+    "resourceVersion": "1844",
+    "uid": "e96ad4a5-097d-4a20-bc9d-c4e4737819d4"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:10Z",
+   "message": "Stopping container server",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:10Z",
+    "name": "rig-fleet-66c69bf4cf-4njw5.18f5ecdac0c7fd53",
+    "namespace": "default",
+    "resourceVersion": "1923",
+    "uid": "69f66507-021c-454e-a01b-46275c2ccdb5"
+   },
+   "reason": "Killing",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1833",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Successfully assigned default/rig-fleet-66c69bf4cf-8s5fn to wirelab-rig-worker",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecd9d24d7114",
+    "namespace": "default",
+    "resourceVersion": "1847",
+    "uid": "a51d2af3-e898-4445-986d-af1fb706aed0"
+   },
+   "reason": "Scheduled",
+   "reportingComponent": "default-scheduler",
+   "reportingInstance": "",
+   "source": {
+    "component": "default-scheduler"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1840",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Container image \"wirelab-rig-proxy:7fbb60f33490\" already present on machine and can be accessed by the pod",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecd9eb792f41",
+    "namespace": "default",
+    "resourceVersion": "1862",
+    "uid": "072721e2-0902-4f95-a960-ddc318d3eb41"
+   },
+   "reason": "Pulled",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:06Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1840",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:06Z",
+   "message": "Container created",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:06Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecd9edfc235c",
+    "namespace": "default",
+    "resourceVersion": "1867",
+    "uid": "1df5795f-9f37-4c9e-904a-f5512e0cfaa5"
+   },
+   "reason": "Created",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:07Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1840",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:07Z",
+   "message": "Container started",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:07Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecd9f30a8723",
+    "namespace": "default",
+    "resourceVersion": "1872",
+    "uid": "b3fba8f2-25dc-4a0c-8c3a-7093f60694b5"
+   },
+   "reason": "Started",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 2,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:07Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1840",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:07Z",
+   "message": "Readiness probe failed: Get \"http://10.244.1.21:8080/healthz\": dial tcp 10.244.1.21:8080: connect: connection refused",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:07Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecd9f382b557",
+    "namespace": "default",
+    "resourceVersion": "1893",
+    "uid": "ea62c7a8-b0bd-4b9f-9c0f-a22866cd1e95"
+   },
+   "reason": "Unhealthy",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Warning"
+  },
+  {
+   "apiVersion": "v1",
+   "count": 1,
+   "eventTime": null,
+   "firstTimestamp": "2026-12-30T04:14:17Z",
+   "involvedObject": {
+    "apiVersion": "v1",
+    "fieldPath": "spec.containers{server}",
+    "kind": "Pod",
+    "name": "rig-fleet-66c69bf4cf-8s5fn",
+    "namespace": "default",
+    "resourceVersion": "1840",
+    "uid": "348fe148-83c0-4e3c-ab5f-dcf851a1dacf"
+   },
+   "kind": "Event",
+   "lastTimestamp": "2026-12-30T04:14:17Z",
+   "message": "Stopping container server",
+   "metadata": {
+    "creationTimestamp": "2026-12-30T04:14:17Z",
+    "name": "rig-fleet-66c69bf4cf-8s5fn.18f5ecdc518c2f53",
+    "namespace": "default",
+    "resourceVersion": "2024",
+    "uid": "58373ee8-5d7d-4749-821e-b9d64e7da061"
+   },
+   "reason": "Killing",
+   "reportingComponent": "kubelet",
+   "reportingInstance": "wirelab-rig-worker",
+   "source": {
+    "component": "kubelet",
+    "host": "wirelab-rig-worker"
+   },
+   "type": "Normal"
+  }
+ ],
+ "kind": "List",
+ "metadata": {
+  "resourceVersion": ""
+ }
+}

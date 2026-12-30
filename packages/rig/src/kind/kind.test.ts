@@ -97,7 +97,7 @@ describe("the start of the peers with a script", () => {
 describe.skipIf(process.platform === "win32")("the records in the pod of the proxy", () => {
   /** This function writes a program in place of kubectl. It has the pods `pods`, and `exec` starts the command here. */
   function kindWith(folder: string, pods: readonly { readonly name: string; readonly ready: string; readonly deleted?: boolean }[]) {
-    const items = pods.map((one) => ({ metadata: { name: one.name, ...(one.deleted === true ? { deletionTimestamp: "now" } : {}) }, status: { conditions: [{ type: "Ready", status: one.ready }] } }));
+    const items = pods.map((one) => ({ kind: "Pod", metadata: { name: one.name, ...(one.deleted === true ? { deletionTimestamp: "now" } : {}) }, status: { conditions: [{ type: "Ready", status: one.ready }] } }));
     const file = join(folder, "kubectl");
     writeFileSync(
       file,
