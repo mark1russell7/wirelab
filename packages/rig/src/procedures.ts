@@ -19,6 +19,8 @@ import { z } from "zod";
 import { gitIn, reachOfChange, type Git } from "./arm-change.ts";
 import { CHECK_SCOPE, observeWork, type CheckResult } from "./check-telemetry.ts";
 import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
+import { ARM_PROBLEM_KINDS, checkArms, fabricClasses, readArms, type ArmProblem, type ArmRecord } from "./fabric/arms.ts";
+import { absentPairs, bugsByClass, orderedGaps, PRICE_BASES, RUNG_PRICES, type AbsentPair, type OrderedGap, type ProbeMap, type RungPrice } from "./map-gaps.ts";
 import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
@@ -148,6 +150,35 @@ export interface MapCounts {
   readonly gated: number;
   readonly gaps: number;
   readonly rungs: RungCounts[];
+}
+
+/** The input of `rig.map.gaps`. */
+export interface MapGapsInput {
+  readonly rung?: string | undefined;
+  readonly limit?: number | undefined;
+}
+
+/** The result of `rig.map.gaps`. */
+export interface MapGaps {
+  /** The count of the gaps, also when the list has a limit. */
+  readonly total: number;
+  /** The gaps in the order of their worth. */
+  readonly gaps: OrderedGap[];
+  /** The prices of the order, one for each rung. */
+  readonly prices: RungPrice[];
+  /** The pairs that cannot exist, each with its reason. */
+  readonly absent: AbsentPair[];
+}
+
+/** The input of `rig.fabric.check`. */
+export interface FabricCheckInput {
+  readonly folder: string;
+}
+
+/** The result of `rig.fabric.check`: the record of each class at the rung `fabric`, and each problem. */
+export interface FabricCheck extends CheckFields {
+  readonly records: ArmRecord[];
+  readonly problems: ArmProblem[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -467,5 +498,81 @@ export const mapCountsProcedure: Procedure<MapCountsInput, MapCounts> = definePr
     }),
 });
 
+const mapGapsInput = z.object({
+  rung: z.string().min(1).optional().describe("One rung of the map, for example vm. The default is each rung"),
+  limit: z.number().int().min(1).optional().describe("The largest count of gaps in the list. The default is each gap"),
+});
+
+const mapGapsOutput = z.object({
+  total: z.number().int().describe("The count of the gaps, also with a limit"),
+  gaps: z.array(z.object({ class: z.string(), rung: z.string(), bugs: z.number().int().describe("The findings of the class in the catalog"), seconds: z.number().nullable().describe("The price of one run of the rung") })),
+  prices: z.array(z.object({ rung: z.string(), seconds: z.number().nullable(), basis: z.enum(PRICE_BASES), source: z.string().optional(), text: z.string() })),
+  absent: z.array(z.object({ class: z.string(), rung: z.string(), reason: z.string() })).describe("The pairs that cannot exist, each with its reason"),
+});
+
+/** The procedure `rig.map.gaps` sorts the gaps of the probe map: the most real bugs first, then the lowest price of a run. */
+export const mapGapsProcedure: Procedure<MapGapsInput, MapGaps> = defineProcedure({
+  path: ["rig", "map", "gaps"],
+  input: mapGapsInput,
+  output: mapGapsOutput,
+  metadata: {
+    description: "Sort the gaps of the probe map by the bugs of the class and the price of the rung",
+    args: ["rung"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+  },
+  handler: ({ rung, limit }) =>
+    observeWork("map-gaps", rung === undefined ? {} : { "rig.rung": rung }, async (span) => {
+      const map = JSON.parse(await readFile(MAP_URL, "utf8")) as ProbeMap;
+      const rungs = map.dimensions["env"] ?? [];
+      if (rung !== undefined && !rungs.includes(rung)) throw new Error(`The probe map has no rung "${rung}". Its rungs are ${rungs.join(", ")}.`);
+      const at = <T extends { readonly rung: string }>(all: readonly T[]): T[] => all.filter((one) => rung === undefined || one.rung === rung);
+      const gaps = at(orderedGaps(map, bugsByClass(catalog.findingClasses)));
+      const absent = at(absentPairs(map));
+      span.setAttributes({ "rig.map.gaps": gaps.length, "rig.map.absent": absent.length });
+      return { total: gaps.length, gaps: gaps.slice(0, limit), prices: at(RUNG_PRICES), absent };
+    }),
+});
+
+const fabricCheckInput = z.object({
+  folder: z.string().min(1).describe("The folder fabric of the records of a run, from the artifact rig-container of rig.yml"),
+});
+
+const fabricCheckOutput = z.object({
+  success: z.boolean().describe("False when a class has a problem"),
+  records: z.array(
+    z.object({
+      class: z.string(),
+      passed: z.number().int().describe("The cases of the arm that passed"),
+      failures: z.array(z.string()),
+      found: z.number().int().describe("The results where the probe found the planted bug"),
+      quiet: z.number().int().describe("The results where the probe was quiet on correct code"),
+      controls: z.number().int().describe("The controls that gave their value"),
+      crossed: z.number().int().describe("The connections that brought bytes from the far end of the fabric"),
+      bytes: z.number().int(),
+      around: z.array(z.string()).describe("The hosts of the connections that went around the fabric"),
+    }),
+  ),
+  problems: z.array(z.object({ class: z.string(), kind: z.enum(ARM_PROBLEM_KINDS), text: z.string() })),
+  ...failureShape,
+});
+
+/** The procedure `rig.fabric.check` reads the record of each class at the rung `fabric` from a downloaded run, and checks it. */
+export const fabricCheckProcedure: Procedure<FabricCheckInput, FabricCheck> = defineProcedure({
+  path: ["rig", "fabric", "check"],
+  input: fabricCheckInput,
+  output: fabricCheckOutput,
+  metadata: {
+    description: "Check the record of each class at the rung fabric of a downloaded run",
+    args: ["folder"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+    fsRoot: { paths: ["folder"] },
+  },
+  handler: ({ folder }) => {
+    const records = readArms(folder, fabricClasses());
+    const check = checkArms(records);
+    return Promise.resolve({ success: check.failure === undefined, records, problems: [...check.problems], ...failureFields(check) });
+  },
+});
+
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure, mapGapsProcedure, fabricCheckProcedure]);

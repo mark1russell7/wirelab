@@ -56,6 +56,7 @@ The probe map `docs/probe-map.json` records each bug class at each rung. Its for
 - The rig `wirelab.probes` holds the classes with a written or proven probe. Each probe runs at the rung `process`, with a scripted server in the test process.
 - The rig `wirelab.probes-container` holds the classes with a container arm. A fault proxy in a Docker container carries each reply to the client.
 - The rig `wirelab.probes-kind` holds the classes with a kind arm. The same fault proxy runs in a pod of a kind cluster, behind a Service. The peers with a script run in a second pod.
+- The rig `wirelab.probes-fabric` holds the classes with an arm across a routed fabric. The arm is the container arm of the class, and the fault proxy is at the near end of the fabric.
 - The rig `wirelab.probes-planned` holds the classes with a planned probe. The map has this rig only while a probe is planned. Since W26-R116, no probe is planned.
 - A code class has only the formats `api-surface`, `package-files` and `text-document`. The trait `code` keeps it at the rung `process` only.
 - An in-process class has the layer `in-process` in the table `classes` of the catalog. The trait `in-process` keeps it at the rung `process` only.
@@ -551,3 +552,51 @@ To add a class at the rung `kind`:
 3. Add the class to the rig `wirelab.probes-kind` of `docs/probe-map.json`, and update the baseline.
 
 The test `probe-map.test.ts` holds this rule: the rig `wirelab.probes-kind` has exactly the classes with a file `src/probes/<class>.kind.test.ts`. Each of these classes is at the rung `container` too.
+
+### The rung `fabric`
+
+W26-R147 adds the rung `fabric`. The client and the peers are at the two ends of a leaf and spine fabric. The fabric has four routers of FRRouting under containerlab, with eBGP and BFD. The topology, the configuration of the routers and the readiness rule come from `@mark1russell7/harness`.
+
+The bytes of a reply go through these parts, in this order:
+
+1. The peer. A peer with a script operates in the far container. For a peer in the test process, a relay in the far container brings its bytes.
+2. The router `leaf2`, then the router `spine1` or `spine2`, then the router `leaf1`.
+3. The fault proxy in the network of the near container. It splits and delays the bytes.
+4. The client in the test process.
+
+#### No copy of a probe
+
+The rung has no file for each class. The test `src/fabric/fabric.container.test.ts` starts the fabric. It then starts the file `src/probes/<class>.container.test.ts` of each class in a test run of its own. That run has the configuration `vitest.fabric.config.ts`, which only gives each arm a route across the fabric. The probe, its controls, its known fails and its outcome pins are the ones of the rung `container`.
+
+The arms operate on four lanes at the same time. A lane is one fault proxy with its own ports and its own records. Thus the count of the records of an arm stays correct.
+
+#### The proof of each class
+
+`checkArms` of `src/fabric/arms.ts` reads the records of the run. A class with one of these problems fails:
+
+| Problem | What it tells |
+| --- | --- |
+| `no-run` | No case of the arm passed. |
+| `failed-case` | A case of the arm failed. |
+| `no-planted-bug` | The probe did not find the known bug of its class in the pinned release. |
+| `not-quiet` | The probe has no result where it was quiet on correct code. |
+| `no-crossing` | No connection brought bytes from the far end of the fabric. |
+| `around-the-fabric` | A connection went to a peer that is not at the far end. |
+
+Two more cases examine the fabric itself. One case compares the bytes of the connections with the counter of the port of `leaf1`. The last case drops each packet in `spine1` while a response is open. BFD finds the loss, the routes go to `spine2`, and the response arrives complete.
+
+The record `fabric/arms.json` of the artifact `rig-container` has the numbers of each class. `rig fabric check` reads the same folder again.
+
+These arms show that each verdict stays the same across four routers. They add no fault of a router to a probe. The last case only shows that the rung can make such a fault.
+
+#### The pairs that cannot exist
+
+A pair cannot exist when the rung has no layer for the class. The list `absent` of `docs/probe-map.json` gives the reason of each such pair. The 17 classes with the trait `code` or `in-process` have 102 such pairs. The test of the map refuses a pair with no reason, an empty reason, and a reason for a pair that exists.
+
+#### The order of the gaps
+
+`rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.json` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
+
+The map has 290 pairs: 173 gated, 117 gaps and no planned pair. At `fabric`, 39 pairs are gated and no gap is left. The 117 gaps are at `vm`, `vendor` and `hardware`, 39 at each.
+
+A new class with a container arm is at the rung `fabric` with no more code. Add the class to the rig `wirelab.probes-fabric`, and update the baseline. The test of the map refuses a container arm that the rig does not have.
