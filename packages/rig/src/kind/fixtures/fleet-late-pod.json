@@ -1,0 +1,574 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj",
+    "namespace": "default",
+    "creationTimestamp": "2026-12-30T00:50:02Z",
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "6d7d974fd7"
+    },
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "kind": "ReplicaSet",
+      "name": "rig-fleet-6d7d974fd7",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "command": [
+       "node",
+       "fleet-server.ts"
+      ],
+      "env": [
+       {
+        "name": "PORT",
+        "value": "8080"
+       }
+      ]
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "startTime": "2026-12-30T00:50:02Z",
+    "podIP": "10.244.1.23",
+    "conditions": [
+     {
+      "type": "PodReadyToStartContainers",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Initialized",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Ready",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "ContainersReady",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "PodScheduled",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-30T00:50:02Z"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82",
+    "namespace": "default",
+    "creationTimestamp": "2026-12-30T00:50:02Z",
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "6d7d974fd7"
+    },
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "kind": "ReplicaSet",
+      "name": "rig-fleet-6d7d974fd7",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "command": [
+       "node",
+       "fleet-server.ts"
+      ],
+      "env": [
+       {
+        "name": "PORT",
+        "value": "8080"
+       }
+      ]
+     }
+    ]
+   },
+   "status": {
+    "phase": "Running",
+    "startTime": "2026-12-30T00:50:02Z",
+    "podIP": "10.244.1.22",
+    "conditions": [
+     {
+      "type": "PodReadyToStartContainers",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Initialized",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Ready",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "ContainersReady",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "PodScheduled",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "ready": true,
+      "restartCount": 0,
+      "state": {
+       "running": {
+        "startedAt": "2026-12-30T00:50:02Z"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Pod",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-slcqf",
+    "namespace": "default",
+    "creationTimestamp": "2026-12-30T00:50:02Z",
+    "labels": {
+     "app": "rig-fleet",
+     "pod-template-hash": "6d7d974fd7"
+    },
+    "ownerReferences": [
+     {
+      "apiVersion": "apps/v1",
+      "kind": "ReplicaSet",
+      "name": "rig-fleet-6d7d974fd7",
+      "controller": true
+     }
+    ]
+   },
+   "spec": {
+    "nodeName": "wirelab-rig-worker",
+    "containers": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "command": [
+       "node",
+       "fleet-server.ts"
+      ],
+      "env": [
+       {
+        "name": "PORT",
+        "value": "8080"
+       }
+      ]
+     }
+    ]
+   },
+   "status": {
+    "phase": "Pending",
+    "startTime": "2026-12-30T00:50:02Z",
+    "conditions": [
+     {
+      "type": "PodReadyToStartContainers",
+      "status": "False",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Initialized",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     },
+     {
+      "type": "Ready",
+      "status": "False",
+      "lastTransitionTime": "2026-12-30T00:50:02Z",
+      "reason": "ContainersNotReady",
+      "message": "containers with unready status: [server]"
+     },
+     {
+      "type": "ContainersReady",
+      "status": "False",
+      "lastTransitionTime": "2026-12-30T00:50:02Z",
+      "reason": "ContainersNotReady",
+      "message": "containers with unready status: [server]"
+     },
+     {
+      "type": "PodScheduled",
+      "status": "True",
+      "lastTransitionTime": "2026-12-30T00:50:02Z"
+     }
+    ],
+    "containerStatuses": [
+     {
+      "name": "server",
+      "image": "wirelab-rig-proxy:8dd700983313",
+      "ready": false,
+      "restartCount": 0,
+      "state": {
+       "waiting": {
+        "reason": "ContainerCreating"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice",
+   "metadata": {
+    "name": "rig-fleet-sticky-x1",
+    "labels": {
+     "kubernetes.io/service-name": "rig-fleet-sticky"
+    }
+   },
+   "addressType": "IPv4",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.1.23"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-fleet-6d7d974fd7-496vj"
+     }
+    },
+    {
+     "addresses": [
+      "10.244.1.22"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-fleet-6d7d974fd7-5cq82"
+     }
+    }
+   ]
+  },
+  {
+   "apiVersion": "discovery.k8s.io/v1",
+   "kind": "EndpointSlice",
+   "metadata": {
+    "name": "rig-fleet-spread-x1",
+    "labels": {
+     "kubernetes.io/service-name": "rig-fleet-spread"
+    }
+   },
+   "addressType": "IPv4",
+   "endpoints": [
+    {
+     "addresses": [
+      "10.244.1.23"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-fleet-6d7d974fd7-496vj"
+     }
+    },
+    {
+     "addresses": [
+      "10.244.1.22"
+     ],
+     "conditions": {
+      "ready": true,
+      "serving": true,
+      "terminating": false
+     },
+     "targetRef": {
+      "kind": "Pod",
+      "name": "rig-fleet-6d7d974fd7-5cq82"
+     }
+    }
+   ]
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj.1",
+    "uid": "event-1",
+    "resourceVersion": "1001",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-496vj"
+   },
+   "type": "Normal",
+   "reason": "Scheduled",
+   "message": "Successfully assigned default/rig-fleet-6d7d974fd7-496vj to wirelab-rig-worker",
+   "eventTime": "2026-12-30T00:50:02.000000Z",
+   "firstTimestamp": null,
+   "lastTimestamp": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj.2",
+    "uid": "event-2",
+    "resourceVersion": "1002",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-496vj"
+   },
+   "type": "Normal",
+   "reason": "Pulled",
+   "message": "Container image \"wirelab-rig-proxy:8dd700983313\" already present on machine and can be accessed by the pod",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj.3",
+    "uid": "event-3",
+    "resourceVersion": "1003",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-496vj"
+   },
+   "type": "Normal",
+   "reason": "Created",
+   "message": "Container created",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj.4",
+    "uid": "event-4",
+    "resourceVersion": "1004",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-496vj"
+   },
+   "type": "Normal",
+   "reason": "Started",
+   "message": "Container started",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-496vj.5",
+    "uid": "event-5",
+    "resourceVersion": "1005",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-496vj"
+   },
+   "type": "Warning",
+   "reason": "Unhealthy",
+   "message": "Readiness probe failed: Get \"http://10.244.1.23:8080/healthz\": dial tcp 10.244.1.23:8080: connect: connection refused",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82.6",
+    "uid": "event-6",
+    "resourceVersion": "1006",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-5cq82"
+   },
+   "type": "Normal",
+   "reason": "Scheduled",
+   "message": "Successfully assigned default/rig-fleet-6d7d974fd7-5cq82 to wirelab-rig-worker",
+   "eventTime": "2026-12-30T00:50:02.000000Z",
+   "firstTimestamp": null,
+   "lastTimestamp": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82.7",
+    "uid": "event-7",
+    "resourceVersion": "1007",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-5cq82"
+   },
+   "type": "Normal",
+   "reason": "Pulled",
+   "message": "Container image \"wirelab-rig-proxy:8dd700983313\" already present on machine and can be accessed by the pod",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82.8",
+    "uid": "event-8",
+    "resourceVersion": "1008",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-5cq82"
+   },
+   "type": "Normal",
+   "reason": "Created",
+   "message": "Container created",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82.9",
+    "uid": "event-9",
+    "resourceVersion": "1009",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-5cq82"
+   },
+   "type": "Normal",
+   "reason": "Started",
+   "message": "Container started",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-5cq82.10",
+    "uid": "event-10",
+    "resourceVersion": "1010",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-5cq82"
+   },
+   "type": "Warning",
+   "reason": "Unhealthy",
+   "message": "Readiness probe failed: Get \"http://10.244.1.22:8080/healthz\": dial tcp 10.244.1.22:8080: connect: connection refused",
+   "count": 1,
+   "firstTimestamp": "2026-12-30T00:50:02Z",
+   "lastTimestamp": "2026-12-30T00:50:02Z",
+   "eventTime": null
+  },
+  {
+   "apiVersion": "v1",
+   "kind": "Event",
+   "metadata": {
+    "name": "rig-fleet-6d7d974fd7-slcqf.11",
+    "uid": "event-11",
+    "resourceVersion": "1011",
+    "creationTimestamp": "2026-12-30T00:50:02Z"
+   },
+   "involvedObject": {
+    "kind": "Pod",
+    "name": "rig-fleet-6d7d974fd7-slcqf"
+   },
+   "type": "Normal",
+   "reason": "Scheduled",
+   "message": "Successfully assigned default/rig-fleet-6d7d974fd7-slcqf to wirelab-rig-worker",
+   "eventTime": "2026-12-30T00:50:02.000000Z",
+   "firstTimestamp": null,
+   "lastTimestamp": null
+  }
+ ]
+}

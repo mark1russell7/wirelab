@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { kindCuts, kindRouteOf, proxyPods, untilOnePodServes } from "../kind/route.ts";
+import { untilArmServes } from "../kind/arm.test-kit.ts";
+import { kindCuts, kindRouteOf, proxyPods } from "../kind/route.ts";
 import { containerRouteOf } from "../peer-route.ts";
 import { routedLifecycleTargets } from "../targets/lifecycle-targets.ts";
 import { knownLifecycleFails, lifecycleFailLines, lifecycleLine, lifecycleRigProblems, runLifecycleProbe } from "./c013.ts";
@@ -37,7 +38,7 @@ describe("the cuts of C013 at the rung kind", () => {
 describe.runIf(route !== undefined && kind !== undefined)("C013 at the rung kind, on the lifecycle targets with a WebSocket or HTTP peer", () => {
   it("finds the known instances again across a deletion of the pod of the proxy, and each control passes", async () => {
     if (kind === undefined) throw new Error("The arm needs the kind route.");
-    await untilOnePodServes(kind, 60_000);
+    await untilArmServes("C013", kind);
     const results = await runLifecycleProbe(targets);
     writeReport(results, "c013-kind");
     expect(lifecycleRigProblems(results)).toEqual([]);

@@ -6,9 +6,14 @@
  * gone. Then the limit of the whole test ends the arm, and the output names no cell. `limitCell` ends first. Its error
  * names the cell and the last event of the client, the peer and the pod (`src/route-events.ts`).
  *
+ * At the rung `kind`, the end of each cell adds a record of the cluster to the artifact (`src/kind/cluster-record.ts`).
+ * A cell with a failure adds one too. The record of a cell with no result tells what the pods did.
+ *
  * The limit is not a second try, and its error stops the arm. At the rung `process` there is no limit.
  */
+import { errorMessage } from "@mark1russell7/text";
 import { observeWork } from "./check-telemetry.ts";
+import { recordCluster } from "./kind/cluster-record.ts";
 import { containerRouteOf, wireRungOf, type WireRung } from "./peer-route.ts";
 import { lastRouteEvents } from "./route-events.ts";
 
@@ -57,14 +62,19 @@ export const cellLimitOf = (id: string, rung: WireRung): number => (rung === "ki
 /**
  * This function starts the work of `cell` and gives its result. At a rung with a fault proxy, it throws a
  * `CellLimitError` when the work gives no result before `limitMs`. Each cell there has a span and a duration, and an
- * error has its record. The work does not stop at the limit, so a runner starts no cell after this error.
+ * error has its record. The work does not stop at the limit, so a runner starts no cell after this error. At the rung
+ * `kind`, the function reads the state of the cluster after the work, and then it gives the result or the error.
  */
 export async function limitCell<T>(cell: Cell, work: () => Promise<T>, limitMs?: number, env: Readonly<Record<string, string | undefined>> = process.env): Promise<T> {
   if (containerRouteOf(env) === undefined) return work();
   const rung = wireRungOf(env);
   const limit = limitMs ?? cellLimitOf(cell.class, rung);
   const start = performance.now();
-  return observeWork("cell", { "rig.class": cell.class, "rig.cell": cell.line, "rig.rung": rung }, async () => {
+  /** This function adds the record of the cluster after the cell. The limit and the span of the cell do not have its time. */
+  const record = (failure?: string): Promise<void> =>
+    recordCluster({ arm: cell.class, cell: cell.line, ms: performance.now() - start, ...(failure === undefined ? {} : { failure }) }, env);
+  /** This function starts the work with the limit. */
+  const limited = async (): Promise<T> => {
     let timer: NodeJS.Timeout | undefined;
     const late = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => reject(new CellLimitError(cellLimitText(cell, rung, limit, lastRouteEvents(start)))), limit);
@@ -80,5 +90,14 @@ export async function limitCell<T>(cell: Cell, work: () => Promise<T>, limitMs?:
     } finally {
       clearTimeout(timer);
     }
-  });
+  };
+  let result: T;
+  try {
+    result = await observeWork("cell", { "rig.class": cell.class, "rig.cell": cell.line, "rig.rung": rung }, limited);
+  } catch (error) {
+    await record(errorMessage(error));
+    throw error;
+  }
+  await record();
+  return result;
 }
