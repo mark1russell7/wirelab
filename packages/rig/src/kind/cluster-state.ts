@@ -1,6 +1,6 @@
 /**
- * The state of the cluster of the rung `kind` as data: the pods, the addresses of the Services, the events and the use
- * of each image. Each function here is a plain function of one answer of `kubectl get --output json`, with no process.
+ * The state of the cluster of the rung `kind` as data. It has the pods, the addresses of the Services, the events and
+ * the use of each image. Each function here is a plain function of one answer of `kubectl get --output json`, with no process.
  *
  * The state tells why a pod does not serve. An example is a pod that has a node and has no network after 25 s. The
  * writer of the records is `cluster-record.ts`, and the wait for a route that serves is in `route.ts`.

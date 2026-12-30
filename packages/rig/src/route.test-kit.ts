@@ -33,7 +33,7 @@ export interface TestRouteOptions {
   readonly pod?: PodEnd;
   /**
    * The time in seconds from the cut to the ready state of the new pod. The default is 0. In that time the port of the
-   * proxy still accepts a connection and gives no answer on it, as the process of a pod does while it stops.
+   * proxy still accepts a connection and gives no answer on it. The process of a pod does the same while it stops.
    */
   readonly newPodAfterS?: number;
   /** The count of the pairs of the route. A process takes each pair one time, so each peer needs one. The default is 1. */

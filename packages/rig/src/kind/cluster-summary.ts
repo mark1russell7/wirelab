@@ -1,6 +1,6 @@
 /**
  * The summary of the records of the cluster (`cluster-record.ts`) of one run or of many runs. It tells for each file
- * which cells gave no result, and it has the times that a limit needs: the wait for the route and the start of a pod.
+ * which cells gave no result. It also has the times that a limit needs: the wait for the route and the start of a pod.
  * The functions are plain functions of the content of a file. The procedure `rig.cluster.records` reads the files.
  */
 import { CLUSTER_RECORDS_FORMAT, type ClusterRecord, type ClusterRecords } from "./cluster-record.ts";

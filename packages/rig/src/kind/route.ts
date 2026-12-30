@@ -207,9 +207,9 @@ export function takeRouteWaits(): RouteWait[] {
 }
 
 /**
- * This function waits until the route serves `host:port` through a pod that stays. It waits for three states in order:
- * one pod of the proxy is ready and Kubernetes does not delete it, the Service has the address of that pod only, and a
- * TCP connection opens. The first two states come from the API of the cluster, so the pod of a cut cannot give them.
+ * This function waits until the route serves `host:port` through a pod that stays. It waits for three states in order.
+ * One pod of the proxy is ready and Kubernetes does not delete it. The Service has the address of that pod only. A TCP
+ * connection opens. The first two states come from the API of the cluster, so the pod of a cut cannot give them.
  * The last state comes from the rules of kube-proxy, which follow the address some time later.
  *
  * The function reads the state again each 250 ms. When `limitMs` passes first, it throws an error with the state of

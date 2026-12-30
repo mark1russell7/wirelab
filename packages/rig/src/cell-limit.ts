@@ -6,8 +6,8 @@
  * gone. Then the limit of the whole test ends the arm, and the output names no cell. `limitCell` ends first. Its error
  * names the cell and the last event of the client, the peer and the pod (`src/route-events.ts`).
  *
- * At the rung `kind`, the end of each cell adds a record of the cluster to the artifact of the run, also after a failure
- * (`src/kind/cluster-record.ts`). The record of a cell with no result tells what the pods did.
+ * At the rung `kind`, the end of each cell adds a record of the cluster to the artifact (`src/kind/cluster-record.ts`).
+ * A cell with a failure adds one too. The record of a cell with no result tells what the pods did.
  *
  * The limit is not a second try, and its error stops the arm. At the rung `process` there is no limit.
  */

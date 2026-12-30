@@ -32,8 +32,8 @@ async function fleetLines(kind: KindRoute): Promise<string> {
  * start is an error with one line for each pod.
  *
  * A failed start gives two records. The first one has the state at the limit. Then the function waits one more time for
- * the pods, only for the second record: it tells when the late pod started, and what its node did. The start fails also
- * when the pods are ready after that wait.
+ * the pods, only for the second record. That record tells when the late pod started, and what its node did. The start
+ * fails also when the pods are ready after that wait.
  */
 export async function untilFleetServes(kind: KindRoute, host: string, ports: readonly number[], env: Readonly<Record<string, string | undefined>> = process.env): Promise<void> {
   const start = performance.now();

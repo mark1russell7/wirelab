@@ -1,6 +1,6 @@
 /**
- * The records of the cluster of the rung `kind`. A record has the state of the pods, the addresses of the Services, the
- * new events, the use of each image and the times of the waits (`cluster-state.ts`). `limitCell` writes one record at
+ * The records of the cluster of the rung `kind`. A record has the state of the pods and the addresses of the Services
+ * (`cluster-state.ts`). It also has the new events, the use of each image and the times of the waits. `limitCell` writes one record at
  * the end of each cell, and at each failure of a cell. The arms and the fleet write one when their start fails.
  *
  * A record of a failure also has the journal of the kubelet and of containerd of each node. The events of a pod tell
@@ -9,7 +9,7 @@
  * Each arm has one file beside the reports of the probes. Its name starts with `rig-c0` and ends with `-kind.json`, so
  * the artifact of the job takes it. The content is an object and not a list, so no reader of the reports takes it.
  *
- * A record never changes the result of a cell. When the cluster gives no answer, the record has the text of that error.
+ * A record does not change the result of a cell. When the cluster gives no answer, the record has the text of that error.
  */
 import { execFile } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
