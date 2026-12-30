@@ -4,7 +4,7 @@
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
 import { SWEEP_STATES } from "./class-sweep.ts";
-import { rigModule, type ArmsReach, type FabricCheck, type MapCounts, type MapGaps, type SweepList } from "./procedures.ts";
+import { rigModule, type ArmsReach, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type SweepList } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -71,6 +71,22 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
       ...one.records.map((each) => `${each.class}: ${String(each.found)} found, ${String(each.quiet)} quiet, ${String(each.controls)} controls, ${String(each.crossed)} connections, ${String(each.bytes)} bytes`),
       `${String(one.records.length)} classes at the rung fabric, ${String(one.problems.length)} problems.`,
       ...traceLines({ ...(one.record?.traceId === undefined ? {} : { record: { traceId: one.record.traceId } }) }),
+    ];
+  },
+  "rig.cluster.records": (result) => {
+    const { records, failures, files, unread } = result as ClusterRecordsRead;
+    return [
+      ...files.map((one) =>
+        [
+          `${one.file}: ${String(one.records)} records, ${String(one.failures.length)} with no result`,
+          ...(one.longestWaitMs === undefined ? [] : [`longest wait for the route ${String(one.longestWaitMs)} ms`]),
+          ...(one.slowestStart === undefined ? [] : [`slowest start ${String(one.slowestStart.seconds)} s`]),
+          `${String(one.pulled)} pulls, ${String(one.pullsFailed)} failed`,
+        ].join(", "),
+      ),
+      ...files.flatMap((file) => file.failures.flatMap((one) => [`${file.arm}, ${one.cell}: ${one.failure}`, ...one.pods.map((pod) => `  ${pod}`)])),
+      ...unread.map((one) => `${one.file} is not a file of records: ${one.error}`),
+      `${String(records)} records in ${String(files.length)} files, ${String(failures)} with no result.`,
     ];
   },
   "rig.sweep.list": (result) => {

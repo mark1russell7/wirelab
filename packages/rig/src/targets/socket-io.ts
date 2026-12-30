@@ -140,6 +140,16 @@ async function withNamespacePeer<T>(acceptDelay: number, use: (peer: NamespacePe
 /** The state of a socket of a namespace: open when connected, connecting while it is active, and closed after that. */
 const namespaceState = (socket: Socket): LifecycleState => (socket.connected ? "open" : socket.active ? "connecting" : "closed");
 
+/**
+ * This function waits until `socket` connects. It rejects with the error of a connection that fails. The clients of these
+ * cells do not try again, so a wait for the connection only has no end.
+ */
+const untilConnected = (socket: Socket): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
+    socket.once("connect", () => resolve());
+    socket.once("connect_error", reject);
+  });
+
 /** The cells of the lifecycle target of `socket.io-client`. */
 const SOCKET_IO_CELLS: readonly LifecycleCell[] = [
   { call: "close", phase: "open", control: true, detail: "disconnect() of a connected namespace" },
@@ -160,9 +170,9 @@ export const socketIoNamespaceTarget: LifecycleTarget = {
       const manager = new Manager(peer.url, { transports: ["websocket"], reconnection: false });
       const main = manager.socket("/");
       try {
-        await new Promise<void>((resolve) => main.once("connect", () => resolve()));
+        await untilConnected(main);
         const foo = manager.socket(NAMESPACE);
-        if (cell.phase === "open") await new Promise<void>((resolve) => foo.once("connect", () => resolve()));
+        if (cell.phase === "open") await untilConnected(foo);
         if (cell.call === "connect") foo.connect();
         else foo.disconnect();
         await delay(700);
@@ -217,7 +227,7 @@ const connectedValue = (pick: (socket: Socket) => unknown) => (): Promise<unknow
   withNamespacePeer(0, async (peer) => {
     const socket = io(peer.url, { transports: ["websocket"], reconnection: false });
     try {
-      await new Promise<void>((resolve) => socket.once("connect", () => resolve()));
+      await untilConnected(socket);
       return pick(socket);
     } finally {
       socket.disconnect();

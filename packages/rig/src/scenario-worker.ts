@@ -56,7 +56,8 @@ try {
   const scenarios = ((await import(input.module)) as { readonly scenarios: EscapeScenarios }).scenarios;
   const scenario = scenarios[input.scenario];
   if (scenario === undefined) fault = `The module has no scenario "${input.scenario}".`;
-  else outcome = await limitCell(input.cell, scenario, input.limitMs);
+  // The thread that started this worker adds the record of the cluster for the cell, so the worker adds none.
+  else outcome = await limitCell(input.cell, scenario, input.limitMs, { ...process.env, RIG_REPORT: undefined });
 } catch (error) {
   fault = `The scenario failed: ${escapeText(error)}`;
   if (error instanceof CellLimitError) limit = error.message;
