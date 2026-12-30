@@ -1,15 +1,17 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblems, type RigBaseline, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
+import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblems, type RigBaseline } from "@mark1russell7/rigor-testkit/rigs";
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { ARMS } from "./arms.ts";
+import { fabricClasses } from "./fabric/arms.ts";
+import { absenceProblems, absentPairs, type ProbeMap } from "./map-gaps.ts";
 
 // The probe map (docs/probe-map.json) records each bug class at each rung, in the format rigor-rigs/1 of
 // @mark1russell7/rigor-testkit. The baseline (docs/probe-baseline.json) holds the state of each pair of a class and a rung.
 // To keep a gain, start this file with PROBE_BASELINE=update. Then commit the new baseline with the change.
 const mapUrl = new URL("../../../docs/probe-map.json", import.meta.url);
 const baselineUrl = new URL("../../../docs/probe-baseline.json", import.meta.url);
-const map = JSON.parse(await readFile(mapUrl, "utf8")) as RigMap;
+const map = JSON.parse(await readFile(mapUrl, "utf8")) as ProbeMap;
 
 /** The formats that examine code, not the bytes on a wire. A class with only these formats is a code class. */
 const CODE_FORMATS = new Set(["api-surface", "package-files", "text-document"]);
@@ -80,6 +82,19 @@ describe("the probe map", () => {
     expect(classesOf("wirelab.probes-kind", "kind")).toEqual(arms);
     const container = new Set(classesOf("wirelab.probes-container", "container"));
     expect(arms.filter((id) => !container.has(id))).toEqual([]);
+  });
+
+  it("puts a class at the rung fabric only when the test run of the fabric starts its arm", () => {
+    // The rule: the rig wirelab.probes-fabric holds exactly the classes that src/fabric/fabric.container.test.ts starts.
+    expect(fabricClasses().length).toBeGreaterThan(0);
+    expect(classesOf("wirelab.probes-fabric", "fabric")).toEqual(fabricClasses());
+  });
+
+  it("has one reason for each pair that cannot exist, and no reason for a pair that exists", () => {
+    expect(absenceProblems(map)).toEqual([]);
+    const absent = absentPairs(map);
+    expect(absent.length).toBeGreaterThan(0);
+    expect(absent.filter((one) => one.reason === "")).toEqual([]);
   });
 
   it("makes each class with no wire format a code class, which exists only at the rung process", () => {

@@ -4,7 +4,7 @@
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
 import { SWEEP_STATES } from "./class-sweep.ts";
-import { rigModule, type ArmsReach, type ClusterRecordsRead, type MapCounts, type SweepList } from "./procedures.ts";
+import { rigModule, type ArmsReach, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type SweepList } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -52,6 +52,26 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
   "rig.map.counts": (result) => {
     const { gated, gaps, rungs } = result as MapCounts;
     return [`${String(gated)} gated pairs, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
+  },
+  "rig.map.gaps": (result) => {
+    const { total, gaps, prices, absent } = result as MapGaps;
+    // One line for each class, in the order of the gaps. The rungs of a class are in the order of their prices.
+    const lines = new Map<string, string[]>();
+    for (const one of gaps) lines.set(one.class, [...(lines.get(one.class) ?? []), one.rung]);
+    const bugs = new Map(gaps.map((one) => [one.class, one.bugs]));
+    return [
+      `${String(total)} gaps. ${String(absent.length)} pairs cannot exist.`,
+      ...prices.map((one) => `${one.rung}: ${one.seconds === null ? "no price" : `${String(one.seconds)} s`} (${one.basis}). ${one.text}`),
+      ...[...lines].map(([id, rungs]) => `${id} (bugs: ${String(bugs.get(id) ?? 0)}): ${rungs.join(" ")}`),
+    ];
+  },
+  "rig.fabric.check": (result) => {
+    const one = result as FabricCheck;
+    return [
+      ...one.records.map((each) => `${each.class}: ${String(each.found)} found, ${String(each.quiet)} quiet, ${String(each.controls)} controls, ${String(each.crossed)} connections, ${String(each.bytes)} bytes`),
+      `${String(one.records.length)} classes at the rung fabric, ${String(one.problems.length)} problems.`,
+      ...traceLines({ ...(one.record?.traceId === undefined ? {} : { record: { traceId: one.record.traceId } }) }),
+    ];
   },
   "rig.cluster.records": (result) => {
     const { records, failures, files, unread } = result as ClusterRecordsRead;

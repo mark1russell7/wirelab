@@ -64,6 +64,18 @@
       }
     }
   },
+  "absent": [
+    {
+      "needs": "in-process",
+      "env": ["container", "kind", "fabric", "vm", "vendor", "hardware"],
+      "reason": "The verdict of such a class is complete in the memory of one process, and no byte of it crosses a network. The field layerReason of the class in the catalog gives the reason of that class."
+    },
+    {
+      "needs": "code",
+      "env": ["container", "kind", "fabric", "vm", "vendor", "hardware"],
+      "reason": "The probe of such a class examines published code, types, package files or a test suite. It opens no connection, so a rung with a network has no layer for it."
+    }
+  ],
   "rigs": [
     {
       "id": "wirelab.probes",
@@ -104,6 +116,20 @@
         {
           "class": ["C001", "C002", "C003", "C004", "C005", "C006", "C007", "C008", "C010", "C011", "C012", "C013", "C014", "C015", "C016", "C017", "C018", "C019", "C020", "C021", "C022", "C023", "C027", "C028", "C029", "C030", "C031", "C032", "C033", "C034", "C036", "C037", "C041", "C042", "C043", "C044", "C046", "C047", "C049"],
           "env": ["kind"]
+        }
+      ]
+    },
+    {
+      "id": "wirelab.probes-fabric",
+      "title": "The container arms of the probes across a leaf and spine fabric of four FRRouting routers, with eBGP and BFD",
+      "path": "packages/rig/src/fabric",
+      "runs": ["ci:rig.yml"],
+      "state": "built",
+      "gated": true,
+      "cells": [
+        {
+          "class": ["C001", "C002", "C003", "C004", "C005", "C006", "C007", "C008", "C010", "C011", "C012", "C013", "C014", "C015", "C016", "C017", "C018", "C019", "C020", "C021", "C022", "C023", "C027", "C028", "C029", "C030", "C031", "C032", "C033", "C034", "C036", "C037", "C041", "C042", "C043", "C044", "C046", "C047", "C049"],
+          "env": ["fabric"]
         }
       ]
     }

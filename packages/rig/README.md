@@ -130,6 +130,8 @@ The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@
 | `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
 | `rig arms reach <base>` | It tells which arms the change from the commit `<base>` to `HEAD` can alter, with the paths that reach each arm. The plan job of `rig-arms.yml` starts the same function. The environment variable `LOCK_READER` names the reader of the lockfile. |
 | `rig map counts [<rung>]` | It counts the classes with a probe and the gaps at each rung of `docs/probe-map.json`, and names the classes of the gaps. |
+| `rig map gaps [<rung>]` | It lists the gaps of the map. The class with the most findings comes first, and then the rung with the lowest price. It also gives the reason of each pair that cannot exist. `--limit` gives the first gaps only. |
+| `rig fabric check <folder>` | It reads the records of a run at the rung `fabric`, and checks the proof of each class. `<folder>` is the folder `rig-proxy/fabric` of the artifact `rig-container`. |
 | `rig cluster records <folder>` | It reads the records of the cluster in a folder of downloaded runs of the rung `kind`. It gives each cell with no result, the state of the pods at that time, the longest wait and the slowest start of a pod. |
 | `rig sweep list [<package>]` | It lists the pairs of a package and a class, with the state of each pair. The flags `--class`, `--state` and `--installed` select pairs. Write a scoped name with `@@`, because the command line reads `@<file>` as a file. |
 
