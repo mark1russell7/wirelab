@@ -8,7 +8,11 @@
  *
  * The pod has one more pair of ports than the route: the readiness probe connects to it. The route does not lease this
  * pair, so the probe does not reach the peer of a case.
+ *
+ * The peers with a script operate in a pod of their own (`peerObjects`). The proxy connects to them at the address of a
+ * Service of type ClusterIP. The test process sends each script to the control server at one node port.
  */
+import { PEER_CLI } from "../container/peer-container.ts";
 import type { PortPair } from "../container/ports.ts";
 
 /** The name of the Deployment and of the Service, and the value of the label `app` of each pod. */
@@ -28,6 +32,70 @@ export interface ProxySettings {
   readonly peerHost: string;
   /** The pairs of the route, in order. */
   readonly pairs: readonly PortPair[];
+  /** The route to the peers in a pod of their own. */
+  readonly scripts: ScriptSettings;
+}
+
+/** The part of the route that goes to the peers in a pod of their own. */
+export interface ScriptSettings {
+  /** The address of the Service of the peers, as the pod of the proxy sees it. */
+  readonly peerHost: string;
+  /** The pairs of this part, in order. */
+  readonly pairs: readonly PortPair[];
+}
+
+/** The name of the Deployment and of the Service of the peers with a script, and the label `app` of their pod. */
+export const PEER_APP = "rig-peer";
+
+/** The name of the Service of the control server of the peers. */
+export const PEER_CONTROL_SERVICE = "rig-peer-control";
+
+/** The port of the control server in the pod of the peers. */
+export const PEER_CONTROL_PORT = 9190;
+
+/**
+ * This function gives the Deployment and the two Services of the peers with a script. The first Service has an address in
+ * the cluster and the ports `peers`. The second Service gives the control server as the node port `controlNodePort`.
+ */
+export function peerObjects(settings: { readonly image: string; readonly peers: readonly number[]; readonly controlNodePort: number }): unknown[] {
+  const labels = { app: PEER_APP };
+  const deployment = {
+    apiVersion: "apps/v1",
+    kind: "Deployment",
+    metadata: { name: PEER_APP, labels },
+    spec: {
+      replicas: 1,
+      selector: { matchLabels: labels },
+      template: {
+        metadata: { labels },
+        spec: {
+          containers: [
+            {
+              name: "peer",
+              image: settings.image,
+              imagePullPolicy: "Never",
+              command: ["node", PEER_CLI, "--host", "0.0.0.0", "--port", String(PEER_CONTROL_PORT)],
+              ports: [{ containerPort: PEER_CONTROL_PORT, protocol: "TCP" }],
+              readinessProbe: { tcpSocket: { port: PEER_CONTROL_PORT }, periodSeconds: 1, failureThreshold: 1 },
+            },
+          ],
+        },
+      },
+    },
+  };
+  const peers = {
+    apiVersion: "v1",
+    kind: "Service",
+    metadata: { name: PEER_APP, labels },
+    spec: { type: "ClusterIP", selector: labels, ports: settings.peers.map((port) => ({ name: `p${String(port)}`, protocol: "TCP", port, targetPort: port })) },
+  };
+  const control = {
+    apiVersion: "v1",
+    kind: "Service",
+    metadata: { name: PEER_CONTROL_SERVICE, labels },
+    spec: { type: "NodePort", selector: labels, ports: [{ name: "control", protocol: "TCP", port: PEER_CONTROL_PORT, targetPort: PEER_CONTROL_PORT, nodePort: settings.controlNodePort }] },
+  };
+  return [deployment, peers, control];
 }
 
 /** This function gives the range text of `ports`, for example 30200-30231. The ports are consecutive. */
@@ -55,6 +123,8 @@ export function probePair(pairs: readonly PortPair[]): PortPair {
 export function proxyObjects(settings: ProxySettings): unknown[] {
   const probe = probePair(settings.pairs);
   const all = [...settings.pairs, probe];
+  const { scripts } = settings;
+  const served = [...settings.pairs, ...scripts.pairs];
   const labels = { app: PROXY_APP };
   const deployment = {
     apiVersion: "apps/v1",
@@ -77,9 +147,12 @@ export function proxyObjects(settings: ProxySettings): unknown[] {
                 { name: "PEER_HOST", value: settings.peerHost },
                 { name: "PEER_PORTS", value: rangeOf(all.map((one) => one.peer)) },
                 { name: "PROXY_PORTS", value: rangeOf(all.map((one) => one.proxy)) },
+                { name: "SCRIPT_PEER_HOST", value: scripts.peerHost },
+                { name: "SCRIPT_PEER_PORTS", value: rangeOf(scripts.pairs.map((one) => one.peer)) },
+                { name: "SCRIPT_PROXY_PORTS", value: rangeOf(scripts.pairs.map((one) => one.proxy)) },
                 { name: "RECORDS", value: POD_RECORDS },
               ],
-              ports: all.map((one) => ({ containerPort: one.proxy, protocol: "TCP" })),
+              ports: [...all, ...scripts.pairs].map((one) => ({ containerPort: one.proxy, protocol: "TCP" })),
               readinessProbe: { tcpSocket: { port: probe.proxy }, periodSeconds: 1, failureThreshold: 1 },
               volumeMounts: [{ name: "records", mountPath: POD_RECORDS }],
             },
@@ -96,7 +169,7 @@ export function proxyObjects(settings: ProxySettings): unknown[] {
     spec: {
       type: "NodePort",
       selector: labels,
-      ports: settings.pairs.map((one) => ({ name: `p${String(one.proxy)}`, protocol: "TCP", port: one.proxy, targetPort: one.proxy, nodePort: one.proxy })),
+      ports: served.map((one) => ({ name: `p${String(one.proxy)}`, protocol: "TCP", port: one.proxy, targetPort: one.proxy, nodePort: one.proxy })),
     },
   };
   return [deployment, service];

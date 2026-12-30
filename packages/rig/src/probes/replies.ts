@@ -6,6 +6,7 @@
  */
 import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { catalog } from "@wirelab/catalog";
+import { limitCell } from "../cell-limit.ts";
 import { dimensionsOf } from "../matrix.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
 import type { CallOptions, ReplyTarget } from "../targets/target.ts";
@@ -115,7 +116,7 @@ export async function runReplyCases(cases: readonly ReplyCase[], targets: readon
   for (const one of cases) {
     const target = targets.find((candidate) => candidate.id === one.target);
     if (target === undefined) continue;
-    const outcome = await target.reply(one.reply, one.call);
+    const outcome = await limitCell({ class: one.class, line: replyLine(one) }, () => target.reply(one.reply, one.call));
     results.push({
       class: one.class,
       target: target.id,

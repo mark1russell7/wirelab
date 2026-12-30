@@ -9,6 +9,7 @@
  */
 import { errorMessage } from "@mark1russell7/text";
 import { catalog } from "@wirelab/catalog";
+import { CellLimitError, limitCell } from "../cell-limit.ts";
 import { concatBytes, type FramedStream } from "../cuts.ts";
 import { dimensionsOf } from "../matrix.ts";
 import { notDeliveredAfterEnd, outcomeText, type Verdict } from "../outcome.ts";
@@ -112,11 +113,11 @@ export async function runProbe(targets: readonly EnvelopeTarget[]): Promise<Prob
     if (rule === undefined) continue;
     const base = { target: target.id, package: target.package, version: target.version };
     const stream = target.stream();
-    const control = await target.run(concatBytes(stream.frames.map((one) => one.bytes)));
+    const control = await limitCell({ class: CLASS_ID, line: `${target.id} | the valid stream` }, () => target.run(concatBytes(stream.frames.map((one) => one.bytes))));
     results.push({ ...base, after: "none", frame: "none", verdict: control.kind === "value" ? "pass" : "fail", outcome: outcomeText(control) });
     if (control.kind !== "value") continue;
     for (const one of extraCases(stream)) {
-      const outcome = await target.run(one.bytes);
+      const outcome = await limitCell({ class: CLASS_ID, line: `${target.id} | ${one.after} | ${one.frame}` }, () => target.run(one.bytes));
       results.push({ ...base, after: one.after, frame: one.frame, verdict: notDeliveredAfterEnd(outcome, rule, control), outcome: outcomeText(outcome) });
     }
   }
@@ -180,9 +181,11 @@ export async function runSessionProbe(targets: readonly SessionTarget[]): Promis
     for (const one of target.cases) {
       const base = { target: target.id, package: target.package, version: target.version, ...one };
       try {
-        const run = await target.run(one);
+        const run = await limitCell({ class: CLASS_ID, line: `${target.id} | ${sessionKey(one)}` }, () => target.run(one));
         results.push({ ...base, verdict: notCrossedAfterEnd(run), before: run.before, late: run.after });
       } catch (error) {
+        // The work of a cell after its limit does not stop, so no cell starts after it.
+        if (error instanceof CellLimitError) throw error;
         results.push({ ...base, verdict: "inconclusive", before: [], late: [], error: errorMessage(error) });
       }
     }

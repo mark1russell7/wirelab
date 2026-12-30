@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { wireFrameTargets } from "../targets/frame-bounds.ts";
@@ -37,7 +37,7 @@ const targets = wireFrameTargets();
 /** The count of the cases of the TCP peer of `dns-packet`. The peer counts each connection that it accepts. */
 const tcpCases = targets.filter((one) => one.id === "dns-packet/stream-frames").reduce((sum, one) => sum + one.cases.length, 0);
 
-describe.runIf(route !== undefined && arm === undefined)("C018 at the rung container, on apache-arrow and dns-packet", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C018 at the rung ${wireRungOf()}, on apache-arrow and dns-packet`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C018 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -47,7 +47,7 @@ describe.runIf(route !== undefined && arm === undefined)("C018 at the rung conta
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c018-container");
+    writeReport(results, `c018-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // The TCP peer accepted one connection for each of its cases. Each other case is one response of a scripted peer.

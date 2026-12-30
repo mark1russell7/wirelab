@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { armRunProblems, currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
 import { decodeFailLines, decodeRigProblems } from "../decode-probe.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { apacheArrowLoopTarget } from "../targets/apache-arrow-ipc.ts";
 import { CLASS_ID, knownArrowFails, runProbe } from "./c021.ts";
 import { writeReport } from "./report.ts";
@@ -25,11 +25,11 @@ const arm = currentArm(process.env);
 /** The targets of C021. Each one reads its input from a peer on the route. */
 const targets = [apacheArrowLoopTarget];
 
-describe.runIf(route !== undefined && arm === undefined)("C021 at the rung container, on apache-arrow", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C021 at the rung ${wireRungOf()}, on apache-arrow`, () => {
   it("finds the known instance again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const run = await runProbe(targets, "wire");
-    writeReport([...run.results], "c021-container");
+    writeReport([...run.results], `c021-${wireRungOf()}`);
     expect(decodeRigProblems(run)).toEqual([]);
     expect(decodeFailLines(run).sort()).toEqual(knownArrowFails());
     // Each result and each control is one response. The proxy closed a connection for each, and it applied the faults of its plan.

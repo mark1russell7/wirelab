@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { connectWebReplyTargets } from "../targets/connect-web.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c001.ts";
 import { replyFailLines } from "./replies.ts";
@@ -20,11 +20,11 @@ const arm = currentArm(process.env);
 /** The targets of C001 with a scripted peer: the calls of `@connectrpc/connect-web`. The other reply targets stay at the rung `process`. */
 const targets = connectWebReplyTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C001 at the rung container, on @connectrpc/connect-web", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C001 at the rung ${wireRungOf()}, on @connectrpc/connect-web`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c001-container");
+    writeReport(results, `c001-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets.map((one) => one.id)));
     // The proxy closed a connection for each call at least, and it applied the faults of its plan.

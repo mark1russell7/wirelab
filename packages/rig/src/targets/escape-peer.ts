@@ -4,7 +4,7 @@
  * on the route of `src/peer-route.ts`. Thus at the rung `container`, the client connects to the fault proxy, and the
  * proxy connects to the peer.
  */
-import type { ScriptedServer } from "@mark1russell7/rigor-testkit/http";
+import type { RemotePeer } from "@mark1russell7/rigor-testkit/http-peer";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import { peerAddressOf, peerListen, type PeerAddress } from "../peer-route.ts";
@@ -27,9 +27,9 @@ export function peerConnections(): number {
 }
 
 /** This function closes the scripted peer `peer`, and counts the connections of its requests. */
-export async function closeScriptedPeer(peer: ScriptedServer): Promise<void> {
-  countPeerConnections(new Set(peer.requests.map((one) => one.connection)).size);
-  await peer.close();
+export async function closeScriptedPeer(peer: RemotePeer): Promise<void> {
+  const { requests } = await peer.close();
+  countPeerConnections(new Set(requests.map((one) => one.connection)).size);
 }
 
 /**

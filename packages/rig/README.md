@@ -129,6 +129,7 @@ The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@
 | `rig pins update <folder>/<id>...` | It makes `outcome-pins.json` again from one or more runs. `--dry-run` writes no file. |
 | `rig security check <class> <package>...` | It names each package that the public rig cannot examine for the class. |
 | `rig arms reach <base>` | It tells which arms the change from the commit `<base>` to `HEAD` can alter, with the paths that reach each arm. The plan job of `rig-arms.yml` starts the same function. The environment variable `LOCK_READER` names the reader of the lockfile. |
+| `rig map counts [<rung>]` | It counts the classes with a probe and the gaps at each rung of `docs/probe-map.json`, and names the classes of the gaps. |
 | `rig sweep list [<package>]` | It lists the pairs of a package and a class, with the state of each pair. The flags `--class`, `--state` and `--installed` select pairs. Write a scoped name with `@@`, because the command line reads `@<file>` as a file. |
 
 ### The telemetry of the checks
@@ -139,5 +140,10 @@ Each check gives the same signals in a probe test and in a call of a procedure (
 - The counter `rig.check.problems`, by check and by kind of problem.
 - The histogram `rig.check.duration` in seconds, by check and by outcome.
 - One log record of the severity ERROR for a check with problems. The field `record` of an `OutcomePinError` has the same id, and the id of the trace.
+
+At a rung with a fault proxy, two more kinds of work give a span, a duration and, on an error, one log record:
+
+- `rig.check cell` is one cell of a probe, with its class, its line and its rung. `limitCell` of `src/cell-limit.ts` ends a cell that gives no result.
+- `rig.check pod-cut` is one deletion of the pod of the proxy, with the count of the connections that the cut reset.
 
 The signals leave the process only when `OTEL_EXPORTER_OTLP_ENDPOINT` has a value. The variable operates for the command line and for `vitest`.

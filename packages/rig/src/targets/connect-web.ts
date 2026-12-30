@@ -1,7 +1,7 @@
 /**
  * The targets of `@connectrpc/connect-web`: a Connect server stream, a gRPC-web server stream and a gRPC-web unary
  * call. The scripted server of `@mark1russell7/rigor-testkit` sends the bytes of a probe as the body of one HTTP
- * response. The target gives the outcome of the call. `startPeer` sets the route of the rung: direct, or through a
+ * response. The target gives the outcome of the call. `startScriptPeer` sets the route of the rung: direct, or through a
  * fault proxy in a container.
  */
 import { create, createFileRegistry, toBinary, type DescService } from "@bufbuild/protobuf";
@@ -11,7 +11,7 @@ import { createConnectTransport, createGrpcWebTransport } from "@connectrpc/conn
 import type { ScriptedReply } from "@mark1russell7/rigor-testkit/http";
 import { concatBytes, type Frame, type FramedStream } from "../cuts.ts";
 import { outcomeOf, type Outcome } from "../outcome.ts";
-import { startPeer } from "../peer-route.ts";
+import { startScriptPeer } from "../peer-route.ts";
 import { callerSignal } from "./caller-signal.ts";
 import type { CallKind, CallOptions, EnvelopeTarget, ReplyProtocol, ReplyTarget } from "./target.ts";
 
@@ -126,7 +126,7 @@ const CONTENT_TYPES: Readonly<Record<ConnectProtocol, Readonly<Record<CallKind, 
  */
 async function callWith(protocol: ConnectProtocol, kind: CallKind, reply: ScriptedReply, call?: CallOptions): Promise<Outcome> {
   const path = kind === "stream" ? "/test.Svc/Stream" : "/test.Svc/Unary";
-  const server = await startPeer({ routes: [{ method: "POST", path, replies: [reply] }] });
+  const server = await startScriptPeer({ routes: [{ method: "POST", path, replies: [reply] }] });
   try {
     const baseUrl = server.url;
     const made = protocol === "connect" ? createConnectTransport({ baseUrl, useBinaryFormat: true }) : createGrpcWebTransport({ baseUrl });

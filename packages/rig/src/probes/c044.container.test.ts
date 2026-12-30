@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { numberRangeTargets } from "../targets/number-ranges.ts";
 import { CLASS_ID, knownFailLines, runProbe } from "./c044.ts";
@@ -34,7 +34,7 @@ const arm = currentArm(process.env);
 const ROUTED = ["engine.io-client/heartbeat-delay"];
 const targets = numberRangeTargets.filter((one) => ROUTED.includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C044 at the rung container, on the heartbeat of engine.io-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C044 at the rung ${wireRungOf()}, on the heartbeat of engine.io-client`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C044 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -44,7 +44,7 @@ describe.runIf(route !== undefined && arm === undefined)("C044 at the rung conta
     expect(targets.map((one) => one.id)).toEqual(ROUTED);
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c044-container");
+    writeReport(results, `c044-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

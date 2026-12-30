@@ -38,6 +38,20 @@ describe("the pins of outcome-pins.json", () => {
     for (const [report, pins] of reports) expect(pinProblems(report, pins.map((pin) => fail(pin.line, outcomeOf(pin))))).toEqual([]);
   });
 
+  it("hold the outcomes of the rung container at the rung kind, for a report with no pins of its own", () => {
+    const results = OUTCOME_PINS.pins.filter((pin) => pin.report === "c037-container").map((pin) => fail(pin.line, outcomeOf(pin)));
+    expect(results.length).toBeGreaterThan(1);
+    expect(OUTCOME_PINS.pins.filter((pin) => pin.report === "c037-kind")).toEqual([]);
+    expect(pinProblems("c037-kind", results)).toEqual([]);
+    const [first, ...rest] = results;
+    expect(pinProblems("c037-kind", [fail(first?.target ?? "", "another"), ...rest]).map((one) => [one.kind, one.report])).toEqual([["changed", "c037-kind"]]);
+    expect(pinProblems("c037-kind", rest).map((one) => one.kind)).toEqual(["gone"]);
+    // C012 has pins of its own at the rung kind, and the pins of the rung container do not add to them.
+    const own = OUTCOME_PINS.pins.filter((pin) => pin.report === "c012-kind");
+    expect(own.length).toBeLessThan(OUTCOME_PINS.pins.filter((pin) => pin.report === "c012-container").length + 1);
+    expect(pinProblems("c012-kind", own.map((pin) => fail(pin.line, outcomeOf(pin))))).toEqual([]);
+  });
+
   it("refuse the outcome of the known fail of C049 in run 47748158942, a cookie in place of no cookie", () => {
     const report = "c049-credential-paths";
     const results = OUTCOME_PINS.pins.filter((pin) => pin.report === report).map((pin) => fail(pin.line, outcomeOf(pin)));

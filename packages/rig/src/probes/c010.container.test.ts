@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { wireCallbackTargets } from "../targets/callback-throws.ts";
 import { knownFailLines, runProbe } from "./c010.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -25,11 +25,11 @@ import { writeReport } from "./report.ts";
 const route = containerRouteOf(process.env);
 const arm = currentArm(process.env);
 
-describe.runIf(route !== undefined && arm === undefined)("C010 at the rung container, on sockjs-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C010 at the rung ${wireRungOf()}, on sockjs-client`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(wireCallbackTargets);
-    writeReport(results, "c010-container");
+    writeReport(results, `c010-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     // A worker that gives no outcome is a fault of the rig, not a fail of the target.
     expect(results.filter((one) => one.outcome.startsWith("error ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);

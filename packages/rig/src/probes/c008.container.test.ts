@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { escapeTargets } from "../targets/escape-targets.ts";
 import { CLASS_ID, escapeFailLines, escapeRigProblems, knownEscapeFails, runEscapeProbe } from "./c008.ts";
 import { writeReport } from "./report.ts";
@@ -27,11 +27,11 @@ const arm = currentArm(process.env);
 const ROUTED = ["realtime-js/socket", "engine.io-client/handshake", "pusher-js/socket", "ethers/websocket"];
 const targets = escapeTargets.filter((one) => ROUTED.includes(one.id));
 
-describe.runIf(route !== undefined && arm === undefined)("C008 at the rung container, on the escape targets with a WebSocket or HTTP peer", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C008 at the rung ${wireRungOf()}, on the escape targets with a WebSocket or HTTP peer`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runEscapeProbe(targets);
-    writeReport(results, "c008-container");
+    writeReport(results, `c008-${wireRungOf()}`);
     expect(escapeRigProblems(results)).toEqual([]);
     expect(escapeFailLines(results)).toEqual(knownEscapeFails(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

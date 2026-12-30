@@ -11,6 +11,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
+import { rigCoverage, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { defineModule, defineProcedure, type Procedure, type ProcedureModule } from "@procedures/client";
 import { catalog } from "@wirelab/catalog";
@@ -126,6 +127,27 @@ export interface ArmsReach {
   readonly jobs: string[];
   readonly smoke: boolean;
   readonly notes: string[];
+}
+
+/** The input of `rig.map.counts`. */
+export interface MapCountsInput {
+  readonly rung?: string | undefined;
+}
+
+/** The pairs of a class and one rung of the probe map. */
+export interface RungCounts {
+  readonly rung: string;
+  /** The count of the classes whose probe runs at the rung and stops a merge. */
+  readonly gated: number;
+  /** The classes that have a layer at the rung and no probe there. */
+  readonly gaps: string[];
+}
+
+/** The result of `rig.map.counts`: each rung, with the sums of the rungs of the result. */
+export interface MapCounts {
+  readonly gated: number;
+  readonly gaps: number;
+  readonly rungs: RungCounts[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -405,5 +427,45 @@ export const armsReachProcedure: Procedure<ArmsReachInput, ArmsReach> = definePr
     }),
 });
 
+const mapCountsInput = z.object({
+  rung: z.string().min(1).optional().describe("One rung of the map, for example kind. The default is each rung"),
+});
+
+const mapCountsOutput = z.object({
+  gated: z.number().int().describe("The count of the pairs whose probe runs and stops a merge"),
+  gaps: z.number().int().describe("The count of the pairs with no probe"),
+  rungs: z.array(z.object({ rung: z.string(), gated: z.number().int(), gaps: z.array(z.string()).describe("The classes with no probe at the rung") })),
+});
+
+/** The probe map: each class at each rung. */
+const MAP_URL = new URL("../../../docs/probe-map.json", import.meta.url);
+
+/** The procedure `rig.map.counts` counts the classes with a probe and the gaps at each rung of the probe map. */
+export const mapCountsProcedure: Procedure<MapCountsInput, MapCounts> = defineProcedure({
+  path: ["rig", "map", "counts"],
+  input: mapCountsInput,
+  output: mapCountsOutput,
+  metadata: {
+    description: "Count the bug classes with a probe and the gaps at each rung of the probe map",
+    args: ["rung"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+  },
+  handler: ({ rung }) =>
+    observeWork("map-counts", rung === undefined ? {} : { "rig.rung": rung }, async (span) => {
+      const map = JSON.parse(await readFile(MAP_URL, "utf8")) as RigMap;
+      const all = map.dimensions["env"] ?? [];
+      if (rung !== undefined && !all.includes(rung)) throw new Error(`The probe map has no rung "${rung}". Its rungs are ${all.join(", ")}.`);
+      const { cells } = rigCoverage(map);
+      const rungs = (rung === undefined ? [...all] : [rung]).map((env) => {
+        const own = cells.filter((cell) => cell.values["env"] === env);
+        return { rung: env, gated: own.filter((cell) => cell.state === "gated").length, gaps: own.filter((cell) => cell.state === "gap").map((cell) => cell.values["class"] ?? "") };
+      });
+      const sum = (of: (one: RungCounts) => number): number => rungs.reduce((total, one) => total + of(one), 0);
+      const result = { gated: sum((one) => one.gated), gaps: sum((one) => one.gaps.length), rungs };
+      span.setAttribute("rig.map.gaps", result.gaps);
+      return result;
+    }),
+});
+
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure]);

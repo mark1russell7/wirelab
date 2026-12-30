@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type AddressInfo, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,14 +6,17 @@ import { fileURLToPath } from "node:url";
 import { planOf } from "@mark1russell7/harness";
 import { describe, expect, it } from "vitest";
 import { portPairs } from "../container/ports.ts";
+import { controlOf, PEER_CLI, scriptEnvOf } from "../container/peer-container.ts";
 import { closureOf, PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, PROXY_VENDOR, stageContext } from "./context.ts";
-import { POD_RECORDS, PROXY_APP, probePair, proxyObjects } from "./objects.ts";
-import { kindRouteOf, untilServed } from "./route.ts";
+import { PEER_CONTROL_PORT, peerObjects, POD_RECORDS, PROXY_APP, probePair, proxyObjects } from "./objects.ts";
+import { kindRouteOf, podRecordCounts, podRecordText, servingPod, untilServed } from "./route.ts";
 
 /** The folder of the rig package. */
 const rig = fileURLToPath(new URL("../..", import.meta.url));
 
 const pairs = portPairs("RIG_PROXY_PORTS", "30200-30203", "RIG_PEER_PORTS", "9600-9603");
+
+const scripts = { peerHost: "10.96.0.7", pairs: portPairs("SCRIPT_PROXY_PORTS", "30300-30301", "SCRIPT_PEER_PORTS", "10600-10601") };
 
 /** The parts of the objects that the tests read. */
 interface Objects {
@@ -35,18 +38,18 @@ interface Service {
 }
 
 describe("the objects of the fault proxy at the rung kind", () => {
-  const [deployment, service] = proxyObjects({ image: "wirelab-rig-proxy:0123456789ab", peerHost: "172.18.0.1", pairs }) as [Objects, Service];
+  const [deployment, service] = proxyObjects({ image: "wirelab-rig-proxy:0123456789ab", peerHost: "172.18.0.1", pairs, scripts }) as [Objects, Service];
   const container = deployment.spec.template.spec.containers[0];
   const env = Object.fromEntries((container?.env ?? []).map((one) => [one.name, one.value]));
 
   it("give each proxy port of the route as its node port, and no other port", () => {
     expect(service.spec.type).toBe("NodePort");
-    expect(service.spec.ports.map((one) => [one.port, one.targetPort, one.nodePort])).toEqual(pairs.map((one) => [one.proxy, one.proxy, one.proxy]));
+    expect(service.spec.ports.map((one) => [one.port, one.targetPort, one.nodePort])).toEqual([...pairs, ...scripts.pairs].map((one) => [one.proxy, one.proxy, one.proxy]));
   });
 
   it("start the proxy on the pairs of the route and on the pair of the readiness probe", () => {
     expect(probePair(pairs)).toEqual({ proxy: 30204, peer: 9604 });
-    expect(env).toEqual({ PEER_HOST: "172.18.0.1", PEER_PORTS: "9600-9604", PROXY_PORTS: "30200-30204", RECORDS: POD_RECORDS });
+    expect(env).toEqual({ PEER_HOST: "172.18.0.1", PEER_PORTS: "9600-9604", PROXY_PORTS: "30200-30204", SCRIPT_PEER_HOST: "10.96.0.7", SCRIPT_PEER_PORTS: "10600-10601", SCRIPT_PROXY_PORTS: "30300-30301", RECORDS: POD_RECORDS });
     expect(container?.readinessProbe.tcpSocket.port).toBe(30204);
   });
 
@@ -56,8 +59,67 @@ describe("the objects of the fault proxy at the rung kind", () => {
   });
 
   it("refuse a route with no pair or with ports that are not consecutive", () => {
-    expect(() => proxyObjects({ image: PROXY_APP, peerHost: "h", pairs: [] })).toThrow(/no pair/);
-    expect(() => proxyObjects({ image: PROXY_APP, peerHost: "h", pairs: [pairs[0] ?? { proxy: 1, peer: 2 }, { proxy: 30210, peer: 9601 }] })).toThrow(/not consecutive/);
+    expect(() => proxyObjects({ image: PROXY_APP, peerHost: "h", pairs: [], scripts })).toThrow(/no pair/);
+    expect(() => proxyObjects({ image: PROXY_APP, peerHost: "h", pairs: [pairs[0] ?? { proxy: 1, peer: 2 }, { proxy: 30210, peer: 9601 }], scripts })).toThrow(/not consecutive/);
+  });
+});
+
+describe("the objects of the peers with a script at the rung kind", () => {
+  const [deployment, peers, control] = peerObjects({ image: "wirelab-rig-proxy:0123456789ab", peers: [10_600, 10_601], controlNodePort: 30_199 }) as [
+    { readonly spec: { readonly template: { readonly spec: { readonly containers: readonly { readonly command: readonly string[] }[] } } } },
+    Service,
+    Service,
+  ];
+
+  it("start the program of the peers of the test kit, which the image holds", () => {
+    expect(deployment.spec.template.spec.containers.map((one) => one.command)).toEqual([["node", PEER_CLI, "--host", "0.0.0.0", "--port", String(PEER_CONTROL_PORT)]]);
+    expect(existsSync(join(rig, PEER_CLI))).toBe(true);
+  });
+
+  it("give only the control server a node port, and each peer a port of the cluster", () => {
+    expect([peers.spec.type, peers.spec.ports.map((one) => [one.port, one.targetPort, one.nodePort])]).toEqual(["ClusterIP", [[10_600, 10_600, undefined], [10_601, 10_601, undefined]]]);
+    expect([control.spec.type, control.spec.ports.map((one) => [one.port, one.nodePort])]).toEqual(["NodePort", [[PEER_CONTROL_PORT, 30_199]]]);
+  });
+});
+
+describe("the start of the peers with a script", () => {
+  it("gives the port of the control server from its start line only", () => {
+    expect(controlOf('{"control":"http://0.0.0.0:9190","port":9190}')).toBe(9190);
+    expect(['{"control":"x"}', "{no JSON", "", "rigor-peer: a fault"].map(controlOf)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it("gives each value that the route of the tests reads", () => {
+    const lines = scriptEnvOf({ control: "http://c:1", proxyPorts: "1-2", peerPorts: "3-4", peerHost: "10.0.0.2" });
+    expect(lines).toBe("RIG_SCRIPT_CONTROL=http://c:1\nRIG_SCRIPT_PROXY_PORTS=1-2\nRIG_SCRIPT_PEER_PORTS=3-4\nRIG_SCRIPT_PEER_HOST=10.0.0.2\n");
+  });
+});
+
+describe.skipIf(process.platform === "win32")("the records in the pod of the proxy", () => {
+  /** This function writes a program in place of kubectl. It has the pods `pods`, and `exec` starts the command here. */
+  function kindWith(folder: string, pods: readonly { readonly name: string; readonly ready: string; readonly deleted?: boolean }[]) {
+    const items = pods.map((one) => ({ metadata: { name: one.name, ...(one.deleted === true ? { deletionTimestamp: "now" } : {}) }, status: { conditions: [{ type: "Ready", status: one.ready }] } }));
+    const file = join(folder, "kubectl");
+    writeFileSync(
+      file,
+      `#!/bin/sh\nif [ "$3" = get ]; then echo '${JSON.stringify({ items })}'; exit 0; fi\n[ "$4" = pod/new ] || exit 9\nshift 7\nexec sh -c "$(printf %s "$1" | sed 's#${POD_RECORDS}/#${folder}/#g')"\n`,
+      { mode: 0o755 },
+    );
+    return { kubectl: file, kubeconfig: "/c" };
+  }
+
+  it("come from the pod that serves, and a file that does not exist has no line", () => {
+    const folder = mkdtempSync(join(tmpdir(), "rig-kind-records-"));
+    try {
+      const kind = kindWith(folder, [{ name: "old", ready: "True", deleted: true }, { name: "new", ready: "True" }]);
+      writeFileSync(join(folder, "connections.jsonl"), '{"port":1}\n{"port":2}\n');
+      expect(servingPod(kind)).toBe("pod/new");
+      expect(podRecordCounts(kind, ["connections.jsonl", "faults.jsonl"])).toEqual([2, 0]);
+      expect(podRecordText(kind, "connections.jsonl")).toBe('{"port":1}\n{"port":2}\n');
+      expect(podRecordText(kind, "faults.jsonl")).toBe("");
+      expect(() => servingPod(kindWith(folder, [{ name: "new", ready: "False" }]))).toThrow("The cluster has 0.");
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
 
@@ -109,7 +171,7 @@ describe("the build context of the image of the proxy", () => {
   it("holds one version of each package that the proxy needs", () => {
     const closure = closureOf(PROXY_IMPORTS, rig);
     const names = closure.map((one) => one.name);
-    expect(names.slice(0, 2)).toEqual([...PROXY_IMPORTS]);
+    expect(names.slice(0, PROXY_IMPORTS.length)).toEqual([...PROXY_IMPORTS]);
     expect(new Set(names).size).toBe(names.length);
   });
 

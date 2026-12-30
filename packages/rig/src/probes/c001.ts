@@ -9,6 +9,7 @@
  */
 import { random, type Random } from "@mark1russell7/rigor-generators";
 import { catalog } from "@wirelab/catalog";
+import { limitCell } from "../cell-limit.ts";
 import { concatBytes } from "../cuts.ts";
 import { dimensionsOf } from "../matrix.ts";
 import { outcomeText, type Outcome, type Verdict } from "../outcome.ts";
@@ -138,8 +139,8 @@ export async function runKeyProbe(targets: readonly KeyTarget[], cases: readonly
   for (const one of cases) {
     const target = targets.find((candidate) => candidate.id === one.target);
     if (target === undefined) continue;
-    const outcome = await target.run(one.key);
-    const baseline = await target.run(one.baseline);
+    const outcome = await limitCell({ class: one.class, line: replyLine(one) }, () => target.run(one.key));
+    const baseline = await limitCell({ class: one.class, line: `${replyLine(one)}, the baseline` }, () => target.run(one.baseline));
     results.push({
       class: one.class,
       target: target.id,

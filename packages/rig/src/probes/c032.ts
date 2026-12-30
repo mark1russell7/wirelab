@@ -7,6 +7,7 @@
  * The wire targets examine the other clients of the class. Each one gives the outcome of one call and the packets that the
  * peer got. The rule of the protocol for the reply of the peer gives the expected kind of the outcome and the packets.
  */
+import { limitCell } from "../cell-limit.ts";
 import { concatBytes } from "../cuts.ts";
 import { connectEndStream, envelope, grpcWebTrailer, stringValue } from "../targets/connect-web.ts";
 import { outcomeText, type Verdict } from "../outcome.ts";
@@ -128,7 +129,7 @@ export async function runWireProbe(targets: readonly WireTarget[], cases: readon
     if (target === undefined) continue;
     const input = one.control === true ? "reference" : "trigger";
     const rule = target.rule(input);
-    const run = await target.run(input);
+    const run = await limitCell({ class: one.class, line: replyLine(one) }, () => target.run(input));
     results.push({
       class: one.class,
       target: target.id,

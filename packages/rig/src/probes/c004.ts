@@ -6,7 +6,7 @@
 import type { Verdict } from "../outcome.ts";
 import { runScenario, type ScenarioRun } from "../scenario-run.ts";
 import type { DrainTarget } from "../targets/target.ts";
-import { caseProblems } from "./replies.ts";
+import { caseProblems, replyLine } from "./replies.ts";
 
 /** The id of the class. */
 export const CLASS_ID = "C004";
@@ -103,7 +103,7 @@ export async function runDrainProbe(targets: readonly DrainTarget[]): Promise<Dr
   const results: DrainResult[] = [];
   for (const target of targets) {
     for (const one of target.cases) {
-      const run = await runScenario(target.module, one.scenario, { settleMs: SETTLE_MS, drainMs: DRAIN_MS });
+      const run = await runScenario(target.module, one.scenario, { cell: { class: CLASS_ID, line: replyLine({ target: target.id, detail: one.detail }) }, settleMs: SETTLE_MS, drainMs: DRAIN_MS });
       results.push({
         class: CLASS_ID,
         target: target.id,

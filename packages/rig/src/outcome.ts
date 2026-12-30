@@ -3,6 +3,7 @@
  * compare outcomes across targets and versions.
  */
 import { errorMessage } from "@mark1russell7/text";
+import { CellLimitError } from "./cell-limit.ts";
 
 /**
  * The rule of a protocol for a frame after its end marker. `refuse`: the client raises an error. `ignore`: the caller
@@ -53,7 +54,11 @@ export async function outcomeOf(
   // The executor catches a throw of `work` before its promise, so that throw also gives an error outcome.
   const run = new Promise<Awaited<ReturnType<typeof work>>>((resolve) => resolve(work(controller.signal))).then(
     (got): Outcome => (isValueList(got) ? { kind: "value", values: got } : { kind: "value", values: got.values, trailers: got.trailers }),
-    (error: unknown): Outcome => errorOutcome(error, codeName),
+    (error: unknown): Outcome => {
+      // The limit of a cell is a fault of the rig. It is not an outcome of the client.
+      if (error instanceof CellLimitError) throw error;
+      return errorOutcome(error, codeName);
+    },
   );
   try {
     return await Promise.race([run, late]);

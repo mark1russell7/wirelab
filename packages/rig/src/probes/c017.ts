@@ -4,6 +4,7 @@
  */
 import { matrixRows, random } from "@mark1russell7/rigor-generators";
 import { catalog } from "@wirelab/catalog";
+import { limitCell } from "../cell-limit.ts";
 import { CUTS, PLACES, cutCasesAt, type Cut, type Place } from "../cuts.ts";
 import { dimensionsOf } from "../matrix.ts";
 import { errorOnCut, outcomeText, type Verdict } from "../outcome.ts";
@@ -82,7 +83,7 @@ export async function runProbe(targets: readonly EnvelopeTarget[]): Promise<Prob
       const frame = row["frame"] as Place;
       const cut = row["cut"] as Cut;
       for (const one of cutCasesAt(stream, frame, cut)) {
-        const outcome = await target.run(one.bytes);
+        const outcome = await limitCell({ class: CLASS_ID, line: `${target.id} | ${frame} | ${cut} | ${String(one.keep)} bytes` }, () => target.run(one.bytes));
         const cutFrame = frame === "after the end marker" ? stream.frames[0] : stream.frames[one.frame];
         results.push({
           target: target.id,

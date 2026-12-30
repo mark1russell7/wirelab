@@ -2,7 +2,7 @@ import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { publicRunProblems } from "../security-gate.ts";
 import { peerConnections } from "../targets/escape-peer.ts";
 import { protoKeyTargets } from "../targets/proto-keys.ts";
@@ -31,7 +31,7 @@ const arm = currentArm(process.env);
 /** The targets of C002 at this rung. Each one reads its documents from a TCP peer on the route. */
 const targets = protoKeyTargets("wire");
 
-describe.runIf(route !== undefined && arm === undefined)("C002 at the rung container, on bson", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C002 at the rung ${wireRungOf()}, on bson`, () => {
   it("runs only on packages with a public finding of the class", () => {
     // C002 is a security class. The gate holds the container arm too.
     expect(publicRunProblems(catalog, CLASS_ID, targets.map((one) => one.package))).toEqual([]);
@@ -41,7 +41,7 @@ describe.runIf(route !== undefined && arm === undefined)("C002 at the rung conta
     const before = proxyCounts(route);
     const peersBefore = peerConnections();
     const results = await runProbe(targets);
-    writeReport(results, "c002-container");
+    writeReport(results, `c002-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     expect(failOutcomeLines(results)).toEqual(knownOutcomeLines(targets));

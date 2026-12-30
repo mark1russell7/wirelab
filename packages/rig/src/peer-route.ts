@@ -12,11 +12,19 @@
  *
  * This file is the one home of the route. `startPeer` starts a scripted server on it. A target with its own server takes
  * its listen address from `peerListen` and the address of its URLs from `peerAddress`.
+ *
+ * A peer whose script is data can operate in a container of its own. `RIG_SCRIPT_CONTROL` is the URL of a control server
+ * of `@mark1russell7/rigor-testkit/http-peer` in that container. `startScriptPeer` then gives the script to it, and the
+ * proxy connects to that container. Thus the client and the peer are the two ends of a real network.
  */
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { startScriptedServer, type ScriptedServer, type ScriptedServerOptions } from "@mark1russell7/rigor-testkit/http";
+import { startRemotePeer, type PeerScript, type RemotePeer } from "@mark1russell7/rigor-testkit/http-peer";
+import { observeWork } from "./check-telemetry.ts";
 import { leasePair } from "./container/leases.ts";
 import { portPairs, type PortPair } from "./container/ports.ts";
+import { noteRouteEvent, watchPair } from "./route-events.ts";
 
 /** The route of the rung `container`. */
 export interface ContainerRoute {
@@ -50,6 +58,44 @@ export function containerRouteOf(env: Readonly<Record<string, string | undefined
   };
 }
 
+/** The route to the peers in a container of their own. */
+export interface ScriptRoute {
+  /** The URL of the control server of the peers, as the test process sees it. */
+  readonly control: string;
+  /** The host of the ports of the proxy, as the test process sees them. */
+  readonly proxyHost: string;
+  /** The pairs of the route. The port `peer` of a pair is a port of the container of the peers. */
+  readonly pairs: readonly PortPair[];
+  /** The folder of the file of the leases of these pairs. */
+  readonly leases: string;
+}
+
+/**
+ * This function reads the route to the peers in their own container from `env`. It gives undefined when
+ * `RIG_SCRIPT_CONTROL` has no value. Then each peer operates in the test process. `RIG_SCRIPT_PROXY_PORTS` and
+ * `RIG_SCRIPT_PEER_PORTS` are the two ranges of the pairs.
+ */
+export function scriptRouteOf(env: Readonly<Record<string, string | undefined>>): ScriptRoute | undefined {
+  const control = env["RIG_SCRIPT_CONTROL"];
+  if (control === undefined || control === "") return undefined;
+  const route = containerRouteOf(env);
+  if (route === undefined) throw new Error("RIG_SCRIPT_CONTROL has a value, so RIG_PROXY_PORTS needs a value too.");
+  return {
+    control,
+    proxyHost: route.proxyHost,
+    pairs: portPairs("RIG_SCRIPT_PROXY_PORTS", env["RIG_SCRIPT_PROXY_PORTS"] ?? "", "RIG_SCRIPT_PEER_PORTS", env["RIG_SCRIPT_PEER_PORTS"] ?? ""),
+    leases: join(route.records, "scripts"),
+  };
+}
+
+/** The rung of a run with a fault proxy: `kind` when the proxy operates in a pod, and `container` for a Docker container. */
+export type WireRung = "container" | "kind";
+
+/** This function gives the rung of the fault proxy of `env`. `RIG_RUNG` has the value `kind` for a proxy in a pod. */
+export function wireRungOf(env: Readonly<Record<string, string | undefined>> = process.env): WireRung {
+  return env["RIG_RUNG"] === "kind" ? "kind" : "container";
+}
+
 /** The address of a peer: a host and a port. */
 export interface PeerAddress {
   readonly host: string;
@@ -77,6 +123,7 @@ export function peerListen(env: Readonly<Record<string, string | undefined>> = p
   if (route === undefined) return { host: "127.0.0.1", port: 0 };
   const pair = route.pairs[leasePair(route.records, route.pairs.length)];
   if (pair === undefined) throw new Error("The lease is not a pair of the route.");
+  watchPair(pair);
   return { host: "0.0.0.0", port: pair.peer };
 }
 
@@ -130,6 +177,72 @@ export async function startPeer(options: ScriptedServerOptions, env: Readonly<Re
   };
 }
 
+/** This function gives the scripted server `server` of this process the form of a peer in another process. */
+function asRemotePeer(server: ScriptedServer): RemotePeer {
+  const records = { requests: server.requests, webSockets: server.webSockets };
+  return {
+    url: server.url,
+    webSocketUrl: server.webSocketUrl,
+    port: server.port,
+    records: () => Promise.resolve(records),
+    close: async () => {
+      await server.close();
+      return records;
+    },
+  };
+}
+
+/** This function tells if `error` is the refusal of the control server for a port that a peer has already. */
+const isPortInUse = (error: unknown): boolean => error instanceof Error && error.message.includes("EADDRINUSE");
+
+/**
+ * This function starts a peer for `script` in the container of the route `route`. Each call to the control server has
+ * a span and a duration.
+ *
+ * A process that stops before its `close` leaves its peer in the container. The lease of that pair ends with the
+ * process, but the port stays in use. Then the control server refuses the port, and the function takes the next pair.
+ */
+async function startInContainer(script: PeerScript, route: ScriptRoute): Promise<RemotePeer> {
+  for (;;) {
+    // After the last free pair, the lease throws. Thus the loop ends.
+    const pair = route.pairs[leasePair(route.leases, route.pairs.length)];
+    if (pair === undefined) throw new Error("The lease is not a pair of the route.");
+    const port = { "server.port": pair.peer };
+    try {
+      const peer = await observeWork("peer-start", port, () => startRemotePeer(route.control, { ...script, listen: { host: "0.0.0.0", port: pair.peer } }));
+      watchPair(pair);
+      const authority = `${route.proxyHost}:${String(pair.proxy)}`;
+      const inContainer = `on port ${String(pair.peer)} in its container`;
+      noteRouteEvent("peer", `started ${inContainer}`);
+      return {
+        port: peer.port,
+        url: `http://${authority}`,
+        webSocketUrl: `ws://${authority}`,
+        records: () => {
+          noteRouteEvent("peer", `was asked for its records ${inContainer}`);
+          return observeWork("peer-records", port, () => peer.records());
+        },
+        close: () => {
+          noteRouteEvent("peer", `was asked to stop ${inContainer}`);
+          return observeWork("peer-close", port, () => peer.close());
+        },
+      };
+    } catch (error) {
+      if (!isPortInUse(error)) throw error;
+    }
+  }
+}
+
+/**
+ * This function starts a peer whose script is data. With a control server in `env`, the peer operates in the container
+ * of the peers. Without one, it operates in the test process, on the route of `startPeer`. In each case the URLs are
+ * the URLs of the route, and `records` and `close` give the records of the peer.
+ */
+export async function startScriptPeer(script: PeerScript, env: Readonly<Record<string, string | undefined>> = process.env): Promise<RemotePeer> {
+  const route = scriptRouteOf(env);
+  return route === undefined ? asRemotePeer(await startPeer(script, env)) : startInContainer(script, route);
+}
+
 /** The path of the one response of a peer of `withBytesPeer`. */
 const BYTES_PATH = "/ipc";
 
@@ -139,7 +252,7 @@ const BYTES_PATH = "/ipc";
  * `container`, the fault proxy splits and delays the response.
  */
 export async function withBytesPeer<T>(bytes: Uint8Array, use: (url: string) => Promise<T>, env: Readonly<Record<string, string | undefined>> = process.env): Promise<T> {
-  const peer = await startPeer({ routes: [{ method: "GET", path: BYTES_PATH, replies: [{ status: 200, fields: { "content-type": "application/octet-stream" }, body: bytes }] }] }, env);
+  const peer = await startScriptPeer({ routes: [{ method: "GET", path: BYTES_PATH, replies: [{ status: 200, fields: { "content-type": "application/octet-stream" }, body: bytes }] }] }, env);
   try {
     return await use(`${peer.url}${BYTES_PATH}`);
   } finally {

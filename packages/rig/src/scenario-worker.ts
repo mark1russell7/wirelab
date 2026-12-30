@@ -5,10 +5,15 @@
 import { errorMessage } from "@mark1russell7/text";
 import { setTimeout as delay } from "node:timers/promises";
 import { parentPort, workerData } from "node:worker_threads";
+import { CellLimitError, limitCell, type Cell } from "./cell-limit.ts";
 import type { EscapeOutcome, EscapeScenarios } from "./targets/target.ts";
 
 /** The input of the worker. */
 export interface ScenarioInput {
+  /** The cell of the scenario. */
+  readonly cell: Cell;
+  /** The limit in ms of the scenario at a rung with a fault proxy. */
+  readonly limitMs: number;
   /** The URL of the module of the scenarios. */
   readonly module: string;
   /** The name of the scenario. */
@@ -30,6 +35,8 @@ export interface ScenarioReport {
   readonly outcome: EscapeOutcome | undefined;
   /** The text of the failure of the scenario. A failure of the scenario is a fault of the rig, not of the client. */
   readonly fault: string | undefined;
+  /** The text of the error of the limit, when the scenario gave no result before the limit of a rung with a fault proxy. */
+  readonly limit?: string;
   /** The kinds of the active resources of the worker after the scenario, for example `Timeout`. */
   readonly resources: readonly string[];
 }
@@ -44,18 +51,20 @@ process.on("unhandledRejection", (reason) => escapes.push(`unhandledRejection ${
 
 let outcome: EscapeOutcome | undefined;
 let fault: string | undefined;
+let limit: string | undefined;
 try {
   const scenarios = ((await import(input.module)) as { readonly scenarios: EscapeScenarios }).scenarios;
   const scenario = scenarios[input.scenario];
   if (scenario === undefined) fault = `The module has no scenario "${input.scenario}".`;
-  else outcome = await scenario();
+  else outcome = await limitCell(input.cell, scenario, input.limitMs);
 } catch (error) {
   fault = `The scenario failed: ${escapeText(error)}`;
+  if (error instanceof CellLimitError) limit = error.message;
 }
 await delay(input.settleMs);
 // The port to the parent is a handle of the worker. The list leaves it out, and `unref` keeps it from the drain.
 const resources = process.getActiveResourcesInfo().filter((kind) => kind !== "MessagePort");
-const report: ScenarioReport = { escapes: [...escapes, ...(outcome?.escapes ?? [])], outcome, fault, resources };
+const report: ScenarioReport = { escapes: [...escapes, ...(outcome?.escapes ?? [])], outcome, fault, resources, ...(limit === undefined ? {} : { limit }) };
 parentPort?.postMessage(report);
 parentPort?.unref();
 // The peers and the clients of an escape scenario can keep handles open. The exit of the worker ends them.

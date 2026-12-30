@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { announcedLimitTargets } from "../targets/announced-limits.ts";
 import { knownFailLines, runProbe } from "./c030.ts";
 import { replyFailLines, replyLine } from "./replies.ts";
@@ -25,11 +25,11 @@ const arm = currentArm(process.env);
 /** The targets of C030: `mqtt/connack-limits`, `engine.io-client/max-payload` and `socket.io-client/attachments`. Each peer listens on the route. */
 const targets = announcedLimitTargets;
 
-describe.runIf(route !== undefined && arm === undefined)("C030 at the rung container, on the announced limits of mqtt, engine.io-client and socket.io-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C030 at the rung ${wireRungOf()}, on the announced limits of mqtt, engine.io-client and socket.io-client`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c030-container");
+    writeReport(results, `c030-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     // Each control gives a value. An error of a control is a pass of the oracle, but it shows a problem of the rig.
     expect(results.filter((one) => one.control && !one.outcome.startsWith("value ")).map((one) => `${replyLine(one)}: ${one.outcome}`)).toEqual([]);

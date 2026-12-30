@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { terminalEventTargets } from "../targets/terminal-events.ts";
 import { knownFailLines, runProbe } from "./c014.ts";
 import { replyFailLines } from "./replies.ts";
@@ -32,11 +32,11 @@ const targets = terminalEventTargets;
  */
 const NO_CONNECTION: readonly string[] = ["close() before the inner socket exists | ", "close() while connecting | close() while the inner socket connects"];
 
-describe.runIf(route !== undefined && arm === undefined)("C014 at the rung container, on the terminal events of rxjs, partysocket and sockjs-client", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C014 at the rung ${wireRungOf()}, on the terminal events of rxjs, partysocket and sockjs-client`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runProbe(targets);
-    writeReport(results, "c014-container");
+    writeReport(results, `c014-${wireRungOf()}`);
     expect(replyRigProblems(results)).toEqual([]);
     expect(replyFailLines(results)).toEqual(knownFailLines(targets));
     // A close() before the inner socket is open can open no connection. Each other case opens one at least.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { proxyCounts, proxyCountsAfter } from "../container/records.ts";
-import { containerRouteOf } from "../peer-route.ts";
+import { containerRouteOf, wireRungOf } from "../peer-route.ts";
 import { drainTargets } from "../targets/drain-targets.ts";
 import type { DrainTarget } from "../targets/target.ts";
 import { CLASS_ID, drainFailLines, drainRigProblems, knownDrainFails, runDrainProbe } from "./c004.ts";
@@ -31,11 +31,11 @@ const targets: readonly DrainTarget[] = drainTargets.map((target) =>
   target.id === "realtime-js/timers" ? { ...target, cases: target.cases.filter((one) => !NO_SOCKET.includes(one.scenario)) } : target,
 );
 
-describe.runIf(route !== undefined && arm === undefined)("C004 at the rung container, on the drain targets with a WebSocket or SockJS peer", () => {
+describe.runIf(route !== undefined && arm === undefined)(`C004 at the rung ${wireRungOf()}, on the drain targets with a WebSocket or SockJS peer`, () => {
   it("finds the known instances again across the container network, and each control passes", async () => {
     const before = proxyCounts(route);
     const results = await runDrainProbe(targets);
-    writeReport(results, "c004-container");
+    writeReport(results, `c004-${wireRungOf()}`);
     expect(drainRigProblems(results)).toEqual([]);
     expect(drainFailLines(results)).toEqual(knownDrainFails(targets));
     // The proxy closed a connection for each case at least, and it applied the faults of its plan.

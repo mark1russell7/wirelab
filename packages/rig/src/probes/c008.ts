@@ -7,7 +7,7 @@ import type { Verdict } from "../outcome.ts";
 import { runScenario } from "../scenario-run.ts";
 import type { ScenarioReport } from "../scenario-worker.ts";
 import type { EscapeCase, EscapeTarget } from "../targets/target.ts";
-import { caseProblems } from "./replies.ts";
+import { caseProblems, replyLine } from "./replies.ts";
 
 /** The id of the class. */
 export const CLASS_ID = "C008";
@@ -33,7 +33,7 @@ export function reportText(report: EscapeReport): string {
 
 /** This function starts one scenario in a new worker and gives its report. A fault of the worker is a fault of the rig. */
 export async function runInWorker(target: EscapeTarget, one: EscapeCase): Promise<ScenarioReport> {
-  return (await runScenario(target.module, one.scenario, { settleMs: SETTLE_MS })).report;
+  return (await runScenario(target.module, one.scenario, { cell: { class: CLASS_ID, line: replyLine({ target: target.id, detail: one.detail }) }, settleMs: SETTLE_MS })).report;
 }
 
 /** The result of one case. */
