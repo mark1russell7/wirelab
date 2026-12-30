@@ -195,12 +195,13 @@ describe.skipIf(process.platform === "win32")("the records of the cluster", () =
         ["rig.check cluster-record", "error"],
       ]);
       expect(await capture.telemetry.logRecords()).toHaveLength(1);
-      // A good cell does not read a cluster that gave no answer. A cell with a failure reads it again.
-      program("kubectl", `cat '${LATE_POD}'`);
+      // After a failed read, the next read has a short limit. A good read then gives the state again.
+      program("kubectl", "exec sleep 20");
       await limitCell({ class: "C012", line: "a | c" }, () => Promise.resolve(1), undefined, env);
-      await limitCell({ class: "C012", line: "a | d" }, () => Promise.reject(new Error("the fault")), undefined, env).catch(() => undefined);
-      await limitCell({ class: "C012", line: "a | e" }, () => Promise.resolve(1), undefined, env);
-      expect(written().records.map((one) => one.state?.pods.length)).toEqual([undefined, undefined, 3, 3]);
+      program("kubectl", `cat '${LATE_POD}'`);
+      await limitCell({ class: "C012", line: "a | d" }, () => Promise.resolve(1), undefined, env);
+      const { records } = written();
+      expect(records.map((one) => [one.state?.pods.length, one.stateError?.includes("no answer in 1000 ms")])).toEqual([[undefined, false], [undefined, true], [3, undefined]]);
     } finally {
       await capture.end();
     }

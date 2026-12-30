@@ -14,6 +14,7 @@ import { ARMS } from "./arms.ts";
 import { captureChecks } from "./check-capture.ts";
 import { CLUSTER_RECORDS_FORMAT, type ClusterRecord } from "./kind/cluster-record.ts";
 import { clusterStateOf } from "./kind/cluster-state.ts";
+import { clusterSummaryOf } from "./kind/cluster-summary.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
 import { rigModule, type ClusterRecordsRead, type MapCounts, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
@@ -214,6 +215,9 @@ describe("rig.cluster.records", () => {
       [join("2", "rig-kind", "rig-c000-fleet-cluster-kind.json"), "fleet", 2, undefined, 0, 0, 180],
     ]);
     expect(read.files[0]?.slowestStart?.seconds).toBe(0);
+    // The start of a container that started again is not the start of its pod.
+    const again = state.pods.map((pod) => ({ ...pod, containers: pod.containers.map((one) => ({ ...one, restarts: 1 })) }));
+    expect(clusterSummaryOf({ format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [{ ...green, state: { ...state, pods: again } }] }).slowestStart).toBeUndefined();
     const failures = read.files[1]?.failures ?? [];
     expect(failures.map((one) => [one.cell, one.failure])).toEqual([["the start of the fleet", "timed out"], ["no answer", "timed out"]]);
     expect(failures[0]?.pods[2]).toMatch(/^rig-fleet-6d7d974fd7-slcqf: not ready, phase Pending, no address, on its node for 25 s/);

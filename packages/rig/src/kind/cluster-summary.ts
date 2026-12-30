@@ -43,9 +43,13 @@ export interface ClusterSummary {
 /** This function gives the largest number of `values`, or undefined for an empty list. */
 const largest = (values: readonly number[]): number | undefined => (values.length === 0 ? undefined : values.reduce((a, b) => Math.max(a, b)));
 
-/** This function gives the time from the node of `pod` to the start of its first container. A pod that did not start has none. */
+/**
+ * This function gives the time from the node of `pod` to the start of its first container. A pod that did not start has
+ * none. A container that started again has none too, because its state has only the time of the last start.
+ */
 function startOf(pod: PodState): PodStart[] {
-  const seconds = secondsBetween(pod.scheduledAt, pod.containers[0]?.startedAt);
+  const [container] = pod.containers;
+  const seconds = container?.restarts === 0 ? secondsBetween(pod.scheduledAt, container.startedAt) : undefined;
   return seconds === undefined ? [] : [{ pod: pod.name, seconds }];
 }
 

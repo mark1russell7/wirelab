@@ -115,10 +115,13 @@ const nodes = new Set<string>();
 const EVENTS_SINCE = performance.timeOrigin - 30_000;
 
 /**
- * The kubectl programs whose last read failed. After such a read, only a cell with a failure reads the cluster again.
- * Thus a cluster that gives no answer does not add the limit of a read to each cell.
+ * The kubectl programs whose last read failed. After such a read, a cell with a result waits only `SHORT_READ_MS` for its
+ * read. Thus a cluster that gives no answer does not add the long limit to each cell, and a good read ends this state.
  */
 const silent = new Set<string>();
+
+/** The limit of a read after a read that failed. The longest of 612 reads took 167 ms in CI run 52676124761. */
+const SHORT_READ_MS = 1_000;
 
 /** This function reads the cluster and gives the record of `work`. It does not throw. */
 async function recordOfWork(work: RecordedWork, env: Env): Promise<ClusterRecord> {
@@ -129,8 +132,8 @@ async function recordOfWork(work: RecordedWork, env: Env): Promise<ClusterRecord
   try {
     const kind = kindRouteOf(env);
     if (kind === undefined) throw new Error("The rung is not kind.");
-    if (silent.has(kubectl) && work.failure === undefined) throw new Error("The read before this one failed, so this cell has no read.");
-    state = newEventsOnly(await readClusterState(kind, STATE_KINDS), known, EVENTS_SINCE);
+    const limitMs = silent.has(kubectl) && work.failure === undefined ? SHORT_READ_MS : undefined;
+    state = newEventsOnly(await readClusterState(kind, STATE_KINDS, limitMs), known, EVENTS_SINCE);
     silent.delete(kubectl);
     for (const one of state.events) known.add(one.id);
     for (const one of state.pods) if (one.node !== undefined) nodes.add(one.node);
