@@ -30,6 +30,6 @@
     "@wirelab/suite-engineio": "workspace:*",
     "mqtt": "5.17.0",
     "mqtt-packet": "^10.0.0",
-    "ws": "8.23.1"
+    "ws": "8.23.4"
   }
 }
