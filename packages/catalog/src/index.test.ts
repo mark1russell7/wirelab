@@ -23,6 +23,16 @@ describe("the tables of the catalog", () => {
     expect(missing).toEqual([]);
   });
 
+  it("name only report texts that exist, in the folder of their finding", () => {
+    const repoRoot = join(import.meta.dirname, "..", "..", "..");
+    const named = catalog.upstream.flatMap((row) =>
+      [...(row.note ?? "").matchAll(/repros\/\S+\/issue\.md/g)].map(([path]) => ({ finding: row.finding, path })),
+    );
+    expect(named.map((text) => text.finding)).toEqual(expect.arrayContaining(["F0254", "F0260"]));
+    const wrong = named.filter((text) => !text.path.includes(`/${text.finding}`) || !existsSync(join(repoRoot, text.path)));
+    expect(wrong).toEqual([]);
+  });
+
   it("give each package a protocol, and each library protocol a package", () => {
     const spoken = new Set(catalog.packageProtocols.map((s) => s.package));
     expect(catalog.packages.filter((p) => !spoken.has(p.name))).toEqual([]);
