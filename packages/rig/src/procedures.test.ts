@@ -243,29 +243,45 @@ describe("rig.cluster.records", () => {
     expect((await command("rig", "cluster", "records", folder)).out.join("\n")).toContain("rig-c012-cluster-kind.json is not a file of records");
   });
 
-  it("names the cells that a run does not have, and counts the last runs in a row with each cell", async () => {
-    const other: ClusterRecord = { ...green, cell: "c | d" };
-    const c013 = "rig-c013-cluster-kind.json";
-    const write = (run: string, records: readonly ClusterRecord[]): void => writeRecords(run, c013, { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records });
+  it("counts the last complete runs in a row, and a run that stopped early ends the row", async () => {
+    const content = (records: readonly ClusterRecord[]): object => ({ format: CLUSTER_RECORDS_FORMAT, arm: "C013", records });
     const read = (): Promise<ClusterRecordsRead> => rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
-    for (const run of ["11", "12", "13", "14"]) write(run, [green, other]);
-    expect((await read()).inARow).toBe(4);
-    // The arm of the run 12 stopped early, and no record tells it.
-    write("12", [green]);
-    const stopped = await read();
-    expect([stopped.failures, stopped.inARow]).toEqual([0, 2]);
-    expect(stopped.runs.map((one) => one.absent)).toEqual([[], [{ arm: "C013", cells: ["c | d"] }], [], []]);
+    const report = (run: string): string => join(folder, run, "rig-kind", "rig-kind-report.json");
+    // The run 9 is before the run 10: the order is the order of the numbers.
+    for (const run of ["9", "10", "11", "12"]) {
+      writeRecords(run, "rig-c013-cluster-kind.json", content([green]));
+      writeFileSync(report(run), '{"success":true}');
+    }
+    const all = await read();
+    expect([all.inARow, all.runs.map((one) => one.run)]).toEqual([4, ["9", "10", "11", "12"]]);
+    // A run that stopped early has no failed record, and its report is absent or cut.
+    rmSync(report("10"));
+    expect([(await read()).inARow, (await read()).failures]).toEqual([2, 0]);
+    writeFileSync(report("10"), '{"succ');
+    expect((await read()).runs[1]?.tests).toBe("no report");
+    // A run whose cluster did not start has a folder and no records.
+    rmSync(join(folder, "11"), { recursive: true });
+    mkdirSync(join(folder, "11"));
+    const empty = await read();
+    expect([empty.inARow, empty.runs[2]]).toEqual([1, { run: "11", files: 0, records: 0, failures: 0, unread: 0, tests: "no report" }]);
     const out = (await command("rig", "cluster", "records", folder)).out.join("\n");
-    expect(out).toContain(`run ${join("12", "rig-kind")}: 1 records in 1 files, 0 with no result\n  C013 has no record of 1 cells: c | d`);
-    expect(out).toContain("2 of 4 runs in a row, up to the last run, have a result for each cell.");
-    // A cell with a failure has a record, so it is not absent. A step that exists only in a failure is not a cell of the other runs.
-    write("13", [green, { ...other, failure: "timed out" }, { ...red, arm: "C013" }]);
-    const failed = await read();
-    expect([failed.inARow, failed.runs[2]?.failures, failed.runs[2]?.absent, failed.runs[3]?.absent]).toEqual([1, 2, [], []]);
-    // A file that is cut is not a result.
-    writeFileSync(join(folder, "14", "rig-kind", c013), '{"format":"rig-clu');
-    const cut = await read();
-    expect([cut.inARow, cut.runs[3]?.unread]).toEqual([0, 1]);
+    expect(out).toContain("run 11: 0 records in 0 files, 0 with no result, tests: no report");
+    expect(out).toContain("The last 1 of 4 runs are complete");
+    // A red test, a cell with no result and a cut file of records each end the row.
+    writeFileSync(report("12"), '{"success":false}');
+    expect([(await read()).inARow, (await read()).runs[3]?.tests]).toEqual([0, "failed"]);
+    writeFileSync(report("12"), '{"success":true}');
+    writeRecords("12", "rig-c013-cluster-kind.json", content([{ ...green, failure: "timed out" }]));
+    expect((await read()).inARow).toBe(0);
+    writeRecords("12", "rig-c013-cluster-kind.json", content([green]));
+    writeFileSync(join(folder, "12", "rig-kind", "rig-c011-cluster-kind.json"), '{"format":"rig-clu');
+    expect([(await read()).inARow, (await read()).runs[3]?.unread]).toEqual([0, 1]);
+  });
+
+  it("takes a folder with no run ids as one run, and a run with no test report is not complete", async () => {
+    writeRecords(".", "rig-c013-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green] });
+    const read = await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    expect([read.inARow, read.runs]).toEqual([0, [{ run: ".", files: 1, records: 1, failures: 0, unread: 0, tests: "no report" }]]);
   });
 
   it("puts the count of the failures in its span", async () => {

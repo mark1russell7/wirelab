@@ -134,7 +134,7 @@ The module `rigModule` of `src/procedures.ts` has the checks as procedures of `@
 | `rig fabric check <folder>` | It reads the records of a run at the rung `fabric`, and checks the proof of each class. `<folder>` is the folder `rig-proxy/fabric` of the artifact `rig-container`. |
 | `rig vm run <folder> [--limit-seconds <seconds>]` | It starts the arm of each class at the rung `vm`, and checks the record. It operates only in a guest of QEMU, and it needs Docker. `<folder>` gets the record. |
 | `rig vm check <folder>` | It reads the record of a run at the rung `vm`, and checks the machine of the run and the proof of each class. |
-| `rig cluster records <folder>` | It reads the records of the cluster in a folder of downloaded runs of the rung `kind`. It gives each cell with no result, the state of the pods at that time, the longest wait and the slowest start of a pod. It names the cells that only the other runs have, and it counts the last runs in a row with a result for each cell. |
+| `rig cluster records <folder>` | It reads the records of the cluster in a folder of downloaded runs of the rung `kind`. It gives each cell with no result, the state of the pods at that time, the longest wait and the slowest start of a pod. It counts the last complete runs in a row. Each run is in a folder with its id as the name. |
 | `rig sweep list [<package>]` | It lists the pairs of a package and a class, with the state of each pair. The flags `--class`, `--state` and `--installed` select pairs. Write a scoped name with `@@`, because the command line reads `@<file>` as a file. |
 
 ### The telemetry of the checks

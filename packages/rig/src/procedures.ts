@@ -9,7 +9,7 @@
  * of the catalog (`arm-reach.ts`).
  */
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readHost } from "@mark1russell7/harness";
 import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
@@ -26,7 +26,7 @@ import { ARM_PROBLEM_KINDS, checkArms, wireClasses, readArms, type ArmProblem, t
 import { absentPairs, bugsByClass, orderedGaps, type AbsentPair, type OrderedGap, type ProbeMap } from "./map-gaps.ts";
 import { PRICE_BASES, RUNG_PRICES, type RungPrice } from "./rung-prices.ts";
 import { CLUSTER_RECORDS_SUFFIX } from "./kind/cluster-record.ts";
-import { clusterRecordsOf, clusterRunsOf, clusterSummaryOf, runsInARow, type ClusterSummary, type RecordsFile, type RunSummary } from "./kind/cluster-summary.ts";
+import { clusterRecordsOf, clusterSummaryOf, RUN_TESTS, runOf, runsInARow, runTestsOf, type ClusterSummary, type RunSummary } from "./kind/cluster-summary.ts";
 import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
@@ -687,9 +687,9 @@ export interface ClusterFileSummary extends ClusterSummary {
 export interface ClusterRecordsRead {
   readonly records: number;
   readonly failures: number;
-  /** Each run, in the order of the names of the folders. A folder with the id of its run gives the order of the runs. */
+  /** Each run, in the order of the ids. A run with no records is in the list too. */
   readonly runs: RunSummary[];
-  /** The count of the last runs in a row that have a result for each cell. */
+  /** The count of the last runs in a row whose tests passed and that have a result for each cell. */
   readonly inARow: number;
   readonly files: ClusterFileSummary[];
   /** The files that have no records of the format, for example the cut file of a job that GitHub stopped. */
@@ -711,15 +711,15 @@ const clusterRecordsOutput = z.object({
   failures: z.number().int().describe("The count of the cells and starts with no result"),
   runs: z.array(
     z.object({
-      run: z.string().describe("The folder of the files of the run"),
+      run: z.string().describe("The id of the run from the name of its folder, or . for a folder that is one run"),
       files: z.number().int(),
       records: z.number().int(),
       failures: z.number().int(),
       unread: z.number().int().describe("The count of the files that are not files of records"),
-      absent: z.array(z.object({ arm: z.string(), cells: z.array(z.string()) })).describe("The cells that gave a result in a different run, and that have no record in this run"),
+      tests: z.enum(RUN_TESTS).describe("What the test report of the run tells. A run that stopped early has no report"),
     }),
   ),
-  inARow: z.number().int().describe("The count of the last runs in a row that have a result for each cell"),
+  inARow: z.number().int().describe("The count of the last runs in a row whose tests passed and that have a result for each cell"),
   files: z.array(
     z.object({
       file: z.string(),
@@ -737,10 +737,36 @@ const clusterRecordsOutput = z.object({
   unread: z.array(z.object({ file: z.string(), error: z.string() })).describe("The files whose content is not a list of records"),
 });
 
+/** The file name of the test report in the artifact of the job `kind`. */
+const KIND_REPORT = "rig-kind-report.json";
+
+/**
+ * This function gives the summary of each run in `paths`, the paths of `folder`. A run folder with no records counts as a
+ * run, so a job whose cluster did not start ends a row of complete runs.
+ */
+async function runsOf(folder: string, paths: readonly string[], files: readonly ClusterFileSummary[], unread: readonly UnreadFile[]): Promise<RunSummary[]> {
+  const idOf = (path: string): string => runOf(path.split(sep));
+  const ids = [...new Set(paths.map(idOf))].filter((id) => id !== "." || [...files, ...unread].some((one) => idOf(one.file) === "."));
+  const runs = ids.map(async (run): Promise<RunSummary> => {
+    const own = files.filter((one) => idOf(one.file) === run);
+    const bad = unread.filter((one) => idOf(one.file) === run).length;
+    const report = paths.find((one) => idOf(one) === run && basename(one) === KIND_REPORT);
+    return {
+      run,
+      files: own.length + bad,
+      records: own.reduce((sum, one) => sum + one.records, 0),
+      failures: own.reduce((sum, one) => sum + one.failures.length, 0),
+      unread: bad,
+      tests: runTestsOf(report === undefined ? undefined : await readFile(join(folder, report), "utf8")),
+    };
+  });
+  return (await Promise.all(runs)).toSorted((one, other) => Number(one.run) - Number(other.run));
+}
+
 /**
  * The procedure `rig.cluster.records` reads the records of the rung `kind` from the artifacts of one run or of many
- * runs. It gives the cells with no result and the state of the pods at that time. For each run, it also gives the cells
- * that only the other runs have. A folder with no records is an error, because a run with no records proves nothing.
+ * runs. It gives the cells with no result and the state of the pods at that time. It also tells
+ * which runs are complete. A folder with no records is an error, because it proves nothing.
  */
 export const clusterRecordsProcedure: Procedure<ClusterRecordsInput, ClusterRecordsRead> = defineProcedure({
   path: ["rig", "cluster", "records"],
@@ -754,22 +780,19 @@ export const clusterRecordsProcedure: Procedure<ClusterRecordsInput, ClusterReco
   },
   handler: ({ folder }) =>
     observeWork("cluster-records", {}, async (span) => {
-      const names = (await readdir(folder, { recursive: true })).filter((one) => one.endsWith(CLUSTER_RECORDS_SUFFIX)).toSorted();
+      const paths = (await readdir(folder, { recursive: true })).toSorted();
+      const names = paths.filter((one) => one.endsWith(CLUSTER_RECORDS_SUFFIX));
       if (names.length === 0) throw new Error(`The folder ${folder} has no file with records of the cluster (*${CLUSTER_RECORDS_SUFFIX}).`);
       const files: ClusterFileSummary[] = [];
       const unread: UnreadFile[] = [];
-      const contents: RecordsFile[] = [];
       for (const file of names) {
         try {
-          const content = clusterRecordsOf(await readFile(join(folder, file), "utf8"));
-          files.push({ file, ...clusterSummaryOf(content) });
-          contents.push({ file, content });
+          files.push({ file, ...clusterSummaryOf(clusterRecordsOf(await readFile(join(folder, file), "utf8"))) });
         } catch (error) {
           unread.push({ file, error: errorMessage(error) });
-          contents.push({ file });
         }
       }
-      const runs = clusterRunsOf(contents);
+      const runs = await runsOf(folder, paths, files, unread);
       const result = { records: files.reduce((sum, one) => sum + one.records, 0), failures: files.reduce((sum, one) => sum + one.failures.length, 0), runs, inARow: runsInARow(runs), files, unread };
       span.setAttribute("rig.cluster.records", result.records);
       span.setAttribute("rig.cluster.failures", result.failures);

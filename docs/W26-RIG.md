@@ -543,7 +543,7 @@ Before these records, a cell with no result did not tell the state of its pods. 
 
 `src/kind/cluster-state.ts` makes the state from one answer of `kubectl get --output json`, with no process. `src/kind/cluster-record.ts` writes the file. The command `rig cluster records <folder>` reads the files of downloaded runs. It gives each cell with no result, the state of the pods at that time and the longest times.
 
-An arm that stops early writes no record for its other cells. Thus the command compares the runs of the folder. It names each cell that gave a result in a different run and has no record in this run. It also counts the last runs in a row that have a result for each cell.
+An arm that stops early writes no record for its other cells. Thus the command also reads the test report of each run, `rig-kind-report.json`. A run is complete when its tests passed and no record has a failure. The command counts the last complete runs in a row. Put each run in a folder with the id of the run as its name. A run folder with no records is a run that is not complete.
 
 #### Two failures of the job
 
@@ -573,14 +573,14 @@ The records of the run cannot tell which wait it was. Each of the two has its re
 
 The cause of the late pod of the server group is open, but two facts show where the 30 s went:
 
-- The node gives the addresses of the pods in order. In each of 23 later runs, the three pods of the group have the addresses 21, 22 and 23 of the node. The late pod had 21, and its siblings had 22 and 23. Thus the late pod got its address first.
+- The node gives the addresses of the pods in order. In each of 23 later runs, the three pods of the group have the addresses 21, 22 and 23 of the node. The late pod had 21, and its siblings had 22 and 23. The source is the file `events.txt` of the artifact `rig-kind` of run 52648080109. The readiness probe of each pod has its address there. The state of the pod at the limit has no address, because Kubernetes writes the address after the sandbox is complete. Thus the late pod got its address first.
 - At the limit of 25 s, the condition `PodReadyToStartContainers` of the late pod was `False`. Thus the node did not complete the sandbox of the pod at that time. The events have no failed sandbox and no failed mount.
 
-The limit of the server group stays at 25 s. In the 23 runs, each of its pods started in 1 s or less. The first record of such a failure has the journal of the node, and the second one tells when the pod started.
+The limit of the server group stays at 25 s. In the 23 runs, each of its pods started in 1 s or less. The row W26-R152 keeps the open cause. The first record of such a failure has the journal of the node, and the second one tells when the pod started.
 
 #### The proof of 20 runs in a row
 
-The proof has 23 complete runs of the job `kind rung` in a row, from 52773645824 (2026-12-30) to 53138645825 (2027-01-01). All of them have the repair. A newer push stopped the run before them, 52772166592. Each of the 23 runs has 612 records in 41 files. `rig cluster records` gives no cell with no result and no absent cell, and it counts 23 of 23 runs in a row. The longest wait for the route was 2.6 s, and the slowest start of a pod was 2 s.
+The proof has 23 complete runs of the job `kind rung` in a row, from 52773645824 (2026-12-30) to 53138645825 (2027-01-01). All of them have the repair. A newer push stopped the run before them, 52772166592. Each of the 23 runs has 612 records in 41 files. The tests of each run passed. `rig cluster records` gives no cell with no result, and it counts 23 complete runs of 23. The longest wait for the route was 2.6 s, and the slowest start of a pod was 2 s.
 
 #### The fleet
 

@@ -96,11 +96,8 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
       ),
       ...files.flatMap((file) => file.failures.flatMap((one) => [`${file.arm}, ${one.cell}: ${one.failure}`, ...one.pods.map((pod) => `  ${pod}`)])),
       ...unread.map((one) => `${one.file} is not a file of records: ${one.error}`),
-      ...runs.flatMap((one) => [
-        `run ${one.run}: ${String(one.records)} records in ${String(one.files)} files, ${String(one.failures)} with no result`,
-        ...one.absent.map(({ arm, cells }) => `  ${arm} has no record of ${String(cells.length)} cells: ${cells.join("; ")}`),
-      ]),
-      `${String(inARow)} of ${String(runs.length)} runs in a row, up to the last run, have a result for each cell.`,
+      ...runs.map((one) => `run ${one.run}: ${String(one.records)} records in ${String(one.files)} files, ${String(one.failures)} with no result, tests: ${one.tests}`),
+      `The last ${String(inARow)} of ${String(runs.length)} runs are complete: the tests passed, and each cell has a result.`,
       `${String(records)} records in ${String(files.length)} files, ${String(failures)} with no result.`,
     ];
   },
