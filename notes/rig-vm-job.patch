@@ -1,0 +1,424 @@
+diff --git a/.github/workflows/rig.yml b/.github/workflows/rig.yml
+index c6835c3..442f034 100644
+--- a/.github/workflows/rig.yml
++++ b/.github/workflows/rig.yml
+@@ -6,6 +6,7 @@
+ # container carries each reply of the scripted peer to the client, and splits and delays it on a real socket.
+ # The job kind starts the kind arms of the probes (src/probes/*.kind.test.ts). The same fault proxy runs in a pod of a kind
+ # cluster behind a NodePort Service, and a case cuts a connection with a deletion of the pod.
++# The job vm starts the container arms in a guest of QEMU with a kernel of its own. The network labs make the guest.
+ name: Rig probes
+ 
+ on:
+@@ -207,3 +208,37 @@ jobs:
+             ${{ runner.temp }}/rig-kind/peer.log
+           if-no-files-found: warn
+           retention-days: 30
++
++  # A pull request from a fork gets no OIDC token, and the workflow of the guest needs one.
++  vm:
++    name: vm rung
++    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
++    permissions:
++      contents: read
++      id-token: write
++    uses: metrograph-labs/systems/.github/workflows/vm-run.yml@4ed3001ee31e296b6b326a1aa3461a6a5ba3e7f0
++    with:
++      argv: '["node", "packages/rig/src/cli.ts", "rig", "vm", "run", "/out/vm"]'
++      limit: 15
++      artifact: rig-vm
++
++  # A run with no KVM ends green with no guest. Thus this job reads the outputs, and a run with no proof fails.
++  vm-proof:
++    name: vm rung proof
++    needs: vm
++    if: always() && needs.vm.result != 'skipped'
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    permissions: {}
++    steps:
++      - name: The run ended in a guest, with no problem
++        env:
++          PRESENT: ${{ needs.vm.outputs.present }}
++          ENDED: ${{ needs.vm.outputs.ended }}
++          STATUS: ${{ needs.vm.outputs.status }}
++        run: |
++          echo "present: $PRESENT, ended: $ENDED, status: $STATUS"
++          if [ "$PRESENT" != true ] || [ "$ENDED" != exit ] || [ "$STATUS" != 0 ]; then
++            echo "::error::the rung vm has no proof: read the artifact rig-vm with rig vm check"
++            exit 1
++          fi
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 820fe73..52cfb7d 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -191,7 +191,7 @@ wirelab tests the browser clients of the wire protocols, and it sends a fix for
+ | W26-R145 | A limit for each cell at the rungs with a fault proxy | done | P1 | One arm of the rung `kind` waited 600 s with no output (CI run 52602371389). `limitCell` gives each cell a limit of 45 s, or 75 s for a class with a cut. Its error names the cell and the last event of the client, the peer and the pod. The cut of the pod now resets each old connection whose close did not arrive. The unit tests `src/cell-limit.test.ts` and `src/kind/cut.test.ts` hold the two parts. The job `kind rung` of CI run 52612838388 is green with this change. |
+ | W26-R147 | Each class of the rung `container` at the rung `fabric` | done | P1 | The client and the peers are at the two ends of a fabric of four FRRouting routers. The 39 classes with a wire layer operate there with their container arms, and no probe has a copy. Each class gives a proof: the known bug is found again, the probe is quiet on correct code, and the bytes went across the fabric. 173 pairs are gated and 117 are gaps. The map also gives the reason of each pair that cannot exist, and `rig map gaps` sorts the gaps. CI run 52722748613 is the proof. |
+ | W26-R148 | The faults of a router as a part of a probe | later | P2 | At the rung `fabric`, no probe makes a fault of a router. A class with a cut (C011, C012 and C013) can lose a spine or a link while its client operates. It needs W26-R147. |
+-| W26-R149 | Each class of the rung `container` at the rung `vm` | active | P1 | The command `rig vm run` starts the 39 container arms in a guest of QEMU, across a bridge between two containers. `rig vm check` refuses a record from a machine that is not a guest. The job `container rung` starts the same route on the runner with one class. The 39 pairs are planned, because no workflow starts the command in a guest yet. The patch `notes/rig-vm-job.patch` adds the job and makes the pairs gated. The row is done after one green run of that job. |
++| W26-R149 | Each class of the rung `container` at the rung `vm` | active | P1 | The command `rig vm run` starts the 39 container arms in a guest of QEMU, across a bridge between two containers. `rig vm check` refuses a record from a machine that is not a guest. The job `container rung` starts the same route on the runner with one class. The job `vm rung` of `rig.yml` starts the command in a guest, and the job `vm rung proof` reads its result. The row is done after one green run of that job. |
+ | W26-R150 | Each class of the rung `container` at the rung `vendor` | later | P2 | The network labs start no image of a router vendor, and this rig starts no lab of its own. Most images need a license, so the owner first selects an image. Then the 39 container arms operate across it, as at the rung `fabric`. |
+ | W26-R151 | Each class of the rung `container` at the rung `hardware` | later | P3 | This rung needs real devices between the client and the peer. A hosted runner has none. It needs a runner of our own with two network ports and a real device between them. |
+ | W26-R146 | A record of the cluster for each cell of the rung `kind`, and a wait for the real state | active | P1 | Two runs of the job `kind rung` gave no result, and their records did not tell the cause (CI runs 52602371389 and 52648080109). Each cell now writes the state of the pods, the events, the images and the times of the waits. After a cut, a cell waits for one ready pod and its address (`untilRouteServes`). The late pod of the server group has no known cause, so its limit stays. The procedure `rig.cluster.records` reads the records of many runs. The unit tests `src/kind/cluster.test.ts` and `src/kind/cut.test.ts` hold the parts. The row is done after 20 runs in a row with a result for each cell. |
+diff --git a/docs/W26-RIG.md b/docs/W26-RIG.md
+index d69a321..5ea97c7 100644
+--- a/docs/W26-RIG.md
++++ b/docs/W26-RIG.md
+@@ -645,7 +645,7 @@ The command writes the record of the run to a folder, and `rig vm check` reads t
+ 
+ The job `container rung` starts the same route on the runner with one class (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
+ 
+-No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
++The job `vm rung` of `rig.yml` starts the command in a guest, and the job `vm rung proof` fails when the run has no proof. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
+ 
+ These arms have no fault of a kernel. They show that each verdict stays the same on a second kernel.
+ 
+@@ -657,6 +657,6 @@ A pair cannot exist when the rung has no layer for the class. The list `absent`
+ 
+ `rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.ts` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
+ 
+-The map has 290 pairs: 173 gated, 39 planned and 78 gaps. The planned pairs are at `vm`. The gaps are at `vendor` and `hardware`, 39 at each.
++The map has 290 pairs: 212 gated, 78 gaps and no planned pair. The gaps are at `vendor` and `hardware`, 39 at each.
+ 
+ A new class with a container arm is at the rungs `fabric` and `vm` with no more code. Add the class to the rigs `wirelab.probes-fabric` and `wirelab.probes-vm`, and update the baseline. The test of the map refuses a container arm that the rig does not have.
+diff --git a/docs/probe-baseline.json b/docs/probe-baseline.json
+index 6a3d6d7..6279782 100644
+--- a/docs/probe-baseline.json
++++ b/docs/probe-baseline.json
+@@ -8,56 +8,56 @@
+     "class=C001&env=kind": "gated",
+     "class=C001&env=process": "gated",
+     "class=C001&env=vendor": "gap",
+-    "class=C001&env=vm": "planned",
++    "class=C001&env=vm": "gated",
+     "class=C002&env=container": "gated",
+     "class=C002&env=fabric": "gated",
+     "class=C002&env=hardware": "gap",
+     "class=C002&env=kind": "gated",
+     "class=C002&env=process": "gated",
+     "class=C002&env=vendor": "gap",
+-    "class=C002&env=vm": "planned",
++    "class=C002&env=vm": "gated",
+     "class=C003&env=container": "gated",
+     "class=C003&env=fabric": "gated",
+     "class=C003&env=hardware": "gap",
+     "class=C003&env=kind": "gated",
+     "class=C003&env=process": "gated",
+     "class=C003&env=vendor": "gap",
+-    "class=C003&env=vm": "planned",
++    "class=C003&env=vm": "gated",
+     "class=C004&env=container": "gated",
+     "class=C004&env=fabric": "gated",
+     "class=C004&env=hardware": "gap",
+     "class=C004&env=kind": "gated",
+     "class=C004&env=process": "gated",
+     "class=C004&env=vendor": "gap",
+-    "class=C004&env=vm": "planned",
++    "class=C004&env=vm": "gated",
+     "class=C005&env=container": "gated",
+     "class=C005&env=fabric": "gated",
+     "class=C005&env=hardware": "gap",
+     "class=C005&env=kind": "gated",
+     "class=C005&env=process": "gated",
+     "class=C005&env=vendor": "gap",
+-    "class=C005&env=vm": "planned",
++    "class=C005&env=vm": "gated",
+     "class=C006&env=container": "gated",
+     "class=C006&env=fabric": "gated",
+     "class=C006&env=hardware": "gap",
+     "class=C006&env=kind": "gated",
+     "class=C006&env=process": "gated",
+     "class=C006&env=vendor": "gap",
+-    "class=C006&env=vm": "planned",
++    "class=C006&env=vm": "gated",
+     "class=C007&env=container": "gated",
+     "class=C007&env=fabric": "gated",
+     "class=C007&env=hardware": "gap",
+     "class=C007&env=kind": "gated",
+     "class=C007&env=process": "gated",
+     "class=C007&env=vendor": "gap",
+-    "class=C007&env=vm": "planned",
++    "class=C007&env=vm": "gated",
+     "class=C008&env=container": "gated",
+     "class=C008&env=fabric": "gated",
+     "class=C008&env=hardware": "gap",
+     "class=C008&env=kind": "gated",
+     "class=C008&env=process": "gated",
+     "class=C008&env=vendor": "gap",
+-    "class=C008&env=vm": "planned",
++    "class=C008&env=vm": "gated",
+     "class=C009&env=process": "gated",
+     "class=C010&env=container": "gated",
+     "class=C010&env=fabric": "gated",
+@@ -65,98 +65,98 @@
+     "class=C010&env=kind": "gated",
+     "class=C010&env=process": "gated",
+     "class=C010&env=vendor": "gap",
+-    "class=C010&env=vm": "planned",
++    "class=C010&env=vm": "gated",
+     "class=C011&env=container": "gated",
+     "class=C011&env=fabric": "gated",
+     "class=C011&env=hardware": "gap",
+     "class=C011&env=kind": "gated",
+     "class=C011&env=process": "gated",
+     "class=C011&env=vendor": "gap",
+-    "class=C011&env=vm": "planned",
++    "class=C011&env=vm": "gated",
+     "class=C012&env=container": "gated",
+     "class=C012&env=fabric": "gated",
+     "class=C012&env=hardware": "gap",
+     "class=C012&env=kind": "gated",
+     "class=C012&env=process": "gated",
+     "class=C012&env=vendor": "gap",
+-    "class=C012&env=vm": "planned",
++    "class=C012&env=vm": "gated",
+     "class=C013&env=container": "gated",
+     "class=C013&env=fabric": "gated",
+     "class=C013&env=hardware": "gap",
+     "class=C013&env=kind": "gated",
+     "class=C013&env=process": "gated",
+     "class=C013&env=vendor": "gap",
+-    "class=C013&env=vm": "planned",
++    "class=C013&env=vm": "gated",
+     "class=C014&env=container": "gated",
+     "class=C014&env=fabric": "gated",
+     "class=C014&env=hardware": "gap",
+     "class=C014&env=kind": "gated",
+     "class=C014&env=process": "gated",
+     "class=C014&env=vendor": "gap",
+-    "class=C014&env=vm": "planned",
++    "class=C014&env=vm": "gated",
+     "class=C015&env=container": "gated",
+     "class=C015&env=fabric": "gated",
+     "class=C015&env=hardware": "gap",
+     "class=C015&env=kind": "gated",
+     "class=C015&env=process": "gated",
+     "class=C015&env=vendor": "gap",
+-    "class=C015&env=vm": "planned",
++    "class=C015&env=vm": "gated",
+     "class=C016&env=container": "gated",
+     "class=C016&env=fabric": "gated",
+     "class=C016&env=hardware": "gap",
+     "class=C016&env=kind": "gated",
+     "class=C016&env=process": "gated",
+     "class=C016&env=vendor": "gap",
+-    "class=C016&env=vm": "planned",
++    "class=C016&env=vm": "gated",
+     "class=C017&env=container": "gated",
+     "class=C017&env=fabric": "gated",
+     "class=C017&env=hardware": "gap",
+     "class=C017&env=kind": "gated",
+     "class=C017&env=process": "gated",
+     "class=C017&env=vendor": "gap",
+-    "class=C017&env=vm": "planned",
++    "class=C017&env=vm": "gated",
+     "class=C018&env=container": "gated",
+     "class=C018&env=fabric": "gated",
+     "class=C018&env=hardware": "gap",
+     "class=C018&env=kind": "gated",
+     "class=C018&env=process": "gated",
+     "class=C018&env=vendor": "gap",
+-    "class=C018&env=vm": "planned",
++    "class=C018&env=vm": "gated",
+     "class=C019&env=container": "gated",
+     "class=C019&env=fabric": "gated",
+     "class=C019&env=hardware": "gap",
+     "class=C019&env=kind": "gated",
+     "class=C019&env=process": "gated",
+     "class=C019&env=vendor": "gap",
+-    "class=C019&env=vm": "planned",
++    "class=C019&env=vm": "gated",
+     "class=C020&env=container": "gated",
+     "class=C020&env=fabric": "gated",
+     "class=C020&env=hardware": "gap",
+     "class=C020&env=kind": "gated",
+     "class=C020&env=process": "gated",
+     "class=C020&env=vendor": "gap",
+-    "class=C020&env=vm": "planned",
++    "class=C020&env=vm": "gated",
+     "class=C021&env=container": "gated",
+     "class=C021&env=fabric": "gated",
+     "class=C021&env=hardware": "gap",
+     "class=C021&env=kind": "gated",
+     "class=C021&env=process": "gated",
+     "class=C021&env=vendor": "gap",
+-    "class=C021&env=vm": "planned",
++    "class=C021&env=vm": "gated",
+     "class=C022&env=container": "gated",
+     "class=C022&env=fabric": "gated",
+     "class=C022&env=hardware": "gap",
+     "class=C022&env=kind": "gated",
+     "class=C022&env=process": "gated",
+     "class=C022&env=vendor": "gap",
+-    "class=C022&env=vm": "planned",
++    "class=C022&env=vm": "gated",
+     "class=C023&env=container": "gated",
+     "class=C023&env=fabric": "gated",
+     "class=C023&env=hardware": "gap",
+     "class=C023&env=kind": "gated",
+     "class=C023&env=process": "gated",
+     "class=C023&env=vendor": "gap",
+-    "class=C023&env=vm": "planned",
++    "class=C023&env=vm": "gated",
+     "class=C024&env=process": "gated",
+     "class=C025&env=process": "gated",
+     "class=C026&env=process": "gated",
+@@ -166,56 +166,56 @@
+     "class=C027&env=kind": "gated",
+     "class=C027&env=process": "gated",
+     "class=C027&env=vendor": "gap",
+-    "class=C027&env=vm": "planned",
++    "class=C027&env=vm": "gated",
+     "class=C028&env=container": "gated",
+     "class=C028&env=fabric": "gated",
+     "class=C028&env=hardware": "gap",
+     "class=C028&env=kind": "gated",
+     "class=C028&env=process": "gated",
+     "class=C028&env=vendor": "gap",
+-    "class=C028&env=vm": "planned",
++    "class=C028&env=vm": "gated",
+     "class=C029&env=container": "gated",
+     "class=C029&env=fabric": "gated",
+     "class=C029&env=hardware": "gap",
+     "class=C029&env=kind": "gated",
+     "class=C029&env=process": "gated",
+     "class=C029&env=vendor": "gap",
+-    "class=C029&env=vm": "planned",
++    "class=C029&env=vm": "gated",
+     "class=C030&env=container": "gated",
+     "class=C030&env=fabric": "gated",
+     "class=C030&env=hardware": "gap",
+     "class=C030&env=kind": "gated",
+     "class=C030&env=process": "gated",
+     "class=C030&env=vendor": "gap",
+-    "class=C030&env=vm": "planned",
++    "class=C030&env=vm": "gated",
+     "class=C031&env=container": "gated",
+     "class=C031&env=fabric": "gated",
+     "class=C031&env=hardware": "gap",
+     "class=C031&env=kind": "gated",
+     "class=C031&env=process": "gated",
+     "class=C031&env=vendor": "gap",
+-    "class=C031&env=vm": "planned",
++    "class=C031&env=vm": "gated",
+     "class=C032&env=container": "gated",
+     "class=C032&env=fabric": "gated",
+     "class=C032&env=hardware": "gap",
+     "class=C032&env=kind": "gated",
+     "class=C032&env=process": "gated",
+     "class=C032&env=vendor": "gap",
+-    "class=C032&env=vm": "planned",
++    "class=C032&env=vm": "gated",
+     "class=C033&env=container": "gated",
+     "class=C033&env=fabric": "gated",
+     "class=C033&env=hardware": "gap",
+     "class=C033&env=kind": "gated",
+     "class=C033&env=process": "gated",
+     "class=C033&env=vendor": "gap",
+-    "class=C033&env=vm": "planned",
++    "class=C033&env=vm": "gated",
+     "class=C034&env=container": "gated",
+     "class=C034&env=fabric": "gated",
+     "class=C034&env=hardware": "gap",
+     "class=C034&env=kind": "gated",
+     "class=C034&env=process": "gated",
+     "class=C034&env=vendor": "gap",
+-    "class=C034&env=vm": "planned",
++    "class=C034&env=vm": "gated",
+     "class=C035&env=process": "gated",
+     "class=C036&env=container": "gated",
+     "class=C036&env=fabric": "gated",
+@@ -223,14 +223,14 @@
+     "class=C036&env=kind": "gated",
+     "class=C036&env=process": "gated",
+     "class=C036&env=vendor": "gap",
+-    "class=C036&env=vm": "planned",
++    "class=C036&env=vm": "gated",
+     "class=C037&env=container": "gated",
+     "class=C037&env=fabric": "gated",
+     "class=C037&env=hardware": "gap",
+     "class=C037&env=kind": "gated",
+     "class=C037&env=process": "gated",
+     "class=C037&env=vendor": "gap",
+-    "class=C037&env=vm": "planned",
++    "class=C037&env=vm": "gated",
+     "class=C038&env=process": "gated",
+     "class=C039&env=process": "gated",
+     "class=C040&env=process": "gated",
+@@ -240,28 +240,28 @@
+     "class=C041&env=kind": "gated",
+     "class=C041&env=process": "gated",
+     "class=C041&env=vendor": "gap",
+-    "class=C041&env=vm": "planned",
++    "class=C041&env=vm": "gated",
+     "class=C042&env=container": "gated",
+     "class=C042&env=fabric": "gated",
+     "class=C042&env=hardware": "gap",
+     "class=C042&env=kind": "gated",
+     "class=C042&env=process": "gated",
+     "class=C042&env=vendor": "gap",
+-    "class=C042&env=vm": "planned",
++    "class=C042&env=vm": "gated",
+     "class=C043&env=container": "gated",
+     "class=C043&env=fabric": "gated",
+     "class=C043&env=hardware": "gap",
+     "class=C043&env=kind": "gated",
+     "class=C043&env=process": "gated",
+     "class=C043&env=vendor": "gap",
+-    "class=C043&env=vm": "planned",
++    "class=C043&env=vm": "gated",
+     "class=C044&env=container": "gated",
+     "class=C044&env=fabric": "gated",
+     "class=C044&env=hardware": "gap",
+     "class=C044&env=kind": "gated",
+     "class=C044&env=process": "gated",
+     "class=C044&env=vendor": "gap",
+-    "class=C044&env=vm": "planned",
++    "class=C044&env=vm": "gated",
+     "class=C045&env=process": "gated",
+     "class=C046&env=container": "gated",
+     "class=C046&env=fabric": "gated",
+@@ -269,14 +269,14 @@
+     "class=C046&env=kind": "gated",
+     "class=C046&env=process": "gated",
+     "class=C046&env=vendor": "gap",
+-    "class=C046&env=vm": "planned",
++    "class=C046&env=vm": "gated",
+     "class=C047&env=container": "gated",
+     "class=C047&env=fabric": "gated",
+     "class=C047&env=hardware": "gap",
+     "class=C047&env=kind": "gated",
+     "class=C047&env=process": "gated",
+     "class=C047&env=vendor": "gap",
+-    "class=C047&env=vm": "planned",
++    "class=C047&env=vm": "gated",
+     "class=C048&env=process": "gated",
+     "class=C049&env=container": "gated",
+     "class=C049&env=fabric": "gated",
+@@ -284,7 +284,7 @@
+     "class=C049&env=kind": "gated",
+     "class=C049&env=process": "gated",
+     "class=C049&env=vendor": "gap",
+-    "class=C049&env=vm": "planned",
++    "class=C049&env=vm": "gated",
+     "class=C050&env=process": "gated",
+     "class=C051&env=process": "gated",
+     "class=C052&env=process": "gated",
+diff --git a/docs/probe-map.json b/docs/probe-map.json
+index f37a66e..85b9a16 100644
+--- a/docs/probe-map.json
++++ b/docs/probe-map.json
+@@ -137,9 +137,9 @@
+       "id": "wirelab.probes-vm",
+       "title": "The container arms of the probes in a QEMU guest with a kernel of its own, across a bridge between two containers",
+       "path": "packages/rig/src/vm",
+-      "runs": [],
+-      "state": "planned",
+-      "gated": false,
++      "runs": ["ci:rig.yml"],
++      "state": "built",
++      "gated": true,
+       "cells": [
+         {
+           "class": ["C001", "C002", "C003", "C004", "C005", "C006", "C007", "C008", "C010", "C011", "C012", "C013", "C014", "C015", "C016", "C017", "C018", "C019", "C020", "C021", "C022", "C023", "C027", "C028", "C029", "C030", "C031", "C032", "C033", "C034", "C036", "C037", "C041", "C042", "C043", "C044", "C046", "C047", "C049"],

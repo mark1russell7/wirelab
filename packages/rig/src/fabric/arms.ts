@@ -183,7 +183,7 @@ export function readArms(folder: string, classes: readonly string[], target: str
   return classes.map((id) => {
     const files = report.testResults.filter((one) => classOfArm(one.name) === id);
     const cases = files.flatMap((one) => one.assertionResults);
-    const results = jsonOf<readonly { readonly verdict?: string; readonly control?: unknown }[]>(join(folder, FILES.results.replace(".json", `-${id.toLowerCase()}-container.json`)), []);
+    const results = jsonOf<readonly { readonly verdict?: string; readonly control?: unknown }[]>(join(folder, FILES.results.replace(".json", () => `-${id.toLowerCase()}-container.json`)), []);
     const lines = connections.get(id) ?? [];
     const across = lines.filter((one) => one.peerHost === target && one.bytes.down > 0);
     return {
