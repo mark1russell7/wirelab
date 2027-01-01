@@ -455,7 +455,7 @@ C046 gains from a different fault: a pod that goes away with no close. That faul
 #### The shape of an arm
 
 - `src/kind/start-cluster.ts` makes the cluster. It builds the image of the proxy with `imageOf` of `@mark1russell7/harness` and copies it into each node. The job `kind` of `rig.yml` starts it.
-- `src/kind/context.ts` writes the build context of the image. It holds `fault-proxy.ts`, `plan.ts` and `ports.ts` of the rung `container`. It also holds the packages that they import, from the install of the workspace. The base is the Node image of the rung `container`, at its digest. The harness leaves each folder `node_modules` out of a build context. Thus the packages go into the folder `vendor`, and the Dockerfile copies them to `node_modules`.
+- `src/kind/context.ts` writes the build context of the image. It holds `fault-proxy.ts`, `plan.ts` and `ports.ts` of the rung `container`. The base is the Node image of the rung `container`, at its digest. The source of the image names the packages that the files import (`packages`). The harness takes them from the install of the workspace, and puts them in `node_modules` of the context with the lockfile.
 - `src/kind/objects.ts` gives the Deployment and the Service of the proxy. The Service is of type NodePort, and each node port is a proxy port of the route. Thus the route of the rung `container` stays the same: `RIG_PROXY_HOST` is the address of the worker.
 - The pod has one more pair of ports than the route. The readiness probe connects to that pair. Thus it does not reach the peer of a case.
 - The pod shares one process namespace. Thus the pause container is process 1, and `node` stops at the signal TERM. A deletion closes each connection of the pod at once.
