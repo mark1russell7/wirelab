@@ -642,7 +642,7 @@ The command writes the record of the run to a folder, and `rig vm check` reads t
 | `uncounted-bytes` | The counter of the kernel has no more bytes than the records of the proxies. |
 | `failed-run` | The test run of the arms failed or passed its limit. |
 
-The job `container rung` starts the same route on the runner with one class (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
+The job `container rung` starts the same route on the runner with two classes (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
 
 No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. A test fails when the patch does not apply. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
 

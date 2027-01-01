@@ -52,6 +52,8 @@ describe("the start of the rung vm", () => {
     const rung = await openRigVm("/repo", folder, docker, fakeLog);
     expect(rung.lanes.length).toBeGreaterThan(0);
     expect(calls.filter((call) => call.includes("fault-proxy.ts"))).toHaveLength(rung.lanes.length);
+    // The relay brings the bytes of a peer in the test process. That process is at the gateway of the bridge.
+    expect(calls.find((call) => call.includes("fabric/relay.ts"))).toContain(`RELAY_HOST=${VM_NETWORK.gateway}`);
     expect(await rung.bytesToNear()).toBe(42);
     await rung.close();
     expect(calls.at(-1)).toBe(`network rm ${VM_NETWORK.name}`);

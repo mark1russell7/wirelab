@@ -98,9 +98,12 @@ describe("the probe map", () => {
     expect(classesOf("wirelab.probes-vm", "vm")).toEqual(wireClasses());
     const rig = map.rigs.find((one) => one.id === "wirelab.probes-vm");
     const workflow = await readFile(new URL("../../../.github/workflows/rig.yml", import.meta.url), "utf8");
-    const starts = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow) && /^ {4}needs: vm$/m.test(workflow) && workflow.includes("needs.vm.outputs.present");
-    // A run with no KVM ends green with no guest. Thus the gate also needs the job that reads the outputs of the run.
-    expect([rig?.state, rig?.gated]).toEqual(starts ? ["built", true] : ["planned", false]);
+    const job = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow);
+    // A run with no KVM ends green with no guest. Thus the job of the guest needs a second job that fails for such a run.
+    const [, proof = ""] = workflow.split(/^ {4}needs: vm$/m);
+    const proves = ["needs.vm.outputs.present", "needs.vm.outputs.status", '"$PRESENT" != true', "exit 1"].every((text) => proof.includes(text));
+    expect(proves).toBe(job);
+    expect([rig?.state, rig?.gated]).toEqual(job ? ["built", true] : ["planned", false]);
   });
 
   it("has a patch with the job of the rung vm that still applies, while the patch waits", () => {
