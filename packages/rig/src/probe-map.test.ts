@@ -98,7 +98,8 @@ describe("the probe map", () => {
     expect(classesOf("wirelab.probes-vm", "vm")).toEqual(wireClasses());
     const rig = map.rigs.find((one) => one.id === "wirelab.probes-vm");
     const workflow = await readFile(new URL("../../../.github/workflows/rig.yml", import.meta.url), "utf8");
-    const starts = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow);
+    const starts = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow) && /^ {4}needs: vm$/m.test(workflow) && workflow.includes("needs.vm.outputs.present");
+    // A run with no KVM ends green with no guest. Thus the gate also needs the job that reads the outputs of the run.
     expect([rig?.state, rig?.gated]).toEqual(starts ? ["built", true] : ["planned", false]);
   });
 

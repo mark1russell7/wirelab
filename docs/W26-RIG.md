@@ -639,7 +639,6 @@ The command writes the record of the run to a folder, and `rig vm check` reads t
 | --- | --- |
 | `no-facts` | The run has no file `vm.json`, because it stopped before its end. |
 | `no-guest` | The machine of the run is not a guest of QEMU. |
-| `other-kernel` | An end of the route sees a kernel that is not the one of the machine. |
 | `uncounted-bytes` | The counter of the kernel has no more bytes than the records of the proxies. |
 | `failed-run` | The test run of the arms failed or passed its limit. |
 

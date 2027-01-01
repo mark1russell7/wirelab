@@ -11,6 +11,8 @@ import { checkVm, isGuest, readVm, runVmRung } from "./vm.ts";
  * the bridge, the two ends, the lanes, the count of the kernel and the removal. It is no proof of the rung, because the
  * runner is not a guest. Thus the check of the record must give the problem `no-guest` and no other problem.
  *
+ * The run adds one start of the containers and one arm to its job. Its limit keeps the job below its 15 minutes.
+ *
  * The job `container` of the workflow `rig.yml` starts this file, and it keeps the records in the folder `vm`.
  */
 const route = containerRouteOf(process.env);
@@ -19,9 +21,9 @@ const operates = route !== undefined && currentArm(process.env) === undefined &&
 describe.runIf(operates)("the route of the rung vm on a runner", () => {
   it("brings the bytes of an arm across the bridge, and its record is no proof of the rung", async () => {
     const folder = join(route?.records ?? "", "vm");
-    await runVmRung({ classes: ["C017"], workspace: fileURLToPath(new URL("../../../..", import.meta.url)), folder, limitMs: 90_000 });
+    await runVmRung({ classes: ["C017"], workspace: fileURLToPath(new URL("../../../..", import.meta.url)), folder, limitMs: 45_000 });
     const record = readVm(folder, ["C017"]);
     expect(record.records[0]?.bytes).toBeGreaterThan(0);
     expect(checkVm(record).problems.map((one) => `${one.class} ${one.kind}`)).toEqual(["all no-guest"]);
-  }, 240_000);
+  }, 120_000);
 });

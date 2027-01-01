@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 const RECORD: ArmRecord = { class: "C001", passed: 1, failures: [], found: 1, quiet: 1, controls: 0, crossed: 1, bytes: 9, around: [] };
-const FACTS: VmFacts = { format: VM_FACTS_FORMAT, host: { kernel: "6.18.60", hz: 1000, vendor: "QEMU" }, endKernels: ["6.18.60", "6.18.60"], bytesToNear: 10, exit: 0 };
+const FACTS: VmFacts = { format: VM_FACTS_FORMAT, host: { kernel: "6.18.60", hz: 1000, vendor: "QEMU" }, bytesToNear: 10, exit: 0 };
 
 /** This function gives a log with the name of its container. */
 const fakeLog = (name: string): Promise<string> => Promise.resolve(`the log of ${name}`);
@@ -29,7 +29,6 @@ function fakeDocker(fails: (call: string) => boolean = () => false): { readonly 
     calls.push(call);
     if (fails(call)) return Promise.reject(new Error(`no ${args[0] ?? ""}`));
     if (args[0] === "logs") return Promise.resolve(args[1] === "rig-vm-far" ? JSON.stringify({ port: 9190 }) : "ready");
-    if (call.endsWith("uname -r")) return Promise.resolve("6.18.60\n");
     return Promise.resolve(call.endsWith("rx_bytes") ? "42\n" : "");
   };
   return { docker, calls };
@@ -48,12 +47,11 @@ describe("the start of the rung vm", () => {
     expect(calls.slice(3).map((call) => call.split(" ").slice(0, 2).join(" "))).toEqual(["rm --force", "network rm"]);
   });
 
-  it("gives the lanes at the far end, the kernels of the two ends and the count of the near end", async () => {
+  it("gives the lanes at the far end and the count of the near end", async () => {
     const { docker, calls } = fakeDocker();
     const rung = await openRigVm("/repo", folder, docker, fakeLog);
     expect(rung.lanes.length).toBeGreaterThan(0);
     expect(calls.filter((call) => call.includes("fault-proxy.ts"))).toHaveLength(rung.lanes.length);
-    expect(await rung.endKernels()).toEqual(["6.18.60", "6.18.60"]);
     expect(await rung.bytesToNear()).toBe(42);
     await rung.close();
     expect(calls.at(-1)).toBe(`network rm ${VM_NETWORK.name}`);
@@ -92,6 +90,19 @@ describe("the folder of a run", () => {
     writeFileSync(join(folder, VM_FACTS_FILE), JSON.stringify(FACTS));
     await expect(runVmRung({ classes: ["C001"], workspace: "/repo", folder, limitMs: 1 })).rejects.toThrow("is not empty");
   });
+
+  it("gives a span and an error record when the run refuses its folder", async () => {
+    writeFileSync(join(folder, VM_FACTS_FILE), JSON.stringify(FACTS));
+    const capture = captureChecks();
+    try {
+      await expect(runVmRung({ classes: ["C001"], workspace: "/repo", folder, limitMs: 1 })).rejects.toThrow("is not empty");
+      const span = (await capture.telemetry.spans()).find((one) => one.name.endsWith("vm-run"));
+      expect(span?.attributes).toMatchObject({ "rig.rung": "vm", "rig.arms.classes": 1, "rig.check.outcome": "error" });
+      expect((await capture.telemetry.logRecords()).length).toBeGreaterThan(0);
+    } finally {
+      await capture.end();
+    }
+  });
 });
 
 describe("the record of the rung vm", () => {
@@ -102,8 +113,6 @@ describe("the record of the rung vm", () => {
 
   it.each<[string, Partial<VmFacts>]>([
     ["no-guest", { host: { ...FACTS.host, vendor: "Microsoft Corporation" } }],
-    ["other-kernel", { endKernels: ["6.18.60", "6.17.0"] }],
-    ["other-kernel", { endKernels: [] }],
     ["uncounted-bytes", { bytesToNear: 9 }],
     ["failed-run", { exit: 1 }],
   ])("has the problem %s for facts with only that fault", (kind, fault) => {

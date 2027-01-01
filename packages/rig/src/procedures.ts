@@ -621,7 +621,6 @@ const vmCheckOutput = z.object({
     .object({
       format: z.literal(VM_FACTS_FORMAT),
       host: z.object({ kernel: z.string().nullable(), hz: z.number().nullable(), vendor: z.string().nullable() }),
-      endKernels: z.array(z.string()).describe("The release of the kernel that each end of the route sees"),
       bytesToNear: z.number().int().describe("The bytes that the interface of the near end received, by the counter of the kernel"),
       exit: z.number().int().describe("The exit code of the test run of the arms"),
     })

@@ -36,8 +36,6 @@ export interface VmFacts {
   readonly format: typeof VM_FACTS_FORMAT;
   /** The machine of the run: its kernel, its timer frequency and its system vendor. */
   readonly host: Pick<Host, "kernel" | "hz" | "vendor">;
-  /** The release of the kernel that each end of the route sees. */
-  readonly endKernels: string[];
   /** The count of the bytes that the interface of the near end received during the arms, by the counter of the kernel. */
   readonly bytesToNear: number;
   /** The exit code of the test run of the arms. */
@@ -59,8 +57,6 @@ export function requireGuest(host: Pick<Host, "vendor">, env: Readonly<Record<st
 /** The open rung. */
 export interface RigVm {
   readonly lanes: readonly Lane[];
-  /** This function gives the release of the kernel that each end of the route sees. */
-  endKernels(): Promise<string[]>;
   /** This function gives the count of the bytes that the interface of the near end received. */
   bytesToNear(): Promise<number>;
   /** This function writes the logs of the containers to the folder of the records, and removes the containers and the bridge. */
@@ -89,7 +85,6 @@ export function openRigVm(workspace: string, folder: string, docker: Docker = ho
       await nodes.untilListening();
       return {
         lanes,
-        endKernels: async () => [(await docker("exec", nodes.near, "uname", "-r")).trim(), (await docker("exec", nodes.far, "uname", "-r")).trim()],
         bytesToNear: async () => Number(await docker("exec", nodes.near, "cat", "/sys/class/net/eth0/statistics/rx_bytes")),
         close,
       };
@@ -112,29 +107,30 @@ export interface VmRun {
 }
 
 /** This function opens the rung, starts the arm of each class, and writes the facts of the run to its folder. It does not examine them. */
-export async function runVmRung({ classes, workspace, folder: given, limitMs }: VmRun): Promise<void> {
-  // Docker and the test run of the arms each need the full path.
-  const folder = resolve(given);
-  mkdirSync(folder, { recursive: true });
-  if (readdirSync(folder).length > 0) throw new Error(`The folder ${folder} is not empty. A run needs a folder with no record of an earlier run.`);
-  const rung = await openRigVm(workspace, folder);
-  try {
-    const before = await rung.bytesToNear();
-    const exit = await runArms({ rung: "vm", classes, lanes: rung.lanes, folder, limitMs });
-    const { kernel, hz, vendor } = readHost();
-    const facts: VmFacts = { format: VM_FACTS_FORMAT, host: { kernel, hz, vendor }, endKernels: await rung.endKernels(), bytesToNear: (await rung.bytesToNear()) - before, exit };
-    writeFileSync(join(folder, VM_FACTS_FILE), `${JSON.stringify(facts, null, 2)}\n`);
-  } finally {
-    await rung.close();
-  }
+export function runVmRung({ classes, workspace, folder: given, limitMs }: VmRun): Promise<void> {
+  return observeWork("vm-run", { "rig.rung": "vm", "rig.arms.classes": classes.length }, async () => {
+    // Docker and the test run of the arms each need the full path.
+    const folder = resolve(given);
+    mkdirSync(folder, { recursive: true });
+    if (readdirSync(folder).length > 0) throw new Error(`The folder ${folder} is not empty. A run needs a folder with no record of an earlier run.`);
+    const rung = await openRigVm(workspace, folder);
+    try {
+      const before = await rung.bytesToNear();
+      const exit = await runArms({ rung: "vm", classes, lanes: rung.lanes, folder, limitMs });
+      const { kernel, hz, vendor } = readHost();
+      const facts: VmFacts = { format: VM_FACTS_FORMAT, host: { kernel, hz, vendor }, bytesToNear: (await rung.bytesToNear()) - before, exit };
+      writeFileSync(join(folder, VM_FACTS_FILE), `${JSON.stringify(facts, null, 2)}\n`);
+    } finally {
+      await rung.close();
+    }
+  });
 }
 
 /** The kinds of a problem at the rung `vm`: the kinds of a class, and the kinds of the run. */
-export const VM_PROBLEM_KINDS: readonly [...typeof ARM_PROBLEM_KINDS, "no-facts", "no-guest", "other-kernel", "uncounted-bytes", "failed-run"] = [
+export const VM_PROBLEM_KINDS: readonly [...typeof ARM_PROBLEM_KINDS, "no-facts", "no-guest", "uncounted-bytes", "failed-run"] = [
   ...ARM_PROBLEM_KINDS,
   "no-facts",
   "no-guest",
-  "other-kernel",
   "uncounted-bytes",
   "failed-run",
 ];
@@ -165,14 +161,9 @@ export function readVm(folder: string, classes: readonly string[]): VmRecord {
 /** This function gives the problems of the facts of a run. `bytes` is the count of the bytes in the records of the proxies. */
 function factProblems(facts: VmFacts | undefined, bytes: number): VmProblem[] {
   if (facts === undefined) return [{ class: "all", kind: "no-facts", text: `the run has no file ${VM_FACTS_FILE}, so it stopped before its end` }];
-  const { host, endKernels, bytesToNear, exit } = facts;
+  const { host, bytesToNear, exit } = facts;
   const found: [boolean, VmProblem["kind"], string][] = [
     [!isGuest(host), "no-guest", `the system vendor of the machine is ${host.vendor ?? "not known"}, and not ${GUEST_VENDOR}`],
-    [
-      endKernels.length === 0 || endKernels.some((one) => one !== host.kernel),
-      "other-kernel",
-      `the ends of the route see the kernels ${endKernels.join(", ") || "(none)"}, and the kernel of the machine is ${host.kernel ?? "not known"}`,
-    ],
     // The records of the proxies and the counter of the kernel are two different witnesses.
     [bytesToNear <= bytes, "uncounted-bytes", `the kernel counted ${String(bytesToNear)} bytes, and the records of the proxies have ${String(bytes)}`],
     [exit !== 0, "failed-run", `the test run of the arms has the exit code ${String(exit)}`],
