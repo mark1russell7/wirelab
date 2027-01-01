@@ -18,6 +18,12 @@ export type Docker = (...args: string[]) => Promise<string>;
 /** The `docker` of this machine. */
 export const hostDocker: Docker = (...args) => host("docker", args);
 
+/** This type is a function that gives the log of a container: its two output streams. A test gives its own function. */
+export type DockerLog = (name: string) => Promise<string>;
+
+/** The log of a container on the Docker of this machine. */
+export const hostDockerLog: DockerLog = (name) => host("sh", ["-c", 'docker logs "$1" 2>&1', "sh", name]);
+
 /** The wait for a state of the start, in ms. A wait that passes its limit stops the start with the state that it lacks. */
 const READY = { limitMs: 90_000, everyMs: 500 };
 
@@ -44,7 +50,7 @@ export interface RungNodes {
 const envOptions = (env: Readonly<Record<string, string>>): string[] => Object.entries(env).flatMap(([name, value]) => ["--env", `${name}=${value}`]);
 
 /** This function gives the containers of the rung `rung`. `workspace` is the folder of the repository. Each container reads it with no write access. */
-export function rungNodes(rung: ArmsRung, workspace: string, docker: Docker = hostDocker): RungNodes {
+export function rungNodes(rung: ArmsRung, workspace: string, docker: Docker = hostDocker, logOf: DockerLog = hostDockerLog): RungNodes {
   const nameOf = (part: string): string => `rig-${rung}-${part}`;
   const [near, far, relay] = [nameOf("near"), nameOf("far"), nameOf("relay")];
   const proxies: string[] = [];
@@ -96,7 +102,7 @@ export function rungNodes(rung: ArmsRung, workspace: string, docker: Docker = ho
     async writeLogs(folder, more = []) {
       mkdirSync(folder, { recursive: true });
       // A container that did not start has no log. The other logs stay useful then.
-      for (const name of [...all(), ...more]) writeFileSync(join(folder, `${name}.log`), await host("sh", ["-c", 'docker logs "$1" 2>&1', "sh", name]).catch(errorMessage));
+      for (const name of [...all(), ...more]) writeFileSync(join(folder, `${name}.log`), await logOf(name).catch(errorMessage));
     },
     async remove() {
       await docker("rm", "--force", "--volumes", ...all()).catch(errorMessage);

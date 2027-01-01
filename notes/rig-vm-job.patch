@@ -48,40 +48,6 @@ index c6835c3..442f034 100644
 +            echo "::error::the rung vm has no proof: read the artifact rig-vm with rig vm check"
 +            exit 1
 +          fi
-diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
-index 820fe73..52cfb7d 100644
---- a/docs/ROADMAP.md
-+++ b/docs/ROADMAP.md
-@@ -191,7 +191,7 @@ wirelab tests the browser clients of the wire protocols, and it sends a fix for
- | W26-R145 | A limit for each cell at the rungs with a fault proxy | done | P1 | One arm of the rung `kind` waited 600 s with no output (CI run 52602371389). `limitCell` gives each cell a limit of 45 s, or 75 s for a class with a cut. Its error names the cell and the last event of the client, the peer and the pod. The cut of the pod now resets each old connection whose close did not arrive. The unit tests `src/cell-limit.test.ts` and `src/kind/cut.test.ts` hold the two parts. The job `kind rung` of CI run 52612838388 is green with this change. |
- | W26-R147 | Each class of the rung `container` at the rung `fabric` | done | P1 | The client and the peers are at the two ends of a fabric of four FRRouting routers. The 39 classes with a wire layer operate there with their container arms, and no probe has a copy. Each class gives a proof: the known bug is found again, the probe is quiet on correct code, and the bytes went across the fabric. 173 pairs are gated and 117 are gaps. The map also gives the reason of each pair that cannot exist, and `rig map gaps` sorts the gaps. CI run 52722748613 is the proof. |
- | W26-R148 | The faults of a router as a part of a probe | later | P2 | At the rung `fabric`, no probe makes a fault of a router. A class with a cut (C011, C012 and C013) can lose a spine or a link while its client operates. It needs W26-R147. |
--| W26-R149 | Each class of the rung `container` at the rung `vm` | active | P1 | The command `rig vm run` starts the 39 container arms in a guest of QEMU, across a bridge between two containers. `rig vm check` refuses a record from a machine that is not a guest. The job `container rung` starts the same route on the runner with one class. The 39 pairs are planned, because no workflow starts the command in a guest yet. The patch `notes/rig-vm-job.patch` adds the job and makes the pairs gated. The row is done after one green run of that job. |
-+| W26-R149 | Each class of the rung `container` at the rung `vm` | active | P1 | The command `rig vm run` starts the 39 container arms in a guest of QEMU, across a bridge between two containers. `rig vm check` refuses a record from a machine that is not a guest. The job `container rung` starts the same route on the runner with one class. The job `vm rung` of `rig.yml` starts the command in a guest, and the job `vm rung proof` reads its result. The row is done after one green run of that job. |
- | W26-R150 | Each class of the rung `container` at the rung `vendor` | later | P2 | The network labs start no image of a router vendor, and this rig starts no lab of its own. Most images need a license, so the owner first selects an image. Then the 39 container arms operate across it, as at the rung `fabric`. |
- | W26-R151 | Each class of the rung `container` at the rung `hardware` | later | P3 | This rung needs real devices between the client and the peer. A hosted runner has none. It needs a runner of our own with two network ports and a real device between them. |
- | W26-R146 | A record of the cluster for each cell of the rung `kind`, and a wait for the real state | active | P1 | Two runs of the job `kind rung` gave no result, and their records did not tell the cause (CI runs 52602371389 and 52648080109). Each cell now writes the state of the pods, the events, the images and the times of the waits. After a cut, a cell waits for one ready pod and its address (`untilRouteServes`). The late pod of the server group has no known cause, so its limit stays. The procedure `rig.cluster.records` reads the records of many runs. The unit tests `src/kind/cluster.test.ts` and `src/kind/cut.test.ts` hold the parts. The row is done after 20 runs in a row with a result for each cell. |
-diff --git a/docs/W26-RIG.md b/docs/W26-RIG.md
-index d69a321..5ea97c7 100644
---- a/docs/W26-RIG.md
-+++ b/docs/W26-RIG.md
-@@ -645,7 +645,7 @@ The command writes the record of the run to a folder, and `rig vm check` reads t
- 
- The job `container rung` starts the same route on the runner with one class (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
- 
--No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
-+The job `vm rung` of `rig.yml` starts the command in a guest, and the job `vm rung proof` fails when the run has no proof. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
- 
- These arms have no fault of a kernel. They show that each verdict stays the same on a second kernel.
- 
-@@ -657,6 +657,6 @@ A pair cannot exist when the rung has no layer for the class. The list `absent`
- 
- `rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.ts` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
- 
--The map has 290 pairs: 173 gated, 39 planned and 78 gaps. The planned pairs are at `vm`. The gaps are at `vendor` and `hardware`, 39 at each.
-+The map has 290 pairs: 212 gated, 78 gaps and no planned pair. The gaps are at `vendor` and `hardware`, 39 at each.
- 
- A new class with a container arm is at the rungs `fabric` and `vm` with no more code. Add the class to the rigs `wirelab.probes-fabric` and `wirelab.probes-vm`, and update the baseline. The test of the map refuses a container arm that the rig does not have.
 diff --git a/docs/probe-baseline.json b/docs/probe-baseline.json
 index 6a3d6d7..6279782 100644
 --- a/docs/probe-baseline.json

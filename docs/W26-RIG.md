@@ -645,7 +645,7 @@ The command writes the record of the run to a folder, and `rig vm check` reads t
 
 The job `container rung` starts the same route on the runner with one class (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
 
-No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
+No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. A test fails when the patch does not apply. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
 
 These arms have no fault of a kernel. They show that each verdict stays the same on a second kernel.
 

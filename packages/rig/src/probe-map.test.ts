@@ -1,4 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblems, type RigBaseline } from "@mark1russell7/rigor-testkit/rigs";
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
@@ -97,6 +100,14 @@ describe("the probe map", () => {
     const workflow = await readFile(new URL("../../../.github/workflows/rig.yml", import.meta.url), "utf8");
     const starts = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow);
     expect([rig?.state, rig?.gated]).toEqual(starts ? ["built", true] : ["planned", false]);
+  });
+
+  it("has a patch with the job of the rung vm that still applies, while the patch waits", () => {
+    const root = fileURLToPath(new URL("../../..", import.meta.url));
+    const patch = "notes/rig-vm-job.patch";
+    // A person applies the patch and removes its file. Until then, a change that breaks the patch must write it again.
+    if (!existsSync(new URL(`../../../${patch}`, import.meta.url))) return;
+    expect(() => execFileSync("git", ["apply", "--check", patch], { cwd: root, stdio: "pipe" })).not.toThrow();
   });
 
   it("has one reason for each pair that cannot exist, and no reason for a pair that exists", () => {

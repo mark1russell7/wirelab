@@ -6,7 +6,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { readHost } from "@mark1russell7/harness";
 import { MEASURED_MARK, type PinsFile } from "@mark1russell7/rigor-testkit/outcome-pins";
 import type { Print } from "@procedures/cli-kit";
 import { callerOf } from "@procedures/client";
@@ -20,7 +19,6 @@ import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
 import { rigModule, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList, type VmCheck } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
-import { isGuest } from "./vm/vm.ts";
 
 const rig = callerOf(rigModule);
 
@@ -313,9 +311,8 @@ describe("rig.vm.check", () => {
 });
 
 describe("rig.vm.run", () => {
-  // This computer can be a guest of QEMU too. There the command starts containers, so the test does not call it.
-  it.skipIf(isGuest(readHost()))("refuses a machine that is not a guest, and writes no record", async () => {
-    await expect(rig(["rig", "vm", "run"], { folder })).rejects.toThrow("only in a guest of QEMU");
+  it("refuses a machine that is not a guest of the network labs, and writes no record", async () => {
+    await expect(rig(["rig", "vm", "run"], { folder })).rejects.toThrow("only in a guest of");
     expect(readdirSync(folder)).toEqual([]);
   });
 });

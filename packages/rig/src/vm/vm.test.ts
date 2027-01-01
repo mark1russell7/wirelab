@@ -1,11 +1,11 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks } from "../check-capture.ts";
 import type { ArmRecord } from "../fabric/arms.ts";
 import type { Docker } from "../fabric/nodes.ts";
-import { checkVm, isGuest, openRigVm, readVm, requireGuest, VM_FACTS_FILE, VM_FACTS_FORMAT, VM_NETWORK, type VmFacts } from "./vm.ts";
+import { checkVm, isGuest, openRigVm, readVm, requireGuest, runVmRung, VM_FACTS_FILE, VM_FACTS_FORMAT, VM_NETWORK, type VmFacts } from "./vm.ts";
 
 let folder: string;
 beforeEach(() => {
@@ -17,6 +17,9 @@ afterEach(() => {
 
 const RECORD: ArmRecord = { class: "C001", passed: 1, failures: [], found: 1, quiet: 1, controls: 0, crossed: 1, bytes: 9, around: [] };
 const FACTS: VmFacts = { format: VM_FACTS_FORMAT, host: { kernel: "6.18.60", hz: 1000, vendor: "QEMU" }, endKernels: ["6.18.60", "6.18.60"], bytesToNear: 10, exit: 0 };
+
+/** This function gives a log with the name of its container. */
+const fakeLog = (name: string): Promise<string> => Promise.resolve(`the log of ${name}`);
 
 /** This function gives a docker that keeps its calls. It fails at the first call for which `fails` gives true. */
 function fakeDocker(fails: (call: string) => boolean = () => false): { readonly docker: Docker; readonly calls: string[] } {
@@ -35,7 +38,9 @@ function fakeDocker(fails: (call: string) => boolean = () => false): { readonly 
 describe("the start of the rung vm", () => {
   it("makes the bridge before the ends, and removes the containers before the bridge when a container does not start", async () => {
     const { docker, calls } = fakeDocker((call) => call.includes("--name rig-vm-far"));
-    await expect(openRigVm("/repo", folder, docker)).rejects.toThrow("no run");
+    await expect(openRigVm("/repo", folder, docker, fakeLog)).rejects.toThrow("no run");
+    // A start that failed keeps the logs, so that a person can find its cause.
+    expect(readFileSync(join(folder, "rig-vm-near.log"), "utf8")).toBe("the log of rig-vm-near");
     expect(calls[0]).toBe(`network create --subnet ${VM_NETWORK.subnet} --gateway ${VM_NETWORK.gateway} ${VM_NETWORK.name}`);
     expect(calls[1]).toContain("--name rig-vm-near --volume /repo:/work:ro");
     expect(calls[1]).toContain(`--network ${VM_NETWORK.name} --ip ${VM_NETWORK.near}`);
@@ -45,7 +50,7 @@ describe("the start of the rung vm", () => {
 
   it("gives the lanes at the far end, the kernels of the two ends and the count of the near end", async () => {
     const { docker, calls } = fakeDocker();
-    const rung = await openRigVm("/repo", folder, docker);
+    const rung = await openRigVm("/repo", folder, docker, fakeLog);
     expect(rung.lanes.length).toBeGreaterThan(0);
     expect(calls.filter((call) => call.includes("fault-proxy.ts"))).toHaveLength(rung.lanes.length);
     expect(await rung.endKernels()).toEqual(["6.18.60", "6.18.60"]);
@@ -57,7 +62,7 @@ describe("the start of the rung vm", () => {
   it("has a span with the outcome of the start", async () => {
     const capture = captureChecks();
     try {
-      await expect(openRigVm("/repo", folder, fakeDocker(() => true).docker)).rejects.toThrow("no network");
+      await expect(openRigVm("/repo", folder, fakeDocker(() => true).docker, fakeLog)).rejects.toThrow("no network");
       const span = (await capture.telemetry.spans()).find((one) => one.name.endsWith("vm-start"));
       expect(span?.attributes).toMatchObject({ "rig.rung": "vm", "rig.check.outcome": "error" });
     } finally {
@@ -67,15 +72,25 @@ describe("the start of the rung vm", () => {
 });
 
 describe("the machine of the rung vm", () => {
-  it("must be a guest of QEMU", () => {
+  it("must be a guest of the network labs, and not another guest of QEMU", () => {
     expect(() => {
-      requireGuest({ vendor: "QEMU" });
+      requireGuest({ vendor: "QEMU" }, { VM_OUT: "/out" });
     }).not.toThrow();
+    expect(() => {
+      requireGuest({ vendor: "QEMU" }, {});
+    }).toThrow("no variable VM_OUT");
     for (const vendor of ["Microsoft Corporation", null]) {
       expect(() => {
-        requireGuest({ vendor });
+        requireGuest({ vendor }, { VM_OUT: "/out" });
       }).toThrow("only in a guest of QEMU");
     }
+  });
+});
+
+describe("the folder of a run", () => {
+  it("has no record of an earlier run, because the records of two runs mix", async () => {
+    writeFileSync(join(folder, VM_FACTS_FILE), JSON.stringify(FACTS));
+    await expect(runVmRung({ classes: ["C001"], workspace: "/repo", folder, limitMs: 1 })).rejects.toThrow("is not empty");
   });
 });
 

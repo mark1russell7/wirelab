@@ -10,14 +10,14 @@
  * `runVmRung` starts the container arm of each class on this route and writes the facts of the run. `checkVm` examines
  * them. A record from a machine that is not a guest is no proof, so it has the problem `no-guest`.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { readHost, type Host } from "@mark1russell7/harness";
 import { errorMessage } from "@mark1russell7/text";
 import { observeCheck, observeWork, type CheckResult } from "../check-telemetry.ts";
 import { ARM_PROBLEM_KINDS, armProblems, readArms, runArms, RungArmsError, type ArmRecord } from "../fabric/arms.ts";
 import { CONTROL_PORT, laneRoutes, type Lane } from "../fabric/lanes.ts";
-import { hostDocker, rungNodes, type Docker } from "../fabric/nodes.ts";
+import { hostDocker, hostDockerLog, rungNodes, type Docker, type DockerLog } from "../fabric/nodes.ts";
 
 /** The bridge between the two ends, with the address of each end. The gateway is the address of the machine on the bridge. */
 export const VM_NETWORK = { name: "rig-vm", subnet: "172.30.77.0/24", gateway: "172.30.77.1", near: "172.30.77.2", far: "172.30.77.3" } as const;
@@ -47,9 +47,13 @@ export interface VmFacts {
 /** This function tells if the machine `host` is a guest of QEMU. */
 export const isGuest = (host: Pick<Host, "vendor">): boolean => host.vendor === GUEST_VENDOR;
 
-/** This function refuses a machine that is not a guest of QEMU. */
-export function requireGuest(host: Pick<Host, "vendor">): void {
+/** The variable that the network labs give to the command in their guest. Another guest of QEMU does not have it. */
+export const GUEST_VARIABLE = "VM_OUT";
+
+/** This function refuses a machine that is not a guest of the network labs. A computer that is a guest of QEMU is refused too. */
+export function requireGuest(host: Pick<Host, "vendor">, env: Readonly<Record<string, string | undefined>>): void {
   if (!isGuest(host)) throw new Error(`The rung vm operates only in a guest of ${GUEST_VENDOR}. The system vendor of this machine is ${host.vendor ?? "not known"}.`);
+  if (env[GUEST_VARIABLE] === undefined) throw new Error(`The rung vm operates only in a guest of the network labs. This machine has no variable ${GUEST_VARIABLE}.`);
 }
 
 /** The open rung. */
@@ -68,9 +72,9 @@ export interface RigVm {
  * and `folder` gets the records of the lanes. An error during the start writes the logs and removes the parts that the
  * start made.
  */
-export function openRigVm(workspace: string, folder: string, docker: Docker = hostDocker): Promise<RigVm> {
+export function openRigVm(workspace: string, folder: string, docker: Docker = hostDocker, logOf: DockerLog = hostDockerLog): Promise<RigVm> {
   return observeWork("vm-start", { "rig.rung": "vm" }, async () => {
-    const nodes = rungNodes("vm", workspace, docker);
+    const nodes = rungNodes("vm", workspace, docker, logOf);
     const close = async (): Promise<void> => {
       await nodes.writeLogs(folder);
       await nodes.remove();
@@ -101,15 +105,18 @@ export interface VmRun {
   readonly classes: readonly string[];
   /** The folder of the repository. */
   readonly workspace: string;
-  /** The folder of the records of the run. */
+  /** The folder of the records of the run. It is new or empty, because the records of two runs in one folder mix. */
   readonly folder: string;
   /** The limit of all arms in ms. */
   readonly limitMs: number;
 }
 
 /** This function opens the rung, starts the arm of each class, and writes the facts of the run to its folder. It does not examine them. */
-export async function runVmRung({ classes, workspace, folder, limitMs }: VmRun): Promise<void> {
+export async function runVmRung({ classes, workspace, folder: given, limitMs }: VmRun): Promise<void> {
+  // Docker and the test run of the arms each need the full path.
+  const folder = resolve(given);
   mkdirSync(folder, { recursive: true });
+  if (readdirSync(folder).length > 0) throw new Error(`The folder ${folder} is not empty. A run needs a folder with no record of an earlier run.`);
   const rung = await openRigVm(workspace, folder);
   try {
     const before = await rung.bytesToNear();

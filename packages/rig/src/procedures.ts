@@ -611,7 +611,7 @@ const vmCheckInput = z.object({
 });
 
 const vmRunInput = z.object({
-  folder: z.string().min(1).describe("The folder that gets the records of the run"),
+  folder: z.string().min(1).describe("The folder that gets the records of the run. It is new or empty"),
   limitSeconds: z.number().int().min(1).optional().describe("The limit of all arms in seconds. The default is 600"),
 });
 
@@ -654,8 +654,8 @@ export const vmCheckProcedure: Procedure<VmCheckInput, VmCheck> = defineProcedur
 
 /**
  * The procedure `rig.vm.run` starts the container arm of each class at the rung `vm`, and checks the record. It is the
- * command that operates in the guest of the network labs. It refuses a machine that is not a guest, before it starts a
- * container.
+ * command that operates in the guest of the network labs. It refuses a machine that is not such a guest, before it
+ * starts a container.
  */
 export const vmRunProcedure: Procedure<VmRunInput, VmCheck> = defineProcedure({
   path: ["rig", "vm", "run"],
@@ -668,7 +668,7 @@ export const vmRunProcedure: Procedure<VmRunInput, VmCheck> = defineProcedure({
     fsRoot: { paths: ["folder"] },
   },
   handler: async ({ folder, limitSeconds = 600 }) => {
-    requireGuest(readHost());
+    requireGuest(readHost(), process.env);
     await runVmRung({ classes: wireClasses(), workspace: ROOT, folder, limitMs: limitSeconds * 1000 });
     return vmCheckOf(folder);
   },
