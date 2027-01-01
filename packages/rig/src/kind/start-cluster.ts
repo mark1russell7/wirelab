@@ -61,7 +61,7 @@ const rig = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 mkdirSync(dir, { recursive: true });
 const cluster = await createCluster(scenario(CLUSTER, "iptables", 1), join(dir, "cluster"));
-const image = await imageOf(stageContext(join(dir, "context"), rig, join(rig, "..", "..", "pnpm-lock.yaml")));
+const image = await imageOf(stageContext(join(dir, "context"), rig));
 await cluster.load(image);
 const peerHost = gatewayOf(cluster.network);
 // The next steps of the job read the state of the cluster with these values, also after a failed start.
