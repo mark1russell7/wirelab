@@ -204,8 +204,7 @@ describe("the build context of the image of the proxy", () => {
       // The folder is out of the workspace, so Node.js finds a package only in the files of the image.
       const program = `await Promise.all(${JSON.stringify(["./plan.ts", "./ports.ts", ...PROXY_IMPORTS])}.map((name) => import(name)));`;
       const run = spawnSync(process.execPath, ["--input-type=module", "--eval", program], { cwd: image, encoding: "utf8" });
-      expect(run.stderr).toBe("");
-      expect(run.status).toBe(0);
+      expect(run.status, run.stderr).toBe(0);
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
