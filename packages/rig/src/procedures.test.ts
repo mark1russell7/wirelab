@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -17,7 +17,7 @@ import { clusterStateOf } from "./kind/cluster-state.ts";
 import { clusterSummaryOf } from "./kind/cluster-summary.ts";
 import { OUTCOME_PINS } from "./probes/outcome-pins.ts";
 import { checkPinSet, PINS_PATH, rebuildPins } from "./probes/run-reports.ts";
-import { rigModule, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList } from "./procedures.ts";
+import { rigModule, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type PinsUpdate, type PublicRunCheck, type ReportCheck, type RunCheck, type SweepList, type VmCheck } from "./procedures.ts";
 import { rigCli } from "./rig-cli.ts";
 
 const rig = callerOf(rigModule);
@@ -172,7 +172,7 @@ describe("rig.map.counts", () => {
     const baseline = JSON.parse(readFileSync(new URL("../../../docs/probe-baseline.json", import.meta.url), "utf8")) as { readonly cells: Readonly<Record<string, string>> };
     const states = Object.values(baseline.cells);
     const all = await rig<MapCounts>(["rig", "map", "counts"], {});
-    expect([all.gated, all.gaps]).toEqual(["gated", "gap"].map((state) => states.filter((one) => one === state).length));
+    expect([all.gated, all.planned, all.gaps]).toEqual(["gated", "planned", "gap"].map((state) => states.filter((one) => one === state).length));
     const kind = await rig<MapCounts>(["rig", "map", "counts"], { rung: "kind" });
     expect(kind.rungs).toEqual(all.rungs.filter((one) => one.rung === "kind"));
     expect(kind.gated).toBeGreaterThan(0);
@@ -262,25 +262,25 @@ describe("rig.map.gaps", () => {
     expect([all.total, all.gaps.length]).toEqual([counts.gaps, counts.gaps]);
     expect(all.gaps.map((one) => one.bugs)).toEqual(all.gaps.map((one) => one.bugs).sort((one, other) => other - one));
     expect(all.absent.filter((one) => one.reason === "")).toEqual([]);
-    const vm = await rig<MapGaps>(["rig", "map", "gaps"], { rung: "vm", limit: 2 });
-    expect(vm.total).toBe(counts.rungs.find((one) => one.rung === "vm")?.gaps.length);
-    expect(vm.gaps).toEqual(all.gaps.filter((one) => one.rung === "vm").slice(0, 2));
-    expect(vm.prices.map((one) => one.rung)).toEqual(["vm"]);
+    const vendor = await rig<MapGaps>(["rig", "map", "gaps"], { rung: "vendor", limit: 2 });
+    expect(vendor.total).toBe(counts.rungs.find((one) => one.rung === "vendor")?.gaps.length);
+    expect(vendor.gaps).toEqual(all.gaps.filter((one) => one.rung === "vendor").slice(0, 2));
+    expect(vendor.prices.map((one) => one.rung)).toEqual(["vendor"]);
     await expect(rig(["rig", "map", "gaps"], { rung: "moon" })).rejects.toThrow('no rung "moon"');
   });
 
   it("puts the counts in its span, and has one line for each class on the command line", async () => {
     const capture = captureChecks();
     try {
-      const { total, absent } = await rig<MapGaps>(["rig", "map", "gaps"], { rung: "vm" });
+      const { total, absent } = await rig<MapGaps>(["rig", "map", "gaps"], { rung: "vendor" });
       const span = (await capture.telemetry.spans()).find((one) => one.name === "rig.check map-gaps");
-      expect(span?.attributes).toMatchObject({ "rig.rung": "vm", "rig.map.gaps": total, "rig.map.absent": absent.length, "rig.check.outcome": "ok" });
+      expect(span?.attributes).toMatchObject({ "rig.rung": "vendor", "rig.map.gaps": total, "rig.map.absent": absent.length, "rig.check.outcome": "ok" });
     } finally {
       await capture.end();
     }
-    const { code, out } = await command("rig", "map", "gaps", "vm");
+    const { code, out } = await command("rig", "map", "gaps", "vendor");
     expect(code).toBe(0);
-    expect(out.join("\n")).toMatch(/^C\d{3} \(bugs: \d+\): vm$/m);
+    expect(out.join("\n")).toMatch(/^C\d{3} \(bugs: \d+\): vendor$/m);
   });
 });
 
@@ -289,10 +289,31 @@ describe("rig.fabric.check", () => {
     const checked = await rig<FabricCheck>(["rig", "fabric", "check"], { folder });
     expect(checked.success).toBe(false);
     expect(new Set(checked.problems.map((one) => one.class)).size).toBe(checked.records.length);
-    expect(checked.record?.["name"]).toBe("FabricArmsError");
+    expect(checked.record?.["name"]).toBe("RungArmsError");
     const { code, out } = await command("rig", "fabric", "check", folder);
     expect(code).toBe(1);
     expect(out.join("\n")).toContain(`${String(checked.records.length)} classes at the rung fabric, ${String(checked.problems.length)} problems.`);
+  });
+});
+
+describe("rig.vm.check", () => {
+  it("gives a problem for the run and for each class of a folder with no records, and the exit code 1", async () => {
+    const checked = await rig<VmCheck>(["rig", "vm", "check"], { folder });
+    expect(checked.success).toBe(false);
+    expect(checked.facts).toBeUndefined();
+    expect(new Set(checked.problems.map((one) => one.class)).size).toBe(checked.records.length + 1);
+    expect(checked.record?.["name"]).toBe("RungArmsError");
+    const { code, out } = await command("rig", "vm", "check", folder);
+    expect(code).toBe(1);
+    expect(out[0]).toBe("The run has no facts of its machine.");
+    expect(out.join("\n")).toContain(`${String(checked.records.length)} classes at the rung vm, ${String(checked.problems.length)} problems.`);
+  });
+});
+
+describe("rig.vm.run", () => {
+  it("refuses a machine that is not a guest of the network labs, and writes no record", async () => {
+    await expect(rig(["rig", "vm", "run"], { folder })).rejects.toThrow("only in a guest of");
+    expect(readdirSync(folder)).toEqual([]);
   });
 });
 

@@ -10,6 +10,7 @@
  * - `node src/cli.ts rig security check <class> <package>...`
  * - `node src/cli.ts rig arms reach <commit>`
  * - `node src/cli.ts rig sweep list [<package>] [--class <class>] [--state <state>]`
+ * - `node src/cli.ts rig vm run <folder>`
  */
 import { rigCli } from "./rig-cli.ts";
 import { startTelemetry } from "./telemetry.ts";

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { currentArm } from "../arms.ts";
 import { containerRouteOf, startScriptPeer, wireRungOf } from "../peer-route.ts";
-import { armProblems, checkArms, fabricClasses, readArms, runArms, type ArmRecord } from "./arms.ts";
+import { armProblems, checkArms, wireClasses, readArms, runArms, type ArmRecord } from "./arms.ts";
 import { openRigFabric, type RigFabric } from "./fabric.ts";
 import { devicesOf } from "./lanes.ts";
 
@@ -27,7 +27,7 @@ const ARMS_LIMIT_MS = 180_000;
 const RUN_LIMIT_MS = ARMS_LIMIT_MS + 180_000;
 
 describe.runIf(operates)("the rung fabric", () => {
-  const classes = fabricClasses();
+  const classes = wireClasses();
   const folder = join(route?.records ?? "", "fabric");
   let fabric: RigFabric | undefined;
   let records: ArmRecord[] = [];
@@ -39,7 +39,7 @@ describe.runIf(operates)("the rung fabric", () => {
     mkdirSync(folder, { recursive: true });
     fabric = await openRigFabric(fileURLToPath(new URL("../../../..", import.meta.url)), folder);
     const before = await fabric.bytesToNear();
-    exit = await runArms({ classes, lanes: fabric.lanes, folder, limitMs: ARMS_LIMIT_MS });
+    exit = await runArms({ rung: "fabric", classes, lanes: fabric.lanes, folder, limitMs: ARMS_LIMIT_MS });
     toNear = (await fabric.bytesToNear()) - before;
     records = readArms(folder, classes);
     writeFileSync(join(folder, "arms.json"), `${JSON.stringify({ format: "wirelab-fabric-arms/1", bytesToNear: toNear, records }, null, 2)}\n`);

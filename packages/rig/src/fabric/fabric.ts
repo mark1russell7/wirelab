@@ -12,16 +12,14 @@
  *
  * The start needs Docker and `sudo`, so it operates in CI only. containerlab is a pinned release with a pinned hash.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import {
   DAEMONS,
   FABRIC_CLIENT,
   FABRIC_DEVICE,
-  FABRIC_STREAM_IMAGE,
   FABRIC_TARGET,
   FABRIC_TIER_BFD_TIMERS,
   frrConf,
@@ -33,8 +31,8 @@ import {
 import { ensureTool } from "@mark1russell7/kind";
 import { errorMessage } from "@mark1russell7/text";
 import { observeWork } from "../check-telemetry.ts";
-import { controlOf, PEER_CLI } from "../container/peer-container.ts";
-import { allLanes, CONTROL_PORT, devicesOf, FIRST_PORTS, laneRoutes, proxyEnvOf, type Lane } from "./lanes.ts";
+import { CONTROL_PORT, devicesOf, laneRoutes, type Lane } from "./lanes.ts";
+import { hostDocker as docker, rungNodes } from "./nodes.ts";
 
 /** The pinned release of containerlab. The hash is the digest of the asset in the release of `srl-labs/containerlab`. */
 const CONTAINERLAB = {
@@ -52,16 +50,8 @@ const CONTAINERLAB = {
 /** The name of the lab. containerlab names the container of a router `clab-<lab>-<router>`. */
 const LAB = "rig-fabric";
 
-/** The names of the containers of the two ends. */
-const NEAR = "rig-fabric-near";
-const FAR = "rig-fabric-far";
-const RELAY = "rig-fabric-relay";
-
 /** The two leaves, each with the network behind the other leaf. */
 const LEAVES = ROUTERS.flatMap((router) => (router.remote === undefined ? [] : [{ name: router.name, remote: router.remote }]));
-
-/** The wait for a state of the start, in ms. A wait that passes its limit stops the start with the state that it lacks. */
-const READY = { limitMs: 90_000, everyMs: 500 };
 
 /** The spine that carries the traffic while it operates. The leaves prefer it by its weight. */
 const SPINE = "spine1";
@@ -78,36 +68,6 @@ export interface RigFabric {
   /** This function writes the logs of the containers to the folder of the records, and removes the fabric. */
   close(): Promise<void>;
 }
-
-const docker = (...args: string[]): Promise<string> => host("docker", args);
-
-/** This function waits until `lacks` gives undefined. After the limit it throws with the last state that `lacks` gave. */
-async function untilReady(what: string, lacks: () => Promise<string | undefined>): Promise<void> {
-  const end = Date.now() + READY.limitMs;
-  for (;;) {
-    const lack = await lacks().catch(errorMessage);
-    if (lack === undefined) return;
-    if (Date.now() >= end) throw new Error(`The rung fabric has no ${what} after ${String(READY.limitMs)} ms: ${lack}`);
-    await sleep(READY.everyMs);
-  }
-}
-
-/** This function waits until the log of the container `name` has a line for which `starts` gives true. */
-function untilStarted(name: string, starts: (line: string) => boolean): Promise<void> {
-  return untilReady(`start of ${name}`, async () => {
-    const log = await docker("logs", name);
-    if (log.split("\n").some(starts)) return undefined;
-    return `its log is "${log.trim().slice(-500)}"`;
-  });
-}
-
-/** This function starts a container `name` of the image of the rungs, with the workspace and no write access. */
-function startNode(name: string, options: readonly string[], command: readonly string[], workspace: string): Promise<string> {
-  return docker("run", "--detach", "--init", "--name", name, "--volume", `${workspace}:/work:ro`, "--workdir", "/work/packages/rig", ...options, FABRIC_STREAM_IMAGE, ...command);
-}
-
-/** This function gives the environment `env` as options of `docker run`. */
-const envOptions = (env: Readonly<Record<string, string>>): string[] => Object.entries(env).flatMap(([name, value]) => ["--env", `${name}=${value}`]);
 
 /** This function starts a program in the network of the container `name`, with the tools of the host. */
 async function inNetworkOf(name: string, args: readonly string[]): Promise<string> {
@@ -155,12 +115,12 @@ async function fabricLacks(): Promise<string | undefined> {
 }
 
 /** This function writes the files of the lab to a new folder, and gives the path of the topology. */
-async function writeLab(): Promise<string> {
+async function writeLab(near: string, far: string): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "rig-fabric-"));
   writeFileSync(join(dir, "daemons"), DAEMONS);
   for (const router of ROUTERS) writeFileSync(join(dir, `${router.name}.conf`), frrConf(router, FABRIC_TIER_BFD_TIMERS));
   const file = join(dir, "lab.clab.yml");
-  writeFileSync(file, topologyOf(LAB, dir, NEAR, FAR, FABRIC_TIER_BFD_TIMERS));
+  writeFileSync(file, topologyOf(LAB, dir, near, far, FABRIC_TIER_BFD_TIMERS));
   return file;
 }
 
@@ -177,41 +137,28 @@ async function bridgeOf(name: string): Promise<{ readonly address: string; reado
  */
 export function openRigFabric(workspace: string, folder: string): Promise<RigFabric> {
   return observeWork("fabric-start", {}, async () => {
-    const containers = [NEAR, FAR, RELAY];
+    const nodes = rungNodes("fabric", workspace);
     let lab: { readonly tool: string; readonly file: string } | undefined;
     const close = async (): Promise<void> => {
-      mkdirSync(folder, { recursive: true });
-      const names = [...containers, ...ROUTERS.map((router) => routerOf(router.name))];
-      // A container that did not start has no log. The other logs stay useful then.
-      for (const name of names) writeFileSync(join(folder, `${name}.log`), await host("sh", ["-c", 'docker logs "$1" 2>&1', "sh", name]).catch(errorMessage));
+      await nodes.writeLogs(folder, ROUTERS.map((router) => routerOf(router.name)));
       if (lab !== undefined) await host("sudo", [lab.tool, "destroy", "--topo", lab.file, "--cleanup"]).catch(errorMessage);
-      await docker("rm", "--force", "--volumes", ...containers).catch(errorMessage);
+      await nodes.remove();
     };
     try {
       const tool = await ensureTool(CONTAINERLAB as unknown as Parameters<typeof ensureTool>[0]);
-      await startNode(NEAR, [], ["sleep", "infinity"], workspace);
-      await startNode(FAR, [], ["node", PEER_CLI, "--host", "0.0.0.0", "--port", String(CONTROL_PORT)], workspace);
-      const near = await bridgeOf(NEAR);
-      const far = await bridgeOf(FAR);
-      lab = { tool, file: await writeLab() };
+      await nodes.startEnds([], []);
+      const near = await bridgeOf(nodes.near);
+      const far = await bridgeOf(nodes.far);
+      lab = { tool, file: await writeLab(nodes.near, nodes.far) };
       await host("sudo", [tool, "deploy", "--topo", lab.file]);
-      await addressEnd(NEAR, FABRIC_CLIENT, "10.1.0.1", "10.2.0.0/24");
-      await addressEnd(FAR, FABRIC_TARGET, "10.2.0.1", "10.1.0.0/24");
+      await addressEnd(nodes.near, FABRIC_CLIENT, "10.1.0.1", "10.2.0.0/24");
+      await addressEnd(nodes.far, FABRIC_TARGET, "10.2.0.1", "10.1.0.0/24");
       const lanes = laneRoutes({ proxyHost: near.address, control: `http://${far.address}:${String(CONTROL_PORT)}`, peerHost: FABRIC_TARGET, folder });
-      await startNode(RELAY, ["--network", `container:${FAR}`, ...envOptions({ RELAY_HOST: far.gateway, RELAY_PORTS: allLanes(FIRST_PORTS.peer) })], ["node", "src/fabric/relay.ts"], workspace);
-      for (const [at, lane] of lanes.entries()) {
-        const name = `rig-fabric-proxy-${String(at + 1)}`;
-        // The container writes to the folder, and the test process adds its leases to the same folder.
-        mkdirSync(lane.RIG_PROXY_RECORDS, { recursive: true });
-        containers.push(name);
-        const options = ["--network", `container:${NEAR}`, "--volume", `${lane.RIG_PROXY_RECORDS}:/records`, ...envOptions(proxyEnvOf(lane, FABRIC_TARGET, "/records"))];
-        await startNode(name, options, ["node", "src/container/fault-proxy.ts"], workspace);
-      }
-      await untilStarted(FAR, (line) => controlOf(line) !== undefined);
-      for (const name of containers.slice(2)) await untilStarted(name, (line) => line === "ready");
-      await untilReady("converged route", fabricLacks);
-      await holdPath(NEAR, FABRIC_TARGET);
-      await holdPath(FAR, FABRIC_CLIENT);
+      await nodes.startLanes(lanes, FABRIC_TARGET, far.gateway);
+      await nodes.untilListening();
+      await nodes.untilReady("converged route", fabricLacks);
+      await holdPath(nodes.near, FABRIC_TARGET);
+      await holdPath(nodes.far, FABRIC_CLIENT);
       return {
         lanes,
         routes: async () => Object.fromEntries(await Promise.all(LEAVES.map(async (leaf) => [leaf.name, (await routeOf(leaf)).trim()] as const))),

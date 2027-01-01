@@ -11,6 +11,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readHost } from "@mark1russell7/harness";
 import type { PinProblem, PinProblemKind, PinRule } from "@mark1russell7/rigor-testkit/outcome-pins";
 import { rigCoverage, type RigMap } from "@mark1russell7/rigor-testkit/rigs";
 import { errorMessage } from "@mark1russell7/text";
@@ -21,7 +22,7 @@ import { z } from "zod";
 import { gitIn, reachOfChange, type Git } from "./arm-change.ts";
 import { CHECK_SCOPE, observeWork, type CheckResult } from "./check-telemetry.ts";
 import { SWEEP_STATES, sweepPairs, type SweepFilter, type SweepPair, type SweepRecord, type SweepState } from "./class-sweep.ts";
-import { ARM_PROBLEM_KINDS, checkArms, fabricClasses, readArms, type ArmProblem, type ArmRecord } from "./fabric/arms.ts";
+import { ARM_PROBLEM_KINDS, checkArms, wireClasses, readArms, type ArmProblem, type ArmRecord } from "./fabric/arms.ts";
 import { absentPairs, bugsByClass, orderedGaps, type AbsentPair, type OrderedGap, type ProbeMap } from "./map-gaps.ts";
 import { PRICE_BASES, RUNG_PRICES, type RungPrice } from "./rung-prices.ts";
 import { CLUSTER_RECORDS_SUFFIX } from "./kind/cluster-record.ts";
@@ -30,6 +31,7 @@ import { checkOutcomePins } from "./probes/outcome-pins.ts";
 import { PINS_PATH, readRunReports, rebuildPins, resultsOf } from "./probes/run-reports.ts";
 import { checkPublicRun, type PublicRunProblemKind } from "./security-gate.ts";
 import { reasonOf } from "./sweep-reasons.ts";
+import { checkVm, readVm, requireGuest, runVmRung, VM_FACTS_FORMAT, VM_PROBLEM_KINDS, type VmFacts, type VmProblem } from "./vm/vm.ts";
 
 /** The error record of a check, as plain data. It has the ids of the trace when an SDK is active. */
 export interface CheckRecord {
@@ -146,6 +148,8 @@ export interface RungCounts {
   readonly rung: string;
   /** The count of the classes whose probe runs at the rung and stops a merge. */
   readonly gated: number;
+  /** The count of the classes whose probe is ready at the rung, and no workflow starts it yet. */
+  readonly planned: number;
   /** The classes that have a layer at the rung and no probe there. */
   readonly gaps: string[];
 }
@@ -153,6 +157,7 @@ export interface RungCounts {
 /** The result of `rig.map.counts`: each rung, with the sums of the rungs of the result. */
 export interface MapCounts {
   readonly gated: number;
+  readonly planned: number;
   readonly gaps: number;
   readonly rungs: RungCounts[];
 }
@@ -184,6 +189,24 @@ export interface FabricCheckInput {
 export interface FabricCheck extends CheckFields {
   readonly records: ArmRecord[];
   readonly problems: ArmProblem[];
+}
+
+/** The input of `rig.vm.check`. */
+export interface VmCheckInput {
+  readonly folder: string;
+}
+
+/** The input of `rig.vm.run`. */
+export interface VmRunInput {
+  readonly folder: string;
+  readonly limitSeconds?: number | undefined;
+}
+
+/** The result of `rig.vm.run` and `rig.vm.check`: the facts of the run, the record of each class, and each problem. */
+export interface VmCheck extends CheckFields {
+  readonly facts?: VmFacts | undefined;
+  readonly records: ArmRecord[];
+  readonly problems: VmProblem[];
 }
 
 /** The schema of the error record of `@mark1russell7/otel-ts`. Its other fields stay. */
@@ -469,8 +492,9 @@ const mapCountsInput = z.object({
 
 const mapCountsOutput = z.object({
   gated: z.number().int().describe("The count of the pairs whose probe runs and stops a merge"),
+  planned: z.number().int().describe("The count of the pairs whose probe is ready, and no workflow starts it yet"),
   gaps: z.number().int().describe("The count of the pairs with no probe"),
-  rungs: z.array(z.object({ rung: z.string(), gated: z.number().int(), gaps: z.array(z.string()).describe("The classes with no probe at the rung") })),
+  rungs: z.array(z.object({ rung: z.string(), gated: z.number().int(), planned: z.number().int(), gaps: z.array(z.string()).describe("The classes with no probe at the rung") })),
 });
 
 /** The probe map: each class at each rung. */
@@ -494,10 +518,10 @@ export const mapCountsProcedure: Procedure<MapCountsInput, MapCounts> = definePr
       const { cells } = rigCoverage(map);
       const rungs = (rung === undefined ? [...all] : [rung]).map((env) => {
         const own = cells.filter((cell) => cell.values["env"] === env);
-        return { rung: env, gated: own.filter((cell) => cell.state === "gated").length, gaps: own.filter((cell) => cell.state === "gap").map((cell) => cell.values["class"] ?? "") };
+        return { rung: env, gated: own.filter((cell) => cell.state === "gated").length, planned: own.filter((cell) => cell.state === "planned").length, gaps: own.filter((cell) => cell.state === "gap").map((cell) => cell.values["class"] ?? "") };
       });
       const sum = (of: (one: RungCounts) => number): number => rungs.reduce((total, one) => total + of(one), 0);
-      const result = { gated: sum((one) => one.gated), gaps: sum((one) => one.gaps.length), rungs };
+      const result = { gated: sum((one) => one.gated), planned: sum((one) => one.planned), gaps: sum((one) => one.gaps.length), rungs };
       span.setAttribute("rig.map.gaps", result.gaps);
       return result;
     }),
@@ -542,21 +566,24 @@ const fabricCheckInput = z.object({
   folder: z.string().min(1).describe("The folder fabric of the records of a run, from the artifact rig-container of rig.yml"),
 });
 
+/** The record of each class at a rung with two ends. */
+const armRecords = z.array(
+  z.object({
+    class: z.string(),
+    passed: z.number().int().describe("The cases of the arm that passed"),
+    failures: z.array(z.string()),
+    found: z.number().int().describe("The results where the probe found the planted bug"),
+    quiet: z.number().int().describe("The results where the probe was quiet on correct code"),
+    controls: z.number().int().describe("The controls that gave their value"),
+    crossed: z.number().int().describe("The connections that brought bytes from the far end of the rung"),
+    bytes: z.number().int(),
+    around: z.array(z.string()).describe("The hosts of the connections that went around the route"),
+  }),
+);
+
 const fabricCheckOutput = z.object({
   success: z.boolean().describe("False when a class has a problem"),
-  records: z.array(
-    z.object({
-      class: z.string(),
-      passed: z.number().int().describe("The cases of the arm that passed"),
-      failures: z.array(z.string()),
-      found: z.number().int().describe("The results where the probe found the planted bug"),
-      quiet: z.number().int().describe("The results where the probe was quiet on correct code"),
-      controls: z.number().int().describe("The controls that gave their value"),
-      crossed: z.number().int().describe("The connections that brought bytes from the far end of the fabric"),
-      bytes: z.number().int(),
-      around: z.array(z.string()).describe("The hosts of the connections that went around the fabric"),
-    }),
-  ),
+  records: armRecords,
   problems: z.array(z.object({ class: z.string(), kind: z.enum(ARM_PROBLEM_KINDS), text: z.string() })),
   ...failureShape,
 });
@@ -573,9 +600,76 @@ export const fabricCheckProcedure: Procedure<FabricCheckInput, FabricCheck> = de
     fsRoot: { paths: ["folder"] },
   },
   handler: ({ folder }) => {
-    const records = readArms(folder, fabricClasses());
+    const records = readArms(folder, wireClasses());
     const check = checkArms(records);
     return Promise.resolve({ success: check.failure === undefined, records, problems: [...check.problems], ...failureFields(check) });
+  },
+});
+
+const vmCheckInput = z.object({
+  folder: z.string().min(1).describe("The folder vm of the records of a run, from the artifact rig-vm of rig.yml"),
+});
+
+const vmRunInput = z.object({
+  folder: z.string().min(1).describe("The folder that gets the records of the run. It is new or empty"),
+  limitSeconds: z.number().int().min(1).optional().describe("The limit of all arms in seconds. The default is 600"),
+});
+
+const vmCheckOutput = z.object({
+  success: z.boolean().describe("False when the run or a class has a problem"),
+  facts: z
+    .object({
+      format: z.literal(VM_FACTS_FORMAT),
+      host: z.object({ kernel: z.string().nullable(), hz: z.number().nullable(), vendor: z.string().nullable() }),
+      bytesToNear: z.number().int().describe("The bytes that the interface of the near end received, by the counter of the kernel"),
+      exit: z.number().int().describe("The exit code of the test run of the arms"),
+    })
+    .optional(),
+  records: armRecords,
+  problems: z.array(z.object({ class: z.string(), kind: z.enum(VM_PROBLEM_KINDS), text: z.string() })),
+  ...failureShape,
+});
+
+/** This function reads the record of a run at the rung `vm` from `folder`, and checks it. */
+function vmCheckOf(folder: string): VmCheck {
+  const record = readVm(folder, wireClasses());
+  const check = checkVm(record);
+  return { success: check.failure === undefined, ...record, problems: [...check.problems], ...failureFields(check) };
+}
+
+/** The procedure `rig.vm.check` reads the record of a downloaded run at the rung `vm`, and checks the run and each class. */
+export const vmCheckProcedure: Procedure<VmCheckInput, VmCheck> = defineProcedure({
+  path: ["rig", "vm", "check"],
+  input: vmCheckInput,
+  output: vmCheckOutput,
+  metadata: {
+    description: "Check the record of each class at the rung vm of a downloaded run",
+    args: ["folder"],
+    effects: { reads: ["fs"], writes: [], idempotent: true, destructive: false },
+    fsRoot: { paths: ["folder"] },
+  },
+  handler: ({ folder }) => Promise.resolve(vmCheckOf(folder)),
+});
+
+/**
+ * The procedure `rig.vm.run` starts the container arm of each class at the rung `vm`, and checks the record. It is the
+ * command that operates in the guest of the network labs. It refuses a machine that is not such a guest, before it
+ * starts a container.
+ */
+export const vmRunProcedure: Procedure<VmRunInput, VmCheck> = defineProcedure({
+  path: ["rig", "vm", "run"],
+  input: vmRunInput,
+  output: vmCheckOutput,
+  metadata: {
+    description: "Start the arm of each class in a guest of QEMU, and check the record",
+    args: ["folder"],
+    effects: { reads: ["fs", "process"], writes: ["fs", "process"], idempotent: false, destructive: false },
+    fsRoot: { paths: ["folder"] },
+  },
+  handler: async ({ folder, limitSeconds = 600 }) => {
+    requireGuest(readHost(), process.env);
+    await runVmRung({ classes: wireClasses(), workspace: ROOT, folder, limitMs: limitSeconds * 1000 });
+    return vmCheckOf(folder);
   },
 });
 
@@ -665,4 +759,4 @@ export const clusterRecordsProcedure: Procedure<ClusterRecordsInput, ClusterReco
 });
 
 /** The procedures of the rig as data, for the registry of a host. */
-export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure, mapGapsProcedure, fabricCheckProcedure, clusterRecordsProcedure]);
+export const rigModule: ProcedureModule = defineModule("@wirelab/rig", [reportCheckProcedure, runCheckProcedure, pinsUpdateProcedure, publicRunProcedure, sweepListProcedure, armsReachProcedure, mapCountsProcedure, mapGapsProcedure, fabricCheckProcedure, vmCheckProcedure, vmRunProcedure, clusterRecordsProcedure]);

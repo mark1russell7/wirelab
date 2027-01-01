@@ -1,4 +1,4 @@
-/** The configuration of the test run at the rung `fabric`: the configuration of the rig, with the setup of a lane. */
+/** The configuration of the test run at the rungs `fabric` and `vm`: the configuration of the rig, with the setup of a lane. */
 import { fileURLToPath } from "node:url";
 import { mergeConfig, type ViteUserConfig } from "vitest/config";
 

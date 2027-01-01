@@ -1,9 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblems, type RigBaseline } from "@mark1russell7/rigor-testkit/rigs";
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { ARMS } from "./arms.ts";
-import { fabricClasses } from "./fabric/arms.ts";
+import { wireClasses } from "./fabric/arms.ts";
 import { absenceProblems, absentPairs, type ProbeMap } from "./map-gaps.ts";
 
 // The probe map (docs/probe-map.json) records each bug class at each rung, in the format rigor-rigs/1 of
@@ -86,8 +89,29 @@ describe("the probe map", () => {
 
   it("puts a class at the rung fabric only when the test run of the fabric starts its arm", () => {
     // The rule: the rig wirelab.probes-fabric holds exactly the classes that src/fabric/fabric.container.test.ts starts.
-    expect(fabricClasses().length).toBeGreaterThan(0);
-    expect(classesOf("wirelab.probes-fabric", "fabric")).toEqual(fabricClasses());
+    expect(wireClasses().length).toBeGreaterThan(0);
+    expect(classesOf("wirelab.probes-fabric", "fabric")).toEqual(wireClasses());
+  });
+
+  it("puts each class with a container arm at the rung vm, and gates it only when rig.yml starts the run in a guest", async () => {
+    // The rule: the rig wirelab.probes-vm holds exactly the classes that the command rig vm run starts.
+    expect(classesOf("wirelab.probes-vm", "vm")).toEqual(wireClasses());
+    const rig = map.rigs.find((one) => one.id === "wirelab.probes-vm");
+    const workflow = await readFile(new URL("../../../.github/workflows/rig.yml", import.meta.url), "utf8");
+    const job = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow);
+    // A run with no KVM ends green with no guest. Thus the job of the guest needs a second job that fails for such a run.
+    const [, proof = ""] = workflow.split(/^ {4}needs: vm$/m);
+    const proves = ["needs.vm.outputs.present", "needs.vm.outputs.status", '"$PRESENT" != true', "exit 1"].every((text) => proof.includes(text));
+    expect(proves).toBe(job);
+    expect([rig?.state, rig?.gated]).toEqual(job ? ["built", true] : ["planned", false]);
+  });
+
+  it("has a patch with the job of the rung vm that still applies, while the patch waits", () => {
+    const root = fileURLToPath(new URL("../../..", import.meta.url));
+    const patch = "notes/rig-vm-job.patch";
+    // A person applies the patch and removes its file. Until then, a change that breaks the patch must write it again.
+    if (!existsSync(new URL(`../../../${patch}`, import.meta.url))) return;
+    expect(() => execFileSync("git", ["apply", "--check", patch], { cwd: root, stdio: "pipe" })).not.toThrow();
   });
 
   it("has one reason for each pair that cannot exist, and no reason for a pair that exists", () => {
