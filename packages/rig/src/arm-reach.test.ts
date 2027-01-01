@@ -654,7 +654,7 @@ describe("the arm jobs of a change", () => {
     planOf(ARMS, armReach({ arms: ARMS, baseArms: ARMS, changed, texts, manifests }), manifests);
 
   it("of the docs, or of the code of a package that the rig does not use, are none", () => {
-    expect(plan("docs/ROADMAP.md", `${RIG}/README.md`)).toEqual({ rows: [], smoke: false });
+    expect(plan("docs/ROADMAP.md", "notes/a.patch", `${RIG}/README.md`)).toEqual({ rows: [], smoke: false });
     expect(plan("packages/suite-mqtt/src/index.ts", ".github/workflows/suite-mqtt.yml")).toEqual({ rows: [], smoke: false });
   });
 

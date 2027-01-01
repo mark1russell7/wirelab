@@ -478,6 +478,7 @@ export const INERT_ROOT: Readonly<Record<string, string>> = {
   ".dependency-cruiser.ts": "Only the import lint reads it.",
   "tsconfig.scripts.json": "Only the type check of the root scripts reads it.",
   "docs/": "The pnpm workspace has only `packages/*`, and the arm job starts no root script.",
+  "notes/": "It has text and patches that wait for a person. No job reads it.",
   "repros/": "The pnpm workspace has only `packages/*`, so the install of an arm does not read it.",
   "scripts/": "The arm job starts no root script.",
 };
