@@ -8,5 +8,8 @@
     "@types/node": "24.19.2",
     "@types/ws": "8.18.2",
     "typescript": "7.0.2"
+  },
+  "pinReasons": {
+    "ws": "This version is under test: the repro shows F0319 in it. It has GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. It connects only to its own peer on this computer."
   }
 }

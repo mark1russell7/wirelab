@@ -3,5 +3,8 @@
   "type": "module",
   "dependencies": {
     "ws": "8.23.0"
+  },
+  "pinReasons": {
+    "ws": "The result of this fix test holds for this exact version. It has GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. The test connects only to its own peer on this computer."
   }
 }
