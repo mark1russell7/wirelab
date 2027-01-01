@@ -35,9 +35,40 @@ function isOldWs(key: string, advisory: string): boolean {
   return plain.startsWith(name) && hasAdvisory(plain.slice(name.length), advisory);
 }
 
+/** This function tells if a package of the lockfile asks for `ws` as a peer. The fingerprint of a package has its entry as JSON. */
+function asksForPeerWs(lock: PnpmLock, key: string): boolean {
+  const { meta } = JSON.parse(lock.packages.get(key)?.fingerprint ?? "{}") as { meta?: { peerDependencies?: Readonly<Record<string, string>> } | null };
+  return meta?.peerDependencies?.["ws"] !== undefined;
+}
+
+/**
+ * The oldest `ws` that an install of a repro gets from each client with a pin of an old `ws`. The repros are not in the lockfile.
+ * `engine.io-client` asks for `~8.21.0`, and `ethers` and `viem` ask for `8.21.0`. The other clients ask for a range that a fixed `ws` satisfies.
+ */
+const WS_OF_REPRO_CLIENT: Readonly<Record<string, string>> = {
+  "engine.io-client@6.6.8": "8.21.0",
+  "ethers@6.17.0": "8.21.0",
+  "viem@2.58.0": "8.21.0",
+  "viem@2.58.4": "8.21.0",
+};
+
+/** The names of the clients of `WS_OF_REPRO_CLIENT`. */
+const REPRO_CLIENTS = new Set(Object.keys(WS_OF_REPRO_CLIENT).map((client) => client.slice(0, client.lastIndexOf("@"))));
+
+/** This function gives each repro and the pins of its manifest. */
+function reproPins(): { repro: string; name: string; pin: string }[] {
+  const manifests = globSync("repros/**/package.json", { cwd: root, exclude: (name) => name.includes("node_modules") });
+  return manifests.flatMap((file) => {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync(`${root}${file}`, "utf8")) as Manifest;
+    const repro = file.replaceAll("\\", "/").replace(/\/package\.json$/, "");
+    return Object.entries({ ...devDependencies, ...dependencies }).map(([name, pin]) => ({ repro, name, pin }));
+  });
+}
+
 /**
  * This function gives each direct dependency that brings a `ws` with the advisory, as `<importer> > <name>@<version>`. An importer
- * can pin an old `ws` itself. Its other packages take that copy as their peer, so the pin of `ws` holds the reason for them.
+ * can pin an old `ws` itself. A package that takes that copy as its peer has the reason of the pin. A package that asks for an old
+ * `ws` in its own dependencies needs its own reason, also when it gets the same copy.
  */
 function bringersOfOldWs(lock: PnpmLock, advisory: string): string[] {
   // The closure of one package is the closure of an importer that has only that package.
@@ -45,8 +76,9 @@ function bringersOfOldWs(lock: PnpmLock, advisory: string): string[] {
     lockClosure({ ...lock, importers: new Map([["one", { path: "one", packages: [key], links: [], fingerprint: "" }]]) }, ["one"]).packages;
   return [...lock.importers.values()].flatMap(({ path, packages }) => {
     const own = packages.find((key) => packageKey(key).startsWith("ws@"));
+    const brings = (key: string): boolean => (lock.packages.get(key)?.dependencies ?? []).some((found) => isOldWs(found, advisory) && !(found === own && asksForPeerWs(lock, key)));
     return packages
-      .filter((key) => [...closureOf(key)].some((found) => isOldWs(found, advisory) && (key === own || found !== own)))
+      .filter((key) => isOldWs(key, advisory) || [...closureOf(key)].some(brings))
       .map((key) => `${path} > ${packageKey(key)}`);
   });
 }
@@ -81,17 +113,19 @@ describe("the old copies of ws", () => {
   });
 
   it.each(Object.keys(ADVISORIES))("with %s in a repro have a reason next to the pin", (advisory) => {
-    // The repros are not in the lockfile, so the gate reads the pin of each manifest.
-    const repros = globSync("repros/**/package.json", { cwd: root, exclude: (name) => name.includes("node_modules") }).map((file) =>
-      file.replaceAll("\\", "/").replace(/\/package\.json$/, ""),
-    );
-    const old = repros.filter((repro) => {
-      const { dependencies, devDependencies } = JSON.parse(readFileSync(`${root}${repro}/package.json`, "utf8")) as Manifest;
-      const pin = dependencies?.["ws"] ?? devDependencies?.["ws"];
-      return pin !== undefined && hasAdvisory(pin, advisory);
+    const pins = reproPins();
+    const old = pins.filter(({ name, pin }) => {
+      const version = name === "ws" ? pin : WS_OF_REPRO_CLIENT[`${name}@${pin}`];
+      return version !== undefined && hasAdvisory(version, advisory);
     });
-    const withReason = pinsWithReason(repros, advisory).map((pin) => pin.slice(0, pin.indexOf(" > ")));
-    expect(old.toSorted()).toEqual(withReason.toSorted());
+    const withReason = pinsWithReason(new Set(pins.map(({ repro }) => repro)), advisory);
+    expect(old.map(({ repro, name, pin }) => `${repro} > ${name}@${pin}`).toSorted()).toEqual(withReason.toSorted());
+  });
+
+  it("have a known version for each client of the repros that pins an old ws", () => {
+    // A new version of one of these clients needs its row: read the range of its ws in the npm registry.
+    const unknown = reproPins().filter(({ name, pin }) => REPRO_CLIENTS.has(name) && WS_OF_REPRO_CLIENT[`${name}@${pin}`] === undefined);
+    expect(unknown).toEqual([]);
   });
 
   it("are found through each path of a lockfile", () => {
@@ -136,21 +170,24 @@ snapshots:
   });
 
   it("have the reason of the pin of ws when a package takes that pin as its peer", () => {
-    // The package other brings a second old ws, so it needs its own reason.
+    // The package other brings a second old ws, and same asks for the same ws with no peer. So each one needs its own reason.
     const lock = parsePnpmLock(`lockfileVersion: '9.0'
 importers:
   packages/b:
     dependencies:
       peer: { specifier: 1.0.0, version: 1.0.0(ws@8.21.0) }
       other: { specifier: 1.0.0, version: 1.0.0 }
+      same: { specifier: 1.0.0, version: 1.0.0 }
       ws: { specifier: 8.21.0, version: 8.21.0 }
-packages: {}
+packages:
+  peer@1.0.0: { peerDependencies: { ws: ^8 } }
 snapshots:
   peer@1.0.0(ws@8.21.0): { dependencies: { ws: 8.21.0 } }
   other@1.0.0: { dependencies: { ws: 8.22.0 } }
+  same@1.0.0: { dependencies: { ws: 8.21.0 } }
   ws@8.21.0: {}
   ws@8.22.0: {}
 `);
-    expect(bringersOfOldWs(lock, "GHSA-37g9-w4hg-h9qr").toSorted()).toEqual(["packages/b > other@1.0.0", "packages/b > ws@8.21.0"]);
+    expect(bringersOfOldWs(lock, "GHSA-37g9-w4hg-h9qr").toSorted()).toEqual(["packages/b > other@1.0.0", "packages/b > same@1.0.0", "packages/b > ws@8.21.0"]);
   });
 });

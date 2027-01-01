@@ -11,6 +11,7 @@
     "typescript": "7.0.2"
   },
   "pinReasons": {
+    "viem": "The output of this repro holds for this exact version. It pins ws 8.21.0, which has GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. The repro connects only to its own peer on this computer.",
     "ws": "The output of this repro holds for this exact version. It has GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. The repro connects only to its own peer on this computer."
   }
 }

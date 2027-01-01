@@ -1382,6 +1382,13 @@
     "note": "A maintainer asks if a short value such as 0x01 works as expected. The question has no reply yet."
   },
   {
+    "finding": "F0131",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/video-dev/hls.js/issues/8186",
+    "note": "The answer to the maintainer is no: 0x01 gives an IV of 1 byte, and AES-CBC of WebCrypto refuses it. The repro shows this case. Next, a person sends this reply."
+  },
+  {
     "finding": "F0132",
     "at": "2026-11-18T02:23:34Z",
     "state": "issue-open",
@@ -1517,6 +1524,13 @@
     "state": "issue-open",
     "url": "https://github.com/aws/aws-sdk-js-v3/issues/8441",
     "note": "A maintainer declines a change for the undeclared entities, and accepts a change of the lookups that reach Object.prototype."
+  },
+  {
+    "finding": "F0144",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/aws/aws-sdk-js-v3/issues/8441",
+    "note": "The undeclared entities stay as they are, because the maintainer declined that part. Next, write the fix of the lookups that reach Object.prototype, and a person reviews it before it goes upstream."
   },
   {
     "finding": "F0145",
@@ -2791,6 +2805,13 @@
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/970",
     "note": "A maintainer asks for more unit tests: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize with the fields db and __proto__. The tests are not written yet."
+  },
+  {
+    "finding": "F0253",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/mongodb/js-bson/pull/970",
+    "note": "Next, write the unit tests that the maintainer asked for on the branch of the pull request: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize."
   },
   {
     "finding": "F0254",

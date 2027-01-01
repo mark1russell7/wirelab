@@ -19,8 +19,6 @@ The script is `repro.ts` in this folder. Its server reads each request and gives
 - A call with the `fetch` client of the README. The fault is present when this call has no end.
 - A control with a `send` function that settles at once, as the `send` function of a WebSocket does.
 
-Before you send this report, start the script and put its output here. No CI run of this script is on record.
-
 ## A possible fix
 
 ```diff
