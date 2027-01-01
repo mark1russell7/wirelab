@@ -194,6 +194,13 @@ describe("the tables of the catalog", () => {
     expect(aliases.map((proof) => proof.package)).toEqual(expect.arrayContaining(["phoenix", "event-source-polyfill"]));
     expect(missingProofs(aliases, rawTables.packageTransports as readonly PackageTransport[], [])).toEqual([]);
   });
+
+  // `@anycable/web` itself calls only `fetch`. Its socket is in `@anycable/core`.
+  it("have the transports that a package reaches only through a dependency", () => {
+    const through = TRANSPORT_PROOFS.filter((proof) => proof.dependency !== undefined);
+    expect(through.map((proof) => proof.package)).toContain("@anycable/web");
+    expect(missingProofs(through, [], rawTables.dependencyTransports as readonly DependencyTransport[])).toEqual([]);
+  });
 });
 
 describe("addTransportScan", () => {
