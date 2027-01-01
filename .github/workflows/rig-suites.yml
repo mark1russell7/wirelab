@@ -64,7 +64,7 @@ jobs:
       # The suites run with the newest Node.js that MQTT.js tests in its own CI. The rig needs a later version.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
       # The commit id is the integrity check. The install starts no script of a dependency.
       - name: Fetch and install the commit of the suite
         env:
