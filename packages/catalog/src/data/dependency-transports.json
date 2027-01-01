@@ -1,1 +1,3161 @@
-[]
+[
+  {
+    "package": "@anycable/web",
+    "version": "1.1.2",
+    "dependency": "@anycable/core",
+    "dependencyVersion": "1.1.8",
+    "path": "@anycable/core",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@atproto/api",
+    "version": "0.34.3",
+    "dependency": "@atproto/xrpc",
+    "dependencyVersion": "0.9.1",
+    "path": "@atproto/xrpc",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@automerge/automerge-repo",
+    "version": "3.0.0",
+    "dependency": "@automerge/automerge",
+    "dependencyVersion": "3.6.0",
+    "path": "@automerge/automerge",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "version": "2.6.0-alpha.3",
+    "dependency": "@automerge/automerge",
+    "dependencyVersion": "3.6.0",
+    "path": "@automerge/automerge-repo > @automerge/automerge",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "version": "2.6.0-alpha.3",
+    "dependency": "@automerge/automerge-repo",
+    "dependencyVersion": "2.6.0-alpha.3",
+    "path": "@automerge/automerge-repo",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@automerge/automerge-repo-network-websocket",
+    "version": "2.6.0-alpha.3",
+    "dependency": "@automerge/automerge-repo",
+    "dependencyVersion": "2.6.0-alpha.3",
+    "path": "@automerge/automerge-repo",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@aws-sdk/client-s3",
+    "version": "3.1199.0",
+    "dependency": "@smithy/fetch-http-handler",
+    "dependencyVersion": "5.8.1",
+    "path": "@smithy/fetch-http-handler",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/event-hubs",
+    "version": "6.0.4",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-util > @typespec/ts-http-runtime",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/event-hubs",
+    "version": "6.0.4",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-util > @typespec/ts-http-runtime",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/service-bus",
+    "version": "7.10.0",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-rest-pipeline > @typespec/ts-http-runtime",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/service-bus",
+    "version": "7.10.0",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-rest-pipeline > @typespec/ts-http-runtime",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "version": "1.2.0",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-util > @typespec/ts-http-runtime",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@azure/web-pubsub-client",
+    "version": "1.2.0",
+    "dependency": "@typespec/ts-http-runtime",
+    "dependencyVersion": "0.3.11",
+    "path": "@azure/core-util > @typespec/ts-http-runtime",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "@converse/skeletor",
+    "dependencyVersion": "3.1.6",
+    "path": "@converse/skeletor",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "@converse/skeletor",
+    "dependencyVersion": "3.1.6",
+    "path": "@converse/skeletor",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "core-js",
+    "dependencyVersion": "2.6.12",
+    "path": "localforage-webextensionstorage-driver > babel-runtime > core-js",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "immediate",
+    "dependencyVersion": "3.0.6",
+    "path": "@converse/skeletor > localforage > lie > immediate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "libomemo.js",
+    "dependencyVersion": "2.0.2",
+    "path": "libomemo.js",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "libomemo.js",
+    "dependencyVersion": "2.0.2",
+    "path": "libomemo.js",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "libomemo.js",
+    "dependencyVersion": "2.0.2",
+    "path": "libomemo.js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "lie",
+    "dependencyVersion": "3.1.1",
+    "path": "@converse/skeletor > localforage > lie",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "localforage",
+    "dependencyVersion": "1.10.0",
+    "path": "@converse/skeletor > localforage",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "localforage",
+    "dependencyVersion": "1.10.0",
+    "path": "@converse/skeletor > localforage",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "protobufjs",
+    "dependencyVersion": "8.8.1",
+    "path": "libomemo.js > protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "strophe.js",
+    "dependencyVersion": "4.0.0",
+    "path": "strophe.js",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@converse/headless",
+    "version": "14.0.1",
+    "dependency": "strophe.js",
+    "dependencyVersion": "4.0.0",
+    "path": "strophe.js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@daily-co/daily-js",
+    "version": "0.96.0",
+    "dependency": "@sentry-internal/browser-utils",
+    "dependencyVersion": "8.55.2",
+    "path": "@sentry/browser > @sentry-internal/browser-utils",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@daily-co/daily-js",
+    "version": "0.96.0",
+    "dependency": "@sentry/browser",
+    "dependencyVersion": "8.55.2",
+    "path": "@sentry/browser",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@deepstream/client",
+    "version": "7.1.1",
+    "dependency": "protobufjs",
+    "dependencyVersion": "8.8.1",
+    "path": "protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "version": "1.10.2",
+    "dependency": "@thi.ng/checks",
+    "dependencyVersion": "3.11.4",
+    "path": "@thi.ng/leb128 > @thi.ng/checks",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "version": "1.10.2",
+    "dependency": "fast-levenshtein",
+    "dependencyVersion": "2.0.6",
+    "path": "eslint > optionator > fast-levenshtein",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eclipse-zenoh/zenoh-ts",
+    "version": "1.10.2",
+    "dependency": "tslog",
+    "dependencyVersion": "4.11.0",
+    "path": "tslog",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@electric-sql/client",
+    "version": "1.5.28",
+    "dependency": "@microsoft/fetch-event-source",
+    "dependencyVersion": "2.0.1",
+    "path": "@microsoft/fetch-event-source",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "version": "0.13.0",
+    "dependency": "@dailymotion/vast-client",
+    "dependencyVersion": "4.0.1",
+    "path": "@eyevinn/csai-manager > @dailymotion/vast-client",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "version": "0.13.0",
+    "dependency": "@eyevinn/csai-manager",
+    "dependencyVersion": "0.1.2",
+    "path": "@eyevinn/csai-manager",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@eyevinn/webrtc-player",
+    "version": "0.13.0",
+    "dependency": "@eyevinn/whpp-client",
+    "dependencyVersion": "0.1.2",
+    "path": "@eyevinn/whpp-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "dependency": "@protobufjs/fetch",
+    "dependencyVersion": "1.1.1",
+    "path": "@grpc/proto-loader > protobufjs > @protobufjs/fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@grpc/grpc-js",
+    "version": "1.14.7",
+    "dependency": "protobufjs",
+    "dependencyVersion": "7.6.6",
+    "path": "@grpc/proto-loader > protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@achingbrain/nat-port-mapper",
+    "dependencyVersion": "4.0.5",
+    "path": "@helia/libp2p > @libp2p/upnp-nat > @achingbrain/nat-port-mapper",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/delegated-routing-client",
+    "dependencyVersion": "1.0.8",
+    "path": "@helia/http > @helia/delegated-routing-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/delegated-routing-v1-http-api-client",
+    "dependencyVersion": "9.0.3",
+    "path": "@helia/delegated-routing-v1-http-api-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/http",
+    "dependencyVersion": "4.1.2",
+    "path": "@helia/http",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/trustless-gateway-client",
+    "dependencyVersion": "1.0.10",
+    "path": "@helia/http > @helia/trustless-gateway-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@helia/unixfs",
+    "dependencyVersion": "8.0.10",
+    "path": "@helia/unixfs",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@libp2p/http",
+    "dependencyVersion": "2.0.6",
+    "path": "@helia/libp2p > @libp2p/http",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@libp2p/http",
+    "dependencyVersion": "2.0.6",
+    "path": "@helia/libp2p > @libp2p/http",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@libp2p/peer-store",
+    "dependencyVersion": "12.0.39",
+    "path": "libp2p > @libp2p/peer-store",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@libp2p/webrtc",
+    "dependencyVersion": "7.0.6",
+    "path": "@libp2p/webrtc",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@libp2p/websockets",
+    "dependencyVersion": "10.1.31",
+    "path": "@libp2p/websockets",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "es-abstract",
+    "dependencyVersion": "1.24.2",
+    "path": "regexp.escape > es-abstract",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "helia",
+    "dependencyVersion": "7.2.2",
+    "path": "helia",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "helia",
+    "dependencyVersion": "7.2.2",
+    "path": "helia",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "helia",
+    "dependencyVersion": "7.2.2",
+    "path": "helia",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "helia",
+    "dependencyVersion": "7.2.2",
+    "path": "helia",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "libp2p",
+    "dependencyVersion": "3.6.2",
+    "path": "libp2p",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "libp2p",
+    "dependencyVersion": "3.6.2",
+    "path": "libp2p",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "mortice",
+    "dependencyVersion": "3.3.1",
+    "path": "helia > mortice",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "node-forge",
+    "dependencyVersion": "1.6.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > node-forge",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@helia/verified-fetch",
+    "version": "8.1.3",
+    "dependency": "xml2js",
+    "dependencyVersion": "0.6.2",
+    "path": "@helia/libp2p > @libp2p/upnp-nat > @achingbrain/nat-port-mapper > xml2js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@hocuspocus/provider",
+    "version": "4.11.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@hocuspocus/provider",
+    "version": "4.11.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@jupyterlab/services",
+    "version": "7.7.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "@jupyter/ydoc > y-protocols > lib0",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@jupyterlab/services",
+    "version": "7.7.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "@jupyter/ydoc > y-protocols > lib0",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@libp2p/webrtc",
+    "version": "8.0.5",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@libp2p/interface > @multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@libp2p/websockets",
+    "version": "10.1.31",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@libp2p/interface > @multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@libp2p/webtransport",
+    "version": "6.0.53",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@libp2p/interface > @multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@libsql/client",
+    "version": "0.18.0",
+    "dependency": "@libsql/hrana-client",
+    "dependencyVersion": "0.10.0",
+    "path": "@libsql/hrana-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@libsql/client",
+    "version": "0.18.0",
+    "dependency": "@libsql/isomorphic-ws",
+    "dependencyVersion": "0.1.5",
+    "path": "@libsql/hrana-client > @libsql/isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@liveblocks/client",
+    "version": "3.25.4",
+    "dependency": "@liveblocks/core",
+    "dependencyVersion": "3.25.4",
+    "path": "@liveblocks/core",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@liveblocks/client",
+    "version": "3.25.4",
+    "dependency": "@liveblocks/core",
+    "dependencyVersion": "3.25.4",
+    "path": "@liveblocks/core",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@liveblocks/client",
+    "version": "3.25.4",
+    "dependency": "@liveblocks/core",
+    "dependencyVersion": "3.25.4",
+    "path": "@liveblocks/core",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr",
+    "version": "11.0.0",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "eventsource",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr",
+    "version": "11.0.0",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "eventsource",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "@microsoft/signalr",
+    "dependencyVersion": "11.0.0",
+    "path": "@microsoft/signalr",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "@microsoft/signalr",
+    "dependencyVersion": "11.0.0",
+    "path": "@microsoft/signalr",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "@microsoft/signalr",
+    "dependencyVersion": "11.0.0",
+    "path": "@microsoft/signalr",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "@microsoft/signalr",
+    "dependencyVersion": "11.0.0",
+    "path": "@microsoft/signalr",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "@microsoft/signalr > eventsource",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@microsoft/signalr-protocol-msgpack",
+    "version": "11.0.0",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "@microsoft/signalr > eventsource",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/hang",
+    "version": "0.22.2",
+    "dependency": "@moq/clock",
+    "dependencyVersion": "0.22.1",
+    "path": "@moq/clock",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/hang",
+    "version": "0.22.2",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/hang",
+    "version": "0.22.2",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "webtransport",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/hang",
+    "version": "0.22.2",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/hang",
+    "version": "0.22.2",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket-stream",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/net",
+    "version": "0.22.3",
+    "dependency": "@moq/clock",
+    "dependencyVersion": "0.22.1",
+    "path": "@moq/clock",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/net",
+    "version": "0.22.3",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/qmux",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/net",
+    "version": "0.22.3",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/qmux",
+    "transport": "websocket-stream",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/clock",
+    "dependencyVersion": "0.22.1",
+    "path": "@moq/clock",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "webtransport",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket-stream",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "mediabunny",
+    "dependencyVersion": "1.66.8",
+    "path": "mediabunny",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/publish",
+    "version": "0.22.2",
+    "dependency": "mediabunny",
+    "dependencyVersion": "1.66.8",
+    "path": "mediabunny",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/clock",
+    "dependencyVersion": "0.22.1",
+    "path": "@moq/clock",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/libav",
+    "dependencyVersion": "0.22.0",
+    "path": "@moq/libav",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/net",
+    "dependencyVersion": "0.22.3",
+    "path": "@moq/net",
+    "transport": "webtransport",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@moq/watch",
+    "version": "0.22.1",
+    "dependency": "@moq/qmux",
+    "dependencyVersion": "0.4.1",
+    "path": "@moq/net > @moq/qmux",
+    "transport": "websocket-stream",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "@codesandbox/nodebox",
+    "dependencyVersion": "0.1.8",
+    "path": "@codesandbox/sandpack-client > @codesandbox/nodebox",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "@codesandbox/sandpack-client",
+    "dependencyVersion": "2.19.8",
+    "path": "@codesandbox/sandpack-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "@codesandbox/sandpack-client",
+    "dependencyVersion": "2.19.8",
+    "path": "@codesandbox/sandpack-client",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "@codesandbox/sandpack-client",
+    "dependencyVersion": "2.19.8",
+    "path": "@codesandbox/sandpack-client",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "@codesandbox/sandpack-client",
+    "dependencyVersion": "2.19.8",
+    "path": "@codesandbox/sandpack-client",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@nostr-dev-kit/ndk",
+    "version": "3.0.3",
+    "dependency": "static-browser-server",
+    "dependencyVersion": "1.0.3",
+    "path": "@codesandbox/sandpack-client > static-browser-server",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@open-rpc/client-js",
+    "version": "2.1.0",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "5.0.0",
+    "path": "isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@opentelemetry/exporter-trace-otlp-http",
+    "version": "0.303.0",
+    "dependency": "@opentelemetry/otlp-exporter-base",
+    "dependencyVersion": "0.303.0",
+    "path": "@opentelemetry/otlp-exporter-base",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@opentelemetry/exporter-trace-otlp-proto",
+    "version": "0.303.0",
+    "dependency": "@opentelemetry/otlp-exporter-base",
+    "dependencyVersion": "0.303.0",
+    "path": "@opentelemetry/otlp-exporter-base",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@journeyapps/wa-sqlite",
+    "dependencyVersion": "2.0.11",
+    "path": "@journeyapps/wa-sqlite",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@journeyapps/wa-sqlite",
+    "dependencyVersion": "2.0.11",
+    "path": "@journeyapps/wa-sqlite",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@journeyapps/wa-sqlite",
+    "dependencyVersion": "2.0.11",
+    "path": "@journeyapps/wa-sqlite",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@journeyapps/wa-sqlite",
+    "dependencyVersion": "2.0.11",
+    "path": "@journeyapps/wa-sqlite",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@powersync/shared-internals",
+    "dependencyVersion": "1.6.1",
+    "path": "@powersync/shared-internals",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "@powersync/shared-internals",
+    "dependencyVersion": "1.6.1",
+    "path": "@powersync/shared-internals",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@powersync/web",
+    "version": "2.7.2",
+    "dependency": "comlink",
+    "dependencyVersion": "4.4.2",
+    "path": "comlink",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "@opentelemetry/exporter-zipkin",
+    "dependencyVersion": "2.12.0",
+    "path": "@opentelemetry/sdk-node > @opentelemetry/exporter-zipkin",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "@opentelemetry/exporter-zipkin",
+    "dependencyVersion": "2.12.2",
+    "path": "@opentelemetry/auto-instrumentations-node > @opentelemetry/sdk-node > @opentelemetry/exporter-zipkin",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "@opentelemetry/otlp-exporter-base",
+    "dependencyVersion": "0.223.0",
+    "path": "@opentelemetry/exporter-metrics-otlp-http > @opentelemetry/otlp-exporter-base",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "@opentelemetry/otlp-exporter-base",
+    "dependencyVersion": "0.223.3",
+    "path": "@opentelemetry/auto-instrumentations-node > @opentelemetry/sdk-node > @opentelemetry/otlp-exporter-base",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "@protobufjs/fetch",
+    "dependencyVersion": "1.1.1",
+    "path": "@opentelemetry/sdk-node > @opentelemetry/otlp-grpc-exporter-base > @grpc/grpc-js > @grpc/proto-loader > protobufjs > @protobufjs/fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "@opentelemetry/auto-instrumentations-node > @opentelemetry/resource-detector-gcp > gcp-metadata > gaxios > node-fetch > formdata-polyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "@opentelemetry/auto-instrumentations-node > @opentelemetry/resource-detector-gcp > gcp-metadata > gaxios > node-fetch > formdata-polyfill",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "gaxios",
+    "dependencyVersion": "7.1.3",
+    "path": "@opentelemetry/auto-instrumentations-node > @opentelemetry/resource-detector-gcp > gcp-metadata > gaxios",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "jose",
+    "dependencyVersion": "6.3.1",
+    "path": "jose",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "protobufjs",
+    "dependencyVersion": "7.6.6",
+    "path": "@opentelemetry/sdk-node > @opentelemetry/otlp-grpc-exporter-base > @grpc/grpc-js > @grpc/proto-loader > protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "@dotenvx/dotenvx > undici",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "@dotenvx/dotenvx > undici",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@rocicorp/zero",
+    "version": "1.14.0",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "@dotenvx/dotenvx > undici",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@skyware/jetstream",
+    "version": "0.2.5",
+    "dependency": "partysocket",
+    "dependencyVersion": "1.3.0",
+    "path": "partysocket",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@skyware/jetstream",
+    "version": "0.2.5",
+    "dependency": "partysocket",
+    "dependencyVersion": "1.3.0",
+    "path": "partysocket",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@solana/kit",
+    "version": "8.7.0",
+    "dependency": "@solana/rpc-subscriptions-channel-websocket",
+    "dependencyVersion": "8.7.0",
+    "path": "@solana/rpc-subscriptions > @solana/rpc-subscriptions-channel-websocket",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@solana/kit",
+    "version": "8.7.0",
+    "dependency": "@solana/rpc-transport-http",
+    "dependencyVersion": "8.7.0",
+    "path": "@solana/rpc > @solana/rpc-transport-http",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@supabase/realtime-js",
+    "version": "2.121.0",
+    "dependency": "@supabase/phoenix",
+    "dependencyVersion": "0.4.5",
+    "path": "@supabase/phoenix",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@supabase/realtime-js",
+    "version": "2.121.0",
+    "dependency": "@supabase/phoenix",
+    "dependencyVersion": "0.4.5",
+    "path": "@supabase/phoenix",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@supabase/realtime-js",
+    "version": "2.121.0",
+    "dependency": "@supabase/phoenix",
+    "dependencyVersion": "0.4.5",
+    "path": "@supabase/phoenix",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@videojs/http-streaming",
+    "version": "3.17.6",
+    "dependency": "video.js",
+    "dependencyVersion": "8.24.2",
+    "path": "video.js",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@videojs/http-streaming",
+    "version": "3.17.6",
+    "dependency": "video.js",
+    "dependencyVersion": "8.24.2",
+    "path": "video.js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@xmpp/client",
+    "version": "0.14.0",
+    "dependency": "@xmpp/resolve",
+    "dependencyVersion": "0.14.0",
+    "path": "@xmpp/resolve",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@xmpp/client",
+    "version": "0.14.0",
+    "dependency": "@xmpp/websocket",
+    "dependencyVersion": "0.14.0",
+    "path": "@xmpp/websocket",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@y-sweet/client",
+    "version": "0.9.1",
+    "dependency": "@y-sweet/sdk",
+    "dependencyVersion": "0.9.1",
+    "path": "@y-sweet/sdk",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@y-sweet/client",
+    "version": "0.9.1",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "y-protocols > lib0",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "@y-sweet/client",
+    "version": "0.9.1",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "y-protocols > lib0",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/media",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/media",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/media",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/media",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/media",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/media",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/media",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/media",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/protocol",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/protocol",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/protocol",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/protocol",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/protocol",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/protocol",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/protocol",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/protocol",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/report",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/report",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/report",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/report",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/report",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/report",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/shared",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/shared",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/shared",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/shared",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "@agora-js/shared",
+    "dependencyVersion": "4.25.0",
+    "path": "@agora-js/shared",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "agora-rte-extension-ng",
+    "dependencyVersion": "1.0.3",
+    "path": "agora-rte-extension-ng",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "axios",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "axios",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "agora-rtc-sdk-ng",
+    "version": "4.25.0",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "axios",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@aws-amplify/api-graphql",
+    "dependencyVersion": "4.10.3",
+    "path": "@aws-amplify/api > @aws-amplify/api-graphql",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@aws-amplify/auth",
+    "dependencyVersion": "6.22.0",
+    "path": "@aws-amplify/auth",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@aws-amplify/core",
+    "dependencyVersion": "6.19.3",
+    "path": "@aws-amplify/core",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@aws-amplify/notifications",
+    "dependencyVersion": "2.2.0",
+    "path": "@aws-amplify/notifications",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@aws-amplify/storage",
+    "dependencyVersion": "6.18.0",
+    "path": "@aws-amplify/storage",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "@smithy/fetch-http-handler",
+    "dependencyVersion": "5.8.1",
+    "path": "@aws-amplify/analytics > @aws-sdk/client-firehose > @smithy/fetch-http-handler",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "@aws-amplify/api > rxjs",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "@aws-amplify/api > rxjs",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-amplify",
+    "version": "6.22.3",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "@aws-amplify/api > rxjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "version": "1.28.3",
+    "dependency": "@httptoolkit/websocket-stream",
+    "dependencyVersion": "6.0.1",
+    "path": "aws-crt > @httptoolkit/websocket-stream",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "version": "1.28.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "aws-crt > axios",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "version": "1.28.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "aws-crt > axios",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "version": "1.28.3",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "aws-crt > axios",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "aws-iot-device-sdk-v2",
+    "version": "1.28.3",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "4.0.1",
+    "path": "aws-crt > @httptoolkit/websocket-stream > isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "bittorrent-tracker",
+    "version": "11.2.3",
+    "dependency": "@thaunknown/simple-websocket",
+    "dependencyVersion": "9.1.5",
+    "path": "@thaunknown/simple-websocket",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "bittorrent-tracker",
+    "version": "11.2.3",
+    "dependency": "cross-fetch-ponyfill",
+    "dependencyVersion": "1.0.3",
+    "path": "cross-fetch-ponyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "bittorrent-tracker",
+    "version": "11.2.3",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "cross-fetch-ponyfill > node-fetch > formdata-polyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "bittorrent-tracker",
+    "version": "11.2.3",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "cross-fetch-ponyfill > node-fetch > formdata-polyfill",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "bittorrent-tracker",
+    "version": "11.2.3",
+    "dependency": "webrtc-polyfill",
+    "dependencyVersion": "1.2.2",
+    "path": "@thaunknown/simple-peer > webrtc-polyfill",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "centrifuge",
+    "version": "5.9.1",
+    "dependency": "@protobufjs/fetch",
+    "dependencyVersion": "1.1.1",
+    "path": "protobufjs > @protobufjs/fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "centrifuge",
+    "version": "5.9.1",
+    "dependency": "protobufjs",
+    "dependencyVersion": "7.6.6",
+    "path": "protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "@svta/cml-cmcd",
+    "dependencyVersion": "2.8.2",
+    "path": "@svta/cml-cmcd",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "@svta/cml-cmcd",
+    "dependencyVersion": "2.8.2",
+    "path": "@svta/cml-cmcd",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "immediate",
+    "dependencyVersion": "3.0.6",
+    "path": "localforage > lie > immediate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "lie",
+    "dependencyVersion": "3.1.1",
+    "path": "localforage > lie",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "localforage",
+    "dependencyVersion": "1.10.0",
+    "path": "localforage",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "dashjs",
+    "version": "5.3.0",
+    "dependency": "localforage",
+    "dependencyVersion": "1.10.0",
+    "path": "localforage",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/ai",
+    "dependencyVersion": "3.2.0",
+    "path": "@firebase/ai",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/ai",
+    "dependencyVersion": "3.2.0",
+    "path": "@firebase/ai",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/analytics",
+    "dependencyVersion": "0.10.27",
+    "path": "@firebase/analytics",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/app-check",
+    "dependencyVersion": "0.14.0",
+    "path": "@firebase/app-check",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/auth",
+    "dependencyVersion": "1.13.13",
+    "path": "@firebase/auth",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/auth",
+    "dependencyVersion": "1.13.13",
+    "path": "@firebase/auth",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/auth-compat",
+    "dependencyVersion": "0.6.18",
+    "path": "@firebase/auth-compat",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/auth-compat",
+    "dependencyVersion": "0.6.18",
+    "path": "@firebase/auth-compat",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/crashlytics",
+    "dependencyVersion": "0.2.1",
+    "path": "@firebase/crashlytics",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/data-connect",
+    "dependencyVersion": "0.7.5",
+    "path": "@firebase/data-connect",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/data-connect",
+    "dependencyVersion": "0.7.5",
+    "path": "@firebase/data-connect",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/database",
+    "dependencyVersion": "1.1.8",
+    "path": "@firebase/database",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/database",
+    "dependencyVersion": "1.1.8",
+    "path": "@firebase/database",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/database-compat",
+    "dependencyVersion": "2.1.10",
+    "path": "@firebase/database-compat",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/database-compat",
+    "dependencyVersion": "2.1.10",
+    "path": "@firebase/database-compat",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/firestore",
+    "dependencyVersion": "4.21.0",
+    "path": "@firebase/firestore",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/functions",
+    "dependencyVersion": "0.15.0",
+    "path": "@firebase/functions",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/installations",
+    "dependencyVersion": "0.6.25",
+    "path": "@firebase/installations",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/installations",
+    "dependencyVersion": "0.6.25",
+    "path": "@firebase/installations",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/messaging",
+    "dependencyVersion": "0.13.4",
+    "path": "@firebase/messaging",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/performance",
+    "dependencyVersion": "0.7.15",
+    "path": "@firebase/performance",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/remote-config",
+    "dependencyVersion": "0.10.1",
+    "path": "@firebase/remote-config",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/storage",
+    "dependencyVersion": "0.14.7",
+    "path": "@firebase/storage",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/storage",
+    "dependencyVersion": "0.14.7",
+    "path": "@firebase/storage",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/util",
+    "dependencyVersion": "1.15.4",
+    "path": "@firebase/util",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/webchannel-wrapper",
+    "dependencyVersion": "1.0.7",
+    "path": "@firebase/firestore > @firebase/webchannel-wrapper",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@firebase/webchannel-wrapper",
+    "dependencyVersion": "1.0.7",
+    "path": "@firebase/firestore > @firebase/webchannel-wrapper",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@opentelemetry/browser-instrumentation",
+    "dependencyVersion": "0.11.0",
+    "path": "@firebase/crashlytics > @opentelemetry/browser-instrumentation",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@opentelemetry/instrumentation-fetch",
+    "dependencyVersion": "0.301.2",
+    "path": "@firebase/crashlytics > @opentelemetry/instrumentation-fetch",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@opentelemetry/instrumentation-xml-http-request",
+    "dependencyVersion": "0.301.2",
+    "path": "@firebase/crashlytics > @opentelemetry/instrumentation-xml-http-request",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@opentelemetry/otlp-exporter-base",
+    "dependencyVersion": "0.301.2",
+    "path": "@firebase/crashlytics > @opentelemetry/otlp-exporter-base",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "@protobufjs/fetch",
+    "dependencyVersion": "1.1.1",
+    "path": "@firebase/firestore > @grpc/proto-loader > protobufjs > @protobufjs/fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "firebase",
+    "version": "13.5.1",
+    "dependency": "protobufjs",
+    "dependencyVersion": "7.6.6",
+    "path": "@firebase/firestore > @grpc/proto-loader > protobufjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "flv.js",
+    "version": "1.6.2",
+    "dependency": "es6-promise",
+    "dependencyVersion": "4.2.8",
+    "path": "es6-promise",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "flv.js",
+    "version": "1.6.2",
+    "dependency": "webworkify-webpack",
+    "dependencyVersion": "2.1.5",
+    "path": "webworkify-webpack",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@achingbrain/nat-port-mapper",
+    "dependencyVersion": "4.0.5",
+    "path": "@helia/libp2p > @libp2p/upnp-nat > @achingbrain/nat-port-mapper",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/delegated-routing-client",
+    "dependencyVersion": "1.0.8",
+    "path": "@helia/http > @helia/delegated-routing-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/delegated-routing-v1-http-api-client",
+    "dependencyVersion": "9.0.3",
+    "path": "@helia/libp2p > @helia/delegated-routing-v1-http-api-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/http",
+    "dependencyVersion": "4.1.2",
+    "path": "@helia/http",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/libp2p",
+    "dependencyVersion": "2.2.1",
+    "path": "@helia/libp2p",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@helia/trustless-gateway-client",
+    "dependencyVersion": "1.0.10",
+    "path": "@helia/http > @helia/trustless-gateway-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@libp2p/http",
+    "dependencyVersion": "2.0.6",
+    "path": "@helia/libp2p > @libp2p/http",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@libp2p/http",
+    "dependencyVersion": "2.0.6",
+    "path": "@helia/libp2p > @libp2p/http",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@libp2p/peer-store",
+    "dependencyVersion": "12.0.39",
+    "path": "@helia/libp2p > libp2p > @libp2p/peer-store",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@libp2p/webrtc",
+    "dependencyVersion": "7.0.6",
+    "path": "@helia/libp2p > @libp2p/webrtc",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@libp2p/websockets",
+    "dependencyVersion": "10.1.31",
+    "path": "@helia/libp2p > @libp2p/websockets",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "axios",
+    "dependencyVersion": "1.23.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > axios",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "libp2p",
+    "dependencyVersion": "3.6.2",
+    "path": "@helia/libp2p > libp2p",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "libp2p",
+    "dependencyVersion": "3.6.2",
+    "path": "@helia/libp2p > libp2p",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "mortice",
+    "dependencyVersion": "3.3.1",
+    "path": "mortice",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "node-forge",
+    "dependencyVersion": "1.6.0",
+    "path": "@helia/libp2p > @ipshipyard/libp2p-auto-tls > acme-client > node-forge",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "undici",
+    "dependencyVersion": "8.14.1",
+    "path": "@helia/libp2p > @libp2p/http > undici",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "helia",
+    "version": "7.2.2",
+    "dependency": "xml2js",
+    "dependencyVersion": "0.6.2",
+    "path": "@helia/libp2p > @libp2p/upnp-nat > @achingbrain/nat-port-mapper > xml2js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "irc-framework",
+    "version": "4.14.0",
+    "dependency": "fast-text-encoding",
+    "dependencyVersion": "1.0.6",
+    "path": "isomorphic-textencoder > fast-text-encoding",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "jayson",
+    "version": "5.1.2",
+    "dependency": "es6-promise",
+    "dependencyVersion": "4.2.8",
+    "path": "es6-promisify > es6-promise",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "jayson",
+    "version": "5.1.2",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "4.0.1",
+    "path": "isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "libp2p",
+    "version": "3.6.2",
+    "dependency": "@libp2p/peer-store",
+    "dependencyVersion": "12.0.39",
+    "path": "@libp2p/peer-store",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "libp2p",
+    "version": "3.6.2",
+    "dependency": "@multiformats/dns",
+    "dependencyVersion": "1.0.15",
+    "path": "@multiformats/dns",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "libp2p",
+    "version": "3.6.2",
+    "dependency": "mortice",
+    "dependencyVersion": "3.3.1",
+    "path": "@libp2p/peer-store > mortice",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "livekit-client",
+    "version": "2.26.3",
+    "dependency": "jose",
+    "dependencyVersion": "6.3.1",
+    "path": "jose",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "matrix-js-sdk",
+    "version": "45.4.0",
+    "dependency": "@matrix-org/matrix-sdk-crypto-wasm",
+    "dependencyVersion": "19.3.1",
+    "path": "@matrix-org/matrix-sdk-crypto-wasm",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-api",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-api",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-api",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-api",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-api",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-api",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-api",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-api",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-base-service-override",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-api > @codingame/monaco-vscode-base-service-override",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-extensions-service-override",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-extensions-service-override",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-files-service-override",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-files-service-override",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-textmate-service-override",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-textmate-service-override",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@codingame/monaco-vscode-view-common-service-override",
+    "dependencyVersion": "41.0.0",
+    "path": "@codingame/monaco-vscode-views-service-override > @codingame/monaco-vscode-view-common-service-override",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@vscode/diff",
+    "dependencyVersion": "0.0.2-154",
+    "path": "@codingame/monaco-vscode-api > @vscode/diff",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "@vscode/diff",
+    "dependencyVersion": "0.0.2-154",
+    "path": "@codingame/monaco-vscode-api > @vscode/diff",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "monaco-languageclient",
+    "version": "11.1.0",
+    "dependency": "vscode-ws-jsonrpc",
+    "dependencyVersion": "4.1.0",
+    "path": "vscode-ws-jsonrpc",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "mpegts.js",
+    "version": "1.8.2",
+    "dependency": "es6-promise",
+    "dependencyVersion": "4.2.8",
+    "path": "es6-promise",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "mqtt",
+    "version": "5.18.1",
+    "dependency": "broker-factory",
+    "dependencyVersion": "3.1.16",
+    "path": "worker-timers > worker-timers-broker > broker-factory",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "mqtt",
+    "version": "5.18.1",
+    "dependency": "worker-factory",
+    "dependencyVersion": "7.0.51",
+    "path": "worker-timers > worker-timers-worker > worker-factory",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "neo4j-driver",
+    "version": "6.3.2",
+    "dependency": "neo4j-driver-bolt-connection",
+    "dependencyVersion": "6.3.2",
+    "path": "neo4j-driver-bolt-connection",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "neo4j-driver",
+    "version": "6.3.2",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "rxjs",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "neo4j-driver",
+    "version": "6.3.2",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "rxjs",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "neo4j-driver",
+    "version": "6.3.2",
+    "dependency": "rxjs",
+    "dependencyVersion": "7.8.2",
+    "path": "rxjs",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "neo4j-driver-lite",
+    "version": "6.3.2",
+    "dependency": "neo4j-driver-bolt-connection",
+    "dependencyVersion": "6.3.2",
+    "path": "neo4j-driver-bolt-connection",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "o.js",
+    "version": "2.0.1",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "3.2.0",
+    "path": "cross-fetch",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "o.js",
+    "version": "2.0.1",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "3.2.0",
+    "path": "cross-fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "obs-websocket-js",
+    "version": "5.0.9",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "5.0.0",
+    "path": "isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "openvidu-browser",
+    "version": "2.32.2",
+    "dependency": "jsnlog",
+    "dependencyVersion": "2.30.0",
+    "path": "jsnlog",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "precompiled-mqtt",
+    "version": "4.3.14-beta",
+    "dependency": "envinfo",
+    "dependencyVersion": "7.21.0",
+    "path": "webpack-cli > @webpack-cli/info > envinfo",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "precompiled-mqtt",
+    "version": "4.3.14-beta",
+    "dependency": "source-map-support",
+    "dependencyVersion": "0.5.21",
+    "path": "webpack > minimizer-webpack-plugin > terser > source-map-support",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "precompiled-mqtt",
+    "version": "4.3.14-beta",
+    "dependency": "source-map-support",
+    "dependencyVersion": "0.5.21",
+    "path": "webpack > minimizer-webpack-plugin > terser > source-map-support",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "precompiled-mqtt",
+    "version": "4.3.14-beta",
+    "dependency": "webpack",
+    "dependencyVersion": "5.114.5",
+    "path": "webpack",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "pubnub",
+    "version": "15.0.1",
+    "dependency": "fast-text-encoding",
+    "dependencyVersion": "1.0.6",
+    "path": "fast-text-encoding",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "pubnub",
+    "version": "15.0.1",
+    "dependency": "fflate",
+    "dependencyVersion": "0.8.4",
+    "path": "fflate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "pubnub",
+    "version": "15.0.1",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "undici",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "pubnub",
+    "version": "15.0.1",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "undici",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "pubnub",
+    "version": "15.0.1",
+    "dependency": "undici",
+    "dependencyVersion": "7.30.5",
+    "path": "undici",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "relay-runtime",
+    "version": "21.0.1",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "3.2.0",
+    "path": "fbjs > cross-fetch",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "relay-runtime",
+    "version": "21.0.1",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "3.2.0",
+    "path": "fbjs > cross-fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "relay-runtime",
+    "version": "21.0.1",
+    "dependency": "fbjs",
+    "dependencyVersion": "3.0.5",
+    "path": "fbjs",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "relay-runtime",
+    "version": "21.0.1",
+    "dependency": "setimmediate",
+    "dependencyVersion": "1.0.5",
+    "path": "fbjs > setimmediate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "roslib",
+    "version": "2.1.0",
+    "dependency": "fflate",
+    "dependencyVersion": "0.8.4",
+    "path": "fast-png > fflate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "broadcast-channel",
+    "dependencyVersion": "7.4.0",
+    "path": "broadcast-channel",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "dexie",
+    "dependencyVersion": "4.4.2",
+    "path": "dexie",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "get-browser-rtc",
+    "dependencyVersion": "1.1.0",
+    "path": "simple-peer > get-browser-rtc",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "graphql-ws",
+    "dependencyVersion": "6.5.0",
+    "path": "graphql-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "nostr-tools",
+    "dependencyVersion": "2.26.1",
+    "path": "nostr-tools",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "nostr-tools",
+    "dependencyVersion": "2.26.1",
+    "path": "nostr-tools",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "rxdb",
+    "version": "17.8.0",
+    "dependency": "simple-peer",
+    "dependencyVersion": "9.11.1",
+    "path": "simple-peer",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "simple-peer",
+    "version": "9.11.1",
+    "dependency": "get-browser-rtc",
+    "dependencyVersion": "1.1.0",
+    "path": "get-browser-rtc",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "dependency": "engine.io-client",
+    "dependencyVersion": "6.6.9",
+    "path": "engine.io-client",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "dependency": "engine.io-client",
+    "dependencyVersion": "6.6.9",
+    "path": "engine.io-client",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "dependency": "engine.io-client",
+    "dependencyVersion": "6.6.9",
+    "path": "engine.io-client",
+    "transport": "webtransport",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "dependency": "engine.io-client",
+    "dependencyVersion": "6.6.9",
+    "path": "engine.io-client",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "sockjs-client",
+    "version": "1.6.1",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "eventsource",
+    "transport": "eventsource",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "sockjs-client",
+    "version": "1.6.1",
+    "dependency": "eventsource",
+    "dependencyVersion": "2.0.3",
+    "path": "eventsource",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "thrift",
+    "version": "0.25.0",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "4.0.1",
+    "path": "isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "trystero",
+    "version": "0.27.0",
+    "dependency": "@trystero-p2p/core",
+    "dependencyVersion": "0.27.0",
+    "path": "@trystero-p2p/nostr > @trystero-p2p/core",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "trystero",
+    "version": "0.27.0",
+    "dependency": "@trystero-p2p/core",
+    "dependencyVersion": "0.27.0",
+    "path": "@trystero-p2p/nostr > @trystero-p2p/core",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "tsdav",
+    "version": "2.5.3",
+    "dependency": "xml-js",
+    "dependencyVersion": "1.6.11",
+    "path": "xml-js",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "viem",
+    "version": "2.58.16",
+    "dependency": "isows",
+    "dependencyVersion": "1.0.7",
+    "path": "isows",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "viem",
+    "version": "2.58.16",
+    "dependency": "ox",
+    "dependencyVersion": "0.16.9",
+    "path": "ox",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "web3",
+    "version": "4.16.0",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "4.1.0",
+    "path": "web3-providers-http > cross-fetch",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "web3",
+    "version": "4.16.0",
+    "dependency": "cross-fetch",
+    "dependencyVersion": "4.1.0",
+    "path": "web3-providers-http > cross-fetch",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "web3",
+    "version": "4.16.0",
+    "dependency": "isomorphic-ws",
+    "dependencyVersion": "5.0.0",
+    "path": "web3-providers-ws > isomorphic-ws",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "web3",
+    "version": "4.16.0",
+    "dependency": "setimmediate",
+    "dependencyVersion": "1.0.5",
+    "path": "web3-eth > setimmediate",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webdav",
+    "version": "5.12.1",
+    "dependency": "@buttercup/fetch",
+    "dependencyVersion": "0.2.1",
+    "path": "@buttercup/fetch",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webdav",
+    "version": "5.12.1",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "node-fetch > formdata-polyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webdav",
+    "version": "5.12.1",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "node-fetch > formdata-polyfill",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "@thaunknown/simple-websocket",
+    "dependencyVersion": "9.1.5",
+    "path": "torrent-discovery > bittorrent-tracker > @thaunknown/simple-websocket",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "cross-fetch-ponyfill",
+    "dependencyVersion": "1.0.3",
+    "path": "cross-fetch-ponyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "cross-fetch-ponyfill > node-fetch > formdata-polyfill",
+    "transport": "fetch",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "formdata-polyfill",
+    "dependencyVersion": "4.0.10",
+    "path": "cross-fetch-ponyfill > node-fetch > formdata-polyfill",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "fsa-chunk-store",
+    "dependencyVersion": "1.3.0",
+    "path": "fsa-chunk-store",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "webrtc-polyfill",
+    "dependencyVersion": "1.2.2",
+    "path": "@thaunknown/simple-peer > webrtc-polyfill",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "webtorrent",
+    "version": "3.0.21",
+    "dependency": "xml2js",
+    "dependencyVersion": "0.6.2",
+    "path": "@silentbot1/nat-api > xml2js",
+    "transport": "xhr",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-webrtc",
+    "version": "10.3.0",
+    "dependency": "get-browser-rtc",
+    "dependencyVersion": "1.1.0",
+    "path": "simple-peer > get-browser-rtc",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-webrtc",
+    "version": "10.3.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-webrtc",
+    "version": "10.3.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-webrtc",
+    "version": "10.3.0",
+    "dependency": "simple-peer",
+    "dependencyVersion": "9.11.1",
+    "path": "simple-peer",
+    "transport": "rtc-datachannel",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-websocket",
+    "version": "3.1.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "postmessage",
+    "source": "transports-2026-12-30-52701786878"
+  },
+  {
+    "package": "y-websocket",
+    "version": "3.1.0",
+    "dependency": "lib0",
+    "dependencyVersion": "0.2.121",
+    "path": "lib0",
+    "transport": "websocket",
+    "source": "transports-2026-12-30-52701786878"
+  }
+]
