@@ -284,6 +284,13 @@ describe("rig.cluster.records", () => {
     expect([read.inARow, read.runs]).toEqual([0, [{ run: ".", files: 1, records: 1, failures: 0, unread: 0, tests: "no report" }]]);
   });
 
+  it("puts the files outside the run folders first, so the runs stay in the order of their ids", async () => {
+    const content = { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green] };
+    // The name "2-old" is no id of a run, and its path is between the paths of the runs 10 and 9.
+    for (const run of ["10", "2-old", "9"]) writeRecords(run, "rig-c013-cluster-kind.json", content);
+    expect((await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder })).runs.map((one) => one.run)).toEqual([".", "9", "10"]);
+  });
+
   it("puts the count of the failures in its span", async () => {
     writeRecords("1", "rig-c000-fleet-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "fleet", records: [red] });
     const capture = captureChecks();

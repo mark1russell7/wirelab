@@ -746,6 +746,8 @@ const KIND_REPORT = "rig-kind-report.json";
  */
 async function runsOf(folder: string, paths: readonly string[], files: readonly ClusterFileSummary[], unread: readonly UnreadFile[]): Promise<RunSummary[]> {
   const idOf = (path: string): string => runOf(path.split(sep));
+  // The files outside the run folders have no id, and they come first.
+  const orderOf = (run: string): number => (run === "." ? -1 : Number(run));
   const ids = [...new Set(paths.map(idOf))].filter((id) => id !== "." || [...files, ...unread].some((one) => idOf(one.file) === "."));
   const runs = ids.map(async (run): Promise<RunSummary> => {
     const own = files.filter((one) => idOf(one.file) === run);
@@ -760,7 +762,7 @@ async function runsOf(folder: string, paths: readonly string[], files: readonly 
       tests: runTestsOf(report === undefined ? undefined : await readFile(join(folder, report), "utf8")),
     };
   });
-  return (await Promise.all(runs)).toSorted((one, other) => Number(one.run) - Number(other.run));
+  return (await Promise.all(runs)).toSorted((one, other) => orderOf(one.run) - orderOf(other.run));
 }
 
 /**

@@ -580,7 +580,7 @@ The limit of the server group stays at 25 s. In the 23 runs, each of its pods st
 
 #### The proof of 20 runs in a row
 
-The proof has 23 complete runs of the job `kind rung` in a row, from 52773645824 (2026-12-30) to 53138645825 (2027-01-01). All of them have the repair. A newer push stopped the run before them, 52772166592. Each of the 23 runs has 612 records in 41 files. The tests of each run passed. `rig cluster records` gives no cell with no result, and it counts 23 complete runs of 23. The longest wait for the route was 2.6 s, and the slowest start of a pod was 2 s.
+The proof has 23 complete runs of the job `kind rung` in a row, from 52773645824 (2026-12-30) to 53138645825 (2027-01-01). All of them have the repair. A newer push stopped the run before them, 52772166592. Each of the 23 runs has 612 records in 41 files. The tests of the job passed in each run. The run 53110573806 is red because of the job `suite 3`, not because of this job. `rig cluster records` gives no cell with no result, and it counts 23 complete runs of 23. The longest wait for the route was 2.6 s, and the slowest start of a pod was 2 s.
 
 #### The fleet
 
