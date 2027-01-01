@@ -1,13 +1,14 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type AddressInfo, type Server } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { planOf } from "@mark1russell7/harness";
 import { describe, expect, it } from "vitest";
 import { portPairs } from "../container/ports.ts";
 import { controlOf, PEER_CLI, scriptEnvOf } from "../container/peer-container.ts";
-import { closureOf, PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, PROXY_VENDOR, stageContext } from "./context.ts";
+import { PROXY_BASE, PROXY_FILES, PROXY_IMAGE, PROXY_IMPORTS, stageContext } from "./context.ts";
 import { PEER_CONTROL_PORT, peerObjects, POD_RECORDS, PROXY_APP, probePair, proxyObjects } from "./objects.ts";
 import { kindRouteOf, podRecordCounts, podRecordText, servingPod, untilServed } from "./route.ts";
 
@@ -168,26 +169,46 @@ describe("the wait for a served node port", () => {
 });
 
 describe("the build context of the image of the proxy", () => {
-  it("holds one version of each package that the proxy needs", () => {
-    const closure = closureOf(PROXY_IMPORTS, rig);
-    const names = closure.map((one) => one.name);
-    expect(names.slice(0, PROXY_IMPORTS.length)).toEqual([...PROXY_IMPORTS]);
-    expect(new Set(names).size).toBe(names.length);
-  });
-
-  it("is a build that the harness accepts, on the pinned base", () => {
+  it("is a build that the harness accepts on the pinned base, with its packages from the install of the workspace", () => {
     const folder = mkdtempSync(join(tmpdir(), "rig-kind-context-"));
     try {
-      const source = stageContext(join(folder, "context"), rig, join(rig, "..", "..", "pnpm-lock.yaml"));
-      const plan = planOf(source) as { readonly kind: string; readonly tag: string; readonly files: readonly { readonly at: string }[] };
-      expect(plan.kind).toBe("build");
+      const context = join(folder, "context");
+      const source = stageContext(context, rig);
+      // The context has no copy of a package: the harness adds the packages.
+      expect(readdirSync(context).sort()).toEqual([...PROXY_FILES, "Dockerfile", "package.json"].sort());
+      const plan = planOf(source);
+      if (plan.kind !== "build") throw new Error("The image of the proxy is not a build.");
       expect(plan.tag).toMatch(new RegExp(`^${PROXY_IMAGE}:[0-9a-f]{12}$`));
+      expect(plan.record.bases).toEqual([PROXY_BASE]);
+      expect(Object.keys(plan.record.locks)).toEqual(["pnpm-lock.yaml"]);
+      expect(Object.keys(plan.record.versions)).toEqual(expect.arrayContaining([...PROXY_IMPORTS]));
       const files = plan.files.map((one) => one.at);
-      for (const file of [...PROXY_FILES, "package.json", "pnpm-lock.yaml"]) expect(files).toContain(file);
-      // The harness leaves each folder node_modules out of a context, so each package of the proxy is in the folder vendor.
-      for (const one of closureOf(PROXY_IMPORTS, rig)) expect(files).toContain(`${PROXY_VENDOR}/${one.name}/package.json`);
-      expect(files.filter((file) => file.split("/").includes("node_modules"))).toEqual([]);
-      expect(readFileSync(join(folder, "context", "Dockerfile"), "utf8").split("\n")[0]).toBe(`FROM ${PROXY_BASE}`);
+      for (const name of Object.keys(plan.record.versions)) expect(files).toContain(`node_modules/${name}/package.json`);
+      // The pod of the peers starts this program from the image.
+      expect(files).toContain(PEER_CLI);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("gives the files of the proxy each package that they need", () => {
+    const folder = mkdtempSync(join(tmpdir(), "rig-kind-image-"));
+    try {
+      const plan = planOf(stageContext(join(folder, "context"), rig));
+      if (plan.kind !== "build") throw new Error("The image of the proxy is not a build.");
+      const image = join(folder, "image");
+      for (const { file, at } of plan.files) {
+        mkdirSync(dirname(join(image, at)), { recursive: true });
+        copyFileSync(file, join(image, at));
+      }
+      // The folder is out of the workspace, so Node.js finds a package only in the files of the image.
+      const program = `await Promise.all(${JSON.stringify(["./plan.ts", "./ports.ts", ...PROXY_IMPORTS])}.map((name) => import(name)));`;
+      const run = spawnSync(process.execPath, ["--input-type=module", "--eval", program], { cwd: image, encoding: "utf8" });
+      expect(run.status, run.stderr).toBe(0);
+      // Node.js finds each import of a program before it runs the program. Thus the error of the proxy for its first
+      // variable shows that each import of `fault-proxy.ts` is in the image.
+      const proxy = spawnSync(process.execPath, [PROXY_FILES[0]], { cwd: image, encoding: "utf8", env: { ...process.env, PEER_HOST: "" } });
+      expect(proxy.stderr).toContain("The fault proxy needs the environment variable PEER_HOST.");
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
