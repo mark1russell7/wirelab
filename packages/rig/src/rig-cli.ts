@@ -84,7 +84,7 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
   "rig.vm.check": (result) => vmLines(result as VmCheck),
   "rig.vm.run": (result) => vmLines(result as VmCheck),
   "rig.cluster.records": (result) => {
-    const { records, failures, files, unread } = result as ClusterRecordsRead;
+    const { records, failures, runs, inARow, files, unread } = result as ClusterRecordsRead;
     return [
       ...files.map((one) =>
         [
@@ -96,6 +96,11 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
       ),
       ...files.flatMap((file) => file.failures.flatMap((one) => [`${file.arm}, ${one.cell}: ${one.failure}`, ...one.pods.map((pod) => `  ${pod}`)])),
       ...unread.map((one) => `${one.file} is not a file of records: ${one.error}`),
+      ...runs.flatMap((one) => [
+        `run ${one.run}: ${String(one.records)} records in ${String(one.files)} files, ${String(one.failures)} with no result`,
+        ...one.absent.map(({ arm, cells }) => `  ${arm} has no record of ${String(cells.length)} cells: ${cells.join("; ")}`),
+      ]),
+      `${String(inARow)} of ${String(runs.length)} runs in a row, up to the last run, have a result for each cell.`,
       `${String(records)} records in ${String(files.length)} files, ${String(failures)} with no result.`,
     ];
   },

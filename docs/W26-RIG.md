@@ -543,6 +543,8 @@ Before these records, a cell with no result did not tell the state of its pods. 
 
 `src/kind/cluster-state.ts` makes the state from one answer of `kubectl get --output json`, with no process. `src/kind/cluster-record.ts` writes the file. The command `rig cluster records <folder>` reads the files of downloaded runs. It gives each cell with no result, the state of the pods at that time and the longest times.
 
+An arm that stops early writes no record for its other cells. Thus the command compares the runs of the folder. It names each cell that gave a result in a different run and has no record in this run. It also counts the last runs in a row that have a result for each cell.
+
 #### Two failures of the job
 
 The last 30 runs of the job before 2026-12-30 have 27 green runs and 3 red runs, from the list of the jobs on GitHub. The red run 52501308040 found a true fault of its change. The run 52648080109 has two failures: one cell of C013, and the start of the server group. The run 52602371389 has one failure: C013 gave no result in 600 s, and its log has no state of the cluster.
@@ -555,14 +557,30 @@ The table has these three failures. The proof is the log of each job.
 | A pod that waits for memory | 0 | In run 52648080109, no event tells of a pod without a node or of a lack of memory. |
 | A probe of Kubernetes that is too early | 0 | A readiness probe failed one time for a new pod, and the pod was ready after it. |
 | A wait of the rig that ended too early | 1 | Three cells of C013 took 3.2 s, and each one has a pause of 1 s. Thus the wait for the new pod took less than 0.2 s. The next cell got no answer. |
-| A pod with a node and no network for 30 s | 1 | One pod of the server group was in the state `ContainerCreating` at the limit of 25 s. Its two siblings started at once. |
-| Not known | 1 | The log of run 52602371389 names no cell. It cannot exclude any cause of this table. |
+| A pod with an address and no container for 30 s | 1 | One pod of the server group was in the state `ContainerCreating` at the limit of 25 s. Its two siblings started at once. |
+| A wait of a cell with no limit, after the cut | 1 | The log of run 52602371389 names no cell. Its events show the new pod of the cut, so the first two cells of C013 ended. |
 
 The wait ended too early because the old pod still listened. A pod that stops closes its connections first, and its port some milliseconds later. A TCP connection in that time opens, and it tells nothing about the new pod. Thus the wait now reads the state of the pods and of the Service. In run 52676124761, the wait after the cut took 2.4 s. The limit of the wait is 8 s, as before.
 
 The next cell of `socket.io-client` then waited for ever, because it did not listen for `connect_error`. Now a failed connection ends the cell with its error.
 
-The cause of the late pod of the server group is open. Its limit stays at 25 s, because no measurement gives a different one. The first record of such a failure has the journal of the node, and the second one tells when the pod started.
+In run 52602371389, the cell with no result is the third cell of C013 or a later one. The code of that run had two waits with no limit there:
+
+- The third cell waited for the close of its connection after the cut. A cut can lose that close.
+- The next cells of `socket.io-client` waited for a connection, as in run 52648080109.
+
+The records of the run cannot tell which wait it was. Each of the two has its repair: `cutProxyPod` resets a connection that did not close, and a failed connection ends the cell. For each other wait, `limitCell` ends the cell and names it.
+
+The cause of the late pod of the server group is open, but two facts show where the 30 s went:
+
+- The node gives the addresses of the pods in order. In each of 23 later runs, the three pods of the group have the addresses 21, 22 and 23 of the node. The late pod had 21, and its siblings had 22 and 23. Thus the late pod got its address first.
+- At the limit of 25 s, the condition `PodReadyToStartContainers` of the late pod was `False`. Thus the node did not complete the sandbox of the pod at that time. The events have no failed sandbox and no failed mount.
+
+The limit of the server group stays at 25 s. In the 23 runs, each of its pods started in 1 s or less. The first record of such a failure has the journal of the node, and the second one tells when the pod started.
+
+#### The proof of 20 runs in a row
+
+The proof has 23 complete runs of the job `kind rung` in a row, from 52773645824 (2026-12-30) to 53138645825 (2027-01-01). All of them have the repair. A newer push stopped the run before them, 52772166592. Each of the 23 runs has 612 records in 41 files. `rig cluster records` gives no cell with no result and no absent cell, and it counts 23 of 23 runs in a row. The longest wait for the route was 2.6 s, and the slowest start of a pod was 2 s.
 
 #### The fleet
 

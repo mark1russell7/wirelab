@@ -243,12 +243,37 @@ describe("rig.cluster.records", () => {
     expect((await command("rig", "cluster", "records", folder)).out.join("\n")).toContain("rig-c012-cluster-kind.json is not a file of records");
   });
 
+  it("names the cells that a run does not have, and counts the last runs in a row with each cell", async () => {
+    const other: ClusterRecord = { ...green, cell: "c | d" };
+    const c013 = "rig-c013-cluster-kind.json";
+    const write = (run: string, records: readonly ClusterRecord[]): void => writeRecords(run, c013, { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records });
+    const read = (): Promise<ClusterRecordsRead> => rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    for (const run of ["11", "12", "13", "14"]) write(run, [green, other]);
+    expect((await read()).inARow).toBe(4);
+    // The arm of the run 12 stopped early, and no record tells it.
+    write("12", [green]);
+    const stopped = await read();
+    expect([stopped.failures, stopped.inARow]).toEqual([0, 2]);
+    expect(stopped.runs.map((one) => one.absent)).toEqual([[], [{ arm: "C013", cells: ["c | d"] }], [], []]);
+    const out = (await command("rig", "cluster", "records", folder)).out.join("\n");
+    expect(out).toContain(`run ${join("12", "rig-kind")}: 1 records in 1 files, 0 with no result\n  C013 has no record of 1 cells: c | d`);
+    expect(out).toContain("2 of 4 runs in a row, up to the last run, have a result for each cell.");
+    // A cell with a failure has a record, so it is not absent. A step that exists only in a failure is not a cell of the other runs.
+    write("13", [green, { ...other, failure: "timed out" }, { ...red, arm: "C013" }]);
+    const failed = await read();
+    expect([failed.inARow, failed.runs[2]?.failures, failed.runs[2]?.absent, failed.runs[3]?.absent]).toEqual([1, 2, [], []]);
+    // A file that is cut is not a result.
+    writeFileSync(join(folder, "14", "rig-kind", c013), '{"format":"rig-clu');
+    const cut = await read();
+    expect([cut.inARow, cut.runs[3]?.unread]).toEqual([0, 1]);
+  });
+
   it("puts the count of the failures in its span", async () => {
     writeRecords("1", "rig-c000-fleet-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "fleet", records: [red] });
     const capture = captureChecks();
     try {
       await rig(["rig", "cluster", "records"], { folder });
-      expect((await capture.telemetry.spans()).find((one) => one.name === "rig.check cluster-records")?.attributes).toMatchObject({ "rig.cluster.records": 1, "rig.cluster.failures": 1 });
+      expect((await capture.telemetry.spans()).find((one) => one.name === "rig.check cluster-records")?.attributes).toMatchObject({ "rig.cluster.records": 1, "rig.cluster.failures": 1, "rig.cluster.runs": 1, "rig.cluster.in_a_row": 0 });
     } finally {
       await capture.end();
     }

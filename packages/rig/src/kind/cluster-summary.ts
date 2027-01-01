@@ -3,6 +3,7 @@
  * which cells gave no result. It also has the times that a limit needs: the wait for the route and the start of a pod.
  * The functions are plain functions of the content of a file. The procedure `rig.cluster.records` reads the files.
  */
+import { dirname } from "node:path";
 import { CLUSTER_RECORDS_FORMAT, type ClusterRecord, type ClusterRecords } from "./cluster-record.ts";
 import { podLine, secondsBetween, type PodState } from "./cluster-state.ts";
 
@@ -84,4 +85,66 @@ export function clusterSummaryOf({ arm, records }: ClusterRecords): ClusterSumma
     ...(longestPullMs === undefined ? {} : { longestPullMs }),
     readMs: records.reduce((sum, one) => sum + one.readMs, 0),
   };
+}
+
+/** One file of records, with its path in the folder of the runs. */
+export interface RecordsFile {
+  readonly file: string;
+  /** The records of the file, or undefined for a file that is not a file of records. */
+  readonly content?: ClusterRecords | undefined;
+}
+
+/** The cells of one arm that gave a result in a different run, and that have no record in this run. */
+export interface AbsentCells {
+  readonly arm: string;
+  readonly cells: string[];
+}
+
+/** The summary of the files of one run. */
+export interface RunSummary {
+  /** The folder of the files of the run. */
+  readonly run: string;
+  readonly files: number;
+  readonly records: number;
+  /** The count of the cells and starts with no result. */
+  readonly failures: number;
+  /** The count of the files that are not files of records. */
+  readonly unread: number;
+  readonly absent: AbsentCells[];
+}
+
+/** This function gives the cells of each arm of `records`. */
+function cellsByArm(records: readonly ClusterRecord[]): Map<string, Set<string>> {
+  const arms = new Map<string, Set<string>>();
+  for (const { arm, cell } of records) arms.set(arm, (arms.get(arm) ?? new Set<string>()).add(cell));
+  return arms;
+}
+
+/**
+ * This function gives the summary of each run of `files`, in the order of the names of the runs. The files of one run are
+ * in one folder. An arm that stops early writes no record for its other cells. Thus a run with no failure can still miss
+ * a cell, and only a comparison with the other runs shows it.
+ */
+export function clusterRunsOf(files: readonly RecordsFile[]): RunSummary[] {
+  const known = cellsByArm(files.flatMap(({ content }) => content?.records.filter((one) => one.failure === undefined) ?? []));
+  return [...Map.groupBy(files, ({ file }) => dirname(file))]
+    .toSorted(([one], [other]) => (one < other ? -1 : 1))
+    .map(([run, own]) => {
+      const records = own.flatMap(({ content }) => content?.records ?? []);
+      const recorded = cellsByArm(records);
+      const absent = [...known].map(([arm, cells]) => ({ arm, cells: [...cells].filter((cell) => recorded.get(arm)?.has(cell) !== true) }));
+      return {
+        run,
+        files: own.length,
+        records: records.length,
+        failures: records.filter((one) => one.failure !== undefined).length,
+        unread: own.filter((one) => one.content === undefined).length,
+        absent: absent.filter((one) => one.cells.length > 0),
+      };
+    });
+}
+
+/** This function gives the count of the last runs in a row that have a result for each cell. */
+export function runsInARow(runs: readonly RunSummary[]): number {
+  return runs.length - 1 - runs.findLastIndex((one) => one.failures > 0 || one.unread > 0 || one.absent.length > 0);
 }
