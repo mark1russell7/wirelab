@@ -661,6 +661,13 @@
     "note": "The fix test ran in CI (repro.yml, run 43626187896): the new test fails with lib of main and passes with the fix. The full suite gives 114 passing, 9 pending (113 on main). The linter gives the same 4 errors as on main."
   },
   {
+    "finding": "F0069",
+    "at": "2026-11-17T10:04:01Z",
+    "state": "pr-open",
+    "url": "https://github.com/sockjs/sockjs-client/pull/714",
+    "note": "A member of the project approved the pull request. It waits for the merge."
+  },
+  {
     "finding": "F0070",
     "at": "2026-11-13T08:56:59Z",
     "state": "issue-open",
@@ -1277,6 +1284,13 @@
     "note": "The fix of #2107: _cleanUp() returns early when the client has no stream, and a new test in test/node/client.ts. On Windows with Node 24.21.0, the test is red before the fix (the TypeError of #2107), and the 4 tests of 'connect manually' pass after it. The CI of the PR waits for the approval of a maintainer."
   },
   {
+    "finding": "F0122",
+    "at": "2026-12-22T11:08:01Z",
+    "state": "pr-open",
+    "url": "https://github.com/mqttjs/MQTT.js/pull/2111",
+    "note": "A maintainer approved the pull request. On 2027-01-01 it has a conflict with main. Next, join main into its branch."
+  },
+  {
     "finding": "F0123",
     "at": "2026-11-18T00:42:04Z",
     "state": "issue-open",
@@ -1366,6 +1380,13 @@
     "state": "issue-open",
     "url": "https://github.com/video-dev/hls.js/issues/8186",
     "note": "A maintainer asks if a short value such as 0x01 works as expected. The question has no reply yet."
+  },
+  {
+    "finding": "F0131",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/video-dev/hls.js/issues/8186",
+    "note": "The answer to the maintainer is no: 0x01 gives an IV of 1 byte, and AES-CBC of WebCrypto refuses it. The repro shows this case. Next, a person sends this reply."
   },
   {
     "finding": "F0132",
@@ -1503,6 +1524,13 @@
     "state": "issue-open",
     "url": "https://github.com/aws/aws-sdk-js-v3/issues/8441",
     "note": "A maintainer declines a change for the undeclared entities, and accepts a change of the lookups that reach Object.prototype."
+  },
+  {
+    "finding": "F0144",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "issue-open",
+    "url": "https://github.com/aws/aws-sdk-js-v3/issues/8441",
+    "note": "The undeclared entities stay as they are, because the maintainer declined that part. Next, write the fix of the lookups that reach Object.prototype, and a person reviews it before it goes upstream."
   },
   {
     "finding": "F0145",
@@ -1696,6 +1724,13 @@
     "state": "pr-open",
     "url": "https://github.com/mongodb/js-bson/pull/966",
     "note": "The fix accepts only own keys of fieldsAsRaw. The PR has a test and the repro. js-bson takes PRs with no issue first."
+  },
+  {
+    "finding": "F0162",
+    "at": "2026-11-23T21:15:36Z",
+    "state": "pr-open",
+    "url": "https://github.com/mongodb/js-bson/pull/966",
+    "note": "The project tracks the pull request as NODE-8021. It has no review of a maintainer on 2027-01-01."
   },
   {
     "finding": "F0163",
@@ -2738,6 +2773,13 @@
     "note": "The issue has a standalone repro and its output. It names the closed issue #2768. grpc-node has the Google CLA, so wirelab sends issues only, and each fix stays a patch arm of the rig (W36-R2)."
   },
   {
+    "finding": "F0250",
+    "at": "2026-12-07T16:49:39Z",
+    "state": "fixed-by-others",
+    "url": "https://github.com/grpc/grpc-node/pull/3143",
+    "note": "The pull request of another author makes a unary call fail when it gets more than one response message. No release after 1.14.7 is on npm on 2027-01-01, and the issue #3140 is open."
+  },
+  {
     "finding": "F0251",
     "at": "2026-12-24T21:00:00Z",
     "state": "report-waits",
@@ -2765,10 +2807,23 @@
     "note": "A maintainer asks for more unit tests: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize with the fields db and __proto__. The tests are not written yet."
   },
   {
+    "finding": "F0253",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "pr-open",
+    "url": "https://github.com/mongodb/js-bson/pull/970",
+    "note": "Next, write the unit tests that the maintainer asked for on the branch of the pull request: toJSON, EJSON.stringify, a BSON round trip and calculateObjectSize."
+  },
+  {
     "finding": "F0254",
     "at": "2026-12-24T21:00:00Z",
     "state": "report-waits",
     "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0254",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/@stomp/stompjs/F0254/issue.md. A person reads it and sends it."
   },
   {
     "finding": "F0255",
@@ -2806,6 +2861,12 @@
     "at": "2026-12-24T21:00:00Z",
     "state": "report-waits",
     "note": "No report is upstream. A person reads the finding and sends the report."
+  },
+  {
+    "finding": "F0260",
+    "at": "2027-01-01T12:00:00Z",
+    "state": "report-waits",
+    "note": "No report is upstream. The text of the report is in repros/json-rpc-2.0/F0260/issue.md. It waits for the output of one run of the repro. A person reads it and sends it."
   },
   {
     "finding": "F0261",

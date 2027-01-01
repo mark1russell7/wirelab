@@ -11,6 +11,7 @@ import {
   readInParts,
   registryDependencies,
   transportUses,
+  TRANSPORT_PROOFS,
   type DependencyTransport,
   type PackageTransport,
   type ScannedPackage,
@@ -183,6 +184,22 @@ describe("missingProofs", () => {
     expect(missingProofs([direct, through], [own], [other])).toEqual([]);
     expect(missingProofs([direct, through], [], [])).toEqual([direct, through]);
     expect(missingProofs([{ package: "b", transport: "fetch" }, { ...direct, transport: "xhr" }], [own], [other])).toEqual([{ package: "b", transport: "fetch" }, { package: "a", transport: "xhr" }]);
+  });
+});
+
+describe("the tables of the catalog", () => {
+  // The rows come from a scan of all packages. A scan that no longer follows an alias of the global object loses these rows.
+  it("have the transports that a package reaches through an alias of the global object", () => {
+    const aliases = TRANSPORT_PROOFS.filter((proof) => proof.dependency === undefined);
+    expect(aliases.map((proof) => proof.package)).toEqual(expect.arrayContaining(["phoenix", "event-source-polyfill"]));
+    expect(missingProofs(aliases, rawTables.packageTransports as readonly PackageTransport[], [])).toEqual([]);
+  });
+
+  // `@anycable/web` itself calls only `fetch`. Its socket is in `@anycable/core`.
+  it("have the transports that a package reaches only through a dependency", () => {
+    const through = TRANSPORT_PROOFS.filter((proof) => proof.dependency !== undefined);
+    expect(through.map((proof) => proof.package)).toContain("@anycable/web");
+    expect(missingProofs(through, [], rawTables.dependencyTransports as readonly DependencyTransport[])).toEqual([]);
   });
 });
 

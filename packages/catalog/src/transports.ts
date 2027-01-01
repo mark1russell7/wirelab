@@ -334,7 +334,10 @@ export interface TransportProof {
 export const TRANSPORT_PROOFS: readonly TransportProof[] = [
   { package: "phoenix", transport: "websocket" },
   { package: "phoenix", transport: "xhr" },
+  { package: "phoenix", transport: "fetch" },
+  { package: "event-source-polyfill", transport: "eventsource" },
   { package: "event-source-polyfill", transport: "xhr" },
+  { package: "event-source-polyfill", transport: "fetch" },
   { package: "@anycable/web", transport: "websocket", dependency: "@anycable/core" },
 ];
 
