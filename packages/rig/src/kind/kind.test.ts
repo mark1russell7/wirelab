@@ -205,6 +205,10 @@ describe("the build context of the image of the proxy", () => {
       const program = `await Promise.all(${JSON.stringify(["./plan.ts", "./ports.ts", ...PROXY_IMPORTS])}.map((name) => import(name)));`;
       const run = spawnSync(process.execPath, ["--input-type=module", "--eval", program], { cwd: image, encoding: "utf8" });
       expect(run.status, run.stderr).toBe(0);
+      // Node.js finds each import of a program before it runs the program. Thus the error of the proxy for its first
+      // variable shows that each import of `fault-proxy.ts` is in the image.
+      const proxy = spawnSync(process.execPath, [PROXY_FILES[0]], { cwd: image, encoding: "utf8", env: { ...process.env, PEER_HOST: "" } });
+      expect(proxy.stderr).toContain("The fault proxy needs the environment variable PEER_HOST.");
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
