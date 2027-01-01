@@ -1,13 +1,14 @@
 /**
- * The arms of the rung `fabric`. An arm is the container arm of the probe of a class (`src/probes/<class>.container.test.ts`),
- * on a route across the fabric. `runArms` starts each arm in a test run of its own, and no arm has a copy for this rung.
+ * The arms of a rung with two ends: `fabric` and `vm`. An arm is the container arm of the probe of a class
+ * (`src/probes/<class>.container.test.ts`), on a route between the two ends. `runArms` starts each arm in a test run of
+ * its own, and no arm has a copy for these rungs.
  *
  * `checkArms` then reads the records of the run. For each class it asks four questions:
  *
  * - Did the arm operate, with no failed case?
  * - Did the probe find the planted bug again? The planted bug is the known bug of the class in a pinned release.
  * - Was the probe quiet on correct code?
- * - Did the connections of the probe go to the far end of the fabric?
+ * - Did the connections of the probe go to the far end of the rung?
  *
  * Each answer is a number in the record of the class, so a run is a proof that a person can read again.
  */
@@ -24,6 +25,9 @@ import { LANE_COUNT, laneFolder, LANES_VARIABLE, type Lane } from "./lanes.ts";
 /** The folder of the rig package. */
 const RIG = fileURLToPath(new URL("../../", import.meta.url));
 
+/** The rungs that start the container arms on lanes. The fabric has routers between its ends, and the guest has its own kernel. */
+export type ArmsRung = "fabric" | "vm";
+
 /** The name of the file of the arms of a lane, in the folder of the lane. */
 export const ARMS_FILE = "arms.jsonl";
 
@@ -38,8 +42,8 @@ export function classOfArm(path: string): string | undefined {
   return ARM.exec(basename(path))?.[1]?.toUpperCase();
 }
 
-/** This function gives the classes of the rung `fabric`: each class with a container arm. */
-export function fabricClasses(): string[] {
+/** This function gives the classes of these rungs: each class with a container arm. */
+export function wireClasses(): string[] {
   return readdirSync(join(RIG, "src", "probes"))
     .flatMap((file) => classOfArm(file) ?? [])
     .sort();
@@ -52,6 +56,7 @@ export function recordsIn(folder: string, name: string): unknown[] {
 
 /** The options of `runArms`. */
 export interface ArmsRun {
+  readonly rung: ArmsRung;
   readonly classes: readonly string[];
   readonly lanes: readonly Lane[];
   /** The folder of the records of the run. */
@@ -62,7 +67,7 @@ export interface ArmsRun {
 
 /**
  * This function gives the environment of the test run from `env`. The run is a test run in a test run, so it does not
- * get the variables of the outer vitest. The trace of the caller goes with it.
+ * get the variables of the outer vitest. `RIG` starts the probes. The trace of the caller goes with it.
  */
 export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run: Pick<ArmsRun, "folder" | "lanes">): Record<string, string> {
   const carrier: Record<string, string> = {};
@@ -71,6 +76,7 @@ export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run
   return {
     ...Object.fromEntries(kept),
     ...Object.fromEntries(Object.entries(carrier).map(([name, value]) => [name.toUpperCase(), value])),
+    RIG: "1",
     RIG_REPORT: join(run.folder, FILES.results),
     [LANES_VARIABLE]: JSON.stringify(run.lanes),
   };
@@ -79,10 +85,10 @@ export function armsEnvOf(env: Readonly<Record<string, string | undefined>>, run
 /**
  * This function starts the arms of `run.classes` on the lanes, and gives the exit code of the test run. Its output goes
  * to a file. A run that passes its limit gives -1, and the file `arms.log` then shows the arms that ended. No process of
- * the run stays, so no arm operates on a fabric that is gone.
+ * the run stays, so no arm operates on a rung that is gone.
  */
 export function runArms(run: ArmsRun): Promise<number> {
-  return observeWork("fabric-arms-run", { "rig.fabric.classes": run.classes.length, "rig.fabric.lanes": run.lanes.length }, async (span) => {
+  return observeWork(`${run.rung}-arms-run`, { "rig.rung": run.rung, "rig.arms.classes": run.classes.length, "rig.arms.lanes": run.lanes.length }, async (span) => {
     const args = [
       join("node_modules", "vitest", "vitest.mjs"),
       "run",
@@ -97,7 +103,7 @@ export function runArms(run: ArmsRun): Promise<number> {
     const child = spawn(process.execPath, args, { cwd: RIG, env: armsEnvOf(process.env, run), stdio: ["ignore", "pipe", "pipe"], detached: true });
     // The run is a process group of its own, because the workers of vitest are children of the child.
     const timer = setTimeout(() => {
-      span.setAttribute("rig.fabric.limit.reached", true);
+      span.setAttribute("rig.arms.limit.reached", true);
       if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
     }, run.limitMs);
     child.stdout.pipe(log, { end: false });
@@ -116,7 +122,7 @@ export function runArms(run: ArmsRun): Promise<number> {
   });
 }
 
-/** The record of one class at the rung `fabric`. */
+/** The record of one class at a rung with two ends. */
 export interface ArmRecord {
   readonly class: string;
   /** The count of the cases of the arm that passed. */
@@ -129,11 +135,11 @@ export interface ArmRecord {
   readonly quiet: number;
   /** The count of the controls that gave their value. A probe that only has planted bugs has these controls as its quiet side. */
   readonly controls: number;
-  /** The count of the connections that brought bytes from the far end of the fabric. */
+  /** The count of the connections that brought bytes from the far end of the rung. */
   readonly crossed: number;
   /** The count of the bytes that these connections brought to the client. */
   readonly bytes: number;
-  /** The hosts of the peers of the other connections. Such a connection went around the fabric. */
+  /** The hosts of the peers of the other connections. Such a connection went around the route of the rung. */
   readonly around: string[];
 }
 
@@ -170,7 +176,7 @@ function jsonOf<T>(file: string, none: T): T {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : none;
 }
 
-/** This function reads the record of each class of `classes` from the folder `folder` of a run. `target` is the far address of the fabric. */
+/** This function reads the record of each class of `classes` from the folder `folder` of a run. `target` is the address of the far end. */
 export function readArms(folder: string, classes: readonly string[], target: string = FABRIC_TARGET): ArmRecord[] {
   const report = jsonOf<TestReport>(join(folder, FILES.report), { testResults: [] });
   const connections = connectionsByClass(folder);
@@ -198,10 +204,10 @@ export function readArms(folder: string, classes: readonly string[], target: str
   });
 }
 
-/** The kinds of a problem of a class at the rung `fabric`. */
-export const ARM_PROBLEM_KINDS = ["no-run", "failed-case", "no-planted-bug", "not-quiet", "no-crossing", "around-the-fabric"] as const;
+/** The kinds of a problem of a class. */
+export const ARM_PROBLEM_KINDS = ["no-run", "failed-case", "no-planted-bug", "not-quiet", "no-crossing", "around-the-route"] as const;
 
-/** One problem of a class at the rung `fabric`. */
+/** One problem of a class. */
 export interface ArmProblem {
   readonly class: string;
   readonly kind: (typeof ARM_PROBLEM_KINDS)[number];
@@ -215,29 +221,29 @@ export function armProblems(record: ArmRecord): ArmProblem[] {
     [record.failures.length > 0, "failed-case", record.failures.join("\n")],
     [record.found === 0, "no-planted-bug", "the probe found no planted bug"],
     [record.quiet + record.controls === 0, "not-quiet", "the probe has no result where it was quiet on correct code"],
-    [record.crossed === 0, "no-crossing", "no connection brought bytes from the far end of the fabric"],
-    [record.around.length > 0, "around-the-fabric", `connections went to ${record.around.join(", ")} and not to the far end of the fabric`],
+    [record.crossed === 0, "no-crossing", "no connection brought bytes from the far end"],
+    [record.around.length > 0, "around-the-route", `connections went to ${record.around.join(", ")} and not to the far end`],
   ];
   return found.filter(([bad]) => bad).map(([, kind, text]) => ({ class: record.class, kind, text }));
 }
 
-/** The error of a run with problems. */
-export class FabricArmsError extends Error {
-  override readonly name = "FabricArmsError";
-  readonly problems: readonly ArmProblem[];
-  constructor(problems: readonly ArmProblem[]) {
-    super(`The rung fabric has ${String(problems.length)} problems:\n${problems.map((one) => `${one.class} ${one.kind}: ${one.text}`).join("\n")}`);
+/** The error of a run with problems. `Problem` is a problem of a class or of the rung. */
+export class RungArmsError<Problem extends { readonly class: string; readonly kind: string; readonly text: string } = ArmProblem> extends Error {
+  override readonly name = "RungArmsError";
+  readonly problems: readonly Problem[];
+  constructor(rung: ArmsRung, problems: readonly Problem[]) {
+    super(`The rung ${rung} has ${String(problems.length)} problems:\n${problems.map((one) => `${one.class} ${one.kind}: ${one.text}`).join("\n")}`);
     this.problems = problems;
   }
 }
 
-/** This function checks the record of each class. It has a span, a duration, a count of the problems by kind and one error record. */
-export function checkArms(records: readonly ArmRecord[]): CheckResult<ArmProblem, FabricArmsError> {
+/** This function checks the record of each class at the rung `fabric`. It has a span, a duration, a count of the problems by kind and one error record. */
+export function checkArms(records: readonly ArmRecord[]): CheckResult<ArmProblem, RungArmsError> {
   return observeCheck({
     name: "fabric-arms",
-    attributes: { "rig.fabric.classes": records.length },
+    attributes: { "rig.rung": "fabric", "rig.arms.classes": records.length },
     find: () => records.flatMap(armProblems),
     kindOf: (one) => one.kind,
-    errorOf: (problems) => new FabricArmsError(problems),
+    errorOf: (problems) => new RungArmsError("fabric", problems),
   });
 }

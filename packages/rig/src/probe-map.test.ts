@@ -3,7 +3,7 @@ import { checkRigBaseline, compareCoverage, rigBaseline, rigCoverage, rigProblem
 import { catalog } from "@wirelab/catalog";
 import { describe, expect, it } from "vitest";
 import { ARMS } from "./arms.ts";
-import { fabricClasses } from "./fabric/arms.ts";
+import { wireClasses } from "./fabric/arms.ts";
 import { absenceProblems, absentPairs, type ProbeMap } from "./map-gaps.ts";
 
 // The probe map (docs/probe-map.json) records each bug class at each rung, in the format rigor-rigs/1 of
@@ -86,8 +86,17 @@ describe("the probe map", () => {
 
   it("puts a class at the rung fabric only when the test run of the fabric starts its arm", () => {
     // The rule: the rig wirelab.probes-fabric holds exactly the classes that src/fabric/fabric.container.test.ts starts.
-    expect(fabricClasses().length).toBeGreaterThan(0);
-    expect(classesOf("wirelab.probes-fabric", "fabric")).toEqual(fabricClasses());
+    expect(wireClasses().length).toBeGreaterThan(0);
+    expect(classesOf("wirelab.probes-fabric", "fabric")).toEqual(wireClasses());
+  });
+
+  it("puts each class with a container arm at the rung vm, and gates it only when rig.yml starts the run in a guest", async () => {
+    // The rule: the rig wirelab.probes-vm holds exactly the classes that the command rig vm run starts.
+    expect(classesOf("wirelab.probes-vm", "vm")).toEqual(wireClasses());
+    const rig = map.rigs.find((one) => one.id === "wirelab.probes-vm");
+    const workflow = await readFile(new URL("../../../.github/workflows/rig.yml", import.meta.url), "utf8");
+    const starts = /^ {4}uses: metrograph-labs\/systems\/\.github\/workflows\/vm-run\.yml@[0-9a-f]{40}\b/m.test(workflow) && /^ {6}argv: .*"rig", "vm", "run"/m.test(workflow);
+    expect([rig?.state, rig?.gated]).toEqual(starts ? ["built", true] : ["planned", false]);
   });
 
   it("has one reason for each pair that cannot exist, and no reason for a pair that exists", () => {

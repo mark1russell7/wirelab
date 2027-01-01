@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { captureChecks } from "../check-capture.ts";
-import { armProblems, armsEnvOf, checkArms, classOfArm, fabricClasses, readArms, runArms, type ArmRecord } from "./arms.ts";
+import { armProblems, armsEnvOf, checkArms, classOfArm, wireClasses, readArms, runArms, type ArmRecord } from "./arms.ts";
 import { laneRoutes, LANES_VARIABLE } from "./lanes.ts";
 
 let folder: string;
@@ -42,7 +42,7 @@ describe("the arms of the rung fabric", () => {
   it("are the container arms, and the test of the fabric is not one of them", () => {
     expect(classOfArm("/a/src/probes/c017.container.test.ts")).toBe("C017");
     expect(classOfArm("/a/src/fabric/fabric.container.test.ts")).toBeUndefined();
-    expect(fabricClasses()).toContain("C017");
+    expect(wireClasses()).toContain("C017");
   });
 
   it("get no route and no variable of the outer test run, and they get the lanes", () => {
@@ -57,7 +57,7 @@ describe("the limit of the run", () => {
   it("stops the test run at its limit and gives -1", async () => {
     const lanes = laneRoutes({ proxyHost: "127.0.0.1", control: "http://127.0.0.1:9", peerHost: "127.0.0.1", folder });
     // A start of vitest takes longer than 1 ms, so this run cannot end before its limit.
-    expect(await runArms({ classes: ["C002"], lanes, folder, limitMs: 1 })).toBe(-1);
+    expect(await runArms({ rung: "fabric", classes: ["C002"], lanes, folder, limitMs: 1 })).toBe(-1);
     expect(readArms(folder, ["C002"]).flatMap(armProblems).map((one) => one.kind)).toContain("no-run");
   });
 });
@@ -83,7 +83,7 @@ describe("the records of the rung fabric", () => {
     writeRun({ C001: ["passed"] }, { C001: [{ verdict: "fail" }, { verdict: "pass" }] });
     writeLane(1, [{ class: "C001", before: 0 }], [connection(5), connection(5, "172.17.0.1")]);
     expect(readArms(folder, ["C001"]).flatMap(armProblems)).toEqual([
-      { class: "C001", kind: "around-the-fabric", text: "connections went to 172.17.0.1 and not to the far end of the fabric" },
+      { class: "C001", kind: "around-the-route", text: "connections went to 172.17.0.1 and not to the far end" },
     ]);
   });
 
@@ -100,7 +100,7 @@ describe("the records of the rung fabric", () => {
     ["no-planted-bug", { found: 0 }],
     ["not-quiet", { quiet: 0 }],
     ["no-crossing", { crossed: 0 }],
-    ["around-the-fabric", { around: ["127.0.0.1"] }],
+    ["around-the-route", { around: ["127.0.0.1"] }],
   ])("have the problem %s for a record with only that fault", (kind, fault) => {
     expect(armProblems(GOOD)).toEqual([]);
     expect(armProblems({ ...GOOD, ...fault }).map((one) => one.kind)).toEqual([kind]);
@@ -113,7 +113,7 @@ describe("the records of the rung fabric", () => {
       expect(failure?.error.message).toContain("C002 no-planted-bug: the probe found no planted bug");
       const spans = await capture.telemetry.spans();
       const span = spans.find((one) => one.name === "rig.check fabric-arms");
-      expect(span?.attributes).toMatchObject({ "rig.fabric.classes": 2, "rig.check.problem_count": 1, "rig.check.outcome": "problems" });
+      expect(span?.attributes).toMatchObject({ "rig.rung": "fabric", "rig.arms.classes": 2, "rig.check.problem_count": 1, "rig.check.outcome": "problems" });
       expect(failure?.record.traceId).toBe(span?.spanContext().traceId);
       expect(await capture.problemCounts()).toEqual({ "fabric-arms no-planted-bug": 1 });
     } finally {

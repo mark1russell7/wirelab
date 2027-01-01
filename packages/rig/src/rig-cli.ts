@@ -4,7 +4,7 @@
  */
 import { createProcedureCli, type FormatHook, type Print, type ProcedureCli } from "@procedures/cli-kit";
 import { SWEEP_STATES } from "./class-sweep.ts";
-import { rigModule, type ArmsReach, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type SweepList } from "./procedures.ts";
+import { rigModule, type ArmsReach, type ClusterRecordsRead, type FabricCheck, type MapCounts, type MapGaps, type SweepList, type VmCheck } from "./procedures.ts";
 
 /** The fields of the results that the texts show. */
 interface Shown {
@@ -16,6 +16,21 @@ interface Shown {
 
 /** This function gives the line of the trace of a result with problems, or no line. */
 const traceLines = ({ record }: Pick<Shown, "record">): string[] => (record?.traceId === undefined ? [] : [`trace ${record.traceId}`]);
+
+/** This function gives one line for the record of each class at the rung `rung`, and the count of the problems. */
+const armLines = (one: FabricCheck | VmCheck, rung: string): string[] => [
+  ...one.records.map((each) => `${each.class}: ${String(each.found)} found, ${String(each.quiet)} quiet, ${String(each.controls)} controls, ${String(each.crossed)} connections, ${String(each.bytes)} bytes`),
+  `${String(one.records.length)} classes at the rung ${rung}, ${String(one.problems.length)} problems.`,
+  ...traceLines({ ...(one.record?.traceId === undefined ? {} : { record: { traceId: one.record.traceId } }) }),
+];
+
+/** This function gives the line of the machine of a run at the rung `vm`, and then the lines of its classes. */
+const vmLines = (one: VmCheck): string[] => [
+  one.facts === undefined
+    ? "The run has no facts of its machine."
+    : `Kernel ${one.facts.host.kernel ?? "not known"}, system vendor ${one.facts.host.vendor ?? "not known"}. The kernel counted ${String(one.facts.bytesToNear)} bytes.`,
+  ...armLines(one, "vm"),
+];
 
 /** The text of each result for a person. The command line prints the error of a failed result after it. */
 const FORMAT: Readonly<Record<string, FormatHook>> = {
@@ -50,8 +65,8 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
     ];
   },
   "rig.map.counts": (result) => {
-    const { gated, gaps, rungs } = result as MapCounts;
-    return [`${String(gated)} gated pairs, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
+    const { gated, planned, gaps, rungs } = result as MapCounts;
+    return [`${String(gated)} gated pairs, ${String(planned)} planned, ${String(gaps)} gaps.`, ...rungs.map((one) => `${one.rung}: ${String(one.gated)} gated, ${String(one.planned)} planned, ${String(one.gaps.length)} gaps${one.gaps.length === 0 ? "" : ` (${one.gaps.join(" ")})`}`)];
   },
   "rig.map.gaps": (result) => {
     const { total, gaps, prices, absent } = result as MapGaps;
@@ -65,14 +80,9 @@ const FORMAT: Readonly<Record<string, FormatHook>> = {
       ...[...lines].map(([id, rungs]) => `${id} (bugs: ${String(bugs.get(id) ?? 0)}): ${rungs.join(" ")}`),
     ];
   },
-  "rig.fabric.check": (result) => {
-    const one = result as FabricCheck;
-    return [
-      ...one.records.map((each) => `${each.class}: ${String(each.found)} found, ${String(each.quiet)} quiet, ${String(each.controls)} controls, ${String(each.crossed)} connections, ${String(each.bytes)} bytes`),
-      `${String(one.records.length)} classes at the rung fabric, ${String(one.problems.length)} problems.`,
-      ...traceLines({ ...(one.record?.traceId === undefined ? {} : { record: { traceId: one.record.traceId } }) }),
-    ];
-  },
+  "rig.fabric.check": (result) => armLines(result as FabricCheck, "fabric"),
+  "rig.vm.check": (result) => vmLines(result as VmCheck),
+  "rig.vm.run": (result) => vmLines(result as VmCheck),
   "rig.cluster.records": (result) => {
     const { records, failures, files, unread } = result as ClusterRecordsRead;
     return [

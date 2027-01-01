@@ -53,7 +53,7 @@ export const RUNG_PRICES: readonly RungPrice[] = [
     seconds: 1270,
     basis: "neighbor",
     source: "https://github.com/metrograph-labs/systems/actions/runs/52623421474",
-    text: "The VM job of the network labs. This rig has no VM rung.",
+    text: "The VM job of the network labs. The command rig vm run is ready, and it has no run in a guest yet.",
   },
   {
     rung: "vendor",

@@ -615,7 +615,7 @@ The arms operate on four lanes at the same time. A lane is one fault proxy with 
 | `no-planted-bug` | The probe did not find the known bug of its class in the pinned release. |
 | `not-quiet` | The probe has no result where it was quiet on correct code. |
 | `no-crossing` | No connection brought bytes from the far end of the fabric. |
-| `around-the-fabric` | The route of a lane named a peer that is not at the far end. |
+| `around-the-route` | The route of a lane named a peer that is not at the far end. |
 
 A proxy records the address of its target, and not the path of the packets. Thus the start of the rung also reads the path from the kernel of each end. It stops when a path is not on the interface of the fabric.
 
@@ -627,6 +627,28 @@ In CI run 52722748613, each of the 39 classes gave its proof. The probes found t
 
 These arms show that each verdict stays the same across four routers. They add no fault of a router to a probe. The last case only shows that the rung can make such a fault.
 
+### The rung `vm`
+
+W26-R149 adds the code of the rung `vm`. The client, the fault proxies and the peers operate in a guest of QEMU with a kernel of its own. The guest comes from the network labs. Their reusable workflow `vm-run.yml` builds the pinned kernel and starts one command in the guest. This rig gives only that command: `rig vm run`.
+
+In the guest, the two ends are two containers on a bridge. They are the same containers as at the rung `fabric` (`src/fabric/nodes.ts`), and the arms are the container arms of each class. Thus no probe has a copy.
+
+The command writes the record of the run to a folder, and `rig vm check` reads that folder again. Each class gives the same proof as at the rung `fabric`. The run also fails with one of these problems:
+
+| Problem | What it tells |
+| --- | --- |
+| `no-facts` | The run has no file `vm.json`, because it stopped before its end. |
+| `no-guest` | The machine of the run is not a guest of QEMU. |
+| `other-kernel` | An end of the route sees a kernel that is not the one of the machine. |
+| `uncounted-bytes` | The counter of the kernel has no more bytes than the records of the proxies. |
+| `failed-run` | The test run of the arms failed or passed its limit. |
+
+The job `container rung` starts the same route on the runner with one class (`src/vm/vm.container.test.ts`). The record of that run must have the problem `no-guest` and no other problem. Thus a run on a runner cannot count as a proof of this rung.
+
+No workflow starts the command in a guest yet, so the 39 pairs of this rung are planned and not gated. The patch `notes/rig-vm-job.patch` adds the job to `rig.yml` and makes the pairs gated. `probe-map.test.ts` refuses a gated rig with no job, and a planned rig with a job.
+
+These arms have no fault of a kernel. They show that each verdict stays the same on a second kernel.
+
 #### The pairs that cannot exist
 
 A pair cannot exist when the rung has no layer for the class. The list `absent` of `docs/probe-map.json` gives the reason of each such pair. The 17 classes with the trait `code` or `in-process` have 102 such pairs. The test of the map refuses a pair with no reason, an empty reason, and a reason for a pair that exists.
@@ -635,6 +657,6 @@ A pair cannot exist when the rung has no layer for the class. The list `absent` 
 
 `rig map gaps` sorts the gaps with a query. The class with the most findings in the catalog comes first. For one class, the rung with the lowest price of one run comes first. `src/rung-prices.ts` has the price of each rung, with its CI run. A rung with no run has no price, and it comes last.
 
-The map has 290 pairs: 173 gated, 117 gaps and no planned pair. At `fabric`, 39 pairs are gated and no gap is left. The 117 gaps are at `vm`, `vendor` and `hardware`, 39 at each.
+The map has 290 pairs: 173 gated, 39 planned and 78 gaps. The planned pairs are at `vm`. The gaps are at `vendor` and `hardware`, 39 at each.
 
-A new class with a container arm is at the rung `fabric` with no more code. Add the class to the rig `wirelab.probes-fabric`, and update the baseline. The test of the map refuses a container arm that the rig does not have.
+A new class with a container arm is at the rungs `fabric` and `vm` with no more code. Add the class to the rigs `wirelab.probes-fabric` and `wirelab.probes-vm`, and update the baseline. The test of the map refuses a container arm that the rig does not have.
