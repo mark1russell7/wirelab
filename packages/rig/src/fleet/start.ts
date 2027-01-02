@@ -2,8 +2,8 @@
  * The start of the server group at the rung `kind`. `untilFleetServes` waits for the three pods and for the node ports of the
  * two Services. When the server group does not start, the error and the records of the cluster tell the state of each pod.
  *
- * In run 52648080109 of `rig.yml`, one pod of the server group had a node and got no network for 30 s. Its two siblings started
- * at once. The events of the pod did not give the cause, so a failed start also records the journal of the node.
+ * In run 52648080109 of `rig.yml`, the node did not complete the sandbox of one pod of the server group for 30 s. Its two
+ * siblings started at once. The events of the pod did not give the cause, so a failed start also records the journal of the node.
  */
 import { errorMessage } from "@mark1russell7/text";
 import { recordCluster } from "../kind/cluster-record.ts";

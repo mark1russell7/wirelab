@@ -243,12 +243,60 @@ describe("rig.cluster.records", () => {
     expect((await command("rig", "cluster", "records", folder)).out.join("\n")).toContain("rig-c012-cluster-kind.json is not a file of records");
   });
 
+  it("counts the last complete runs in a row, and a run that stopped early ends the row", async () => {
+    const content = (records: readonly ClusterRecord[]): object => ({ format: CLUSTER_RECORDS_FORMAT, arm: "C013", records });
+    const read = (): Promise<ClusterRecordsRead> => rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    const report = (run: string): string => join(folder, run, "rig-kind", "rig-kind-report.json");
+    // The run 9 is before the run 10: the order is the order of the numbers.
+    for (const run of ["9", "10", "11", "12"]) {
+      writeRecords(run, "rig-c013-cluster-kind.json", content([green]));
+      writeFileSync(report(run), '{"success":true}');
+    }
+    const all = await read();
+    expect([all.inARow, all.runs.map((one) => one.run)]).toEqual([4, ["9", "10", "11", "12"]]);
+    // A run that stopped early has no failed record, and its report is absent or cut.
+    rmSync(report("10"));
+    expect([(await read()).inARow, (await read()).failures]).toEqual([2, 0]);
+    writeFileSync(report("10"), '{"succ');
+    expect((await read()).runs[1]?.tests).toBe("no report");
+    // A run whose cluster did not start has a folder and no records.
+    rmSync(join(folder, "11"), { recursive: true });
+    mkdirSync(join(folder, "11"));
+    const empty = await read();
+    expect([empty.inARow, empty.runs[2]]).toEqual([1, { run: "11", files: 0, records: 0, failures: 0, unread: 0, tests: "no report" }]);
+    const out = (await command("rig", "cluster", "records", folder)).out.join("\n");
+    expect(out).toContain("run 11: 0 records in 0 files, 0 with no result, tests: no report");
+    expect(out).toContain("The last 1 of 4 runs are complete");
+    // A red test, a cell with no result and a cut file of records each end the row.
+    writeFileSync(report("12"), '{"success":false}');
+    expect([(await read()).inARow, (await read()).runs[3]?.tests]).toEqual([0, "failed"]);
+    writeFileSync(report("12"), '{"success":true}');
+    writeRecords("12", "rig-c013-cluster-kind.json", content([{ ...green, failure: "timed out" }]));
+    expect((await read()).inARow).toBe(0);
+    writeRecords("12", "rig-c013-cluster-kind.json", content([green]));
+    writeFileSync(join(folder, "12", "rig-kind", "rig-c011-cluster-kind.json"), '{"format":"rig-clu');
+    expect([(await read()).inARow, (await read()).runs[3]?.unread]).toEqual([0, 1]);
+  });
+
+  it("takes a folder with no run ids as one run, and a run with no test report is not complete", async () => {
+    writeRecords(".", "rig-c013-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green] });
+    const read = await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder });
+    expect([read.inARow, read.runs]).toEqual([0, [{ run: ".", files: 1, records: 1, failures: 0, unread: 0, tests: "no report" }]]);
+  });
+
+  it("puts the files outside the run folders first, so the runs stay in the order of their ids", async () => {
+    const content = { format: CLUSTER_RECORDS_FORMAT, arm: "C013", records: [green] };
+    // The name "2-old" is no id of a run, and its path is between the paths of the runs 10 and 9.
+    for (const run of ["10", "2-old", "9"]) writeRecords(run, "rig-c013-cluster-kind.json", content);
+    expect((await rig<ClusterRecordsRead>(["rig", "cluster", "records"], { folder })).runs.map((one) => one.run)).toEqual([".", "9", "10"]);
+  });
+
   it("puts the count of the failures in its span", async () => {
     writeRecords("1", "rig-c000-fleet-cluster-kind.json", { format: CLUSTER_RECORDS_FORMAT, arm: "fleet", records: [red] });
     const capture = captureChecks();
     try {
       await rig(["rig", "cluster", "records"], { folder });
-      expect((await capture.telemetry.spans()).find((one) => one.name === "rig.check cluster-records")?.attributes).toMatchObject({ "rig.cluster.records": 1, "rig.cluster.failures": 1 });
+      expect((await capture.telemetry.spans()).find((one) => one.name === "rig.check cluster-records")?.attributes).toMatchObject({ "rig.cluster.records": 1, "rig.cluster.failures": 1, "rig.cluster.runs": 1, "rig.cluster.in_a_row": 0 });
     } finally {
       await capture.end();
     }

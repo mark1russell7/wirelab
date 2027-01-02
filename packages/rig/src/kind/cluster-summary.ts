@@ -3,6 +3,7 @@
  * which cells gave no result. It also has the times that a limit needs: the wait for the route and the start of a pod.
  * The functions are plain functions of the content of a file. The procedure `rig.cluster.records` reads the files.
  */
+import { isRecord } from "@mark1russell7/optional/read";
 import { CLUSTER_RECORDS_FORMAT, type ClusterRecord, type ClusterRecords } from "./cluster-record.ts";
 import { podLine, secondsBetween, type PodState } from "./cluster-state.ts";
 
@@ -85,3 +86,49 @@ export function clusterSummaryOf({ arm, records }: ClusterRecords): ClusterSumma
     readMs: records.reduce((sum, one) => sum + one.readMs, 0),
   };
 }
+
+/** What the test report of a run tells. A run that stopped early, or that did not start its cluster, has no report. */
+export const RUN_TESTS = ["passed", "failed", "no report"] as const;
+
+/** One state of `RUN_TESTS`. */
+export type RunTests = (typeof RUN_TESTS)[number];
+
+/** The summary of the files of one run. */
+export interface RunSummary {
+  /** The name of the folder of the run. It is the id of the run, or "." for a folder that is one run. */
+  readonly run: string;
+  readonly files: number;
+  readonly records: number;
+  /** The count of the cells and starts with no result. */
+  readonly failures: number;
+  /** The count of the files that are not files of records. */
+  readonly unread: number;
+  readonly tests: RunTests;
+}
+
+/**
+ * This function gives the run of the path `parts`. A folder whose name is a number is one run, because the id of a run is
+ * a number. Each other path belongs to the folder that the caller gave, and its run is ".".
+ */
+export const runOf = ([first = ""]: readonly string[]): string => (/^\d+$/.test(first) ? first : ".");
+
+/** This function gives the state of `text`, the JSON report of the test run. A report that is cut is no report. */
+export function runTestsOf(text: string | undefined): RunTests {
+  if (text === undefined) return "no report";
+  try {
+    const report: unknown = JSON.parse(text);
+    if (!isRecord(report) || typeof report["success"] !== "boolean") return "no report";
+    return report["success"] ? "passed" : "failed";
+  } catch {
+    return "no report";
+  }
+}
+
+/**
+ * This function tells if `run` has a result for each cell. No failed record is not sufficient: a run that stopped early has
+ * no record of its other cells. Thus the test report of the run must exist, and each of its tests must pass.
+ */
+export const isComplete = (run: RunSummary): boolean => run.tests === "passed" && run.records > 0 && run.failures === 0 && run.unread === 0;
+
+/** This function gives the count of the last complete runs in a row. The runs are in the order of their ids. */
+export const runsInARow = (runs: readonly RunSummary[]): number => runs.length - 1 - runs.findLastIndex((one) => !isComplete(one));
